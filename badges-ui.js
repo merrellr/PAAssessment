@@ -85,12 +85,12 @@
     const top = latest(list, 3);
     const next = B.upNext(list, 1)[0];
     const show = top.length ? top : B.upNext(list, 3);
-    return '<div class="bd-tile-medals bd-stack">' + show.map(b => B.medalSvg(b, 52)).join('') + '</div>' +
-      '<div class="bd-tile-text"><span class="bd-eyebrow">My Badges</span>' +
+    return '<span class="bd-tile-head"><span><span class="bd-eyebrow">Your badges</span><b class="bd-tile-title">My Badges</b></span><span class="bd-tile-go">View all <span aria-hidden="true">→</span></span></span>' +
+      '<div class="bd-tile-medals bd-stack">' + show.map(b => B.medalSvg(b, 52)).join('') + '</div>' +
+      '<div class="bd-tile-text">' +
       '<div class="bd-tile-count"><b>' + sum.have + '</b> of ' + sum.total + ' badges</div>' +
       '<div class="bd-bar" aria-hidden="true"><span style="width:' + sum.pct + '%"></span></div>' +
-      '<p>' + (next ? 'Next: <b>' + esc(next.title) + '</b> · ' + next.value + ' of ' + next.goal : 'Every badge earned. Amazing!') + '</p></div>' +
-      '<span class="bd-tile-go">View all <span aria-hidden="true">→</span></span>';
+      '<p>' + (next ? 'Next: <b>' + esc(next.title) + '</b> · ' + next.value + ' of ' + next.goal : 'Every badge earned. Amazing!') + '</p></div>';
   }
 
   /* A window over the page holding the whole collection (My Learning). */
