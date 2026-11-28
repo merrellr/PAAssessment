@@ -675,6 +675,31 @@ await deny('a grant cannot be edited, only removed', () => updateDoc(doc(adminA,
 await allow('the admin removes it', () => deleteDoc(doc(adminA, 'orgStyleGrants/orgA/items/reqStB0001')));
 await allow('the asker withdraws a request', () => deleteDoc(doc(asUser('stB', 'stB@a.com'), RQ + 'reqStB0001')));
 
+console.log('\n--- Slack (orgSlack, slackUsers, slackState) ---');
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const f = ctx.firestore();
+  await setDoc(doc(f, 'orgSlack/orgA'), { teamId: 'T1', teamName: 'Acme', connectedBy: 'adminA', connectedAt: '2026-11-28T00:00:00Z', channelId: '', channelName: '', dms: true, events: { celebrate: true, status: true, digest: true } });
+  await setDoc(doc(f, 'slackUsers/memberA'), { teamId: 'T2', teamName: 'Mine', slackUserId: 'U1' });
+  await setDoc(doc(f, 'slackState/memberA'), { s: '{}' });
+});
+const slackOk = { channelId: 'C0123ABCD', channelName: 'learning', dms: false, events: { celebrate: true, status: false, digest: true } };
+await allow('a company admin chooses the channel and what is sent', () => updateDoc(doc(adminA, 'orgSlack/orgA'), slackOk));
+await deny('but cannot change which workspace it is', () => updateDoc(doc(adminA, 'orgSlack/orgA'), { teamId: 'T9' }));
+await deny('nor slip a token in', () => updateDoc(doc(adminA, 'orgSlack/orgA'), Object.assign({}, slackOk, { token: 'xoxb-1' })));
+await deny('a channel id must look like one', () => updateDoc(doc(adminA, 'orgSlack/orgA'), Object.assign({}, slackOk, { channelId: 'not a channel' })));
+await deny('only known events', () => updateDoc(doc(adminA, 'orgSlack/orgA'), Object.assign({}, slackOk, { events: { everything: true } })));
+await deny('a member cannot change it', () => updateDoc(doc(memberA, 'orgSlack/orgA'), slackOk));
+await deny('an admin of another company cannot', () => updateDoc(doc(adminB, 'orgSlack/orgA'), slackOk));
+await deny('nobody connects from the browser (create)', () => setDoc(doc(adminB, 'orgSlack/orgB'), { teamId: 'T3', teamName: 'B' }));
+await deny('nor disconnects (delete)', () => deleteDoc(doc(adminA, 'orgSlack/orgA')));
+await allow('members see that Slack is connected', () => getDoc(doc(memberA, 'orgSlack/orgA')));
+await deny('other companies cannot', () => getDoc(doc(adminB, 'orgSlack/orgA')));
+await allow('a learner reads their own Slack connection', () => getDoc(doc(memberA, 'slackUsers/memberA')));
+await deny('not someone else\'s', () => getDoc(doc(adminA, 'slackUsers/memberA')));
+await deny('and cannot write it', () => setDoc(doc(memberA, 'slackUsers/memberA'), { teamId: 'T5', slackUserId: 'U9' }));
+await deny('the run\'s memory is the script\'s alone', () => getDoc(doc(memberA, 'slackState/memberA')));
+await deny('nobody writes it from a browser', () => setDoc(doc(memberA, 'slackState/memberA'), { s: '{}' }));
+
 console.log('\n--- team assignments (orgAssignments) ---');
 const assignItem = { id: 'abc1234567', course: 'discovery-novice', due: '2026-12-15', note: 'Before planning', assignedAt: '2026-11-16' };
 const saveAssign = (db, orgId, items, over = {}) => setDoc(doc(db, 'orgAssignments/' + orgId), Object.assign({ items: items, updatedAt: serverTimestamp() }, over));

@@ -340,6 +340,24 @@ What makes that work, in case anything ever needs checking:
 
 If Google sign-in ever fails with a "redirect_uri_mismatch" or "unauthorized domain" message, one of these has changed.
 
+## 12h. Slack notifications
+
+One free Product Advisory Learning Slack app. A company admin adds it to their Slack from the company dashboard (the **Slack** card); a learner without a company can add it from **My Profile > Slack**. Messages link back to assessment.productadvisory.co.
+
+**Switching it on (once):**
+1. Go to https://api.slack.com/apps and click **Create New App > From an app manifest**. Pick any workspace you own (it's only where the app is "kept"), paste `docs/slack-app-manifest.json`, then click **Create**.
+2. **Manage Distribution**: tick the checklist and click **Activate Public Distribution**, so other companies' workspaces can add it. No App Directory listing is needed.
+3. **Basic Information > App Credentials**: copy the **Client ID** and **Client Secret**. In the Apps Script editor, open **Project Settings > Script Properties** and add `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET`. Never paste the secret anywhere else.
+4. Paste the new `Code.gs` and `notify.gs`, then **Deploy > Manage deployments > edit > New version**.
+5. Run `checkSlackSetup`, then `installSlackNotifications` (hourly, 8am to 6pm). `removeSlackNotifications` switches it off.
+6. To see messages without sending them, add the Script Property `SLACK_DRY_RUN` = `true`: they go to the **Slack (dry run)** tab instead. Delete it to send for real.
+
+**What gets sent:** a direct message when someone finishes a course, gets skill check results, is assigned a course, or has one due in 3 days or 1 day; a nudge after a quiet week while they have a plan or assignment (at most 3 in a row). The company channel can get celebrations (only for people who share progress), assignment status 3 days before a due date, and a Monday summary. The first run after connecting only notes where everyone is, so nobody gets old news.
+
+**Limits:** 8am to 6pm only; at most 2 direct messages a day per person (4 with assignment news); 60 direct messages and 8 channel posts a day per company. Everything held back goes on the next run. Each person can choose Everything, Important only (assignments) or Off, in My Profile or from the link in any message.
+
+**Where things live:** each workspace's bot token is a Script Property (`SLACK_TOKEN_ORG_<company id>` or `SLACK_TOKEN_ME_<uid>`). Firestore keeps only the workspace name, channel and on/off choices (`orgSlack`, `slackUsers`) and what the run last saw (`slackState`, script only). The **Slack** tab logs every message sent.
+
 ## 13. Costs and limits (free plan)
 
 You are on the Firebase free plan (Spark). It is enough for a pilot. You will

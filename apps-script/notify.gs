@@ -2,7 +2,7 @@
    notify.gs: GENERATED, do not edit here.
    ------------------------------------------------------------------
    The check-in and company-report logic, shared with the website:
-   company-core.js, company-report.js, notify-core.js, assessment-history.js.
+   company-core.js, company-report.js, notify-core.js, assessment-history.js, assignments-core.js, slack-core.js.
    Rebuild with: node tools/build-notify-gs.mjs
    In the Apps Script editor this is a second file next to Code.gs
    (Files > + > Script, name it "notify"). Paste the whole file.
@@ -1269,4 +1269,417 @@
   function combine(a, b) { return union([list(a), list(b)]); }
 
   root.AssessHistory = { MAX, entry, list, add, combine };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/* ----- assignments-core.js ----- */
+/* Team assignments: a company admin gives the whole team a course to finish, optionally by a date. The pure logic,
+   with no Firebase and no page code, so it can be tested on its own (tests/assignments-core.test.mjs).
+   Used by company.html (set them, and see who has finished) and lms-dashboard.html (each learner's "From your
+   company" card).
+
+   Stored in orgAssignments/{orgId} as { items: [...], updatedAt }, readable by the company's admins and active
+   members (see firestore.rules). One item:
+     { id: 'a1b2c3d4', course: 'discovery-novice', due: '2026-12-15' or '', note: 'up to 200 characters',
+       assignedAt: '2026-11-16' }
+   Everything that reads the list runs it through normalize() first, so a damaged or hand-edited list can only
+   ever show known courses with sensible dates. */
+(function (root) {
+  'use strict';
+
+  const MAX = 20, NOTE_MAX = 200, SOON_DAYS = 7;
+  const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+  function isDay(s) {
+    if (typeof s !== 'string' || !DAY.test(s)) return false;
+    const d = new Date(s + 'T00:00:00Z');
+    return !isNaN(d) && d.toISOString().slice(0, 10) === s;
+  }
+  function today(nowMs) { return new Date(nowMs).toISOString().slice(0, 10); }
+  // Whole days from a to b (both YYYY-MM-DD); negative when b is earlier.
+  function daysBetween(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+
+  /* A safe list: known courses only, one entry per course (the first), valid dates, short notes, at most MAX.
+     knownCourses: { courseId: lessonCount } (CompanyCore.LESSON_COUNTS). */
+  function normalize(items, knownCourses) {
+    const out = [], seen = {};
+    (Array.isArray(items) ? items : []).forEach(it => {
+      if (!it || typeof it !== 'object' || out.length >= MAX) return;
+      const course = String(it.course || '');
+      if (!knownCourses[course] || seen[course]) return;
+      seen[course] = true;
+      out.push({
+        id: /^[A-Za-z0-9_-]{4,40}$/.test(String(it.id || '')) ? String(it.id) : 'a' + course,
+        course: course,
+        due: isDay(it.due) ? it.due : '',
+        note: String(it.note || '').replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX),
+        assignedAt: isDay(it.assignedAt) ? it.assignedAt : ''
+      });
+    });
+    return out;
+  }
+
+  /* Adds one assignment. Returns { items } or { error } (a sentence for the admin). */
+  function add(items, entry, knownCourses, todayIso, id) {
+    const list = normalize(items, knownCourses);
+    const course = String((entry && entry.course) || '');
+    const due = String((entry && entry.due) || '');
+    if (!knownCourses[course]) return { error: 'Choose a course.' };
+    if (list.some(x => x.course === course)) return { error: 'That course is already assigned. Remove it first to change it.' };
+    if (list.length >= MAX) return { error: 'You can have up to ' + MAX + ' assignments at a time. Remove a finished one first.' };
+    if (due && !isDay(due)) return { error: 'Choose a valid due date, or leave it blank.' };
+    if (due && due < todayIso) return { error: 'The due date is in the past.' };
+    list.push({ id: id, course: course, due: due, note: String((entry && entry.note) || '').replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX), assignedAt: todayIso });
+    return { items: list };
+  }
+
+  function remove(items, id, knownCourses) { return normalize(items, knownCourses).filter(x => x.id !== id); }
+
+  // Soonest due first, then the ones with no date, each in the order they were added.
+  function sorted(items) {
+    return items.map((x, i) => ({ x: x, i: i }))
+      .sort((a, b) => (a.x.due || '9999').localeCompare(b.x.due || '9999') || a.i - b.i)
+      .map(o => o.x);
+  }
+
+  /* "Due Dec 15", "Due today", "Due tomorrow", "3 days overdue"; and whether it is overdue or due within a week. */
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function prettyDay(iso) { return MONTHS[Number(iso.slice(5, 7)) - 1] + ' ' + Number(iso.slice(8, 10)); }
+  function dueInfo(due, todayIso) {
+    if (!due) return { label: 'No due date', overdue: false, soon: false, days: null };
+    const days = daysBetween(todayIso, due);
+    if (days < 0) return { label: (-days) + (days === -1 ? ' day' : ' days') + ' overdue', overdue: true, soon: false, days: days };
+    if (days === 0) return { label: 'Due today', overdue: false, soon: true, days: 0 };
+    if (days === 1) return { label: 'Due tomorrow', overdue: false, soon: true, days: 1 };
+    return { label: 'Due ' + prettyDay(due), overdue: false, soon: days <= SOON_DAYS, days: days };
+  }
+
+  // Lessons finished in a course, counting only lessons that exist (as CompanyCore.lessonsDone does).
+  function lessonsDone(courses, id, total) {
+    const c = courses && courses[id], seen = {};
+    ((c && c.completed) || []).forEach(n => { if (Number.isInteger(n) && n >= 1 && n <= total) seen[n] = true; });
+    return Object.keys(seen).length;
+  }
+
+  /* A learner's own view: one card per assignment, still-to-do first (soonest due first), finished last.
+     progress: their progress/{uid} document; catalog: the dashboard's CATALOG ({ id: { title, lessons: [...] } }). */
+  function forLearner(items, progress, catalog, knownCourses, todayIso) {
+    const courses = (progress && progress.courses) || {};
+    const cards = sorted(normalize(items, knownCourses)).filter(x => catalog[x.course]).map(x => {
+      const lessons = catalog[x.course].lessons.map(l => l.id);
+      const done = lessons.filter(id => ((courses[x.course] || {}).completed || []).indexOf(id) > -1).length;
+      const total = lessons.length, finished = total > 0 && done >= total;
+      const d = dueInfo(x.due, todayIso);
+      const left = lessons.filter(id => ((courses[x.course] || {}).completed || []).indexOf(id) === -1);
+      return { id: x.id, course: x.course, title: catalog[x.course].title, note: x.note, due: x.due,
+        done: done, total: total, pct: total ? Math.round(done / total * 100) : 0, finished: finished,
+        next: left.length ? left[0] : (lessons[0] || 1),
+        dueLabel: finished ? 'Finished' : d.label, overdue: !finished && d.overdue, soon: !finished && d.soon };
+    });
+    return cards.filter(c => !c.finished).concat(cards.filter(c => c.finished));
+  }
+
+  /* The team's progress on one assignment, for the admin.
+     people: [{ name, email, courses }] for the company's active members (courses from their shared record, or {}).
+     Returns counts, and who hasn't finished yet (furthest behind first) with how far they've got. */
+  function teamProgress(item, people, knownCourses, todayIso) {
+    const total = knownCourses[item.course] || 0;
+    let finished = 0, started = 0, notStarted = 0;
+    const behind = [];
+    (people || []).forEach(p => {
+      const done = Math.min(lessonsDone(p.courses || {}, item.course, total), total);
+      if (total > 0 && done >= total) { finished++; return; }
+      if (done > 0) started++; else notStarted++;
+      behind.push({ name: p.name || p.email || 'Someone', email: p.email || '', done: done, total: total });
+    });
+    behind.sort((a, b) => a.done - b.done || a.name.localeCompare(b.name));
+    const d = dueInfo(item.due, todayIso);
+    const n = (people || []).length;
+    return { people: n, finished: finished, started: started, notStarted: notStarted, total: total,
+      pct: n ? Math.round(finished / n * 100) : 0, behind: behind,
+      dueLabel: n && finished === n ? 'Everyone has finished' : d.label,
+      overdue: d.overdue && finished < n, soon: d.soon && finished < n };
+  }
+
+  // A short id for a new assignment.
+  function newId(rand) {
+    const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    let s = 'a';
+    for (let i = 0; i < 9; i++) s += abc[Math.floor((rand || Math.random)() * abc.length)];
+    return s;
+  }
+
+  root.AssignmentsCore = { MAX, NOTE_MAX, SOON_DAYS, isDay, today, daysBetween, normalize, add, remove, sorted, dueInfo,
+    prettyDay, lessonsDone, forLearner, teamProgress, newId };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/* ----- slack-core.js ----- */
+/* Slack notifications: what to send, to whom, and how it looks. Pure logic (no Firebase, no Slack calls) so it can be
+   tested on its own (tests/slack-core.test.mjs) and run unchanged in Apps Script, where apps-script/notify.gs is built
+   from it by tools/build-notify-gs.mjs. Needs company-core.js and assignments-core.js loaded first.
+
+   How it works: every hour the script looks at each person's progress and compares it with what it last saw
+   (slackState/{uid}, server only). Anything new becomes an event. The first time it sees someone it only records
+   where they are, so connecting Slack never floods anyone with old news.
+
+   Direct messages to a learner (bundled: one message per person per run):
+     course       a course finished                         not essential
+     skill        a new skill check result                  not essential
+     assigned     their company assigned a course           essential
+     due          an assigned course is due in 3 days or 1  essential
+     nudge        7+ quiet days with a plan or assignment   weekly at most, stops after 3 in a row
+   Company channel (bundled: one post per company per run):
+     celebrate    a teammate who shares progress finished a course
+     status       "5 of 8 have finished X", 3 days before it is due
+     digest       the weekly team summary (Mondays)
+
+   A learner's settings (progress.notify):
+     slack:      'all' (default) | 'important' (assignments only) | 'off'
+     slackNudge: 'weekly' (default) | 'off'
+   A company's settings (orgSlack/{orgId}): { dms, channelId, events: { celebrate, status, digest } }
+
+   Limits, so a busy company can't hit Slack's or Google's limits: messages only go out 8am to 6pm (script time);
+   at most 2 direct messages a day to one person (essential ones always go, up to 4); at most 60 direct messages and
+   8 channel posts a day per company. Whatever is held back waits for the next run. */
+(function (root) {
+  'use strict';
+  const C = root.CompanyCore, A = root.AssignmentsCore;
+  const DAY = 86400000;
+
+  const DM_CHOICES = ['all', 'important', 'off'];
+  const NUDGE_CHOICES = ['weekly', 'off'];
+  const START_HOUR = 8, END_HOUR = 18;
+  const PER_PERSON_DAY = 2, PER_PERSON_DAY_ESSENTIAL = 4;
+  const PER_ORG_DM_DAY = 60, PER_ORG_POST_DAY = 8;
+  const NUDGE_QUIET_DAYS = 7, NUDGE_MAX = 3;
+  const DUE_DAYS = [3, 1];
+  const ESSENTIAL = { assigned: true, due: true };
+  const SCOPES = ['chat:write', 'chat:write.public', 'im:write', 'users:read', 'users:read.email', 'channels:read'];
+
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
+
+  /* ------------------------------------------------------------ settings */
+  function prefsOf(progress) {
+    const n = (progress && progress.notify) || {};
+    return { slack: DM_CHOICES.indexOf(n.slack) > -1 ? n.slack : 'all', slackNudge: NUDGE_CHOICES.indexOf(n.slackNudge) > -1 ? n.slackNudge : 'weekly' };
+  }
+  function orgSettings(raw) {
+    raw = raw || {};
+    const ev = raw.events || {};
+    return {
+      connected: !!raw.teamId, teamId: String(raw.teamId || ''), teamName: String(raw.teamName || ''),
+      dms: raw.dms !== false,
+      channelId: /^[A-Z0-9]{6,20}$/.test(String(raw.channelId || '')) ? String(raw.channelId) : '',
+      channelName: String(raw.channelName || '').slice(0, 80),
+      events: { celebrate: ev.celebrate !== false, status: ev.status !== false, digest: ev.digest !== false }
+    };
+  }
+  // Only these keys may come from the admin's page (the connection itself is written by the server)
+  function cleanAdminSettings(input) {
+    input = input || {};
+    const ev = input.events || {};
+    const id = String(input.channelId || '');
+    return {
+      dms: input.dms !== false,
+      channelId: /^[A-Z0-9]{6,20}$/.test(id) ? id : '',
+      channelName: id && /^[A-Z0-9]{6,20}$/.test(id) ? String(input.channelName || '').replace(/[^\w.-]/g, '').slice(0, 80) : '',
+      events: { celebrate: ev.celebrate !== false, status: ev.status !== false, digest: ev.digest !== false }
+    };
+  }
+  // May this kind of direct message go to this person?
+  function allowsDm(kind, prefs) {
+    if (prefs.slack === 'off') return false;
+    if (kind === 'nudge') return prefs.slack === 'all' && prefs.slackNudge === 'weekly';
+    return prefs.slack === 'all' || !!ESSENTIAL[kind];
+  }
+  // Messages go out in working hours only (script time)
+  function inHours(hour) { return hour >= START_HOUR && hour < END_HOUR; }
+
+  /* ------------------------------------------------------------ what changed */
+  function finishedCourses(courses) {
+    const out = [];
+    Object.keys(courses || {}).forEach(id => {
+      const total = C.LESSON_COUNTS[id];
+      if (total && A.lessonsDone(courses, id, total) >= total) out.push(id);
+    });
+    return out.sort();
+  }
+  function lastActiveMs(progress) {
+    let best = 0;
+    Object.keys((progress && progress.lessonLog) || {}).forEach(d => { const t = Date.parse(d + 'T12:00:00Z'); if (t > best) best = t; });
+    const a = progress && progress.assessmentResult && Date.parse(progress.assessmentResult.submittedAt || '');
+    if (a > best) best = a;
+    return best;
+  }
+  function hasOpenWork(progress, assignments) {
+    const plan = progress && progress.studyPlan && Array.isArray(progress.studyPlan.list) && progress.studyPlan.list.length;
+    const courses = (progress && progress.courses) || {};
+    const open = (assignments || []).some(x => (A.lessonsDone(courses, x.course, C.LESSON_COUNTS[x.course] || 0) < (C.LESSON_COUNTS[x.course] || 0)));
+    return !!plan || open;
+  }
+
+  /* One person's new events since last time.
+     input: { progress, state (slackState doc or null), assignments (their company's, normalized), nowMs, todayIso }
+     Returns { events: [{ kind, key, ... }], state: the state to save once they are sent }.
+     With no state yet it returns no events and a state recording where they are now. */
+  function personEvents(input) {
+    const p = input.progress || {}, prev = input.state, todayIso = input.todayIso, now = input.nowMs;
+    const assignments = input.assignments || [];
+    const done = finishedCourses(p.courses);
+    const skillAt = (p.assessmentResult && p.assessmentResult.submittedAt) || '';
+    const assignedIds = assignments.map(x => x.id).sort();
+    const state = {
+      courses: done, skillAt: skillAt, assigned: assignedIds,
+      due: (prev && Array.isArray(prev.due)) ? prev.due.slice() : [],
+      nudges: (prev && prev.nudges) || 0, nudgeAt: (prev && prev.nudgeAt) || '', lastActive: lastActiveMs(p),
+      ids: (prev && prev.ids) || {}
+    };
+    if (!prev || !prev.seen) { state.seen = todayIso; return { events: [], state: state }; }
+    state.seen = prev.seen;
+    const events = [];
+    const had = prev.courses || [];
+    done.filter(id => had.indexOf(id) < 0).forEach(id => events.push({ kind: 'course', key: 'course_' + id, course: id }));
+    if (skillAt && skillAt !== prev.skillAt) {
+      const a = p.assessmentResult || {};
+      events.push({ kind: 'skill', key: 'skill_' + skillAt.replace(/\D/g, '').slice(0, 14), tier: a.tier || '', overallPct: typeof a.overallPct === 'number' ? a.overallPct : null });
+    }
+    const hadA = prev.assigned || [];
+    assignments.forEach(x => {
+      const total = C.LESSON_COUNTS[x.course] || 0, left = total - A.lessonsDone(p.courses || {}, x.course, total);
+      if (hadA.indexOf(x.id) < 0 && left > 0) events.push({ kind: 'assigned', key: 'assigned_' + x.id, course: x.course, due: x.due, note: x.note });
+      if (x.due && left > 0) {
+        const days = A.daysBetween(todayIso, x.due);
+        DUE_DAYS.forEach(d => {
+          const k = x.id + '_' + x.due + '_' + d;
+          if (days === d && state.due.indexOf(k) < 0) { events.push({ kind: 'due', key: 'due_' + k, course: x.course, due: x.due, days: d, left: left }); state.due.push(k); }
+        });
+      }
+    });
+    state.due = state.due.slice(-40);
+    // Active again since the last nudge? Start counting afresh.
+    if (state.lastActive > (Date.parse(state.nudgeAt || '') || 0)) state.nudges = 0;
+    const quiet = state.lastActive ? (now - state.lastActive) / DAY : (now - (Date.parse(prev.seen + 'T00:00:00Z') || now)) / DAY;
+    const sinceNudge = state.nudgeAt ? (now - Date.parse(state.nudgeAt)) / DAY : Infinity;
+    if (quiet >= NUDGE_QUIET_DAYS && sinceNudge >= 7 && state.nudges < NUDGE_MAX && hasOpenWork(p, assignments)) {
+      events.push({ kind: 'nudge', key: 'nudge_' + todayIso, days: Math.floor(quiet) });
+    }
+    return { events: events, state: state };
+  }
+  // Mark a nudge as sent on the state to save
+  function afterSend(state, events, nowIso) {
+    if (events.some(e => e.kind === 'nudge')) { state.nudges = (state.nudges || 0) + 1; state.nudgeAt = nowIso; }
+    return state;
+  }
+
+  /* Which of a person's events go now, given their settings and today's counts.
+     sentToday: direct messages they have had today; orgLeft: what the company has left today. */
+  function pickForPerson(events, prefs, sentToday, orgLeft) {
+    const allowed = events.filter(e => allowsDm(e.kind, prefs));
+    if (!allowed.length || orgLeft <= 0) return { send: [], drop: events.filter(e => allowed.indexOf(e) < 0) };
+    const essential = allowed.some(e => ESSENTIAL[e.kind]);
+    const cap = essential ? PER_PERSON_DAY_ESSENTIAL : PER_PERSON_DAY;
+    if (sentToday >= cap) return { send: [], drop: events.filter(e => allowed.indexOf(e) < 0) };
+    return { send: allowed, drop: events.filter(e => allowed.indexOf(e) < 0) };
+  }
+
+  /* ------------------------------------------------------------ messages (Slack Block Kit) */
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function link(url, text) { return '<' + url + '|' + esc(text).replace(/\|/g, '-') + '>'; }
+  function courseTitle(id) { return C.prettyCourseId(id); }
+  function section(text) { return { type: 'section', text: { type: 'mrkdwn', text: text } }; }
+  function button(text, url, primary) { const b = { type: 'button', text: { type: 'plain_text', text: text }, url: url }; if (primary) b.style = 'primary'; return b; }
+  function footer(text) { return { type: 'context', elements: [{ type: 'mrkdwn', text: text }] }; }
+
+  function lineFor(e, site) {
+    if (e.kind === 'course') return ':tada: You finished *' + esc(courseTitle(e.course)) + '*. Nice work.';
+    if (e.kind === 'skill') return ':bar_chart: Your skill check is in' + (e.tier ? ': *' + esc(e.tier) + '*' + (e.overallPct !== null ? ' (' + e.overallPct + '%)' : '') : '') + '. ' + link(site + 'my-learning', 'See your results');
+    if (e.kind === 'assigned') return ':pushpin: Your company assigned *' + esc(courseTitle(e.course)) + '*' + (e.due ? ', due ' + A.prettyDay(e.due) : '') + '.' + (e.note ? ' _' + esc(e.note) + '_' : '');
+    if (e.kind === 'due') return ':alarm_clock: *' + esc(courseTitle(e.course)) + '* is due ' + (e.days === 1 ? 'tomorrow' : 'in ' + e.days + ' days') + ' (' + plural(e.left, 'lesson') + ' to go).';
+    if (e.kind === 'nudge') return ':wave: It has been ' + e.days + ' days since your last lesson. Ten minutes today keeps your plan on track.';
+    return '';
+  }
+  // One direct message for everything new for a person
+  function dmMessage(events, opts) {
+    const site = opts.site, first = String(opts.name || '').trim().split(/\s+/)[0];
+    const lines = events.map(e => lineFor(e, site)).filter(Boolean);
+    const due = events.filter(e => e.kind === 'due' || e.kind === 'assigned')[0];
+    const go = due ? button('Open ' + courseTitle(due.course), site + 'lesson?course=' + encodeURIComponent(due.course), true) : button('Continue learning', site + 'lms-dashboard', true);
+    const text = (first ? 'Hi ' + first + '. ' : '') + lines.join(' ').replace(/[*_]|:[a-z_]+:\s?/g, '').replace(/<[^|>]+\|([^>]+)>/g, '$1');
+    return {
+      text: text.slice(0, 300),
+      blocks: [section((first ? 'Hi ' + esc(first) + ',\n' : '') + lines.join('\n')), { type: 'actions', elements: [go] },
+        footer(link(opts.settingsUrl, 'Notification settings') + ' · Product Advisory Learning')]
+    };
+  }
+
+  /* The company channel: celebrations and assignment status in one post */
+  function teamEvents(input) {
+    // input: { assignments, people: [{ uid, name, shares, courses, newlyFinished: [courseIds] }], state: { status: [keys] }, todayIso }
+    const out = [], state = { status: ((input.state && input.state.status) || []).slice() };
+    (input.people || []).forEach(p => {
+      if (!p.shares) return;
+      (p.newlyFinished || []).forEach(c => out.push({ kind: 'celebrate', key: 'celebrate_' + p.uid + '_' + c, name: p.name, course: c }));
+    });
+    (input.assignments || []).forEach(x => {
+      if (!x.due) return;
+      const k = x.id + '_' + x.due;
+      if (A.daysBetween(input.todayIso, x.due) !== 3 || state.status.indexOf(k) > -1) return;
+      const tp = A.teamProgress(x, input.people.map(p => ({ name: p.name, courses: p.courses || {} })), C.LESSON_COUNTS, input.todayIso);
+      if (!tp.people) return;
+      out.push({ kind: 'status', key: 'status_' + k, course: x.course, due: x.due, finished: tp.finished, people: tp.people });
+      state.status.push(k);
+    });
+    state.status = state.status.slice(-40);
+    return { events: out, state: state };
+  }
+  function channelMessage(events, opts) {
+    const site = opts.site, lines = [];
+    const cel = events.filter(e => e.kind === 'celebrate');
+    if (cel.length) {
+      const names = {};
+      cel.forEach(e => { (names[e.course] = names[e.course] || []).push(e.name || 'A teammate'); });
+      Object.keys(names).forEach(c => lines.push(':tada: ' + esc(listNames(names[c])) + ' finished *' + esc(courseTitle(c)) + '*.'));
+    }
+    events.filter(e => e.kind === 'status').forEach(e => lines.push(':clipboard: *' + esc(courseTitle(e.course)) + '*: ' + e.finished + ' of ' + e.people + ' have finished. Due ' + A.prettyDay(e.due) + '.'));
+    return { text: lines.join(' ').replace(/[*_]|:[a-z_]+:\s?/g, '').slice(0, 300),
+      blocks: [section(lines.join('\n')), footer(link(opts.companyUrl, 'Company dashboard') + ' · Product Advisory Learning')] };
+  }
+  function listNames(a) { return a.length <= 2 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+
+  // The weekly digest, from NotifyCore.orgReport('weekly')
+  function digestMessage(report) {
+    const tiles = (report.tiles || []).slice(0, 6).map(t => ({ type: 'mrkdwn', text: '*' + esc(String(t.n)) + '*\n' + esc(t.label) }));
+    const blocks = [{ type: 'header', text: { type: 'plain_text', text: (report.orgName || 'Your team') + ': the week in learning' } }];
+    if (report.headline) blocks.push(section(esc(report.headline)));
+    if (tiles.length) blocks.push({ type: 'section', fields: tiles });
+    (report.highlights || []).slice(0, 2).forEach(h => blocks.push(section('• ' + esc(h.text))));
+    blocks.push({ type: 'actions', elements: [button('Open the company dashboard', report.url, true)] });
+    return { text: (report.orgName || 'Your team') + ': the week in learning. ' + (report.headline || ''), blocks: blocks };
+  }
+  function digestDue(nowMs, offsetMin, lastIso) {
+    const p = root.NotifyCore.localParts(nowMs, offsetMin);
+    if (p.dow !== 1) return false;
+    const today = root.NotifyCore.dateKey(nowMs, offsetMin);
+    return lastIso !== today;
+  }
+
+  /* ------------------------------------------------------------ connecting */
+  // What the "Add to Slack" link asks for
+  function authorizeUrl(clientId, redirectUri, state) {
+    return 'https://slack.com/oauth/v2/authorize?client_id=' + encodeURIComponent(clientId) + '&scope=' + encodeURIComponent(SCOPES.join(',')) +
+      '&redirect_uri=' + encodeURIComponent(redirectUri) + '&state=' + encodeURIComponent(state);
+  }
+  // The signed "state" travels through Slack and back. body: { k: 'org'|'me', u: uid, o: orgId, t: ms }
+  function packState(body) { return JSON.stringify({ k: body.k, u: body.u, o: body.o || '', t: body.t }); }
+  function stateOk(body, uid, nowMs) {
+    return !!body && (body.k === 'org' || body.k === 'me') && body.u === uid && typeof body.t === 'number' && nowMs - body.t < 15 * 60000 && nowMs - body.t > -60000 &&
+      (body.k === 'me' || /^[A-Za-z0-9_-]{4,64}$/.test(body.o));
+  }
+
+  root.SlackCore = {
+    DM_CHOICES, NUDGE_CHOICES, START_HOUR, END_HOUR, PER_PERSON_DAY, PER_PERSON_DAY_ESSENTIAL, PER_ORG_DM_DAY, PER_ORG_POST_DAY,
+    NUDGE_QUIET_DAYS, NUDGE_MAX, SCOPES, ESSENTIAL,
+    prefsOf, orgSettings, cleanAdminSettings, allowsDm, inHours, finishedCourses, lastActiveMs, hasOpenWork,
+    personEvents, afterSend, pickForPerson, courseTitle, dmMessage, teamEvents, channelMessage, digestMessage, digestDue,
+    authorizeUrl, packState, stateOk
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

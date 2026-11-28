@@ -17,6 +17,7 @@ const saves = () => window.__calls.filter(c => c.kind);
     } else if (scn === 'plain' || scn === 'monthly' || scn === 'savefail'){
       t('shows the saved choice for the check-in, weekly by default', !$('stateReady').hidden && checked('checkin') === (scn === 'monthly' ? 'monthly' : 'weekly') && $('offNotice').hidden);
       t('a learner who is not an admin sees no company report setting', $('orgSetting').hidden);
+      t('no Slack choices when Slack is not connected for them', $('slackSettings').hidden);
       t('the link signature is sent with every call', window.__calls.every(c => c.u === 'uLearn' && c.k === 'goodsig'));
       document.querySelector('.seg[data-kind="checkin"] [data-v="daily"]').click(); await sleep(200);
       if (scn === 'savefail'){
@@ -37,6 +38,13 @@ const saves = () => window.__calls.filter(c => c.kind);
     } else if (scn === 'adminoff'){
       t('an admin can unsubscribe from the company report alone', checked('orgReport') === 'off' && checked('checkin') === 'weekly' && saves().length === 1 && saves()[0].kind === 'orgReport' && /company report emails/.test($('offText').textContent));
       t('the company is named', !$('orgSetting').hidden && /TestCo/.test($('orgLabel').textContent));
+    } else if (scn === 'slack'){
+      t('with Slack connected, its choices show, Everything by default', !$('slackSettings').hidden && checked('slack') === 'all' && checked('slackNudge') === 'weekly' && /at most twice a day/.test($('slackHint').textContent));
+      document.querySelector('.seg[data-kind="slack"] [data-v="important"]').click(); await sleep(200);
+      t('Important only saves straight away', checked('slack') === 'important' && saves().length === 1 && saves()[0].kind === 'slack' && saves()[0].freq === 'important' && /set to important only/.test($('status').textContent), $('status').textContent);
+      document.querySelector('.seg[data-kind="slackNudge"] [data-v="off"]').click(); await sleep(200);
+      t('nudges can be turned off', checked('slackNudge') === 'off' && saves()[1].kind === 'slackNudge' && /Slack nudges are off/.test($('status').textContent));
+      t('the page is called Notification settings', /Notification Settings/.test(document.title));
     } else if (scn === 'notadminoff'){
       t('an unsubscribe link for a report they no longer get changes nothing', saves().length === 0 && $('offNotice').hidden && !$('stateReady').hidden);
     }

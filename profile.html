@@ -243,6 +243,7 @@
         <a href="#targets">Role and targets</a>
         <span class="pn-group">Learning</span>
         <a href="#goals">Goals and emails</a>
+        <a href="#notifications">Slack</a>
         <a href="#assessments">My assessments</a>
         <span class="pn-group">Account</span>
         <a href="#signin">Sign-in and security</a>
@@ -383,6 +384,26 @@
     <div class="field-error" id="goalsError"></div>
     <div class="field-error" id="goalsSuccess" style="color:var(--ok);"></div>
     <button class="btn btn-primary" id="goalsSaveBtn" type="button">Save goals and emails</button>
+  </div>
+
+  <div class="card" id="notifications" tabindex="-1">
+    <h2>Slack</h2>
+    <p style="margin-top:4px;" id="slackIntro">Get a direct message in Slack when you finish a course, get your skill check results, or have an assigned course coming due.</p>
+    <div id="slackBody"><p style="margin:0;">Loading…</p></div>
+    <div id="slackPrefs" hidden>
+      <div class="setting">
+        <span class="profile-field-label" id="slackDmLabel">Direct messages</span>
+        <div class="seg" role="radiogroup" aria-labelledby="slackDmLabel" data-slack="slack"></div>
+        <p class="setting-hint" id="slackHint"></p>
+      </div>
+      <div class="setting">
+        <span class="profile-field-label" id="slackNudgeLabel">A nudge after a quiet week</span>
+        <div class="seg" role="radiogroup" aria-labelledby="slackNudgeLabel" data-slack="slackNudge"></div>
+        <p class="setting-hint" id="slackNudgeHint"></p>
+      </div>
+    </div>
+    <div class="field-error" id="slackError" role="alert"></div>
+    <div class="field-error" id="slackOk" role="status" style="color:var(--ok);"></div>
   </div>
 
   <div class="card" id="assessments" tabindex="-1">
@@ -529,7 +550,7 @@ import {
   updateProfile, verifyBeforeUpdateEmail, deleteUser,
   signInWithPopup, signInWithCredential, signInWithEmailAndPassword, sendPasswordResetEmail, signOut
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection, query, where, writeBatch, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, writeBatch, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { anonymizeOrgShares, assignedRole } from "./org-share.js";
 import { withTwoStep, hasTwoStep, setUpTwoStep, turnOffTwoStep, twoStepError, twoStepOffered } from "./two-step.js";
 
@@ -717,6 +738,7 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById('editIndustry').value = profile.industry || '';
   if (window.paintDetailsView) paintDetailsView();
   showGoals(data);
+  showSlack(data, user);
   showTargets(data, user);
   showBadges(data, user);
   showAssessments(data);
@@ -871,6 +893,111 @@ $id('goalsSaveBtn').addEventListener('click', async () => {
     $id('goalsSaveBtn').disabled = false;
   }
 });
+
+/* ---------------------------------------------------------------- Slack */
+// A company's Slack (connected by its admins) comes first; otherwise a person can connect their own workspace.
+// The choices save to progress.notify, the same place as the email settings; connecting goes through the script.
+const SLACK_CHOICES = { slack: ['all', 'important', 'off'], slackNudge: ['weekly', 'off'] };
+const SLACK_LABELS = { all: 'Everything (default)', important: 'Important only', off: 'Off', weekly: 'Weekly (default)' };
+const SLACK_HINTS = {
+  slack: { all: 'Finished courses, skill check results, assignments and due dates. At most twice a day, between 8am and 6pm.', important: 'Only courses your company assigns you and their due dates.', off: 'No Slack messages.' },
+  slackNudge: { weekly: 'At most once a week, and only while you have a plan or an assignment open. It stops after three.', off: 'No nudges.' }
+};
+const slackPrefs = { slack: 'all', slackNudge: 'weekly' };
+const slackSay = (ok, err) => { $id('slackOk').textContent = ok || ''; $id('slackError').textContent = err || ''; };
+function paintSlackPrefs(){
+  document.querySelectorAll('.seg[data-slack]').forEach(seg => {
+    const kind = seg.dataset.slack;
+    seg.querySelectorAll('button').forEach(b => { const on = b.dataset.v === slackPrefs[kind]; b.setAttribute('aria-checked', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+    $id(kind + 'Hint').textContent = SLACK_HINTS[kind][slackPrefs[kind]];
+  });
+}
+async function saveSlackPref(kind, v){
+  const before = slackPrefs[kind];
+  slackPrefs[kind] = v; paintSlackPrefs(); slackSay('Saving…');
+  try {
+    // one field inside notify, so the email choices next to it stay as they are
+    const ref = doc(db, 'progress', currentUser.uid);
+    try { await updateDoc(ref, { ['notify.' + kind]: v, 'notify.updatedAt': new Date().toISOString() }); }
+    catch (e){ if (e && e.code === 'not-found') await setDoc(ref, { notify: { [kind]: v, updatedAt: new Date().toISOString() } }, { merge: true }); else throw e; }
+    slackSay('Saved.');
+  } catch (err){
+    slackPrefs[kind] = before; paintSlackPrefs();
+    slackSay('', "That didn't save. Please try again.");
+  }
+}
+document.querySelectorAll('.seg[data-slack]').forEach(seg => {
+  const kind = seg.dataset.slack, opts = SLACK_CHOICES[kind];
+  opts.forEach(v => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = v; b.textContent = SLACK_LABELS[v];
+    b.addEventListener('click', () => { if (slackPrefs[kind] !== v) saveSlackPref(kind, v); });
+    seg.appendChild(b);
+  });
+  seg.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const next = opts[(opts.indexOf(slackPrefs[kind]) + step + opts.length) % opts.length];
+    seg.querySelector('[data-v="' + next + '"]').click(); seg.querySelector('[data-v="' + next + '"]').focus();
+  });
+});
+async function slackCall(action){
+  try { return await window.PAAccount.backend({ action: action, kind: 'me', idToken: await currentUser.getIdToken() }); } catch (e){ return null; }
+}
+const SLACK_ERRORS = { not_set_up: "Slack isn't switched on for Product Advisory yet. Please try again later.", not_connected: 'Slack is not connected.' };
+function slackButton(id, text, cls, fn){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.id = id; b.textContent = text; b.addEventListener('click', fn); return b; }
+async function showSlack(data, user){
+  const n = (data && data.notify) || {};
+  slackPrefs.slack = SLACK_CHOICES.slack.indexOf(n.slack) > -1 ? n.slack : 'all';
+  slackPrefs.slackNudge = SLACK_CHOICES.slackNudge.indexOf(n.slackNudge) > -1 ? n.slackNudge : 'weekly';
+  paintSlackPrefs();
+  let company = null, mine = null;
+  try {
+    const m = await getDoc(doc(db, 'memberships', user.uid));
+    if (m.exists() && m.data().status === 'active' && m.data().orgId){
+      const o = await getDoc(doc(db, 'orgSlack', m.data().orgId)).catch(() => null);
+      if (o && o.exists() && o.data().teamId) company = { org: m.data().orgName || 'Your company', team: o.data().teamName || 'its Slack', dms: o.data().dms !== false, admin: m.data().role === 'admin', orgId: m.data().orgId };
+    }
+  } catch (e){ /* not in a company */ }
+  try { const me = await getDoc(doc(db, 'slackUsers', user.uid)); if (me.exists()) mine = me.data(); } catch (e){ /* none */ }
+  const box = $id('slackBody'); box.textContent = '';
+  const p = (text, html) => { const x = document.createElement('p'); x.style.margin = '0 0 12px'; if (html) x.innerHTML = html; else x.textContent = text; return x; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const row = document.createElement('div'); row.className = 'btn-row'; row.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px;';
+  if (company && company.dms){
+    box.append(p('', esc(company.org) + ' sends Slack messages through its workspace, <b>' + esc(company.team) + '</b>, to the Slack account with your email address. Choose what you get:'));
+    if (company.admin){ const a = document.createElement('a'); a.href = '/company?org=' + encodeURIComponent(company.orgId) + '#slackCard'; a.textContent = 'Company Slack settings →'; box.append(p('', '')); box.lastChild.append(a); }
+    $id('slackPrefs').hidden = false;
+  } else if (mine){
+    box.append(p('', 'Connected to <b>' + esc(mine.teamName || 'your Slack') + '</b>. Messages come from the Product Advisory Learning app.'));
+    row.append(slackButton('slackTestBtn', 'Send me a test', 'btn-ghost', async () => {
+      slackSay('Sending…'); const r = await slackCall('slackTest');
+      slackSay(r && r.ok ? 'Sent. Check Slack.' : '', r && r.ok ? '' : ((r && SLACK_ERRORS[r.error]) || "That didn't send. Please try again."));
+    }), slackButton('slackOffBtn', 'Disconnect', 'btn-ghost', async () => {
+      if (!confirm('Disconnect Slack? You will get no more Slack messages from us.')) return;
+      slackSay('Disconnecting…'); const r = await slackCall('slackDisconnect');
+      if (r && r.ok){ slackSay('Disconnected. You can also remove the app in Slack, under Apps.'); showSlack({ notify: slackPrefs }, user); }
+      else slackSay('', "That didn't work. Please try again.");
+    }));
+    box.append(row);
+    $id('slackPrefs').hidden = false;
+  } else {
+    box.append(p(company ? esc(company.org) + ' has Slack connected but has turned direct messages off. You can connect your own Slack instead.' : 'Not connected. Add the Product Advisory Learning app to your Slack workspace to get messages there. Some workspaces ask an admin to approve new apps first.'));
+    row.append(slackButton('slackConnectBtn', 'Connect Slack', 'btn-primary', async () => {
+      slackSay('Opening Slack…'); const r = await slackCall('slackStart');
+      if (r && r.ok && /^https:\/\/slack\.com\//.test(r.url)){ location.href = r.url; return; }
+      slackSay('', (r && SLACK_ERRORS[r.error]) || "We couldn't reach Slack. Please try again.");
+    }));
+    box.append(row);
+    $id('slackPrefs').hidden = true;
+  }
+  if (new URLSearchParams(location.search).get('slack') === 'connected' && mine){
+    slackSay("Slack is connected. We've sent you a hello there.");
+    history.replaceState(null, '', location.pathname + '#notifications');
+    $id('notifications').scrollIntoView({ block: 'start' }); $id('notifications').focus();
+  }
+}
 
 /* ---------------------------------------------------------------- ways to sign in */
 // A second way into the same account: a Google account, or (for accounts that sign in with Google) another email,

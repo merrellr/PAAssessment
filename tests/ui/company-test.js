@@ -65,6 +65,10 @@ window.__scriptHook = (v) => {
         else if (aiMode === 'down') cb(null);
         else cb({ ok: false, error: aiMode });
       }
+      else if (p.action === 'slackStart') cb({ ok: true, url: 'https://slack.com/oauth/v2/authorize?client_id=1&state=s' });
+      else if (p.action === 'slackChannels') cb({ ok: true, channels: [{ id: 'C0GENERAL', name: 'general' }, { id: 'C0LEARN01', name: 'learning' }] });
+      else if (p.action === 'slackTest') cb({ ok: true });
+      else if (p.action === 'slackDisconnect') cb({ ok: true });
       else if (backendMode === 'ok') cb({ ok: true, to: 'x', remainingToday: 70 });
       else if (backendMode === 'notyours') cb({ ok: false, error: 'not_your_invite' });
       else cb(null);
@@ -150,6 +154,7 @@ async function readBlob(d){ return await d.blob.text(); }
       annRemove.click(); await sleep(150);
       t('the owner can end a company admin\'s membership', window.__store['memberships/uAdmin'].status === 'removed' && !rowFor('teamWrap', 'Ann Admin') && /Ann Admin/.test($('formerWrap').textContent), window.__store['memberships/uAdmin'].status);
     } else if (scn === 'admin') {
+      t('Slack: not connected, with Add to Slack for the admin', /Not connected/.test(txt('slackBody')) && !!$('slackConnectBtn'));
       /* ---------------- a normal company admin ---------------- */
       t('the page opens for the admin', shown() === 'page', shown());
       t('no owner banner for a real admin', !vis('ownerBanner') && $('ownerBackLink').style.display === 'none');
@@ -580,6 +585,21 @@ async function readBlob(d){ return await d.blob.text(); }
       await until(() => !window.__store['orgStyleGrants/orgA/items/grantDee1']);
       await sleep(50);
       t('removing access takes it off the view list', !window.__store['orgStyleGrants/orgA/items/grantDee1'] && view('uDee').indexOf('uEli') < 0);
+    } else if (scn === 'slack'){
+      await until(() => $('slackChannel'));
+      t('Slack: connected, with the workspace named and the channel chosen', /Connected to Acme Slack/.test(txt('slackBody')) && $('slackChannel').value === 'C0LEARN01');
+      t('each kind of message can be turned on or off', $('slackDms').checked && $('slackCelebrate').checked && $('slackStatusEv').checked && $('slackDigest').checked);
+      $('slackLoadChannels').click(); await until(() => $('slackChannel') && $('slackChannel').options.length === 3);
+      t('the admin can list every channel', /#general/.test(textOf($('slackChannel'))) && $('slackChannel').value === 'C0LEARN01' && backendCalls.some(c => c.action === 'slackChannels' && c.org === 'orgA' && c.idToken === 'tok'));
+      $('slackChannel').value = 'C0GENERAL'; $('slackCelebrate').checked = false; $('slackDigest').checked = false;
+      $('slackSave').click(); await until(() => /Saved/.test(txt('slackStatus')));
+      const sl = window.__store['orgSlack/orgA'];
+      t('saving writes only the channel and the choices', sl.channelId === 'C0GENERAL' && sl.channelName === 'general' && sl.dms === true && sl.events.celebrate === false && sl.events.digest === false && sl.events.status === true && sl.teamId === 'T1', JSON.stringify(sl));
+      $('slackTest').click(); await until(() => /Sent/.test(txt('slackStatus')));
+      t('Send a test asks the script', backendCalls.some(c => c.action === 'slackTest' && c.kind === 'org' && c.org === 'orgA'));
+      window.confirm = () => true;
+      $('slackDisconnect').click(); await until(() => /Disconnected/.test(txt('slackStatus')));
+      t('Disconnect asks the script, then offers Add to Slack again', backendCalls.some(c => c.action === 'slackDisconnect' && c.org === 'orgA') && !!$('slackConnectBtn'));
     } else if (scn === 'shapes'){
       await shapeTests();
     } else if (scn === 'skills'){
