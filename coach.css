@@ -529,3 +529,15 @@ body.pa-demo .pa-notes-fab, body.pa-demo #homeNotes { display: none !important; 
 .ws-card { display: flex; flex-wrap: wrap; gap: 16px 22px; align-items: center; }
 .ws-card .ws-map { flex: none; }
 .ws-card > div { flex: 1 1 240px; min-width: 0; }
+
+/* Home's "Up next" card (coach-ui.js homeCard): momentum, one action, an "Or" line, and "After that" folded away */
+.cc-momentum { margin: 2px 0 8px; font-size: .9rem; color: var(--pa-ink); }
+.cc-due { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--pa-warn-bg); font-size: .75rem; font-weight: 700; }
+.cc-prog { height: 6px; border-radius: 3px; background: var(--pa-line); overflow: hidden; max-width: 420px; }
+.cc-prog span { display: block; height: 100%; border-radius: 3px; background: var(--pa-primary); }
+.cc-or { font-size: .8125rem; color: var(--pa-muted); }
+.cc-or a { font-weight: 700; }
+.cc-after { margin: 12px 0 0; border-top: 1px solid var(--pa-line); padding-top: 10px; font-size: .85rem; color: var(--pa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-after span { font-weight: 700; color: var(--pa-ink); }
+/* on phones the floating Compass button is the way to ask, so the card keeps to the next step */
+@media (max-width: 640px) { #coachHome .cc-ask-home, #coachHome .cc-try { display: none; } }

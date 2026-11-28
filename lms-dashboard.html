@@ -199,6 +199,8 @@
   .growth-head{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap: 10px; }
   .growth-head h2{ font-family:var(--display); font-size: 1.15rem; color: var(--navy-deep); margin: 0; }
   .growth-head p{ margin: 3px 0 0; font-size: 0.8125rem; color: var(--ink-soft); }
+  .growth-sub{ margin: 4px 0 10px; font-size: 0.8125rem; color: var(--ink-soft); }
+  .growth-card .growth-tabs{ width: fit-content; }
   .growth-tabs{ display:flex; gap: 4px; background: var(--bg); border-radius: 22px; padding: 4px; }
   .growth-tabs button{ min-height: 40px; padding: 0 16px; border: 0; border-radius: 18px; font: 700 0.8125rem var(--sans); cursor: pointer; background: transparent; color: var(--ink-soft); }
   .growth-tabs button[aria-pressed="true"]{ background: var(--navy); color: var(--btn-ink); }
@@ -206,7 +208,7 @@
   .growth-legend span{ display:inline-flex; align-items:center; gap: 6px; }
   .g-dot-then{ width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--gray); background: var(--surface); }
   .g-dot-now{ width: 14px; height: 14px; border-radius: 50%; background: var(--navy); }
-  .growth-row{ display:grid; grid-template-columns: minmax(130px, 220px) minmax(0, 1fr) 54px; gap: 14px; align-items:center; padding: 9px 0; border-top: 1px solid var(--line); }
+  .growth-row{ display:grid; grid-template-columns: minmax(130px, 220px) minmax(0, 1fr) 72px; gap: 14px; align-items:center; padding: 9px 0; border-top: 1px solid var(--line); }
   .growth-row .g-name{ font-size: 0.8125rem; font-weight: 700; color: var(--ink); }
   .growth-row .g-track{ position: relative; height: 22px; }
   .growth-row .g-track::before{ content:''; position:absolute; left:0; right:0; top:10px; height:2px; background: var(--line); }
@@ -215,7 +217,9 @@
   .growth-row .g-now{ position:absolute; top:3px; width:16px; height:16px; margin-left:-8px; border-radius:50%; background: var(--navy); }
   .growth-row .g-delta{ text-align:right; font-weight: 900; font-size: 0.875rem; color: var(--ink-soft); }
   .growth-row .g-delta.up{ color: var(--ok); }
-  .growth-axis{ display:flex; justify-content:space-between; font-size: 0.6875rem; color: var(--gray); margin: 2px 68px 0 calc(min(220px, 30%) + 14px); }
+  .growth-row .g-delta .g-pill{ display:inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; background: var(--tint); color: var(--ink-soft); }
+  .growth-row .g-delta.up .g-pill{ background: var(--ok-bg); color: var(--ok); }
+  .growth-axis{ display:flex; justify-content:space-between; font-size: 0.6875rem; color: var(--gray); margin: 2px 86px 0 calc(min(220px, 30%) + 14px); }
   .growth-note{ margin: 12px 0 0; font-size: 0.8125rem; color: var(--ink-soft); line-height: 1.5; }
   .growth-note b{ color: var(--navy-deep); }
   .growth-spark{ display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
@@ -225,8 +229,15 @@
   .growth-spark .gs-foot{ display:flex; justify-content:space-between; font-size: 0.6875rem; color: var(--gray); }
   .growth-retake{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--tint); font-size: 0.8125rem; color: var(--ink-soft); }
   .growth-retake a{ font-weight: 700; color: var(--navy); }
-  @media (max-width: 600px){ .growth-row{ grid-template-columns: 1fr 44px; } .growth-row .g-track{ grid-column: 1 / -1; grid-row: 2; } .growth-axis{ margin: 2px 0 0; } }
+  @media (max-width: 600px){ .growth-row{ grid-template-columns: 1fr 72px; } .growth-row .g-track{ grid-column: 1 / -1; grid-row: 2; } .growth-axis{ margin: 2px 0 0; } }
   .home-grid{ display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .home-cols{ display:grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items:start; margin-bottom: 22px; }
+  @media (min-width: 1024px){ .home-cols{ grid-template-columns: minmax(0, 65fr) minmax(0, 35fr); } }
+  .home-main, .home-side{ display:flex; flex-direction:column; gap: 16px; min-width: 0; }
+  .home-main > *, .home-side > *{ margin: 0 !important; }
+  .home-steps{ display:grid; gap: 16px; }
+  .home-steps:not(:has(> :not([hidden]))){ display:none; }
+  .home-side .home-card, .home-side .bd-tile, .home-side .rt-tile{ width: 100%; }
   /* My notes fills what's left of its row: the whole row under three cards, or two columns beside My Toolkits */
   @media (min-width: 901px){ .home-notes{ grid-column: 1 / -1; } .home-grid:has(.lead.wide) .home-notes{ grid-column: span 2; } }
   /* With the wide "Your next best step", My Toolkits runs down the right beside it and My notes, so each card keeps its
@@ -322,6 +333,13 @@
   .check-box .check-q{ font-family:var(--display); font-weight:600; font-size: 0.9062rem; color: var(--navy-deep); margin-bottom: 12px; }
   .check-option{ display:block; width:100%; text-align:left; padding: 10px 13px; margin-bottom: 8px; border: 1.5px solid var(--line); border-radius: 8px; background:var(--surface); font-family:var(--sans); font-size: 0.8438rem; color: var(--ink); cursor:pointer; }
   .check-option:hover{ border-color: var(--cyan); }
+  /* the quick refresher: each answer a tappable card */
+  #spacedReviewCard .check-option{ display:flex; align-items:center; gap: 12px; min-height: 48px; padding: 12px 14px; margin-bottom: 10px; border-radius: 12px; font-size: 0.875rem; line-height: 1.45; transition: border-color .15s, background .15s, box-shadow .15s; }
+  #spacedReviewCard .check-option:not(:disabled):hover{ background: var(--tint); }
+  #spacedReviewCard .check-option:focus-visible{ outline: 3px solid var(--cyan); outline-offset: 2px; }
+  #spacedReviewCard .check-option:disabled{ cursor: default; }
+  #spacedReviewCard .check-option:disabled:not(.correct):not(.incorrect){ opacity: .6; }
+  #spacedReviewCard .check-feedback.show{ margin-top: 4px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 0.8438rem; line-height: 1.5; }
   .check-option.correct{ border-color: var(--ok); background:var(--ok-bg); }
   .check-option.incorrect{ border-color: var(--warn); background:var(--warn-bg); }
   .check-feedback{ font-size: 0.8125rem; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-soft); display:none; }
@@ -360,18 +378,14 @@
     #heroBand .hero-row{ gap: 12px 14px; }
     /* The stat blocks and action links sit in a row on desktop with
        left dividers; stack them full-width with a top divider instead. */
-    #heroBand .hero-stat,
-    #heroBand .hero-actions{
-      width: 100%;
-      border-left: none !important;
-      padding-left: 0 !important;
-      padding-right: 0 !important;
-      text-align: left !important;
-      border-top: 1px solid var(--line);
-      padding-top: 12px !important;
-    }
-    #heroBand .hero-actions{ flex-direction: row; gap: 18px; }
-    #heroBand #summaryRingSvg{ width: 44px; height: 44px; }
+    /* a compact bar on phones: level, plan and time side by side, the one link under them */
+    #heroBand .hero-row{ display:grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px !important; align-items:start; }
+    #heroBand #summaryRingSvg{ display:none; }
+    #heroBand .hero-row > div:first-of-type{ min-width: 0 !important; }
+    #heroBand .hero-row > div:first-of-type > div:first-child{ font-size: 0.875rem !important; line-height: 1.25; }
+    #heroBand .hero-stat{ border-left: 1px solid var(--line) !important; padding: 0 0 0 10px !important; text-align: left !important; }
+    #heroBand .hero-stat span[id^="stat"], #heroBand .hs-v{ font-size: 1.05rem !important; }
+    #heroBand .hero-actions{ grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
 
     .tour-pop{ width: calc(100vw - 24px) !important; left: 12px !important; }
   }
@@ -394,7 +408,18 @@
   #welcomeCard h2{ font-family: var(--display); font-size:1.1875rem; color: var(--navy-deep); margin: 4px 0 10px; }
   #welcomeCard .welcome-map{ font-size:0.875rem; color: var(--ink-soft); margin: 0 0 10px; padding-left: 20px; line-height:1.7; }
   #welcomeCard p{ font-size:0.875rem; color: var(--ink-soft); margin: 0 0 14px; }
-  .home-top{ display:flex; gap: 16px; align-items: stretch; margin-bottom: 18px; }
+  .home-top{ display:flex; gap: 16px; align-items: stretch; margin-bottom: 14px; }
+  /* the top card keeps three plain metrics; the growth since the first check, the all-time count and the dates are in
+     View details and My growth, so nothing up here reads as a setback */
+  #heroBand #growthCard, #heroBand #summaryTimeSinceFirst, #heroBand #summaryTimeSince, #heroBand #summaryActiveTime{ display:none !important; }
+  #heroBand .hs-v{ font-family: var(--display); font-weight: 700; font-size: 1.25rem; color: var(--navy); }
+  .home-grid > .home-badges{ margin: 0; align-self: start; }
+  /* every card on Home: one action, top right */
+  .hc-head, .hn-head{ display:flex; justify-content:space-between; align-items:flex-start; gap: 10px; }
+  .hc-all{ font-size: 0.8125rem; font-weight: 700; color: var(--navy); white-space: nowrap; text-decoration: none; margin-top: 4px; }
+  .hc-all:hover{ text-decoration: underline; }
+  .draft-pill{ display:inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 0.6875rem; font-weight: 700; color: var(--ink-soft); background: var(--bg); border: 1px solid var(--line); vertical-align: 1px; }
+  @media (min-width: 901px){ .home-grid > .home-badges{ grid-column: 1 / -1; } }
   .home-top > .home-hero{ flex: 1.5 1 0; min-width: 0; align-content: center; }
   .home-top > .bd-tile{ flex: 1 1 0; min-width: 0; }
   .home-top .home-hero{ margin:0; padding: 16px 18px; }
@@ -663,18 +688,7 @@
     <section class="home-band" id="homeBand" hidden aria-labelledby="homeHello" data-only="home">
       <div class="home-hi"><div class="home-hi-text"><h1 class="home-hello" id="homeHello">Welcome back</h1>
         <p class="home-sub" id="homeSub">Pick up where you left off.</p></div>
-        <button type="button" class="guide-btn guide-sm" data-tour="learning" data-guide="{&quot;title&quot;:&quot;Product Advisory Learning&quot;,&quot;steps&quot;:[{&quot;s&quot;:&quot;.home-hi&quot;,&quot;t&quot;:&quot;Welcome to Product Advisory Learning&quot;,&quot;p&quot;:&quot;Courses, tools and audio for product managers, built around where you are today. This is your home.&quot;},{&quot;s&quot;:&quot;#heroBand&quot;,&quot;t&quot;:&quot;Your skill level&quot;,&quot;p&quot;:&quot;From your skill check: your level overall and your progress through your courses.&quot;},{&quot;s&quot;:&quot;#homeResume&quot;,&quot;t&quot;:&quot;Your next best step&quot;,&quot;p&quot;:&quot;The course to do now, and what comes after it. Pick up where you left off in one click.&quot;},{&quot;s&quot;:&quot;#homeTools&quot;,&quot;t&quot;:&quot;My Toolkits&quot;,&quot;p&quot;:&quot;The free tools (Scorecard, AI Use Cases and more), with your work saved to your account. You can even score a scorecard as a team.&quot;},{&quot;s&quot;:&quot;#growthPanel&quot;,&quot;t&quot;:&quot;My growth&quot;,&quot;p&quot;:&quot;Your first skill check against your latest, area by area. Retake it after 90 days to see how far you&#x27;ve come.&quot;},{&quot;s&quot;:&quot;#badgeTile&quot;,&quot;t&quot;:&quot;My Badges&quot;,&quot;p&quot;:&quot;Earned as you finish lessons and courses, with the next one to aim for.&quot;},{&quot;s&quot;:&quot;#targetTile&quot;,&quot;t&quot;:&quot;Role targets&quot;,&quot;p&quot;:&quot;Pick your role to see the level it calls for in each skill area.&quot;},{&quot;s&quot;:&quot;.pa-nav a[href=\&quot;/my-learning\&quot;]&quot;,&quot;alt&quot;:&quot;.pa-menu-btn&quot;,&quot;t&quot;:&quot;My Learning&quot;,&quot;p&quot;:&quot;All the courses: seven skill areas, four levels each. Every lesson mixes a short story, real data and practice.&quot;},{&quot;s&quot;:&quot;#profileAvatarBtn&quot;,&quot;t&quot;:&quot;Your profile&quot;,&quot;p&quot;:&quot;Your details, notifications and two-step sign-in. If your company joins, admins get a team dashboard here.&quot;}]}"><span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.75v13" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>New here? Take the 1-minute tour</b></span></button></div>
-      <div class="card" id="welcomeCard" style="display:none; margin-bottom:18px; background:linear-gradient(135deg, var(--tint) 0%, var(--surface) 100%); border-color: var(--line);">
-        <span class="eyebrow">Welcome</span>
-        <h2>You're in! Here's how to get around</h2>
-        <ul class="welcome-map">
-          <li><strong>Home</strong> (this page): pick up where you left off, see what to learn next, and track your badges and role targets.</li>
-          <li><strong>My Learning</strong>: your skill results, your plan and every course, across seven skill areas at four experience levels.</li>
-          <li><strong>My Toolkits</strong>: the tools you have saved and worked on.</li>
-        </ul>
-        <p>Your progress saves as you go, so you can always come back to where you left off.</p>
-        <button class="btn btn-primary btn-gradient" style="width:auto; padding:10px 22px;" onclick="dismissWelcome()">Get started →</button>
-      </div>
+        <button type="button" class="guide-btn guide-sm" data-tour="learning" data-guide="{&quot;title&quot;:&quot;Product Advisory Learning&quot;,&quot;steps&quot;:[{&quot;s&quot;:&quot;.home-hi&quot;,&quot;t&quot;:&quot;Welcome to Product Advisory Learning&quot;,&quot;p&quot;:&quot;Courses, tools and audio for product managers, built around where you are today. This is your home.&quot;},{&quot;s&quot;:&quot;#heroBand&quot;,&quot;t&quot;:&quot;Your skill level&quot;,&quot;p&quot;:&quot;From your skill check: your level overall and your progress through your courses.&quot;},{&quot;s&quot;:&quot;#coachHome&quot;,&quot;alt&quot;:&quot;#homeResume&quot;,&quot;t&quot;:&quot;Up next&quot;,&quot;p&quot;:&quot;The lesson to do now, and how far through you are. Pick up where you left off in one click, or ask Compass anything.&quot;},{&quot;s&quot;:&quot;#homeTools&quot;,&quot;t&quot;:&quot;My Toolkits&quot;,&quot;p&quot;:&quot;The free tools (Scorecard, AI Use Cases and more), with your work saved to your account. You can even score a scorecard as a team.&quot;},{&quot;s&quot;:&quot;#growthPanel&quot;,&quot;t&quot;:&quot;My growth&quot;,&quot;p&quot;:&quot;Your first skill check against your latest, area by area. Retake it after 90 days to see how far you&#x27;ve come.&quot;},{&quot;s&quot;:&quot;#badgeTile&quot;,&quot;t&quot;:&quot;My Badges&quot;,&quot;p&quot;:&quot;Earned as you finish lessons and courses, with the next one to aim for.&quot;},{&quot;s&quot;:&quot;#targetTile&quot;,&quot;t&quot;:&quot;Role targets&quot;,&quot;p&quot;:&quot;Pick your role to see the level it calls for in each skill area.&quot;},{&quot;s&quot;:&quot;.pa-nav a[href=\&quot;/my-learning\&quot;]&quot;,&quot;alt&quot;:&quot;.pa-menu-btn&quot;,&quot;t&quot;:&quot;My Learning&quot;,&quot;p&quot;:&quot;All the courses: seven skill areas, four levels each. Every lesson mixes a short story, real data and practice.&quot;},{&quot;s&quot;:&quot;#profileAvatarBtn&quot;,&quot;t&quot;:&quot;Your profile&quot;,&quot;p&quot;:&quot;Your details, notifications and two-step sign-in. If your company joins, admins get a team dashboard here.&quot;}]}"><span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.75v13" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>New here? Take the 1-minute tour</b></span></button></div>
       <div class="home-top">
       <div class="card home-hero" id="heroBand" style="display:none;">
         <div class="hero-row" style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
@@ -690,17 +704,19 @@
           </div>
           <div class="hero-stat" style="text-align:center; padding:0 16px; border-left:1px solid var(--line);">
             <div><span style="font-family:var(--display); font-weight:700; font-size:1.25rem; color:var(--navy);" id="statAssignedCompleted">0</span><span style="font-size:0.8125rem; color:var(--gray);"> of </span><span style="font-family:var(--display); font-weight:700; font-size:1.25rem; color:var(--navy);" id="statAssignedTotal">0</span></div>
-            <div style="font-size:0.6562rem; color:var(--gray);">courses completed in plan</div>
-            <div style="font-size:0.625rem; color:var(--gray); margin-top:2px;"><span id="statTotalCompletedAllTime">0</span> courses all-time</div>
+            <div style="font-size:0.6562rem; color:var(--gray);">courses done in your plan</div>
+            <div class="hero-hist" hidden><span id="statTotalCompletedAllTime">0</span> courses all-time</div>
+          </div>
+          <div class="hero-stat hero-time" style="text-align:center; padding:0 16px; border-left:1px solid var(--line);">
+            <div class="hs-v" id="heroActiveTime">0m</div>
+            <div style="font-size:0.6562rem; color:var(--gray);">active learning time</div>
           </div>
           <div id="growthCard" class="hero-stat" style="display:none; text-align:center; padding:0 16px; border-left:1px solid var(--line);">
             <div id="growthDelta" style="font-family:var(--display); font-weight:700; font-size:1.25rem;"></div>
             <div style="font-size:0.6562rem; color:var(--gray);">growth since <span id="growthFirstTier"></span></div>
           </div>
           <div class="hero-actions" style="display:flex; flex-direction:column; gap:6px; white-space:nowrap;">
-            <a onclick="toggleSummaryDetails()" style="font-size:0.7812rem; color:var(--navy); cursor:pointer; text-decoration:underline;" id="detailsToggleLink">View details</a>
-            <a onclick="handleRetakeAssessment()" style="font-size:0.7812rem; color:var(--ink-soft); cursor:pointer; text-decoration:underline;">Retake</a>
-            <a href="/profile#assessments" style="font-size:0.7812rem; color:var(--ink-soft); text-decoration:underline;">All assessments</a>
+            <a href="/profile#assessments" class="hero-manage hc-all" id="heroAssessments">Assessments →</a>
           </div>
         </div>
         <div id="staleAssessmentNudge" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:0.75rem; color:var(--ink-soft);">
@@ -708,30 +724,47 @@
           <a onclick="handleRetakeAssessment()" style="color:var(--navy); cursor:pointer; text-decoration:underline; white-space:nowrap;">Retake it &rarr;</a>
         </div>
       </div>
-        <button type="button" class="card bd-tile" id="badgeTile" hidden aria-haspopup="dialog"></button>
       </div>
-      <section class="card cc-home" id="coachHome" hidden aria-label="Compass Suggests"></section>
-      <nav class="home-loop" id="homeLoop" hidden aria-label="Ways in: assess, gaps, practice, learn"></nav>
-      <section class="card home-plan" id="homePlan" hidden aria-label="Your study plan"></section>
-      <div class="card assign-card" id="assignedHome" hidden></div>
-      <div class="home-grid">
-        <div class="home-card lead" id="homeResume"></div>
-        <div class="home-card" id="homeNext"></div>
-        <div class="home-card" id="homeTools"></div>
-        <div class="home-card home-ready" id="homeReadiness" hidden></div>
-        <div class="home-card home-notes" id="homeNotes"></div>
-      </div>
-      <div class="card growth-card" id="growthPanel" hidden></div>
-      <div class="home-row2">
-        <a class="card rt-tile" id="targetTile" href="/profile#targets" hidden></a>
-    <div class="card refresher" id="spacedReviewCard" style="display:none;">
-      <span class="eyebrow">Quick refresher</span>
-      <p class="refresher-why">One question from a course you finished a while ago. Recalling it now helps it stick.</p>
-      <div id="spacedReviewMeta" style="font-size:0.7812rem; color:var(--gray); margin-bottom:12px;"></div>
-      <div id="spacedReviewCheckContainer"></div>
-      <div class="refresher-more" id="refresherMore" hidden><button type="button" class="btn btn-primary btn-small" id="refresherNext">Another question</button><button type="button" class="linklike" id="refresherDone">Done for today</button><span id="refresherCount"></span></div>
-      <a id="spacedReviewLink" href="#" style="font-size:0.7812rem; color:var(--navy); text-decoration:underline; display:inline-block; margin-top:12px;">Revisit this course →</a>
-    </div>
+      <!-- Under the summary bar: what to do (left, about 65%) and what you have (right, about 35%) from 1024px; one
+           column below that, the side column after the main one, so the next lesson always comes first -->
+      <div class="home-cols">
+        <div class="home-main">
+          <section class="card cc-home" id="coachHome" hidden aria-label="Up next"></section>
+          <div class="card" id="welcomeCard" style="display:none; margin-bottom:18px; background:linear-gradient(135deg, var(--tint) 0%, var(--surface) 100%); border-color: var(--line);">
+            <span class="eyebrow">Welcome</span>
+            <h2>You're in! Here's how to get around</h2>
+            <ul class="welcome-map">
+              <li><strong>Home</strong> (this page): pick up where you left off, see what to learn next, and track your badges and role targets.</li>
+              <li><strong>My Learning</strong>: your skill results, your plan and every course, across seven skill areas at four experience levels.</li>
+              <li><strong>My Toolkits</strong>: the tools you have saved and worked on.</li>
+            </ul>
+            <p>Your progress saves as you go, so you can always come back to where you left off.</p>
+            <button class="btn btn-primary btn-gradient" style="width:auto; padding:10px 22px;" onclick="dismissWelcome()">Get started →</button>
+          </div>
+          <div class="card assign-card" id="assignedHome" hidden></div>
+          <section class="card home-plan" id="homePlan" hidden aria-label="Your study plan"></section>
+          <nav class="home-loop" id="homeLoop" hidden aria-label="Ways in: assess, gaps, practice, learn"></nav>
+          <div class="home-steps">
+            <div class="home-card lead" id="homeResume"></div>
+            <div class="home-card" id="homeNext"></div>
+          </div>
+          <div class="card growth-card" id="growthPanel" hidden></div>
+        <div class="card refresher" id="spacedReviewCard" style="display:none;">
+          <span class="eyebrow">Quick refresher</span>
+          <p class="refresher-why">One question from a course you finished a while ago. Recalling it now helps it stick.</p>
+          <div id="spacedReviewMeta" style="font-size:0.7812rem; color:var(--gray); margin-bottom:12px;"></div>
+          <div id="spacedReviewCheckContainer"></div>
+          <div class="refresher-more" id="refresherMore" hidden><button type="button" class="btn btn-primary btn-small" id="refresherNext">Another question</button><button type="button" class="linklike" id="refresherDone">Done for today</button><span id="refresherCount"></span></div>
+          <a id="spacedReviewLink" href="#" hidden style="font-size:0.7812rem; color:var(--navy); text-decoration:underline; margin-top:12px;">Revisit this course →</a>
+        </div>
+        </div>
+        <aside class="home-side" aria-label="Your badges, toolkits and notes">
+          <button type="button" class="card bd-tile home-badges" id="badgeTile" hidden aria-haspopup="dialog"></button>
+          <div class="home-card" id="homeTools"></div>
+          <div class="home-card home-notes" id="homeNotes"></div>
+          <div class="home-card home-ready" id="homeReadiness" hidden></div>
+          <a class="card rt-tile" id="targetTile" href="/profile#targets" hidden></a>
+        </aside>
       </div>
     </section>
 
@@ -1680,7 +1713,7 @@ function renderCoach(user, progress, assessmentResult, assessmentUrl){
     if (progress.demo && !progress.studyPlan && window.DemoCore) progress.studyPlan = DemoCore.plan(ctx);
     const plan = window.PlanUI ? PlanUI.render(ctx, { save: p => setDoc(doc(db, 'progress', user.uid), { studyPlan: p }, { merge: true }) }) : null;
     if (window.LibraryUI) LibraryUI.render(ctx, { plan });
-    CoachUI.render({ areas, pct, assessedAt: at || null, planArea: plan && !plan.over && !plan.week.complete ? plan.week.d : null, assessedLabel: at ? 'Skill check, ' + new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '',
+    CoachUI.render({ homeStep: window.__homeStep || null, areas, pct, assessedAt: at || null, planArea: plan && !plan.over && !plan.week.complete ? plan.week.d : null, assessedLabel: at ? 'Skill check, ' + new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '',
       log: progress.answers || [], progress, bank: window.CoachBank || null, resume, lessonsDone, assessUrl: assessmentUrl, now: Date.now() });
     // My shape: the 28 competencies against the target role (the same progress.targets as Profile's role targets)
     if (window.ShapeUI && window.RolesCore) (async () => {
@@ -1891,7 +1924,7 @@ function renderAssignedStat(progress, assessmentResult){
   const shouldBeExpanded = justAssessed || progress.resultCardExpanded !== false;
   void shouldBeExpanded;   // the skill details now have their own place on My Learning, always open
   document.getElementById('summaryDetailsPanel').style.display = 'block';
-  document.getElementById('detailsToggleLink').textContent = 'View details';
+  // (the summary bar's one link is "Assessments →"; the details live in My growth and on Profile)
   if (justAssessed && !new URLSearchParams(window.location.search).get('justCompleted')){
     history.replaceState(null, '', window.location.pathname);
   }
@@ -1978,6 +2011,7 @@ function renderAssignedStat(progress, assessmentResult){
   }
 
   document.getElementById('summaryActiveTime').textContent = 'Active time in courses: ' + formatDuration(progress.totalActiveMs || 0);
+  document.getElementById('heroActiveTime').textContent = formatDuration(progress.totalActiveMs || 0);
 
   // Quiet nudge once the result is a few months old — a stale placement
   // drifts as someone's role and AI habits change.
@@ -2619,6 +2653,7 @@ function showRefresherQuestion(){
   document.getElementById('spacedReviewMeta').textContent =
     CATALOG[item.cid].title + ' · finished ' + item.days + (item.days === 1 ? ' day' : ' days') + ' ago';
   document.getElementById('spacedReviewLink').href = '/lesson?course=' + item.cid + '&v=' + CONTENT_VERSION;
+  document.getElementById('spacedReviewLink').hidden = true;   // offered once they have answered and seen why
   document.getElementById('refresherMore').hidden = true;
   renderSpacedReviewCheck(item.check);
 }
@@ -2628,6 +2663,7 @@ function refresherAnswered(){
   document.getElementById('refresherNext').hidden = left <= 0;
   document.getElementById('refresherCount').textContent = left > 0 ? left + ' more today' : "That's today's set. Nice work.";
   more.hidden = false;
+  const link = document.getElementById('spacedReviewLink'); link.hidden = false; link.style.display = 'inline-block';
 }
 document.getElementById('refresherNext').addEventListener('click', () => { refresher.at++; showRefresherQuestion(); document.getElementById('spacedReviewCheckContainer').querySelector('.check-option').focus(); });
 document.getElementById('refresherDone').addEventListener('click', () => {
@@ -2684,6 +2720,7 @@ function renderSpacedReviewCheck(check){
   container.appendChild(box);
 
   const optionsWrap = box.querySelector('.check-options-wrap');
+  optionsWrap.setAttribute('role', 'group'); optionsWrap.setAttribute('aria-label', 'Answers');
   const feedback = box.querySelector('.check-feedback');
   check.options.forEach((optText, i) => {
     const btn = document.createElement('button');
@@ -2856,6 +2893,10 @@ function renderHome(user, progress, assessmentResult, recommended, assessmentUrl
   document.getElementById('homeSub').textContent = resume ? 'Pick up where you left off, or see what is next for you.'
     : assessmentResult ? 'Here is the best place to start, from your assessment.' : 'Start with the skill assessment, and we will build your course plan.';
 
+  // the course step for Compass's "Up next" card (coach-ui.js), which takes the place of the cards below when it shows
+  window.__homeStep = steps.length ? Object.assign({}, steps[0], { href: href(steps[0]), after: steps[1] || null })
+    : resume ? Object.assign({ kind: 'resume' }, resume, { href: href(resume) })
+    : first ? Object.assign({ kind: 'recommended' }, first, { href: href(first), after: next || null }) : null;
   const a = document.getElementById('homeResume');
   a.classList.toggle('wide', steps.length > 0);
   if (steps.length){
@@ -2913,11 +2954,13 @@ function renderGrowth(progress){
   const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const two = g.state === 'two', view = two ? growthView : 'then';
   const retakeHref = document.getElementById('takeAssessmentLink').href;
-  let html = '<div class="growth-head"><div><h2>' + (two ? 'My growth' : 'Your starting point') + '</h2><p>' +
-    (two ? 'Your ' + G.monthLabel(g.firstAt) + ' assessment compared with ' + G.monthLabel(g.latestAt) + '. Overall ' + g.overallThen + ' → ' + g.overallNow + '.'
-         : 'Your scores from ' + G.monthLabel(g.firstAt) + '. Retake the assessment later to see how much you have grown.') + '</p></div>' +
+  // the standard card header (label, title, one link), then the history the summary bar leaves out
+  const allTime = (document.getElementById('statTotalCompletedAllTime') || {}).textContent || '';
+  let html = '<div class="hc-head"><div><span class="eyebrow">My growth</span><h2>' + (two ? 'Then and now' : 'Your starting point') + '</h2></div><a class="hc-all" href="/profile#assessments">View all →</a></div>' +
+    '<p class="growth-sub">' + (two ? 'Your ' + G.monthLabel(g.firstAt) + ' assessment compared with ' + G.monthLabel(g.latestAt) + '. Overall ' + g.overallThen + ' → ' + g.overallNow + ' (' + (g.overallNow - g.overallThen >= 0 ? '+' : '') + (g.overallNow - g.overallThen) + ' pts).'
+         : 'Your scores from ' + G.monthLabel(g.firstAt) + '. Retake the assessment later to see how much you have grown.') + (allTime && allTime !== '0' ? ' ' + allTime + (allTime === '1' ? ' course' : ' courses') + ' finished all-time.' : '') + '</p>' +
     (two ? '<div class="growth-tabs" role="group" aria-label="Chart view"><button type="button" data-gview="then" aria-pressed="' + (view === 'then') + '">Then vs now</button>' +
-      '<button type="button" data-gview="trend" aria-pressed="' + (view === 'trend') + '">Over time</button></div>' : '') + '</div>';
+      '<button type="button" data-gview="trend" aria-pressed="' + (view === 'trend') + '">Over time</button></div>' : '');
   if (view === 'then'){
     html += '<div class="growth-legend">' + (two ? '<span><span class="g-dot-then"></span>' + esc(G.monthLabel(g.firstAt)) + '</span>' : '') +
       '<span><span class="g-dot-now"></span>' + esc(G.monthLabel(g.latestAt)) + '</span>' + (two ? '<span>Sorted by how much you grew</span>' : '') + '</div>';
@@ -2927,7 +2970,7 @@ function renderGrowth(progress){
       html += '<div class="growth-row"><div class="g-name">' + esc(a.label) + '</div><div class="g-track" role="img" aria-label="' + esc(label) + '">' +
         (two ? '<span class="g-bar" style="left:' + lo + '%;width:' + w + '%"></span><span class="g-then" style="left:' + a.then + '%"></span>' : '') +
         '<span class="g-now" style="left:' + a.now + '%"></span></div>' +
-        '<div class="g-delta' + (two && a.delta >= 10 ? ' up' : '') + '">' + (two ? (a.delta > 0 ? '+' : '') + a.delta : a.now) + '</div></div>';
+        '<div class="g-delta' + (two && a.delta >= 10 ? ' up' : '') + '">' + (two ? '<span class="g-pill">' + (a.delta > 0 ? '+' : '') + a.delta + ' pts</span>' : a.now) + '</div></div>';
     });
     html += '<div class="growth-axis" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>';
     if (two) html += '<p class="growth-note">' + (g.biggest ? '<b>Your biggest jump:</b> ' + esc(g.biggest.label) + ' (+' + g.biggest.delta + '). ' : '') +
@@ -3015,7 +3058,7 @@ async function renderHomeNotes(user){
     return '<li><a class="' + (n.kind === 'tool' ? 'hn-t' : 'hn-' + n.color) + '" href="' + esc(N.openUrl(n)) + '"><small>' + esc((N.KIND_LABEL[n.kind] || '') + ' · ' + (n.title || '')) + '</small>' +
       '<span class="q">' + esc(text.length > 160 ? text.slice(0, 160) + '…' : text) + '</span></a></li>';
   }).join('');
-  box.innerHTML = head(cats) + '<ul class="hn-list">' + items + '</ul><div class="home-go"><a class="more" href="/my-notes">All your notes (' + c.all + ') →</a></div>';
+  box.innerHTML = head('<a class="hc-all" href="/my-notes">View all (' + c.all + ') →</a>') + cats + '<ul class="hn-list">' + items + '</ul>';
 }
 
 async function renderHomeTools(user){
@@ -3037,12 +3080,16 @@ async function renderHomeTools(user){
       '<div class="home-go"><a class="home-out" href="/my-tools">Open My Toolkits</a></div>';
     return;
   }
-  const items = H.recentSaved(list, 3).map(d => {
+  // the two most recent pieces of named work first; untitled and test copies only fill in, marked Draft
+  const isDraft = (d) => /^(untitled|test\b|copy of\b)/i.test(String(T.displayTitle(d) || '').trim());
+  const recent = H.recentSaved(list, list.length), named = recent.filter(d => !isDraft(d));
+  const show = named.slice(0, 2).concat(recent.filter(isDraft)).slice(0, 2);
+  const items = show.map(d => {
     const tool = T.TOOLS[d.tool] ? T.TOOLS[d.tool].short : 'Tool';
     const when = d.updatedAt && d.updatedAt.toDate ? ' · ' + d.updatedAt.toDate().toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
-    return '<li><a href="/my-tools?open=' + encodeURIComponent(d.id) + '"><b>' + esc(T.displayTitle(d)) + '</b><small>' + esc(tool + when) + '</small></a></li>';
+    return '<li><a href="/my-tools?open=' + encodeURIComponent(d.id) + '"><b>' + esc(T.displayTitle(d)) + (isDraft(d) ? ' <span class="draft-pill">Draft</span>' : '') + '</b><small>' + esc(tool + when) + '</small></a></li>';
   }).join('');
-  box.innerHTML = head + '<ul class="home-saved">' + items + '</ul><div class="home-go"><a class="more" href="/my-tools">All your work (' + list.length + ') →</a></div>';
+  box.innerHTML = '<div class="hc-head"><div><span class="eyebrow">Your toolkits</span><h2>My Toolkits</h2></div><a class="hc-all" href="/my-tools">View all (' + list.length + ') →</a></div>' + '<ul class="home-saved">' + items + '</ul>';
 }
 </script>
 <script>document.getElementById("footerYear").textContent = new Date().getFullYear();</script>

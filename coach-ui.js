@@ -168,22 +168,43 @@
     out.push(next.kind === 'assess' ? 'What does the assessment cover?' : 'Plan my learning for this week');
     return out.slice(0, 3);
   }
+  // Home's one "Up next" card. With a course step (s.homeStep: the course in progress, an assignment or the next
+  // recommended course, from the dashboard), it leads with momentum: how far through, and the lesson to do now.
+  // Compass's own suggestion follows as a short "Or" line, what comes after is folded away, and the Ask Compass bar
+  // stays attached. The diagnosis (which area is lowest, and why) lives in My growth and My Learning, not here.
+  function lessonTitle(s, st) {
+    var ls = s.bank && s.bank.lessons && s.bank.lessons[st.courseId], l = ls && ls[st.next - 1];
+    return l && l.title ? 'Lesson ' + st.next + ' of ' + st.total + ': ' + l.title.replace(/^Lesson \d+:\s*/, '') : 'Lesson ' + st.next + ' of ' + st.total + ' of ' + st.title;
+  }
   function homeCard(s, next, alts) {
-    var icon = (root.PAIcons && root.PAIcons.compass) || ICON, last = C.lastTime(s), then = (alts || [])[0];
-    return '<div class="cc-home-top"><div class="cc-home-main"><span class="eyebrow">Compass Suggests</span>' +
-      (last ? '<p class="cc-last">' + esc(last.line) + '</p>' : '') +
-      '<p class="cc-home-t"><b>' + esc(next.title) + '.</b> ' + esc(next.why.split(/(?<=\.)\s/)[0]) + '</p>' +
-      (next.chips && next.chips.length ? '<div class="cc-chips" aria-label="Why Compass suggests this">' + next.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
-      (next.ready ? '<a class="cc-ready cc-ready-sm" href="' + esc(next.ready.href) + '"><span class="cc-ready-k">Ready if you need it:</span> <b>' + esc(next.ready.title) + '</b><span class="cc-ready-m">' + next.ready.min + ' min</span></a>' : '') +
-      (then ? '<p class="cc-then"><span>Up next:</span> <a href="' + esc(then.href) + '" data-coach-go="then-' + esc(then.kind) + '">' + esc(then.title) + '</a> <span class="cc-muted">· ' + then.minutes + ' min</span></p>' : '') +
-      '</div>' +
-      '<div class="cc-home-go"><a class="cc-btn sm" href="' + esc(next.action.href) + '" data-coach-go="' + esc(next.kind) + '">' + esc(next.action.label) + '</a>' +
-      '<span class="cc-min"><span aria-hidden="true">◷ </span>About ' + next.minutes + ' min</span>' +
-      '<a class="linklike" href="/my-learning">Open My Learning' + ARROW + '</a></div></div>' +
-      '<form class="cc-ask cc-ask-home" data-coach-ask><span class="cc-ask-compass" aria-hidden="true">' + icon + '</span>' +
+    var icon = (root.PAIcons && root.PAIcons.compass) || ICON, last = C.lastTime(s), then = (alts || [])[0], st = s.homeStep;
+    var ask = '<form class="cc-ask cc-ask-home" data-coach-ask><span class="cc-ask-compass" aria-hidden="true">' + icon + '</span>' +
       '<input type="text" maxlength="300" placeholder="Ask Compass…" aria-label="Ask Compass"><button type="submit" aria-label="Ask">↑</button></form>' +
       '<div class="cc-try" aria-label="Example questions"><span>Try:</span>' + examples(s, next).map(function (q) {
         return '<button type="button" class="cc-try-q" data-try="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+    if (st) {
+      var or = next && next.action && next.kind !== 'lesson' && next.kind !== 'resume' ? next : then;
+      var momentum = st.done ? 'You are ' + st.pct + '% through ' + st.title + '. Lesson ' + st.next + ' of ' + st.total + ' is next.'
+        : 'Start ' + st.title + ' with lesson ' + st.next + ' of ' + st.total + '.';
+      return '<div class="cc-home-top"><div class="cc-home-main"><span class="eyebrow">Up next</span>' +
+        (last ? '<p class="cc-last">' + esc(last.line) + '</p>' : '') +
+        '<p class="cc-home-t"><b>' + esc(lessonTitle(s, st)) + '</b></p>' +
+        '<p class="cc-momentum">' + esc(momentum) + (st.due ? ' <span class="cc-due">' + esc(st.due) + '</span>' : '') + '</p>' +
+        (st.done ? '<div class="cc-prog" role="img" aria-label="' + st.done + ' of ' + st.total + ' lessons done"><span style="width:' + st.pct + '%"></span></div>' : '') +
+        '</div>' +
+        '<div class="cc-home-go"><a class="cc-btn sm" href="' + esc(st.href) + '" data-coach-go="step-' + esc(st.kind || 'course') + '">' + (st.done ? 'Continue with lesson ' : 'Start lesson ') + st.next + ARROW + '</a>' +
+        (or ? '<span class="cc-or">Or: <a href="' + esc(or.action ? or.action.href : or.href) + '" data-coach-go="or-' + esc(or.kind) + '">' + esc(or.title) + '</a> · ' + (or.minutes || 10) + ' min</span>' : '') + '</div></div>' +
+        ask +
+        (st.after ? '<p class="cc-after"><span>After that:</span> <a href="/lesson?course=' + encodeURIComponent(st.after.courseId) + '&amp;lesson=' + st.after.next + '" data-coach-go="after">' + esc(st.after.title) + ', lesson ' + st.after.next + '</a></p>' : '');
+    }
+    return '<div class="cc-home-top"><div class="cc-home-main"><span class="eyebrow">Up next</span>' +
+      (last ? '<p class="cc-last">' + esc(last.line) + '</p>' : '') +
+      '<p class="cc-home-t"><b>' + esc(next.title) + '.</b></p>' +
+      (next.ready ? '<a class="cc-ready cc-ready-sm" href="' + esc(next.ready.href) + '"><span class="cc-ready-k">Ready if you need it:</span> <b>' + esc(next.ready.title) + '</b><span class="cc-ready-m">' + next.ready.min + ' min</span></a>' : '') +
+      '</div>' +
+      '<div class="cc-home-go"><a class="cc-btn sm" href="' + esc(next.action.href) + '" data-coach-go="' + esc(next.kind) + '">' + esc(next.action.label) + '</a>' +
+      '<span class="cc-min"><span aria-hidden="true">◷ </span>About ' + next.minutes + ' min</span></div></div>' + ask +
+      (then ? '<p class="cc-after"><span>After that:</span> <a href="' + esc(then.href) + '" data-coach-go="then-' + esc(then.kind) + '">' + esc(then.title) + '</a> · ' + then.minutes + ' min</p>' : '');
   }
 
   // Home: four ways in (Assess, My gaps, Practice, Learn), each with where things stand, and a readiness summary
@@ -255,7 +276,11 @@
     if ($('readinessPanel')) $('readinessPanel').innerHTML = readinessTab(s, areas, stage);
     if ($('gapsPanel')) $('gapsPanel').innerHTML = gapsTab(s, next, areas);
     var home = $('coachHome');
-    if (home) { home.innerHTML = homeCard(s, next, alts); home.hidden = false; }
+    if (home) {
+      home.innerHTML = homeCard(s, next, alts); home.hidden = false;
+      // one place says what to do next: the separate "Your next best step" cards step aside
+      ['homeResume', 'homeNext'].forEach(function (id) { var el = $(id); if (el) el.hidden = true; });
+    }
     if ($('homeLoop')) { $('homeLoop').innerHTML = homeTiles(s, next, areas); $('homeLoop').hidden = false; }
     if ($('homeReadiness')) { $('homeReadiness').innerHTML = homeReady(areas, stage, s); $('homeReadiness').hidden = !s.pct; }
     wireAsk(document);
