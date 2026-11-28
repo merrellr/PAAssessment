@@ -150,6 +150,23 @@ function doGet(e) {
     return jsonpOut_(p.callback, feedbackEndpoint_(p.idToken || "", p.topic || "", p.rating || "", p.message || "", p.page || ""));
   }
 
+  // Slack (section 21)
+  if (e.parameter.action === "slackStart") {
+    return jsonpOut_(e.parameter.callback, slackStartEndpoint_(e.parameter.idToken || "", e.parameter.kind || "", e.parameter.org || ""));
+  }
+  if (e.parameter.action === "slackFinish") {
+    return jsonpOut_(e.parameter.callback, slackFinishEndpoint_(e.parameter.idToken || "", e.parameter.code || "", e.parameter.state || ""));
+  }
+  if (e.parameter.action === "slackChannels") {
+    return jsonpOut_(e.parameter.callback, slackChannelsEndpoint_(e.parameter.idToken || "", e.parameter.org || ""));
+  }
+  if (e.parameter.action === "slackDisconnect") {
+    return jsonpOut_(e.parameter.callback, slackDisconnectEndpoint_(e.parameter.idToken || "", e.parameter.kind || "", e.parameter.org || ""));
+  }
+  if (e.parameter.action === "slackTest") {
+    return jsonpOut_(e.parameter.callback, slackTestEndpoint_(e.parameter.idToken || "", e.parameter.kind || "", e.parameter.org || ""));
+  }
+
   if (e.parameter.action === "emailPrefs") {
     const p = e.parameter;
     return jsonpOut_(p.callback, emailPrefsEndpoint_(p.u || "", p.k || "", p.kind || "", p.freq || ""));
@@ -766,6 +783,16 @@ function deleteRowsByEmail_(sheet, emailIndex, email) {
   return removed;
 }
 
+// Their own Slack connection and what the Slack run remembers about them (section 21), removed with the account.
+function deleteSlackData_(uid) {
+  var n = 0;
+  try { PropertiesService.getScriptProperties().deleteProperty('SLACK_TOKEN_ME_' + uid); } catch (e) { /* none */ }
+  ['slackUsers/', 'slackState/'].forEach(function (c) {
+    try { fsCall_('delete', fsBase_() + '/' + c + encodeURIComponent(uid)); n++; } catch (err) { /* no service account yet */ }
+  });
+  return n;
+}
+
 // The "already sent" claims for one account (section 16), removed with the account.
 function deleteNotifyClaims_(uid) {
   var n = 0;
@@ -797,7 +824,8 @@ function deleteAccountData_(idToken) {
           deleteRowsByEmail_(ss.getSheetByName(ADMIN_WELCOME_SHEET_NAME_), 3, who.email) +
           deleteRowsByEmail_(ss.getSheetByName(TOOL_LAUNCH_SHEET_NAME_), 2, who.email),
         notifications: deleteRowsByEmail_(ss.getSheetByName(NOTIFY_SHEET_NAME_), 2, who.email),
-        sendClaims: deleteNotifyClaims_(who.uid)
+        sendClaims: deleteNotifyClaims_(who.uid),
+        slack: deleteSlackData_(who.uid)
       }
     };
   } catch (err) {
@@ -3103,7 +3131,8 @@ function emailPrefsEndpoint_(uid, sig, kind, freq) {
   if (!/^[A-Za-z0-9_-]{6,128}$/.test(uid) || !sig || String(sig) !== notifySig_(uid)) return { ok: false, error: 'bad_link' };
   try {
     if (kind) {
-      if (['checkin', 'orgReport'].indexOf(kind) === -1 || NotifyCore.FREQS.indexOf(freq) === -1) return { ok: false, error: 'bad_choice' };
+      var choices = { checkin: NotifyCore.FREQS, orgReport: NotifyCore.FREQS, slack: SlackCore.DM_CHOICES, slackNudge: SlackCore.NUDGE_CHOICES }[kind];
+      if (!choices || choices.indexOf(freq) === -1) return { ok: false, error: 'bad_choice' };
       if (fsSetNotify_(uid, kind, freq) === null) return { ok: false, error: 'no_account' };
     }
     var doc = fsGet_('progress/' + encodeURIComponent(uid), ['notify']);
@@ -3112,7 +3141,14 @@ function emailPrefsEndpoint_(uid, sig, kind, freq) {
     var m = fsGet_('memberships/' + encodeURIComponent(uid), ['role', 'status', 'orgId']);
     var admin = !!(m && m.role === 'admin' && m.status === 'active');
     var org = admin && m.orgId ? fsGet_('orgs/' + encodeURIComponent(m.orgId), ['name']) : null;
-    return { ok: true, checkin: prefs.checkin, orgReport: prefs.orgReport, admin: admin, orgName: org && org.name ? String(org.name) : '' };
+    // Slack: shown when their company's Slack or their own is connected (section 21)
+    var sp = SlackCore.prefsOf(doc), slackOn = false;
+    try {
+      var os = m && m.status === 'active' && m.orgId ? fsGet_('orgSlack/' + encodeURIComponent(m.orgId), ['teamId', 'dms']) : null;
+      slackOn = !!(os && os.teamId && os.dms !== false) || !!fsGet_('slackUsers/' + encodeURIComponent(uid), ['teamId']);
+    } catch (e) { slackOn = false; }
+    return { ok: true, checkin: prefs.checkin, orgReport: prefs.orgReport, admin: admin, orgName: org && org.name ? String(org.name) : '',
+      slackOn: slackOn, slack: sp.slack, slackNudge: sp.slackNudge };
   } catch (err) {
     return { ok: false, error: String(err && err.message) === 'no_service_account' ? 'not_set_up' : 'server_error' };
   }
@@ -3821,4 +3857,385 @@ function installMonthlyDataCheck() {
 function removeMonthlyDataCheck() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'monthlyDataCheck') ScriptApp.deleteTrigger(t); });
   Logger.log('The monthly data check is switched off.');
+}
+
+
+/* ==================================================================
+   21. SLACK NOTIFICATIONS
+   ------------------------------------------------------------------
+   One Product Advisory Slack app. A company admin adds it to their
+   Slack from the company dashboard; a learner without a company can
+   add it from My Profile. Messages go to people as direct messages
+   (matched by the email on their learning account) and, for a company,
+   to one channel the admin picks. What is sent, to whom and the limits
+   are in slack-core.js (part of notify.gs).
+
+   Safeguards:
+   1. Each workspace's bot token is kept only in Script Properties
+      (SLACK_TOKEN_ORG_<companyId>, SLACK_TOKEN_ME_<uid>). Firestore holds
+      only the workspace name, the channel and the on/off choices.
+   2. Only an active admin of the company can connect, disconnect or
+      list channels. The "state" sent through Slack is signed and lasts
+      15 minutes, so an install can't be forged or replayed.
+   3. Nothing is sent twice: each message is claimed in notifySends
+      first (section 16). Working hours only, and daily limits per
+      person and per company (slack-core.js).
+
+   SETUP (once):
+   1. https://api.slack.com/apps > Create New App > From an app
+      manifest > paste docs/slack-app-manifest.json. Then Manage
+      Distribution > Activate Public Distribution.
+   2. Basic Information: copy the Client ID and Client Secret into
+      Script Properties as SLACK_CLIENT_ID and SLACK_CLIENT_SECRET.
+   3. Deploy > Manage deployments > edit > New version.
+   4. Run checkSlackSetup, then installSlackNotifications (hourly).
+      removeSlackNotifications switches it off. Set the Script Property
+      SLACK_DRY_RUN to true to write messages to the "Slack (dry run)"
+      tab instead of sending them.
+   ================================================================== */
+var SLACK_REDIRECT_ = SITE_BASE_URL_ + 'slack-connected';
+var SLACK_LOG_SHEET_ = 'Slack';
+var SLACK_DRY_SHEET_ = 'Slack (dry run)';
+var SLACK_BUDGET_MS_ = 270000;
+
+function slackProp_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
+function slackTokenKey_(kind, id) { return 'SLACK_TOKEN_' + (kind === 'org' ? 'ORG_' : 'ME_') + id; }
+
+// One Slack Web API call. Returns the JSON reply ({ ok, error, ... }).
+function slackApi_(token, method, params, asJson) {
+  var opts = { method: 'post', muteHttpExceptions: true, headers: {} };
+  if (token) opts.headers.Authorization = 'Bearer ' + token;
+  if (asJson) { opts.contentType = 'application/json; charset=utf-8'; opts.payload = JSON.stringify(params || {}); }
+  else opts.payload = params || {};
+  var res = UrlFetchApp.fetch('https://slack.com/api/' + method, opts);
+  if (res.getResponseCode() === 429) return { ok: false, error: 'ratelimited' };
+  try { return JSON.parse(res.getContentText()); } catch (e) { return { ok: false, error: 'bad_reply_' + res.getResponseCode() }; }
+}
+
+function slackSign_(s) { return b64url_(Utilities.computeHmacSha256Signature('slack:' + s, notifySecret_())).slice(0, 32); }
+function slackPackState_(body) { var raw = b64url_(SlackCore.packState(body)); return raw + '.' + slackSign_(raw); }
+function slackReadState_(state) {
+  var parts = String(state || '').split('.');
+  if (parts.length !== 2 || slackSign_(parts[0]) !== parts[1]) return null;
+  try { return JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString()); } catch (e) { return null; }
+}
+
+// Who is asking, and may they manage Slack for this company? Returns { who, error }.
+function slackCaller_(idToken, kind, orgId) {
+  var who = null;
+  try { who = verifyFirebaseIdToken_(idToken); } catch (err) { who = null; }
+  if (!who) return { error: 'not_verified' };
+  if (kind === 'me') return { who: who };
+  if (!/^[A-Za-z0-9_-]{4,64}$/.test(String(orgId || ''))) return { error: 'not_admin' };
+  var m = null;
+  try { m = adminMembership_(who, idToken); } catch (err) { m = null; }
+  if (!m || m.orgId !== orgId || m.role !== 'admin' || m.status !== 'active') return { error: 'not_admin' };
+  return { who: who };
+}
+
+function slackPatch_(path, obj, mask) {
+  var body = { fields: {} };
+  Object.keys(obj).forEach(function (k) { body.fields[k] = fsEnc_(obj[k]); });
+  var q = (mask || Object.keys(obj)).map(function (f) { return 'updateMask.fieldPaths=' + encodeURIComponent(f); }).join('&');
+  return fsCall_('patch', fsBase_() + '/' + path + '?' + q, body);
+}
+
+/* ---------- connecting (company dashboard and My Profile) ---------- */
+// The "Add to Slack" address, with a signed state
+function slackStartEndpoint_(idToken, kind, orgId) {
+  kind = kind === 'org' ? 'org' : 'me';
+  var c = slackCaller_(idToken, kind, orgId);
+  if (c.error) return { ok: false, error: c.error };
+  var id = slackProp_('SLACK_CLIENT_ID');
+  if (!id || !slackProp_('SLACK_CLIENT_SECRET')) return { ok: false, error: 'not_set_up' };
+  return { ok: true, url: SlackCore.authorizeUrl(id, SLACK_REDIRECT_, slackPackState_({ k: kind, u: c.who.uid, o: kind === 'org' ? orgId : '', t: Date.now() })) };
+}
+
+// slack-connected.html sends back Slack's code; swap it for the workspace's bot token
+function slackFinishEndpoint_(idToken, code, state) {
+  var body = slackReadState_(state);
+  var who = null;
+  try { who = verifyFirebaseIdToken_(idToken); } catch (err) { who = null; }
+  if (!who) return { ok: false, error: 'not_verified' };
+  if (!SlackCore.stateOk(body, who.uid, Date.now())) return { ok: false, error: 'bad_state' };
+  if (body.k === 'org') { var c = slackCaller_(idToken, 'org', body.o); if (c.error) return { ok: false, error: c.error }; }
+  if (!/^[\w.-]{10,200}$/.test(String(code || ''))) return { ok: false, error: 'bad_code' };
+  var r = slackApi_('', 'oauth.v2.access', { client_id: slackProp_('SLACK_CLIENT_ID'), client_secret: slackProp_('SLACK_CLIENT_SECRET'), code: code, redirect_uri: SLACK_REDIRECT_ });
+  if (!r.ok || !r.access_token || !r.team) return { ok: false, error: 'slack_' + (r.error || 'failed') };
+  var team = { id: String(r.team.id || ''), name: String(r.team.name || '').slice(0, 80) };
+  var installer = r.authed_user && r.authed_user.id ? String(r.authed_user.id) : '';
+  try {
+    if (body.k === 'org') {
+      PropertiesService.getScriptProperties().setProperty(slackTokenKey_('org', body.o), r.access_token);
+      slackPatch_('orgSlack/' + encodeURIComponent(body.o), { teamId: team.id, teamName: team.name, connectedAt: new Date().toISOString(), connectedBy: who.uid },
+        ['teamId', 'teamName', 'connectedAt', 'connectedBy']);
+    } else {
+      PropertiesService.getScriptProperties().setProperty(slackTokenKey_('me', who.uid), r.access_token);
+      slackPatch_('slackUsers/' + encodeURIComponent(who.uid), { teamId: team.id, teamName: team.name, slackUserId: installer, connectedAt: new Date().toISOString() });
+    }
+  } catch (err) { return { ok: false, error: 'server_error' }; }
+  if (installer) {
+    var hello = body.k === 'org'
+      ? 'Product Advisory Learning is connected to ' + team.name + '. Pick a channel for team updates on the company dashboard: ' + SITE_BASE_URL_ + 'company?org=' + encodeURIComponent(body.o) + '#slackCard'
+      : 'You are connected. Product Advisory Learning will message you here about your courses, assignments and skill checks. Change what you get in My Profile: ' + SITE_BASE_URL_ + 'profile#notifications';
+    try { slackApi_(r.access_token, 'chat.postMessage', { channel: installer, text: hello }, true); } catch (e) { /* the connection still worked */ }
+  }
+  return { ok: true, kind: body.k, org: body.o || '', teamName: team.name };
+}
+
+// The company's public channels, for the admin to pick one
+function slackChannelsEndpoint_(idToken, orgId) {
+  var c = slackCaller_(idToken, 'org', orgId);
+  if (c.error) return { ok: false, error: c.error };
+  var token = slackProp_(slackTokenKey_('org', orgId));
+  if (!token) return { ok: false, error: 'not_connected' };
+  var out = [], cursor = '', guard = 0;
+  do {
+    var r = slackApi_(token, 'conversations.list', { types: 'public_channel', exclude_archived: 'true', limit: '200', cursor: cursor });
+    if (!r.ok) return { ok: false, error: 'slack_' + (r.error || 'failed') };
+    (r.channels || []).forEach(function (ch) { out.push({ id: ch.id, name: ch.name }); });
+    cursor = r.response_metadata && r.response_metadata.next_cursor || '';
+  } while (cursor && ++guard < 10 && out.length < 1000);
+  out.sort(function (a, b) { return a.name.localeCompare(b.name); });
+  return { ok: true, channels: out };
+}
+
+// Disconnect: forget the token and the connection (the person can also remove the app in Slack)
+function slackDisconnectEndpoint_(idToken, kind, orgId) {
+  kind = kind === 'org' ? 'org' : 'me';
+  var c = slackCaller_(idToken, kind, orgId);
+  if (c.error) return { ok: false, error: c.error };
+  var id = kind === 'org' ? orgId : c.who.uid;
+  PropertiesService.getScriptProperties().deleteProperty(slackTokenKey_(kind, id));
+  try { fsCall_('delete', fsBase_() + '/' + (kind === 'org' ? 'orgSlack/' : 'slackUsers/') + encodeURIComponent(id)); } catch (err) { return { ok: false, error: 'server_error' }; }
+  return { ok: true };
+}
+
+// "Send a test": a message to the company's channel, or to the person themselves
+function slackTestEndpoint_(idToken, kind, orgId) {
+  kind = kind === 'org' ? 'org' : 'me';
+  var c = slackCaller_(idToken, kind, orgId);
+  if (c.error) return { ok: false, error: c.error };
+  var token = slackProp_(slackTokenKey_(kind, kind === 'org' ? orgId : c.who.uid));
+  if (!token) return { ok: false, error: 'not_connected' };
+  var to = '';
+  if (kind === 'org') {
+    var s = SlackCore.orgSettings(fsGet_('orgSlack/' + encodeURIComponent(orgId)));
+    to = s.channelId;
+    if (!to) return { ok: false, error: 'no_channel' };
+  } else {
+    var me = fsGet_('slackUsers/' + encodeURIComponent(c.who.uid)) || {};
+    to = me.slackUserId || '';
+    if (!to) return { ok: false, error: 'not_connected' };
+  }
+  var r = slackApi_(token, 'chat.postMessage', { channel: to, text: 'A test from Product Advisory Learning: Slack messages are working.' }, true);
+  return r.ok ? { ok: true } : { ok: false, error: 'slack_' + (r.error || 'failed') };
+}
+
+/* ---------- the hourly run ---------- */
+function slackLog_(rows) {
+  if (!rows.length) return;
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SLACK_LOG_SHEET_);
+  if (!sh) { sh = ss.insertSheet(SLACK_LOG_SHEET_); sh.appendRow(['When', 'To', 'Company', 'What', 'Result']); sh.setFrozenRows(1); }
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows.map(function (r) { return r.map(leadSafeCell_); }));
+}
+// Sends (or, in a dry run, writes down) one message
+function slackPost_(token, channel, msg, dry, label) {
+  if (dry) {
+    var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SLACK_DRY_SHEET_);
+    if (!sh) { sh = ss.insertSheet(SLACK_DRY_SHEET_); sh.appendRow(['When', 'To', 'Message (Slack JSON)']); sh.setFrozenRows(1); }
+    sh.appendRow([new Date(), label, JSON.stringify(msg).slice(0, 45000)].map(leadSafeCell_));
+    return { ok: true };
+  }
+  var r = slackApi_(token, 'chat.postMessage', { channel: channel, text: msg.text, blocks: msg.blocks, unfurl_links: false }, true);
+  if (!r.ok && r.error === 'ratelimited') { Utilities.sleep(1500); r = slackApi_(token, 'chat.postMessage', { channel: channel, text: msg.text, blocks: msg.blocks, unfurl_links: false }, true); }
+  return r;
+}
+// A person's Slack id in one workspace, by any email on their account (checked again after a week if not found)
+function slackFindUser_(token, teamId, user, state, nowMs) {
+  var ids = state.ids || (state.ids = {}), got = ids[teamId];
+  if (got && got.id) return got.id;
+  if (got && nowMs - (Date.parse(got.at) || 0) < 7 * 86400000) return '';
+  var id = '';
+  for (var i = 0; i < user.emails.length && !id; i++) {
+    var r = slackApi_(token, 'users.lookupByEmail', { email: user.emails[i] });
+    if (r.ok && r.user && !r.user.deleted && !r.user.is_bot) id = r.user.id;
+  }
+  ids[teamId] = { id: id, at: new Date(nowMs).toISOString() };
+  return id;
+}
+function slackCounts_(day) {
+  var raw = {};
+  try { raw = JSON.parse(slackProp_('SLACK_COUNTS') || '{}'); } catch (e) { raw = {}; }
+  return raw.day === day ? raw : { day: day, org: {} };
+}
+function slackStateSave_(id, st) {
+  slackPatch_('slackState/' + encodeURIComponent(id), { s: JSON.stringify(st).slice(0, 200000) });
+}
+function slackStateRead_(ids) {
+  var out = {};
+  var docs = fsGetMany_('slackState', ids, ['s']);
+  Object.keys(docs).forEach(function (k) { try { out[k] = JSON.parse(docs[k].s || 'null'); } catch (e) { out[k] = null; } });
+  return out;
+}
+
+// opts: { dryRun: true } counts what is due without sending or saving anything
+function slackRun_(nowMs, opts) {
+  opts = opts || {};
+  var started = Date.now(), offset = notifyOffsetMin_(nowMs);
+  var out = { people: 0, dms: 0, posts: 0, held: 0, failed: 0, stopped: '' };
+  var local = NotifyCore.localParts(nowMs, offset);
+  if (!opts.dryRun && !SlackCore.inHours(local.hour)) { out.stopped = 'outside_hours'; return out; }
+  var dry = opts.dryRun || slackProp_('SLACK_DRY_RUN') === 'true';
+  var today = NotifyCore.dateKey(nowMs, offset);
+  var props = PropertiesService.getScriptProperties();
+
+  // Who can get Slack messages: members of connected companies, and people who connected their own Slack
+  var orgs = {};
+  fsList_('orgSlack').forEach(function (d) {
+    var token = props.getProperty(slackTokenKey_('org', d.id));
+    if (token) orgs[d.id] = { s: SlackCore.orgSettings(d.data), token: token, people: [] };
+  });
+  var personal = {};
+  fsList_('slackUsers').forEach(function (d) {
+    var token = props.getProperty(slackTokenKey_('me', d.id));
+    if (token && d.data.slackUserId) personal[d.id] = { token: token, teamId: d.data.teamId, slackUserId: d.data.slackUserId };
+  });
+  var orgOf = {};
+  fsList_('memberships', ['orgId', 'role', 'status']).forEach(function (d) {
+    if (d.data.status === 'active' && orgs[d.data.orgId]) { orgOf[d.id] = d.data.orgId; orgs[d.data.orgId].people.push(d.id); }
+  });
+  var uids = Object.keys(orgOf);
+  Object.keys(personal).forEach(function (u) { if (!orgOf[u]) uids.push(u); });
+  if (!uids.length) return out;
+
+  var users = {};
+  notifyUsers_().forEach(function (u) { if (!u.disabled) users[u.uid] = u; });
+  var progress = fsGetMany_('progress', uids, ['notify', 'courses', 'assessmentResult', 'lessonLog', 'studyPlan']);
+  var states = slackStateRead_(uids.concat(Object.keys(orgs).map(function (o) { return 'org_' + o; })));
+  var counts = slackCounts_(today);
+  var assignments = {}, shares = {};
+  Object.keys(orgs).forEach(function (o) {
+    var a = fsGet_('orgAssignments/' + encodeURIComponent(o)) || {};
+    assignments[o] = AssignmentsCore.normalize(a.items, CompanyCore.LESSON_COUNTS);
+    shares[o] = {};
+    if (orgs[o].s.channelId && orgs[o].s.events.celebrate) fsList_('orgs/' + encodeURIComponent(o) + '/members', ['identity']).forEach(function (d) { shares[o][d.id] = d.data.identity || null; });
+  });
+  var log = [], finished = {};
+
+  uids.forEach(function (uid) {
+    if (out.stopped) return;
+    if (Date.now() - started > SLACK_BUDGET_MS_) { out.stopped = 'time'; return; }
+    var u = users[uid], p = progress[uid];
+    if (!u || !p) return;
+    out.people++;
+    var orgId = orgOf[uid] || '', org = orgId ? orgs[orgId] : null;
+    var res = SlackCore.personEvents({ progress: p, state: states[uid], assignments: orgId ? assignments[orgId] : [], nowMs: nowMs, todayIso: today });
+    finished[uid] = res.events.filter(function (e) { return e.kind === 'course'; }).map(function (e) { return e.course; });
+    var st = res.state;
+    // Where their direct messages go: the company's Slack (if it allows them), else their own
+    var dest = org && org.s.dms ? { token: org.token, teamId: org.s.teamId } : (personal[uid] ? personal[uid] : null);
+    var oc = counts.org[orgId || 'me_' + uid] || (counts.org[orgId || 'me_' + uid] = { dm: 0, post: 0 });
+    if (!dest || !res.events.length) { if (!opts.dryRun) slackStateSave_(uid, st); return; }
+    var prevSt = states[uid] || {};
+    var sentToday = prevSt.dmDay === today ? (prevSt.dmCount || 0) : 0;
+    if (sentToday) { st.dmDay = today; st.dmCount = sentToday; }
+    var pick = SlackCore.pickForPerson(res.events, SlackCore.prefsOf(p), sentToday, SlackCore.PER_ORG_DM_DAY - oc.dm);
+    if (!pick.send.length) {
+      if (pick.drop.length === res.events.length) { if (!opts.dryRun) slackStateSave_(uid, st); }   // nothing they want: done
+      else out.held++;                                                                             // over a limit: try next run
+      return;
+    }
+    if (opts.dryRun) { out.dms++; return; }
+    try {
+      var to = dest.slackUserId || slackFindUser_(dest.token, dest.teamId, u, st, nowMs);
+      if (!to) { slackStateSave_(uid, st); return; }   // not in that Slack: nothing to send
+      var send = pick.send.filter(function (e) { return notifyClaim_(('slack_' + uid + '_' + e.key).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 300), uid) === 'ok'; });
+      if (send.length) {
+        var msg = SlackCore.dmMessage(send, { site: SITE_BASE_URL_, name: u.name, settingsUrl: notifyLinks_(uid, 'checkin').settings });
+        var r = slackPost_(dest.token, to, msg, dry, u.email);
+        if (!r.ok) throw new Error(r.error || 'failed');
+        oc.dm++; st.dmDay = today; st.dmCount = sentToday + 1; out.dms++;
+        SlackCore.afterSend(st, send, new Date(nowMs).toISOString());
+        log.push([new Date(nowMs), u.email, orgId ? orgs[orgId].s.teamName : 'Own Slack', send.map(function (e) { return e.kind; }).join(', '), dry ? 'Dry run' : 'Sent']);
+      }
+      slackStateSave_(uid, st);
+    } catch (err) {
+      out.failed++;
+      log.push([new Date(nowMs), u.email, orgId, pick.send.map(function (e) { return e.kind; }).join(', '), 'Failed: ' + String(err && err.message || err).slice(0, 120)]);
+    }
+  });
+
+  // Each company's channel: celebrations and assignment status in one post, and the Monday digest
+  Object.keys(orgs).forEach(function (o) {
+    var org = orgs[o], s = org.s;
+    if (!s.channelId || out.stopped || Date.now() - started > SLACK_BUDGET_MS_) return;
+    var oc = counts.org[o] || (counts.org[o] = { dm: 0, post: 0 });
+    var ost = states['org_' + o] || {};
+    var people = org.people.map(function (uid) {
+      var idn = shares[o][uid], u = users[uid] || {};
+      return { uid: uid, name: (idn && idn.name) || u.name || 'A teammate', shares: s.events.celebrate && !!idn, courses: (progress[uid] || {}).courses || {}, newlyFinished: finished[uid] || [] };
+    });
+    var te = SlackCore.teamEvents({ assignments: s.events.status ? assignments[o] : [], people: people, state: ost, todayIso: today });
+    var evs = te.events.filter(function (e) { return e.kind === 'status' || s.events.celebrate; });
+    try {
+      if (evs.length && oc.post < SlackCore.PER_ORG_POST_DAY) {
+        if (opts.dryRun) out.posts++;
+        else {
+          evs = evs.filter(function (e) { return notifyClaim_(('slackch_' + o + '_' + e.key).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 300), '') === 'ok'; });
+          if (evs.length) {
+            var r = slackPost_(org.token, s.channelId, SlackCore.channelMessage(evs, { site: SITE_BASE_URL_, companyUrl: SITE_BASE_URL_ + 'company?org=' + encodeURIComponent(o) }), dry, '#' + s.channelName);
+            if (!r.ok) throw new Error(r.error || 'failed');
+            oc.post++; out.posts++;
+            log.push([new Date(nowMs), '#' + s.channelName, s.teamName, evs.map(function (e) { return e.kind; }).join(', '), dry ? 'Dry run' : 'Sent']);
+          }
+        }
+      }
+      ost.status = te.state.status;
+      if (s.events.digest && SlackCore.digestDue(nowMs, offset, ost.digest) && oc.post < SlackCore.PER_ORG_POST_DAY) {
+        if (opts.dryRun) out.posts++;
+        else if (notifyClaim_('slackdigest_' + o + '_' + today, '') === 'ok') {
+          var od = notifyOrgData_(o);
+          if (od) {
+            var rep = NotifyCore.orgReport({ org: od.org, rows: od.rows, invites: od.invites, snapshots: od.snapshots, platform: notifyPlatform_(), freq: 'weekly', nowMs: nowMs, offsetMin: offset, adminName: '', links: { site: SITE_BASE_URL_ } });
+            var r2 = slackPost_(org.token, s.channelId, SlackCore.digestMessage(rep), dry, '#' + s.channelName);
+            if (!r2.ok) throw new Error(r2.error || 'failed');
+            oc.post++; out.posts++;
+            log.push([new Date(nowMs), '#' + s.channelName, s.teamName, 'weekly digest', dry ? 'Dry run' : 'Sent']);
+          }
+        }
+        ost.digest = today;
+      }
+      if (!opts.dryRun) slackStateSave_('org_' + o, ost);
+    } catch (err) {
+      out.failed++;
+      log.push([new Date(nowMs), '#' + s.channelName, s.teamName, 'channel', 'Failed: ' + String(err && err.message || err).slice(0, 120)]);
+    }
+  });
+
+  if (!opts.dryRun) { props.setProperty('SLACK_COUNTS', JSON.stringify(counts)); slackLog_(log); }
+  return out;
+}
+
+function runSlackNotifications() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try { Logger.log(JSON.stringify(slackRun_(Date.now()))); } finally { lock.releaseLock(); }
+}
+function checkSlackSetup() {
+  if (!slackProp_('SLACK_CLIENT_ID') || !slackProp_('SLACK_CLIENT_SECRET')) { Logger.log('Add SLACK_CLIENT_ID and SLACK_CLIENT_SECRET to Script Properties first (see the setup steps at the top of section 21).'); return; }
+  try {
+    var r = slackRun_(Date.now(), { dryRun: true });
+    Logger.log('Set up correctly. ' + r.people + ' people can get Slack messages; due now: ' + r.dms + ' direct messages and ' + r.posts + ' channel posts (nothing was sent).' +
+      (slackProp_('SLACK_DRY_RUN') === 'true' ? ' SLACK_DRY_RUN is on: messages go to the "' + SLACK_DRY_SHEET_ + '" tab, not Slack.' : ''));
+  } catch (err) { Logger.log('Not working yet: ' + String(err && err.message || err)); }
+}
+function installSlackNotifications() {
+  removeSlackNotifications();
+  ScriptApp.newTrigger('runSlackNotifications').timeBased().everyHours(1).create();
+  Logger.log('Slack notifications are on: every hour from 8am to 6pm (' + Session.getScriptTimeZone() + ').');
+}
+function removeSlackNotifications() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'runSlackNotifications') ScriptApp.deleteTrigger(t); });
+  Logger.log('Slack notifications are off.');
 }

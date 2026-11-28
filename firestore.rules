@@ -926,6 +926,35 @@ service cloud.firestore {
         && request.resource.data.grantedAt == request.time;
       allow delete: if isPlatformOwner();
     }
+    // ------------------------------------------------------------ Slack (Code.gs section 21)
+    // orgSlack/{orgId}: a company's Slack connection. The script writes the connection (workspace name and id,
+    // who connected it, when); the bot token itself lives only in the script's properties, never here. The company's
+    // admins choose the channel and what is sent; its members can see that Slack is connected and its name.
+    // Connecting and disconnecting go through the script, so the browser can't create or delete it.
+    match /orgSlack/{orgId} {
+      allow get: if isPlatformOwner() || isActiveAdminOf(orgId) || isActiveMemberOf(orgId);
+      allow create, delete: if false;
+      allow update: if isActiveAdminOf(orgId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['channelId', 'channelName', 'dms', 'events'])
+        && request.resource.data.channelId is string && request.resource.data.channelId.matches('^([A-Z0-9]{6,20})?$')
+        && request.resource.data.channelName is string && request.resource.data.channelName.size() <= 80
+        && request.resource.data.dms is bool
+        && request.resource.data.events is map
+        && request.resource.data.events.keys().hasOnly(['celebrate', 'status', 'digest'])
+        && request.resource.data.events.get('celebrate', true) is bool
+        && request.resource.data.events.get('status', true) is bool
+        && request.resource.data.events.get('digest', true) is bool;
+    }
+    // slackUsers/{uid}: a learner's own Slack connection (workspace name, their Slack id). Written by the script.
+    match /slackUsers/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    // slackState/{id}: what the hourly Slack run last saw for each person and company. Script only.
+    match /slackState/{id} {
+      allow read, write: if false;
+    }
+
     // "Request access" on the coach's upgrade card: one request per person, read and cleared by the owner.
     function validCoachRequest(d) {
       return d.keys().hasOnly(['uid', 'email', 'name', 'note', 'createdAt'])

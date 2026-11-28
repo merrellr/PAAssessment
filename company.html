@@ -50,6 +50,17 @@
   button.btn.btn-ghost{ background:none; color: var(--ink-soft); border: 1px solid var(--line); }
   button.btn.btn-ghost:hover{ border-color: var(--cyan); }
   button.btn.btn-small{ padding: 6px 12px; font-size: 0.7812rem; }
+  /* Slack card */
+  .status-line{ font-size: 0.875rem; min-height: 1.2em; margin: 10px 0 0; color: var(--ink-soft); }
+  .status-line.err{ color: var(--warn); }
+  .slack-row{ display:flex; flex-wrap:wrap; align-items:flex-end; gap: 8px 12px; margin: 10px 0 14px; }
+  .slack-row .flabel{ display:block; width:100%; font-weight:700; font-size: 0.875rem; color: var(--ink); }
+  .slack-row select{ font: inherit; font-size: 0.9375rem; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); min-width: 240px; max-width: 100%; }
+  .slack-opts{ border: 0; padding: 0; margin: 0 0 14px; }
+  .slack-opts legend{ font-weight:700; font-size: 0.875rem; color: var(--ink); margin-bottom: 6px; padding: 0; }
+  .slack-opt{ display:flex; gap: 10px; align-items:flex-start; padding: 8px 0; font-size: 0.9062rem; line-height: 1.45; cursor: pointer; }
+  .slack-opt input{ margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--navy); }
+  .slack-opt .hint{ display:inline; }
   button.btn.btn-danger{ background:none; color: var(--warn); border: 1px solid var(--warn); }
   button.btn:disabled{ opacity:0.55; cursor: default; }
   button.btn:focus-visible, .text-input:focus-visible{ outline: 2px solid var(--cyan); outline-offset: 2px; }
@@ -475,6 +486,17 @@
       <div class="table-wrap" id="teamWrap"><p class="empty">Loading…</p></div>
     </div>
 
+    <div class="card" id="slackCard">
+      <div class="section-head">
+        <div>
+          <h2>Slack</h2>
+          <div class="hint" style="margin:4px 0 0;">Connect your company's Slack and people get a direct message when they finish a course, get their skill check results, or have an assigned course coming due. Your team channel can get celebrations, assignment status and a Monday summary. Free, and each person can choose what they get.</div>
+        </div>
+      </div>
+      <div id="slackBody"></div>
+      <p class="status-line" id="slackStatus" role="status" aria-live="polite"></p>
+    </div>
+
     <div class="card" id="linksCard" style="display:none;">
       <div class="section-head">
         <h2>New invite links</h2>
@@ -651,6 +673,7 @@ const RESULTS_LOG_URL = "https://script.google.com/macros/s/AKfycbyMQnshyho2q3ig
 
 let currentUser = null;
 let viewerIsOwner = false;
+let viewerIsAdminHere = false;   // an active admin of the company on this page (not just the owner looking at it)
 let orgId = null;
 let org = null;
 let data = { memberships: [], invites: [], shares: {}, sharesError: false, audit: [], auditError: false, snapshots: [], snapshotsError: false };
@@ -705,12 +728,17 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
+  viewerIsAdminHere = isAdmin && membership.orgId === orgId;
   $('ownerBackLink').style.display = viewerIsOwner ? 'inline-block' : 'none';
   $('ownerBanner').style.display = (viewerIsOwner && !(isAdmin && membership.orgId === orgId)) ? 'block' : 'none';
   const ok = await loadAll();
   if (!ok) return;
   showOnly('page');
   renderAll();
+  if (new URLSearchParams(location.search).get('slack') === 'connected' && data.slack.s && data.slack.s.teamId){
+    slackSay('Slack is connected. Choose a team channel below, or leave it on direct messages only, then save.');
+    $('slackCard').scrollIntoView({ block: 'start' });
+  }
   syncFocusCopy();
   loadPlatform();
   maybeSnapshot();
@@ -773,6 +801,15 @@ async function loadAll(){
     console.error('Could not read the work styles settings:', err);
     data.styles.error = true;
   }
+  // Slack (orgSlack): the connection, the channel and what is on. The token itself never leaves the server.
+  data.slack = { s: null, error: false };
+  try {
+    const sl = await getDoc(doc(db, 'orgSlack', id));
+    data.slack.s = sl.exists() ? sl.data() : null;
+  } catch (err){
+    console.error('Could not read the Slack settings:', err);
+    data.slack.error = true;
+  }
   // The team's assignments, read separately too.
   data.assignments = [];
   data.assignError = false;
@@ -829,6 +866,7 @@ function renderAll(){
   renderAssignments();
   renderShapeTeam();
   renderStyles();
+  renderSlack();
   renderTeam();
   renderInvites();
   renderFormer();
@@ -1977,6 +2015,98 @@ function renderNewLinks(){
       el('td', null, el('code', { text: r.link })), el('td', { class: 'nowrap', text: r.expires }),
       el('td', { class: es.error ? 'cell-error' : '', text: es.error ? es.error : (es.sent ? 'Emailed ✓' : 'Not sent') }));
   })));
+}
+
+/* ------------------------------------------------------------ Slack */
+// Connecting goes through the script (it holds the app's keys and the workspace's token); the channel and the on/off
+// choices are saved straight to orgSlack, where only this company's admins may change them.
+let slackChannels = null;
+const SLACK_ERRORS = { not_set_up: "Slack isn't switched on for Product Advisory yet. Please try again later.", not_admin: 'Only this company\'s admins can do that.',
+  not_connected: 'Slack is not connected.', no_channel: 'Choose a channel first.', slack_channel_not_found: 'That channel is gone. Choose another.', slack_not_in_channel: 'Invite @Product Advisory Learning to that channel, then try again.' };
+function slackSay(text, err){ const s = $('slackStatus'); s.textContent = text || ''; s.className = 'status-line' + (err ? ' err' : ''); }
+function renderSlack(){
+  const box = $('slackBody'); if (!box) return;
+  box.textContent = '';
+  if (data.slack.error){ box.append(el('p', { class: 'hint', text: "Slack settings couldn't load. The latest security rules may not be published yet." })); return; }
+  const isMine = viewerIsAdminHere;
+  const raw = data.slack.s;
+  if (!raw || !raw.teamId){
+    box.append(el('p', { class: 'hint', text: 'Not connected.' }));
+    if (!isMine){ box.append(el('p', { class: 'hint', text: "Only the company's own admins can connect Slack." })); return; }
+    box.append(el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-primary', type: 'button', id: 'slackConnectBtn', onclick: slackConnect }, 'Add to Slack')));
+    box.append(el('p', { class: 'hint', text: "You'll go to Slack to approve it, then come back here. Slack may ask a workspace admin to approve the app first." }));
+    return;
+  }
+  const ev = Object.assign({ celebrate: true, status: true, digest: true }, raw.events || {});
+  box.append(el('p', null, 'Connected to ', el('b', { text: raw.teamName || 'your Slack' }), '.'));
+  const chWrap = el('div', { class: 'slack-row' });
+  const label = el('label', { for: 'slackChannel', class: 'flabel', text: 'Team channel' });
+  const sel = el('select', { id: 'slackChannel' });
+  sel.append(el('option', { value: '', text: 'No channel (direct messages only)' }));
+  const list = slackChannels || (raw.channelId ? [{ id: raw.channelId, name: raw.channelName || raw.channelId }] : []);
+  list.forEach(c => sel.append(el('option', { value: c.id, text: '#' + c.name })));
+  sel.value = raw.channelId || '';
+  chWrap.append(label, sel);
+  if (!slackChannels && isMine) chWrap.append(el('button', { class: 'btn btn-ghost btn-small', type: 'button', id: 'slackLoadChannels', onclick: slackLoadChannels }, 'Show all channels'));
+  box.append(chWrap);
+  const chk = (id, on, text, hint) => el('label', { class: 'slack-opt' }, Object.assign(el('input', { type: 'checkbox', id: id }), { checked: on }), el('span', null, el('b', { text: text }), hint ? el('span', { class: 'hint', text: ' ' + hint }) : null));
+  box.append(el('fieldset', { class: 'slack-opts' }, el('legend', { text: 'What Slack gets' }),
+    chk('slackDms', raw.dms !== false, 'Direct messages to each person', 'Finished courses, skill check results, assignments and due dates. Each person can turn theirs down or off.'),
+    chk('slackCelebrate', ev.celebrate, 'Celebrate finished courses in the channel', 'Only for people who share their progress with the company.'),
+    chk('slackStatusEv', ev.status, 'Assignment status in the channel', '"5 of 8 have finished", three days before an assignment is due.'),
+    chk('slackDigest', ev.digest, 'A Monday summary in the channel', "The week's numbers from your report.")));
+  if (!isMine){ box.querySelectorAll('input, select').forEach(x => { x.disabled = true; }); box.append(el('p', { class: 'hint', text: "Only the company's own admins can change these." })); return; }
+  box.append(el('div', { class: 'btn-row' },
+    el('button', { class: 'btn btn-primary btn-small', type: 'button', id: 'slackSave', onclick: slackSave }, 'Save'),
+    el('button', { class: 'btn btn-ghost btn-small', type: 'button', id: 'slackTest', onclick: slackTest }, 'Send a test to the channel'),
+    el('button', { class: 'btn btn-ghost btn-small', type: 'button', id: 'slackDisconnect', onclick: slackDisconnect }, 'Disconnect')));
+  box.append(el('p', { class: 'hint', text: 'Messages go out between 8am and 6pm, at most twice a day per person (four if there is assignment news), and at most 8 channel posts a day.' }));
+}
+async function slackCall(action, extra){
+  try { return await callBackend(Object.assign({ action: action, idToken: await currentUser.getIdToken(), org: orgId }, extra || {})); } catch (e){ return null; }
+}
+async function slackConnect(){
+  slackSay('Opening Slack…');
+  const r = await slackCall('slackStart', { kind: 'org' });
+  if (r && r.ok && /^https:\/\/slack\.com\//.test(r.url)){ location.href = r.url; return; }
+  slackSay((r && SLACK_ERRORS[r.error]) || "We couldn't reach Slack. Please try again.", true);
+}
+async function slackLoadChannels(){
+  slackSay('Loading channels…');
+  const r = await slackCall('slackChannels');
+  if (!r || !r.ok){ slackSay((r && SLACK_ERRORS[r.error]) || "We couldn't load your channels. Please try again.", true); return; }
+  slackChannels = r.channels || [];
+  const keep = $('slackChannel') ? $('slackChannel').value : '';
+  renderSlack();
+  if (keep) $('slackChannel').value = keep;
+  slackSay(slackChannels.length + ' channels. Choose one and save.');
+}
+async function slackSave(){
+  const sel = $('slackChannel'), id = sel.value, opt = sel.options[sel.selectedIndex];
+  const next = { channelId: id, channelName: id ? opt.textContent.replace(/^#/, '') : '', dms: $('slackDms').checked,
+    events: { celebrate: $('slackCelebrate').checked, status: $('slackStatusEv').checked, digest: $('slackDigest').checked } };
+  slackSay('Saving…');
+  try {
+    await updateDoc(doc(db, 'orgSlack', orgId), next);
+    Object.assign(data.slack.s, next);
+    renderSlack();
+    slackSay('Saved.' + (id ? ' Public channels work straight away; for a private one, invite @Product Advisory Learning to it.' : ''));
+  } catch (err){
+    console.error('Could not save the Slack settings:', err);
+    slackSay("That didn't save. Please try again.", true);
+  }
+}
+async function slackTest(){
+  slackSay('Sending…');
+  const r = await slackCall('slackTest', { kind: 'org' });
+  slackSay(r && r.ok ? 'Sent. Check the channel in Slack.' : ((r && SLACK_ERRORS[r.error]) || "That didn't send. Save a channel, then try again."), !(r && r.ok));
+}
+async function slackDisconnect(){
+  if (!confirm('Disconnect Slack? Nobody in your company will get Slack messages until you connect it again.')) return;
+  slackSay('Disconnecting…');
+  const r = await slackCall('slackDisconnect', { kind: 'org' });
+  if (r && r.ok){ data.slack.s = null; slackChannels = null; renderSlack(); slackSay('Disconnected. You can also remove the app in Slack, under Apps.'); return; }
+  slackSay((r && SLACK_ERRORS[r.error]) || "That didn't work. Please try again.", true);
 }
 
 /* ------------------------------------------------------------ invite emails */
