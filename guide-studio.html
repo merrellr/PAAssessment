@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Guide Studio — Product Advisory Learning</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<meta name="description" content="Guide Studio: record your company's workflows and turn them into step by step guides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<style>
+  *{ box-sizing: border-box; }
+  body{ margin:0; background: var(--bg); font-family: var(--sans); color: var(--ink); }
+  .wrap{ max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+  [hidden]{ display:none !important; }
+  .card{ background: var(--surface); border-radius: 18px; border: 1px solid var(--line); padding: 26px 28px; margin-bottom: 20px; }
+  .eyebrow{ display:block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan-ink); margin-bottom: 6px; }
+  h1{ font-family: var(--display); font-size: clamp(1.5rem, 3.4vw, 2rem); margin: 0 0 8px; color: var(--navy-deep); line-height: 1.2; outline: none; }
+  h2{ font-family: var(--display); font-size: 1.125rem; margin: 0 0 6px; color: var(--navy-deep); }
+  p{ line-height: 1.6; color: var(--ink-soft); font-size: .9375rem; margin: 0 0 12px; }
+  .lede{ font-size: 1.0625rem; max-width: 62ch; }
+  .btn-row{ display:flex; flex-wrap: wrap; gap: 10px; align-items:center; margin-top: 16px; }
+  .btn{ display:inline-flex; align-items:center; gap: 8px; font: inherit; font-weight: 700; font-size: .9375rem; padding: 12px 22px; border-radius: 999px; border: 2px solid var(--navy); background: var(--navy); color: var(--btn-ink); text-decoration: none; cursor: pointer; }
+  .btn.ghost{ background: transparent; color: var(--navy); }
+  .btn:focus-visible{ outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .steps{ list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .step{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display:flex; flex-direction: column; gap: 6px; }
+  .step .n{ display:inline-grid; place-items:center; width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: var(--btn-ink); font-weight: 900; }
+  .step h3{ margin: 4px 0 0; font-size: 1rem; color: var(--navy-deep); }
+  .step p{ margin: 0; font-size: .9062rem; flex: 1; }
+  .step a{ font-weight: 700; color: var(--navy); font-size: .9062rem; }
+  .org{ display:inline-block; padding: 4px 12px; border-radius: 999px; background: var(--tint); color: var(--navy); font-weight: 700; font-size: .8125rem; margin-bottom: 10px; }
+  .facts{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .facts div{ border-top: 3px solid var(--cyan); padding-top: 10px; }
+  .facts b{ display:block; color: var(--navy-deep); margin-bottom: 4px; }
+  .facts span{ color: var(--ink-soft); font-size: .875rem; line-height: 1.5; }
+  @media (max-width: 760px){ .steps, .facts{ grid-template-columns: 1fr; } .card{ padding: 20px; } }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<div class="wrap">
+  <div class="card" id="stateLoading"><p style="margin:0;">Checking your account…</p></div>
+  <div class="card" id="stateSignedOut" hidden>
+    <span class="eyebrow">Guide Studio</span>
+    <h1>Please sign in first</h1>
+    <p>Guide Studio is for Guide Admins. Sign in on your dashboard, then come back to this page.</p>
+    <a class="btn" href="/lms-dashboard">Go to the dashboard</a>
+  </div>
+  <div class="card" id="stateNoAccess" hidden>
+    <span class="eyebrow">Guide Studio</span>
+    <h1 tabindex="-1">Guide Studio is for Guide Admins</h1>
+    <p>Guide Admins record their company's workflows and turn them into step by step guides for the team. If you'd like to build guides for your company, ask Product Advisory to make you a Guide Admin.</p>
+    <a class="btn ghost" href="/feedback?about=other">Ask Product Advisory</a>
+  </div>
+
+  <div id="page" hidden>
+    <div class="card">
+      <span class="eyebrow">Guide Studio</span>
+      <span class="org" id="orgLine"></span>
+      <h1 id="title" tabindex="-1">Turn your team's workflows into guides</h1>
+      <p class="lede">Record a task once in your browser, and Guide Studio turns it into a step by step guide: a walkthrough that highlights each step, a safe practice run, and a branded PDF.</p>
+      <div class="btn-row">
+        <a class="btn" id="openLibrary" href="https://guide.productadvisory.co/guides" target="_blank" rel="noopener">Open the Guide Library ↗</a>
+        <a class="btn ghost" id="openRecord" href="https://guide.productadvisory.co/record" target="_blank" rel="noopener">Install the recorder ↗</a>
+      </div>
+      <p style="margin:14px 0 0;font-size:.875rem;">The Guide Library opens in a new tab. Sign in there with this same account: <b id="meEmail"></b>.</p>
+    </div>
+
+    <h2 style="margin:8px 4px 12px;">Your first guide in three steps</h2>
+    <ol class="steps">
+      <li class="step"><span class="n" aria-hidden="true">1</span><h3>Install the recorder</h3><p>A small add-on for Chrome or Edge. The install page walks you through it in about two minutes.</p><a href="https://guide.productadvisory.co/record" target="_blank" rel="noopener">How to install ↗</a></li>
+      <li class="step"><span class="n" aria-hidden="true">2</span><h3>Record a workflow</h3><p>Open the app you want to teach, click Start recording and do the task. Then Stop, and Save to Guide Library.</p><a href="https://guide.productadvisory.co/record#how" target="_blank" rel="noopener">How recording works ↗</a></li>
+      <li class="step"><span class="n" aria-hidden="true">3</span><h3>Edit and share</h3><p>Name the guide, tidy each step's wording and order, then practice it or download the PDF.</p><a href="https://guide.productadvisory.co/guides" target="_blank" rel="noopener">Open My guides ↗</a></li>
+    </ol>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>Good to know</h2>
+      <div class="facts">
+        <div><b>Private by design</b><span>What you type is never recorded, and personal details are hidden in screenshots before anything is saved.</span></div>
+        <div><b>Saved in your browser, for now</b><span>Guides stay on the computer you made them on. Sharing with your company, inside Learning, is coming next.</span></div>
+        <div><b>Not for patient data</b><span>Record with pretend data, like Jane Example. Guides must not contain health or customer records.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAcECtS5c6WeOhKlwRK-LYFE47npbuq_eU",
+  authDomain: "auth.productadvisory.co",
+  projectId: "product-advisory-lms",
+  storageBucket: "product-advisory-lms.firebasestorage.app",
+  messagingSenderId: "1081134406437",
+  appId: "1:1081134406437:web:72e28604d093219e7698cc"
+};
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const show = (id) => ['stateLoading', 'stateSignedOut', 'stateNoAccess', 'page'].forEach(s => { $(s).hidden = s !== id; });
+// Guide Admins (owner console) and the owner see the studio; everyone else is told how to get it.
+onAuthStateChanged(auth, async (user) => {
+  if (!user){ show('stateSignedOut'); return; }
+  let ga = null, owner = false;
+  try { const s = await getDoc(doc(db, 'guideAdmins', user.uid)); ga = s.exists() ? s.data() : null; } catch (e) { ga = null; }
+  if (!ga){ try { owner = (await getDoc(doc(db, 'platformAdmins', user.uid))).exists(); } catch (e) { owner = false; } }
+  if (!ga && !owner){ show('stateNoAccess'); $('stateNoAccess').querySelector('h1').focus(); return; }
+  $('orgLine').textContent = ga ? 'Guide Admin · ' + (ga.orgName || 'your company') : 'Platform owner';
+  $('meEmail').textContent = user.email || '';
+  show('page');
+});
+</script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>

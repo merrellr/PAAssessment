@@ -27,6 +27,7 @@
     if (scn === 'admin') store['memberships/uAdm'] = { orgId: 'orgA', role: 'admin', status: 'active' };
     if (scn === 'removedadmin') store['memberships/uAdm'] = { orgId: 'orgA', role: 'admin', status: 'removed' };
     if (scn === 'memberrole') store['memberships/uAdm'] = { orgId: 'orgA', role: 'member', status: 'active' };
+    if (scn === 'memberrole') store['guideAdmins/uAdm'] = { orgId: 'orgA', orgName: 'Acme', email: 'adm@x.com', name: 'Ada Admin' };   // a member the owner made a Guide Admin
     const joined = (hoursAgo, role, status) => ({ orgId: 'orgA', orgName: 'Acme Health', role: role, status: status || 'active', joinedAt: Timestamp.fromMillis(Date.now() - hoursAgo * hours) });
     if (scn === 'adminjoinnew' || scn === 'adminjoinfail' || scn === 'adminjoindown') store['memberships/uJoin'] = joined(1, 'admin');
     if (scn === 'adminjoinold') store['memberships/uJoin'] = joined(24 * 10, 'admin');

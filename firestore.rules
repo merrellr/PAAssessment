@@ -562,7 +562,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['action', 'actorUid', 'actorEmail', 'targetEmail', 'detail', 'at'])
         && request.resource.data.action in ['company.created', 'company.edited', 'company.archived', 'company.restored',
             'invite.created', 'invite.revoked', 'invite.renewed', 'member.removed', 'focus.changed',
-            'assignment.added', 'assignment.removed']
+            'assignment.added', 'assignment.removed', 'guideadmin.added', 'guideadmin.removed']
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.actorEmail == request.auth.token.email.lower()
         && request.resource.data.get('targetEmail', '') is string && request.resource.data.get('targetEmail', '').size() <= 254
@@ -926,6 +926,23 @@ service cloud.firestore {
         && request.resource.data.grantedAt == request.time;
       allow delete: if isPlatformOwner();
     }
+    // ------------------------------------------------------------ Guide Admins (guide.productadvisory.co)
+    // People the owner lets build guides for their company, from the owner console. A person can read their own
+    // (Learning shows them Guide Studio; the guide site lets them author); only the owner lists or changes them.
+    match /guideAdmins/{uid} {
+      allow get: if isSignedIn() && (uid == request.auth.uid || isPlatformOwner());
+      allow list: if isPlatformOwner();
+      allow create, update: if isPlatformOwner()
+        && request.resource.data.keys().hasOnly(['orgId', 'orgName', 'email', 'name', 'grantedAt', 'grantedBy'])
+        && request.resource.data.orgId is string && request.resource.data.orgId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && request.resource.data.orgName is string && request.resource.data.orgName.size() <= 100
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.grantedBy == request.auth.uid
+        && request.resource.data.grantedAt == request.time;
+      allow delete: if isPlatformOwner();
+    }
+
     // ------------------------------------------------------------ Slack (Code.gs section 21)
     // orgSlack/{orgId}: a company's Slack connection. The script writes the connection (workspace name and id,
     // who connected it, when); the bot token itself lives only in the script's properties, never here. The company's
