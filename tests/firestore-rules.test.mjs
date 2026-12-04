@@ -716,6 +716,49 @@ await deny('a Guide Admin cannot remove themselves', () => deleteDoc(doc(memberA
 await allow('the owner stops it', () => deleteDoc(doc(owner, 'guideAdmins/memberA')));
 await allow('the owner can log it in the company activity', () => setDoc(doc(owner, 'orgs/orgA/audit/ga1'), { action: 'guideadmin.added', actorUid: 'owner1', actorEmail: 'owner@x.com', targetEmail: 'member@a.com', detail: '', at: serverTimestamp() }));
 
+console.log('\n--- Company guides (orgGuides) ---');
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const f = ctx.firestore();
+  await setDoc(doc(f, 'guideAdmins/memberA'), { orgId: 'orgA', orgName: 'Acme', email: 'member@a.com', name: 'Mem Ber', grantedAt: now(), grantedBy: 'owner1' });
+  await setDoc(doc(f, 'guideAdmins/adminB'), { orgId: 'orgB', orgName: 'B', email: 'admin@b.com', name: 'B Admin', grantedAt: now(), grantedBy: 'owner1' });
+});
+const cg = (over = {}) => Object.assign({ doc: '{"title":"Submit an expense"}', title: 'Submit an expense', description: '', steps: 3, status: 'shared',
+  createdBy: 'memberA', createdByName: 'Mem Ber', updatedBy: 'memberA', updatedByName: 'Mem Ber', updatedAt: serverTimestamp(), version: 1 }, over);
+const G = 'orgGuides/orgA/guides/guide_abc123';
+await allow('a Guide Admin shares a guide with their company', () => setDoc(doc(memberA, G), cg()));
+await deny('it starts at version 1', () => setDoc(doc(memberA, 'orgGuides/orgA/guides/guide_v2'), cg({ version: 2 })));
+await deny('and is made by whoever saves it', () => setDoc(doc(memberA, 'orgGuides/orgA/guides/guide_other'), cg({ createdBy: 'adminA' })));
+await deny('no extra fields', () => setDoc(doc(memberA, 'orgGuides/orgA/guides/guide_x1'), cg({ secret: 'x' })));
+await deny('a title is needed', () => setDoc(doc(memberA, 'orgGuides/orgA/guides/guide_x2'), cg({ title: '' })));
+await deny('not too large', () => setDoc(doc(memberA, 'orgGuides/orgA/guides/guide_x3'), cg({ doc: 'x'.repeat(300001) })));
+await deny('a Guide Admin of another company cannot add to this one', () => setDoc(doc(adminB, 'orgGuides/orgA/guides/guide_b1'), cg({ createdBy: 'adminB', updatedBy: 'adminB' })));
+await deny('a company admin who is not a Guide Admin cannot', () => setDoc(doc(adminA, 'orgGuides/orgA/guides/guide_a1'), cg({ createdBy: 'adminA', updatedBy: 'adminA' })));
+await allow('the owner can', () => setDoc(doc(owner, 'orgGuides/orgA/guides/guide_o1'), cg({ createdBy: 'owner1', updatedBy: 'owner1' })));
+await allow('another save goes up one version', () => setDoc(doc(memberA, G), cg({ version: 2, title: 'Submit an expense report' })));
+await deny('a stale save (same version again) is refused, so nobody overwrites a newer copy', () => setDoc(doc(memberA, G), cg({ version: 2 })));
+await deny('who made it cannot change', () => setDoc(doc(memberA, G), cg({ version: 3, createdBy: 'adminA' })));
+await allow('a Guide Admin reads the company guides', () => getDocs(collection(memberA, 'orgGuides/orgA/guides')));
+await deny('a plain member cannot read guides that are only shared', () => getDoc(doc(adminA, G)));
+await deny('nor list them', () => getDocs(collection(adminA, 'orgGuides/orgA/guides')));
+await deny('another company cannot read them', () => getDoc(doc(adminB, G)));
+const shot = 'data:image/jpeg;base64,' + 'A'.repeat(400);
+await allow('a Guide Admin saves a screenshot', () => setDoc(doc(memberA, G + '/shots/step_abcd'), { data: shot }));
+await deny('only image data', () => setDoc(doc(memberA, G + '/shots/step_bad1'), { data: 'javascript:alert(1)' }));
+await deny('nothing else in it', () => setDoc(doc(memberA, G + '/shots/step_bad2'), { data: shot, note: 'x' }));
+await deny('a member cannot read a screenshot of a guide that is only shared', () => getDoc(doc(adminA, G + '/shots/step_abcd')));
+await allow('once published, members read the guide', () => setDoc(doc(memberA, G), cg({ version: 3, status: 'published' })).then(() => getDoc(doc(adminA, G))));
+await allow('and its screenshots', () => getDoc(doc(adminA, G + '/shots/step_abcd')));
+await allow('members can list the published ones', () => getDocs(query(collection(adminA, 'orgGuides/orgA/guides'), where('status', '==', 'published'))));
+await deny('but members cannot change them', () => setDoc(doc(adminA, G), cg({ version: 4, updatedBy: 'adminA' })));
+await deny('a removed member who is still marked Guide Admin cannot edit', () => env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), 'guideAdmins/exAdminA'), { orgId: 'orgA', orgName: 'Acme', email: 'ex@a.com', name: 'Ex', grantedAt: now(), grantedBy: 'owner1' });
+}).then(() => setDoc(doc(exAdminA, 'orgGuides/orgA/guides/guide_ex1'), cg({ createdBy: 'exAdminA', updatedBy: 'exAdminA' }))));
+await deny('an archived company takes no new guides', () => env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), 'guideAdmins/memberOld'), { orgId: 'orgOld', orgName: 'Old', email: 'o@x.com', name: 'O', grantedAt: now(), grantedBy: 'owner1' });
+}).then(() => setDoc(doc(owner, 'orgGuides/orgOld/guides/guide_old1'), cg({ createdBy: 'owner1', updatedBy: 'owner1' }))));
+await allow('a Guide Admin deletes a screenshot and a guide', () => deleteDoc(doc(memberA, G + '/shots/step_abcd')).then(() => deleteDoc(doc(memberA, G))));
+await deny('a member cannot delete one', () => deleteDoc(doc(adminA, 'orgGuides/orgA/guides/guide_o1')));
+
 console.log('\n--- team assignments (orgAssignments) ---');
 const assignItem = { id: 'abc1234567', course: 'discovery-novice', due: '2026-12-15', note: 'Before planning', assignedAt: '2026-11-16' };
 const saveAssign = (db, orgId, items, over = {}) => setDoc(doc(db, 'orgAssignments/' + orgId), Object.assign({ items: items, updatedAt: serverTimestamp() }, over));

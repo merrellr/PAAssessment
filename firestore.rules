@@ -943,6 +943,65 @@ service cloud.firestore {
       allow delete: if isPlatformOwner();
     }
 
+    // ------------------------------------------------------------ Company guides (guide.productadvisory.co)
+    // A company's shared guides: its Guide Admins (who must still be active members) and the owner read and edit
+    // them; members read only guides marked published (Learning's Guides section). The guide itself is one JSON
+    // string; each step's screenshot is its own small document (already scrubbed in the browser, then compressed).
+    // "version" goes up by exactly one on every save, so two Guide Admins can't silently overwrite each other.
+    function isGuideAdminOf(orgId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/guideAdmins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/guideAdmins/$(request.auth.uid)).data.orgId == orgId
+        && isActiveMemberOf(orgId);
+    }
+    function canEditGuidesOf(orgId) {
+      return (isPlatformOwner() || isGuideAdminOf(orgId))
+        && get(/databases/$(database)/documents/orgs/$(orgId)).data.status == 'active';
+    }
+    function validCompanyGuide(d) {
+      return d.keys().hasOnly(['doc', 'title', 'description', 'steps', 'status', 'createdBy', 'createdByName',
+          'updatedBy', 'updatedByName', 'updatedAt', 'version'])
+        && d.doc is string && d.doc.size() > 0 && d.doc.size() <= 300000
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+        && d.description is string && d.description.size() <= 300
+        && d.steps is int && d.steps >= 0 && d.steps <= 200
+        && d.status in ['shared', 'published']
+        && d.createdBy is string && d.createdBy.size() <= 128
+        && d.createdByName is string && d.createdByName.size() <= 100
+        && d.updatedBy == request.auth.uid
+        && d.updatedByName is string && d.updatedByName.size() <= 100
+        && d.updatedAt == request.time
+        && d.version is int;
+    }
+    match /orgGuides/{orgId}/guides/{guideId} {
+      allow read: if isPlatformOwner() || isGuideAdminOf(orgId)
+        || (isActiveMemberOf(orgId) && resource.data.status == 'published');
+      allow create: if canEditGuidesOf(orgId)
+        && guideId.matches('^[A-Za-z0-9_-]{4,64}$')
+        && validCompanyGuide(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.version == 1;
+      allow update: if canEditGuidesOf(orgId)
+        && validCompanyGuide(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdByName == resource.data.createdByName
+        && request.resource.data.version == resource.data.version + 1;
+      allow delete: if isPlatformOwner() || isGuideAdminOf(orgId);
+
+      match /shots/{shotId} {
+        allow read: if isPlatformOwner() || isGuideAdminOf(orgId)
+          || (isActiveMemberOf(orgId)
+            && get(/databases/$(database)/documents/orgGuides/$(orgId)/guides/$(guideId)).data.status == 'published');
+        allow create, update: if canEditGuidesOf(orgId)
+          && shotId.matches('^[A-Za-z0-9_-]{4,80}$')
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 950000
+          && request.resource.data.data.matches('^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$');
+        allow delete: if isPlatformOwner() || isGuideAdminOf(orgId);
+      }
+    }
+
     // ------------------------------------------------------------ Slack (Code.gs section 21)
     // orgSlack/{orgId}: a company's Slack connection. The script writes the connection (workspace name and id,
     // who connected it, when); the bot token itself lives only in the script's properties, never here. The company's
