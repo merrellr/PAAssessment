@@ -13,6 +13,8 @@ const $ = (id) => document.getElementById(id);
       t('the recorder install page is linked', $('openRecord').getAttribute('href') === 'https://guide.productadvisory.co/record');
       t('they are told to sign in there with this same account', $('meEmail').textContent === 'ga@acme.com');
       t('three steps to a first guide', document.querySelectorAll('.steps .step').length === 3);
+    } else if (scn === 'off'){
+      t('a Guide Admin whose company has Guides off is told so, with no studio', !$('stateNoAccess').hidden && $('page').hidden && /switched off for the company/.test($('noAccessText').textContent));
     } else if (scn === 'owner'){
       t('the owner sees it too', !$('page').hidden && /Platform owner/.test($('orgLine').textContent));
     } else if (scn === 'member'){

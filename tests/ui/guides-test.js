@@ -33,6 +33,8 @@ const $ = (id) => document.getElementById(id);
       t('a link to a guide that isn’t published shows the list instead', !$('listView').hidden && $('guideView').hidden);
     } else if (scn === 'empty'){
       t('no guides yet: says so', !$('listView').hidden && !$('emptyCard').hidden);
+    } else if (scn === 'off'){
+      t('Guides not switched on for the company: says so, shows nothing', !$('stateNoCompany').hidden && $('listView').hidden && /isn\u2019t switched on for Acme Example/.test($('noCompanyText').textContent));
     } else if (scn === 'nocompany' || scn === 'removed'){
       t('not in a company: told where guides come from', !$('stateNoCompany').hidden && $('listView').hidden);
     } else if (scn === 'signedout'){

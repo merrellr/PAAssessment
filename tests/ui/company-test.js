@@ -157,7 +157,7 @@ async function readBlob(d){ return await d.blob.text(); }
       t('Slack: not connected, with Add to Slack for the admin', /Not connected/.test(txt('slackBody')) && !!$('slackConnectBtn'));
       /* ---------------- a normal company admin ---------------- */
       t('the page opens for the admin', shown() === 'page', shown());
-      t('no published guides: the Company guides card stays out of the way', !vis('guidesCard'));
+      t('Guides not switched on: the card offers Request Guides, and nothing else', vis('guidesCard') && vis('guidesOff') && !vis('guidesOn') && /request-info\?src=guides/.test($('guidesRequest').getAttribute('href')));
       t('no owner banner for a real admin', !vis('ownerBanner') && $('ownerBackLink').style.display === 'none');
       t('company name and plan', txt('orgName') === 'Acme Health' && /10 seats/.test(txt('orgPills')), txt('orgPills'));
       t('seat use counts every active person including admins, and waiting invitations', /6 of 10 seats in use, 2 invitations waiting/.test(txt('orgSummary')), txt('orgSummary'));
@@ -506,8 +506,19 @@ async function readBlob(d){ return await d.blob.text(); }
       t('it counts who has finished among the active people (a removed person does not count)', /2\/6/.test(textOf(items[0])), textOf(items[0]));
       const behind = items[0].querySelector('details');
       t('and lists who hasn\'t finished', behind && /Who hasn't finished \(4\)/.test(textOf(behind)) && /Ann Admin/.test(textOf(behind)) && !/Ben B|Cy C|Old Timer/.test(textOf(behind)), behind && textOf(behind));
+      t('Guides on: the company\'s Guide Admins are listed, with Remove', vis('guidesOn') && /Cy C/.test(textOf($('guideAdminList'))) && !!$('guideAdminList').querySelector('[data-remove-ga="uCy"]'));
+      const pick = $('guideAdminPick');
+      t('anyone else active can be picked (not Cy, not a removed person)', Array.prototype.some.call(pick.options, o => o.value === 'uBen') && !Array.prototype.some.call(pick.options, o => o.value === 'uCy' || o.value === 'uOld'));
+      pick.value = 'uBen'; $('guideAdminAdd').click(); await sleep(200);
+      const ga = window.__store['guideAdmins/uBen'];
+      t('Make Guide Admin saves the company, name and who gave it, and logs it', ga && ga.orgId === 'orgA' && ga.name === 'Ben B' && ga.grantedBy === 'uAdmin' && /Ben B is now a Guide Admin/.test(txt('notice')) && /Ben B/.test(textOf($('guideAdminList'))) &&
+        Object.keys(window.__store).some(k => /\/audit\//.test(k) && window.__store[k].action === 'guideadmin.added'), JSON.stringify(ga));
+      const realConfirm = window.confirm; window.confirm = () => true;
+      $('guideAdminList').querySelector('[data-remove-ga="uCy"]').click(); await sleep(200);
+      window.confirm = realConfirm;
+      t('Remove stops it', !window.__store['guideAdmins/uCy'] && !/Cy C/.test(textOf($('guideAdminList'))));
     } else if (scn === 'guidesdenied'){
-      t('if the guides cannot be read, the card says so and the rest of the page works', shown() === 'page' && vis('guidesCard') && /Couldn't load the company guides/.test(textOf($('guidesList'))));
+      t('if the guides cannot be read, the card says so and the rest of the page works', shown() === 'page' && vis('guidesOn') && /Couldn't load the company guides/.test(textOf($('guidesList'))));
     } else if (scn === 'assign'){
       const items = () => Array.prototype.slice.call($('assignList').querySelectorAll('.assign-item'));
       t('the page opens with the team assignments card', shown() === 'page' && vis('assignCard'));

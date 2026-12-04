@@ -109,7 +109,7 @@ const key = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k,
       else t('nobody else sees Guide Studio', !studio, L.join(' | '));
       const cg = L.indexOf('Company guides') > -1;
       if (scn === 'admin' || scn === 'memberrole') t('active company members get Company guides', cg && !!document.querySelector('#paAccountMenu a[href="/guides"]'), L.join(' | '));
-      else if (scn === 'removedadmin' || scn === 'plain' || scn === 'owner') t('people outside a company (or removed from one) do not', !cg, L.join(' | '));
+      else if (scn === 'removedadmin' || scn === 'plain' || scn === 'owner' || scn === 'membernew') t('people outside a company, removed from one, or whose company has Guides off do not', !cg, L.join(' | '));
       const onProfile = /\/profile(\.html)?$/.test(location.pathname);   // the address tidies to /profile
       const marked = Array.prototype.slice.call(document.querySelectorAll('#paAccountMenu [aria-current]')).map(a => a.getAttribute('href'));
       t(onProfile ? 'on profile.html, "My Profile" is marked as the current page and nothing else' : 'on a page that is not in the menu, nothing is marked', onProfile ? marked.join() === '/profile' : marked.length === 0, marked.join());
