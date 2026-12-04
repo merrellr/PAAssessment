@@ -152,6 +152,8 @@ if (window.self === window.top) {
     menu.appendChild(link('My Learning', '/my-learning', /^\/my-learning/.test(location.pathname) || /view=learning/.test(location.search)));
     menu.appendChild(link('My Toolkits', '/my-tools', page === 'my-tools.html'));
     menu.appendChild(link('My notes', '/my-notes', page === 'my-notes.html'));
+    // Company guides: step by step guides an active member's company has published (guides.html)
+    if (flags.member) menu.appendChild(link('Company guides', '/guides', page === 'guides.html'));
     // Guide Studio: people the owner made Guide Admins (owner console), and the owner
     if (flags.guideAdmin || flags.owner) menu.appendChild(link('Guide Studio', '/guide-studio', page === 'guide-studio.html'));
     if (flags.companyAdmin || flags.owner){
@@ -209,12 +211,13 @@ if (window.self === window.top) {
   });
 
   async function lookUp(user){
-    const flags = { owner: false, companyAdmin: false, guideAdmin: false };
+    const flags = { owner: false, companyAdmin: false, guideAdmin: false, member: false };
     await Promise.all([
       getDoc(doc(db, 'guideAdmins', user.uid)).then(s => { flags.guideAdmin = s.exists(); }).catch(() => { /* not a Guide Admin, or the rules are not published */ }),
       getDoc(doc(db, 'platformAdmins', user.uid)).then(s => { flags.owner = s.exists(); }).catch(() => { /* not the owner, or the rules are not published */ }),
       getDoc(doc(db, 'memberships', user.uid)).then(s => {
         const m = s.exists() ? s.data() : null;
+        flags.member = !!(m && m.status === 'active' && m.orgId);
         flags.companyAdmin = !!(m && m.status === 'active' && m.role === 'admin');
         flags.orgName = flags.companyAdmin && m.orgName ? String(m.orgName) : '';
       }).catch(() => { /* no company */ })

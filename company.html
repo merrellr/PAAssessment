@@ -248,6 +248,7 @@
 <script src="styles-org-core.js"></script>
 <script src="styles-ui.js"></script>
 <script src="shape-ui.js"></script>
+<script src="guides-core.js"></script>
 <link rel="stylesheet" href="coach.css">
 </head>
 <body>
@@ -459,6 +460,16 @@
         </div>
       </div>
       <div id="assignList"></div>
+    </div>
+
+    <div class="card" id="guidesCard" style="display:none;">
+      <div class="section-head">
+        <div>
+          <h2>Company guides</h2>
+          <div class="hint" style="margin:4px 0 0;">The step by step guides your Guide Admins have published, and who has finished each one. Only completion is recorded, never what anyone typed.</div>
+        </div>
+      </div>
+      <div id="guidesList"></div>
     </div>
 
     <div class="card">
@@ -810,6 +821,19 @@ async function loadAll(){
     console.error('Could not read the Slack settings:', err);
     data.slack.error = true;
   }
+  // Company guides (orgGuides, published) and who has finished each one (orgGuideProgress), read separately too.
+  data.guides = { list: [], progress: {}, error: false };
+  try {
+    const [gSnap, pSnap] = await Promise.all([
+      getDocs(query(collection(db, 'orgGuides', id, 'guides'), where('status', '==', 'published'))),
+      getDocs(collection(db, 'orgGuideProgress', id, 'people'))
+    ]);
+    data.guides.list = gSnap.docs.map(d => window.GuidesCore.parse(d.id, d.data())).filter(Boolean).sort((a, b) => a.title.localeCompare(b.title));
+    pSnap.docs.forEach(d => { data.guides.progress[d.id] = d.data(); });
+  } catch (err){
+    console.error('Could not read the company guides:', err);
+    data.guides.error = true;
+  }
   // The team's assignments, read separately too.
   data.assignments = [];
   data.assignError = false;
@@ -864,6 +888,7 @@ function renderAll(){
   renderRollup();
   renderFocus();
   renderAssignments();
+  renderGuides();
   renderShapeTeam();
   renderStyles();
   renderSlack();
@@ -1216,6 +1241,36 @@ function renderAssignments(){
       const list = el('ul', { class: 'assign-behind' });
       p.behind.forEach(b => list.appendChild(el('li', { text: b.name + ': ' + (b.done ? b.done + ' of ' + b.total + ' lessons' : 'not started') })));
       wrap.appendChild(el('details', { class: 'more', style: 'margin-top:8px;' }, el('summary', { text: "Who hasn't finished (" + p.behind.length + ')' }), list));
+    }
+    box.appendChild(wrap);
+  });
+}
+
+// Company guides: per published guide, how many of the active people have finished it, and who hasn't
+function renderGuides(){
+  const g = data.guides || { list: [], progress: {}, error: false };
+  $('guidesCard').style.display = g.list.length || g.error ? 'block' : 'none';
+  const box = $('guidesList');
+  box.innerHTML = '';
+  if (g.error){
+    box.appendChild(el('p', { class: 'empty', text: "Couldn't load the company guides. The latest security rules may not be published yet." }));
+    return;
+  }
+  const people = activeRows().map(r => ({ uid: r.id, name: r.name || r.email }));
+  window.GuidesCore.whoFinished(g.list, people, g.progress).forEach(row => {
+    const wrap = el('div', { class: 'assign-item' },
+      el('div', { class: 'assign-head' },
+        el('strong', { text: row.title }),
+        el('span', { class: 'pill' + (people.length && row.todo.length === 0 ? ' due-done' : ''), text: plural(row.steps, 'step', 'steps') })),
+      el('div', { class: 'barrow ' + (row.pct >= 75 ? 'high' : '') },
+        el('div', { text: 'Finished' }),
+        el('div', { class: 'track', role: 'img', 'aria-label': row.done.length + ' of ' + people.length + ' people have finished' },
+          el('span', { class: 'fill', style: 'width:' + row.pct + '%;' })),
+        el('div', { class: 'val', text: row.done.length + '/' + people.length })));
+    if (row.todo.length){
+      const list = el('ul', { class: 'assign-behind' });
+      row.todo.forEach(n => list.appendChild(el('li', { text: n })));
+      wrap.appendChild(el('details', { class: 'more', style: 'margin-top:8px;' }, el('summary', { text: "Who hasn't finished (" + row.todo.length + ')' }), list));
     }
     box.appendChild(wrap);
   });

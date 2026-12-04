@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Company Guides — Product Advisory Learning</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<meta name="description" content="Step by step guides your company shares with you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<style>
+  *{ box-sizing: border-box; }
+  body{ margin:0; background: var(--bg); font-family: var(--sans); color: var(--ink); }
+  .wrap{ max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+  [hidden]{ display:none !important; }
+  .card{ background: var(--surface); border-radius: 18px; border: 1px solid var(--line); padding: 24px 26px; margin-bottom: 18px; }
+  .eyebrow{ display:block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan-ink); margin-bottom: 6px; }
+  h1{ font-family: var(--display); font-size: clamp(1.4rem, 3vw, 1.85rem); margin: 0 0 6px; color: var(--navy-deep); line-height: 1.2; outline: none; }
+  h2{ font-family: var(--display); font-size: 1.125rem; margin: 0 0 6px; color: var(--navy-deep); }
+  p{ line-height: 1.6; color: var(--ink-soft); font-size: .9375rem; margin: 0 0 12px; }
+  .btn{ display:inline-flex; align-items:center; gap: 6px; font: inherit; font-weight: 700; font-size: .9375rem; padding: 11px 20px; border-radius: 999px; border: 2px solid var(--navy); background: var(--navy); color: var(--btn-ink); text-decoration: none; cursor: pointer; }
+  .btn.ghost{ background: transparent; color: var(--navy); }
+  .btn:disabled{ opacity: .45; cursor: default; }
+  .btn:focus-visible, .gcard:focus-visible{ outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .glist{ display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .gcard{ display:flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; cursor: pointer; color: inherit; }
+  .gcard:hover{ border-color: var(--cyan); }
+  .gcard b{ font-size: 1.0625rem; color: var(--navy-deep); }
+  .gcard .meta{ font-size: .8125rem; color: var(--gray); }
+  .gcard .go{ margin-top: auto; padding-top: 8px; font-weight: 700; color: var(--navy); font-size: .875rem; }
+  .pill{ align-self: flex-start; font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--tint); color: var(--navy); }
+  .pill.done{ background: var(--ok-bg); color: var(--ok); }
+  .viewer{ display:grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+  .shot{ position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+  .shot img{ display:block; width: 100%; height: auto; }
+  .shot .hl{ position:absolute; border: 3px solid var(--cyan); border-radius: 8px; box-shadow: 0 0 0 9999px rgba(15, 23, 42, .28); animation: hl 1.6s ease-in-out infinite; }
+  @keyframes hl{ 50%{ border-color: var(--navy); } }
+  :root[data-motion="reduced"] .shot .hl{ animation: none; }
+  .noshot{ display:grid; place-items:center; min-height: 220px; color: var(--gray); font-size: .875rem; padding: 20px; text-align: center; }
+  .stepcard{ position: sticky; top: 16px; }
+  .stepcard .n{ font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan-ink); }
+  .stepcard h2{ margin: 6px 0 8px; font-size: 1.25rem; }
+  .callout{ font-size: .875rem; background: var(--tint); border-left: 3px solid var(--cyan); padding: 8px 10px; border-radius: 6px; color: var(--ink); margin: 0 0 12px; }
+  .sample{ font-size: .875rem; color: var(--ink-soft); margin: 0 0 12px; }
+  .sample code{ background: var(--bg); padding: 2px 6px; border-radius: 4px; }
+  .bar{ height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 0 0 14px; }
+  .bar span{ display:block; height: 100%; background: var(--cyan); }
+  .nav{ display:flex; gap: 8px; flex-wrap: wrap; }
+  .done-box{ text-align:center; padding: 30px 20px; }
+  .back{ font-size: .875rem; color: var(--navy); text-decoration: none; display:inline-block; margin-bottom: 12px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+  @media (max-width: 820px){ .viewer{ grid-template-columns: 1fr; } .stepcard{ position: static; } }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+<script src="guides-core.js"></script>
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<div class="wrap">
+  <div class="card" id="stateLoading"><p style="margin:0;">Loading your company's guides…</p></div>
+  <div class="card" id="stateSignedOut" hidden>
+    <span class="eyebrow">Company guides</span>
+    <h1>Please sign in first</h1>
+    <p>Sign in on your dashboard, then come back to this page.</p>
+    <a class="btn" href="/lms-dashboard">Go to the dashboard</a>
+  </div>
+  <div class="card" id="stateNoCompany" hidden>
+    <span class="eyebrow">Company guides</span>
+    <h1 tabindex="-1">Guides come from your company</h1>
+    <p>When your company shares step by step guides for its tools and processes, they appear here. Your account isn't part of a company on Learning yet.</p>
+    <a class="btn ghost" href="/lms-dashboard">Back to your dashboard</a>
+  </div>
+
+  <div id="listView" hidden>
+    <div class="card">
+      <span class="eyebrow">Company guides</span>
+      <h1 id="listTitle" tabindex="-1">Guides from your company</h1>
+      <p id="listLead">Step by step walkthroughs of how things are done at your company. Open one, follow each step, and mark it done at the end.</p>
+    </div>
+    <div class="glist" id="glist"></div>
+    <div class="card" id="emptyCard" hidden><p style="margin:0;">Nothing here yet. When your company publishes a guide, it shows up here.</p></div>
+  </div>
+
+  <div id="guideView" hidden>
+    <button class="back" id="backBtn" type="button">← All company guides</button>
+    <div class="card" style="padding:18px 22px;">
+      <span class="eyebrow" id="gEyebrow">Company guide</span>
+      <h1 id="gTitle" tabindex="-1"></h1>
+      <p id="gDesc" style="margin:0;"></p>
+    </div>
+    <div class="viewer" id="stepView">
+      <div class="shot" id="shot"></div>
+      <div class="card stepcard" aria-live="polite">
+        <span class="n" id="stepN"></span>
+        <div class="bar" aria-hidden="true"><span id="stepBar"></span></div>
+        <h2 id="stepTitle"></h2>
+        <p id="stepBody"></p>
+        <p class="sample" id="stepSample" hidden></p>
+        <p class="callout" id="stepCallout" hidden></p>
+        <div class="nav">
+          <button class="btn ghost" id="prevBtn" type="button">Back</button>
+          <button class="btn" id="nextBtn" type="button">Next</button>
+        </div>
+      </div>
+    </div>
+    <div class="card done-box" id="doneView" hidden>
+      <span class="eyebrow">Done</span>
+      <h2 id="doneTitle" tabindex="-1">You've finished this guide</h2>
+      <p id="doneText">It's marked as done, so your company can see you've completed it.</p>
+      <div class="nav" style="justify-content:center;"><button class="btn" id="doneBack" type="button">Back to company guides</button><button class="btn ghost" id="again" type="button">Go through it again</button></div>
+    </div>
+  </div>
+</div>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAcECtS5c6WeOhKlwRK-LYFE47npbuq_eU",
+  authDomain: "auth.productadvisory.co",
+  projectId: "product-advisory-lms",
+  storageBucket: "product-advisory-lms.firebasestorage.app",
+  messagingSenderId: "1081134406437",
+  appId: "1:1081134406437:web:72e28604d093219e7698cc"
+};
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const G = window.GuidesCore;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const show = (id) => ['stateLoading', 'stateSignedOut', 'stateNoCompany', 'listView', 'guideView'].forEach(s => { $(s).hidden = s !== id; });
+let me = null, orgId = '', orgName = '', guides = [], record = null, open = null, at = 0;
+const shots = {};
+
+function renderList(){
+  $('listTitle').textContent = 'Guides from ' + (orgName || 'your company');
+  const list = G.forMember(guides, record);
+  $('glist').innerHTML = list.map(g => {
+    const done = G.isDone(record, g.id);
+    return '<button type="button" class="gcard" data-g="' + esc(g.id) + '">' + (done ? '<span class="pill done">✓ Done</span>' : '<span class="pill">' + g.steps.length + ' step' + (g.steps.length === 1 ? '' : 's') + ' · about ' + g.minutes + ' min</span>') +
+      '<b>' + esc(g.title) + '</b>' + (g.description ? '<span>' + esc(g.description) + '</span>' : '') +
+      '<span class="go">' + (done ? 'Open again →' : 'Start →') + '</span></button>';
+  }).join('');
+  $('emptyCard').hidden = guides.length > 0;
+  $('glist').querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => openGuide(b.dataset.g)));
+}
+
+async function loadShots(g){
+  const want = g.steps.map(s => s.shotId).filter(id => id && !(id in shots));
+  await Promise.all(want.map(async id => {
+    try { const s = await getDoc(doc(db, 'orgGuides', orgId, 'guides', g.id, 'shots', id)); shots[id] = s.exists() ? String(s.data().data || '') : ''; }
+    catch (e) { shots[id] = ''; }
+  }));
+}
+
+async function openGuide(id, push){
+  open = guides.find(g => g.id === id);
+  if (!open) { history.replaceState(null, '', '/guides'); renderList(); show('listView'); return; }
+  if (push !== false) history.pushState(null, '', '/guides?g=' + encodeURIComponent(id));
+  at = 0;
+  $('gTitle').textContent = open.title; $('gDesc').textContent = open.description; $('gDesc').hidden = !open.description;
+  $('stepView').hidden = false; $('doneView').hidden = true;
+  show('guideView'); renderStep(); $('gTitle').focus();
+  await loadShots(open); renderStep();
+}
+
+function renderStep(){
+  const s = open.steps[at], n = open.steps.length;
+  $('stepN').textContent = 'Step ' + (at + 1) + ' of ' + n;
+  $('stepBar').style.width = Math.round((at + 1) / n * 100) + '%';
+  $('stepTitle').textContent = s.title;
+  $('stepBody').textContent = s.body; $('stepBody').hidden = !s.body;
+  $('stepSample').hidden = !s.sample; $('stepSample').innerHTML = s.sample ? 'For practice, type something like <code>' + esc(s.sample) + '</code>.' : '';
+  $('stepCallout').hidden = !s.callout; $('stepCallout').textContent = s.callout;
+  const img = s.shotId ? shots[s.shotId] : '';
+  const box = G.highlightBox(s);
+  $('shot').innerHTML = img && /^data:image\/(png|jpeg|webp);base64,/.test(img)
+    ? '<img alt="Screenshot for step ' + (at + 1) + ': ' + esc(s.title) + '" src="' + img + '">' + (box ? '<span class="hl" style="left:' + box.left + '%;top:' + box.top + '%;width:' + box.width + '%;height:' + box.height + '%"></span>' : '')
+    : '<div class="noshot">' + (s.shotId && !(s.shotId in shots) ? 'Loading the screenshot…' : 'No screenshot for this step.') + '</div>';
+  $('prevBtn').disabled = at === 0;
+  $('nextBtn').textContent = at === n - 1 ? 'Mark as done' : 'Next';
+}
+
+$('prevBtn').addEventListener('click', () => { if (at > 0){ at--; renderStep(); } });
+$('nextBtn').addEventListener('click', async () => {
+  if (at < open.steps.length - 1){ at++; renderStep(); return; }
+  $('nextBtn').disabled = true;
+  const next = G.markDone(record, open.id, me.displayName || me.email, new Date().toISOString());
+  try {
+    await setDoc(doc(db, 'orgGuideProgress', orgId, 'people', me.uid), Object.assign({}, next, { updatedAt: serverTimestamp() }));
+    record = next;
+    $('doneText').textContent = "It's marked as done, so " + (orgName || 'your company') + ' can see you’ve completed it.';
+  } catch (e) {
+    $('doneText').textContent = "You've reached the end. We couldn't mark it as done just now, so please try again later.";
+  }
+  $('nextBtn').disabled = false;
+  $('stepView').hidden = true; $('doneView').hidden = false; $('doneTitle').focus();
+});
+const toList = () => { history.pushState(null, '', '/guides'); renderList(); show('listView'); $('listTitle').focus(); };
+$('backBtn').addEventListener('click', toList);
+$('doneBack').addEventListener('click', toList);
+$('again').addEventListener('click', () => { at = 0; $('stepView').hidden = false; $('doneView').hidden = true; renderStep(); });
+addEventListener('popstate', () => { const id = new URLSearchParams(location.search).get('g'); if (id) openGuide(id, false); else { renderList(); show('listView'); } });
+document.addEventListener('keydown', (e) => {
+  if ($('guideView').hidden || $('stepView').hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight' && at < open.steps.length - 1){ at++; renderStep(); }
+  if (e.key === 'ArrowLeft' && at > 0){ at--; renderStep(); }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user){ show('stateSignedOut'); return; }
+  me = user;
+  try {
+    const m = await getDoc(doc(db, 'memberships', user.uid));
+    const md = m.exists() ? m.data() : null;
+    if (!md || md.status !== 'active' || !md.orgId){ show('stateNoCompany'); return; }
+    orgId = md.orgId; orgName = md.orgName || '';
+  } catch (e) { show('stateNoCompany'); return; }
+  try {
+    const [gs, pr] = await Promise.all([
+      getDocs(query(collection(db, 'orgGuides', orgId, 'guides'), where('status', '==', 'published'))),
+      getDoc(doc(db, 'orgGuideProgress', orgId, 'people', user.uid)).catch(() => null)
+    ]);
+    guides = gs.docs.map(d => G.parse(d.id, d.data())).filter(Boolean);
+    record = pr && pr.exists() ? pr.data() : null;
+  } catch (e) { guides = []; }
+  const id = new URLSearchParams(location.search).get('g');
+  if (id && guides.some(g => g.id === id)) openGuide(id, false);
+  else { renderList(); show('listView'); }
+});
+</script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>
