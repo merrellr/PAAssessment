@@ -759,6 +759,22 @@ await deny('an archived company takes no new guides', () => env.withSecurityRule
 await allow('a Guide Admin deletes a screenshot and a guide', () => deleteDoc(doc(memberA, G + '/shots/step_abcd')).then(() => deleteDoc(doc(memberA, G))));
 await deny('a member cannot delete one', () => deleteDoc(doc(adminA, 'orgGuides/orgA/guides/guide_o1')));
 
+console.log('\n--- Company guide progress (orgGuideProgress) ---');
+const gp = (over = {}) => Object.assign({ name: 'Mem Ber', guides: { guide_abc123: { doneAt: '2026-12-04T10:00:00Z' } }, updatedAt: serverTimestamp() }, over);
+await allow('a member records their own progress', () => setDoc(doc(memberA, 'orgGuideProgress/orgA/people/memberA'), gp()));
+await deny('not someone else\'s', () => setDoc(doc(memberA, 'orgGuideProgress/orgA/people/adminA'), gp()));
+await deny('not in a company they aren\'t in', () => setDoc(doc(memberA, 'orgGuideProgress/orgB/people/memberA'), gp()));
+await deny('no extra fields', () => setDoc(doc(memberA, 'orgGuideProgress/orgA/people/memberA'), gp({ score: 100 })));
+await deny('a removed member cannot record more', () => setDoc(doc(exAdminA, 'orgGuideProgress/orgA/people/exAdminA'), gp()));
+await allow('they read their own', () => getDoc(doc(memberA, 'orgGuideProgress/orgA/people/memberA')));
+await allow('the company admin reads everyone\'s', () => getDocs(collection(adminA, 'orgGuideProgress/orgA/people')));
+await allow('the owner does too', () => getDocs(collection(owner, 'orgGuideProgress/orgA/people')));
+await deny('another company cannot', () => getDocs(collection(adminB, 'orgGuideProgress/orgA/people')));
+await allow('a Guide Admin reads it (to see who has finished)', () => getDoc(doc(memberA, 'orgGuideProgress/orgA/people/memberA')));
+await deny('a plain member cannot read a colleague\'s', () => env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), 'orgGuideProgress/orgA/people/adminA'), { name: 'A', guides: {}, updatedAt: now() });
+}).then(() => getDoc(doc(asUser('stB', 'stB@a.com'), 'orgGuideProgress/orgA/people/adminA'))));
+
 console.log('\n--- team assignments (orgAssignments) ---');
 const assignItem = { id: 'abc1234567', course: 'discovery-novice', due: '2026-12-15', note: 'Before planning', assignedAt: '2026-11-16' };
 const saveAssign = (db, orgId, items, over = {}) => setDoc(doc(db, 'orgAssignments/' + orgId), Object.assign({ items: items, updatedAt: serverTimestamp() }, over));

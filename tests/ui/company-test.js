@@ -157,6 +157,7 @@ async function readBlob(d){ return await d.blob.text(); }
       t('Slack: not connected, with Add to Slack for the admin', /Not connected/.test(txt('slackBody')) && !!$('slackConnectBtn'));
       /* ---------------- a normal company admin ---------------- */
       t('the page opens for the admin', shown() === 'page', shown());
+      t('no published guides: the Company guides card stays out of the way', !vis('guidesCard'));
       t('no owner banner for a real admin', !vis('ownerBanner') && $('ownerBackLink').style.display === 'none');
       t('company name and plan', txt('orgName') === 'Acme Health' && /10 seats/.test(txt('orgPills')), txt('orgPills'));
       t('seat use counts every active person including admins, and waiting invitations', /6 of 10 seats in use, 2 invitations waiting/.test(txt('orgSummary')), txt('orgSummary'));
@@ -499,6 +500,14 @@ async function readBlob(d){ return await d.blob.text(); }
       await sleep(150);
       const copy = window.__store['orgFocus/orgA'];
       t('a company made before the member-readable copy existed gets one when its admin opens the page', !!copy && copy.focusAreas.join() === window.__store['orgs/orgA'].focusAreas.join() && !!copy.updatedAt, JSON.stringify(copy));
+    } else if (scn === 'guides'){
+      const items = Array.prototype.slice.call($('guidesList').querySelectorAll('.assign-item'));
+      t('the Company guides card lists the published guides only', vis('guidesCard') && items.length === 1 && /Submit an expense/.test(textOf(items[0])) && !/Draft guide/.test(textOf($('guidesList'))), textOf($('guidesList')));
+      t('it counts who has finished among the active people (a removed person does not count)', /2\/6/.test(textOf(items[0])), textOf(items[0]));
+      const behind = items[0].querySelector('details');
+      t('and lists who hasn\'t finished', behind && /Who hasn't finished \(4\)/.test(textOf(behind)) && /Ann Admin/.test(textOf(behind)) && !/Ben B|Cy C|Old Timer/.test(textOf(behind)), behind && textOf(behind));
+    } else if (scn === 'guidesdenied'){
+      t('if the guides cannot be read, the card says so and the rest of the page works', shown() === 'page' && vis('guidesCard') && /Couldn't load the company guides/.test(textOf($('guidesList'))));
     } else if (scn === 'assign'){
       const items = () => Array.prototype.slice.call($('assignList').querySelectorAll('.assign-item'));
       t('the page opens with the team assignments card', shown() === 'page' && vis('assignCard'));

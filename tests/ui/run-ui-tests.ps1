@@ -38,6 +38,7 @@ Copy-Item "$repo\notes-ui.js" $site
 Copy-Item "$repo\notes-ui.css" $site
 Copy-Item "$repo\compass-core.js" $site
 Copy-Item "$repo\compass-ui.js" $site
+Copy-Item "$repo\guides-core.js" $site
 Copy-Item "$repo\compass.css" $site
 Copy-Item "$repo\learning-home-core.js" $site
 Copy-Item "$repo\coach-core.js" $site
@@ -109,6 +110,7 @@ function Build-Page($page, $out, $seedScript, $testScript) {
 }
 Build-Page 'owner.html' 'owner-test.html' $null 'owner-test.js'
 Build-Page 'guide-studio.html' 'studio-test.html' 'studio-seed.js' 'studio-test.js'
+Build-Page 'guides.html' 'guides-test.html' 'guides-seed.js' 'guides-test.js'
 Build-Page 'join.html' 'join-test.html' 'join-seed.js' 'join-test.js'
 Build-Page 'lms-dashboard.html' 'dash-test.html' 'dash-seed.js' 'dash-test.js'
 Build-Page 'lms-dashboard.html' 'twostep-test.html' 'twostep-seed.js' 'twostep-test.js'
@@ -185,6 +187,9 @@ $results = @()
 try {
   $results += Run-Page 'owner console' "$base/owner-test.html" 300000
   foreach ($s in 'admin', 'owner', 'member', 'signedout') { $results += Run-Page "guide studio: $s" "$base/studio-test.html?scn=$s" 25000 }
+  foreach ($s in 'member', 'empty', 'nocompany', 'removed', 'signedout') { $results += Run-Page "company guides: $s" "$base/guides-test.html?scn=$s" 25000 }
+  $results += Run-Page "company guides: deeplink" "$base/guides-test.html?scn=deeplink&g=g2" 25000
+  $results += Run-Page "company guides: hidden" "$base/guides-test.html?scn=hidden&g=g3" 25000
   foreach ($s in 'ready', 'admin', 'nophone', 'rejoin', 'denied', 'flaky', 'sharefail', 'signedout', 'notfound', 'expired', 'revoked', 'used', 'elsewhere', 'herealready', 'joinedbefore') {
     $results += Run-Page "join page: $s" "$base/join-test.html?scn=$s&token=$tok" 20000
   }
@@ -221,7 +226,7 @@ try {
   $results += Run-Page "lesson figures: a value-vs-effort matrix and a scoring equation" "$base/les-test.html?scn=figs&course=prioritization-novice&lesson=2" 30000
   $results += Run-Page "lesson figures: a workflow drawn as a chain, lined up with the text" "$base/les-test.html?scn=figs&course=discovery-experienced&lesson=1" 30000
   $results += Run-Page "lesson figures: think first, then reveal the after" "$base/les-test.html?scn=figs&course=aiIndividual-moderate&lesson=2" 30000
-  foreach ($s in 'admin', 'empty', 'archived', 'nocopy', 'auditdenied', 'owner', 'ownernoorg', 'plain', 'member', 'removedadmin', 'denied', 'sharesdenied', 'signedout', 'history', 'snapshotsdenied', 'snapfail', 'noplatform', 'smallplatform', 'assign', 'assigndenied', 'skills', 'shapes', 'styles', 'slack') {
+  foreach ($s in 'admin', 'empty', 'archived', 'nocopy', 'auditdenied', 'owner', 'ownernoorg', 'plain', 'member', 'removedadmin', 'denied', 'sharesdenied', 'signedout', 'history', 'snapshotsdenied', 'snapfail', 'noplatform', 'smallplatform', 'assign', 'assigndenied', 'guides', 'guidesdenied', 'skills', 'shapes', 'styles', 'slack') {
     $org = if ($s -eq 'owner') { '&org=orgA' } else { '' }
     $results += Run-Page "company dashboard: $s" "$base/company-test.html?scn=$s$org" 40000
   }

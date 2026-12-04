@@ -1002,6 +1002,19 @@ service cloud.firestore {
       }
     }
 
+    // orgGuideProgress/{orgId}/people/{uid}: which published company guides a member has finished (Learning's
+    // Guides page). Each person writes only their own, while an active member; the company's admins, its Guide
+    // Admins and the owner read them (the company dashboard shows who has finished each guide).
+    match /orgGuideProgress/{orgId}/people/{uid} {
+      allow read: if isSignedIn() && (uid == request.auth.uid || isPlatformOwner() || isActiveAdminOf(orgId) || isGuideAdminOf(orgId));
+      allow create, update: if isSignedIn() && uid == request.auth.uid && isActiveMemberOf(orgId)
+        && request.resource.data.keys().hasOnly(['name', 'guides', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.guides is map && request.resource.data.guides.size() <= 300
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isSignedIn() && uid == request.auth.uid;
+    }
+
     // ------------------------------------------------------------ Slack (Code.gs section 21)
     // orgSlack/{orgId}: a company's Slack connection. The script writes the connection (workspace name and id,
     // who connected it, when); the bot token itself lives only in the script's properties, never here. The company's
