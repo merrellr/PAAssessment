@@ -103,7 +103,9 @@ function finish(){
     t('company page shows point of contact and billing address', /Pat Jones/.test(summaryText) && /pat@acme\.com/.test(summaryText) && /Springfield/.test(summaryText));
     t('company card shows the seat counts up front and folds the rest', $('detailSeats').querySelectorAll('.pa-seat').length === 3 && /Active/.test(textOf($('detailSeats'))) && /Available of 3/.test(textOf($('detailSeats'))) && $('detailMore').contains($('detailSummary')) && !$('detailMore').open, textOf($('detailSeats')));
     t('company page shows seats, notes and created / last modified', /of 3 seats in use/.test(summaryText) && /Pilot customer/.test(summaryText) && /Created/.test(summaryText) && /Last modified/.test(summaryText));
-    t('Workspace Ask (paid) starts off for a new company', /Workspace Ask \(paid\)\s*Off/.test(summaryText) && $('wsAskBtn') && $('wsAskBtn').textContent === 'Turn on', summaryText.slice(-200));
+    const featText = textOf($('detailFeatures'));
+    t('paid features sit outside "More details", always visible', !$('detailMore').contains($('detailFeatures')) && /Workspace Ask/.test(featText) && /DISC Work Styles team view/.test(featText) && /Guides/.test(featText) && $('detailFeatures').contains($('guidesBtn')), featText);
+    t('Workspace Ask starts off for a new company', /Workspace Ask\s*Off/.test(featText) && $('wsAskBtn') && $('wsAskBtn').textContent === 'Turn on', featText);
     $('wsAskBtn').click(); await new Promise(r => setTimeout(r, 120));
     const featId = orgPath.split('/')[1], feat = window.__store['orgFeatures/' + featId];
     t('the owner switches it on: saved for the company, said, and the button flips', feat && feat.wsAsk === true && feat.updatedAt && Object.keys(feat).sort().join() === 'updatedAt,wsAsk' && /Workspace Ask is now on/.test($('detailNotice').textContent) && $('wsAskBtn').textContent === 'Turn off', JSON.stringify(feat));
@@ -302,6 +304,7 @@ function finish(){
     $('guidesBtn').click(); await sleep(150);
     const gFeat = Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).map(k => window.__store[k]).find(f => f.guides === true);
     t('the owner switches Guides on for the company', !!gFeat && /Guides is now on/.test($('detailNotice').textContent) && $('guidesBtn').textContent === 'Turn off', JSON.stringify(gFeat));
+    t('the Guides switch is a green on / red off switch that says its state', $('guidesBtn').getAttribute('role') === 'switch' && $('guidesBtn').getAttribute('aria-checked') === 'true' && $('guidesBtn').classList.contains('on') && getComputedStyle($('guidesBtn')).backgroundColor === 'rgb(48, 195, 90)' && getComputedStyle($('wsAskBtn')).backgroundColor === 'rgb(229, 72, 77)');
     t('an active member has Make Guide Admin', !!gaBtn() && gaBtn().textContent === 'Make Guide Admin' && gaBtn().getAttribute('aria-pressed') === 'false');
     t('invited people have no Guide Admin button', rowsIn('userTableWrap').filter(r => /Invited/.test(textOf(r))).every(r => !r.querySelector('[data-guide-admin]')));
     const janeId = gaBtn().dataset.guideAdmin;

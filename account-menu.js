@@ -160,7 +160,7 @@ if (window.self === window.top) {
       section(flags.owner ? 'Manage' : 'My company');
       if (flags.companyAdmin) menu.appendChild(link('Company dashboard', '/company', page === 'company.html'));
       if (flags.owner){
-        menu.appendChild(link('Owner console', '/owner', page === 'owner.html'));
+        menu.appendChild(link('Super Admin', '/owner', page === 'owner.html'));
         menu.appendChild(link('Reports', '/reports', page === 'reports.html'));
       }
     }
