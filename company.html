@@ -289,7 +289,7 @@
           <div class="pa-seats" id="orgSeats" aria-label="Seats"></div>
         </div>
         <div class="btn-row">
-          <a id="ownerBackLink" href="/owner" class="back-link" style="display:none; margin:0;">← Owner console</a>
+          <a id="ownerBackLink" href="/owner" class="back-link" style="display:none; margin:0;">← Super Admin</a>
           <button class="btn btn-ghost btn-small" id="refreshBtn" type="button">Refresh</button>
         </div>
       </div>
@@ -743,7 +743,7 @@ onAuthStateChanged(auth, async (user) => {
   } else if (isAdmin){
     orgId = membership.orgId;
   } else if (viewerIsOwner){
-    noAccess('Choose a company', 'Open a company from the owner console, then use its "Team dashboard" button.', 'Go to the owner console →', '/owner');
+    noAccess('Choose a company', 'Open a company in Super Admin, then use its "Team dashboard" button.', 'Go to Super Admin →', '/owner');
     return;
   } else {
     noAccess('This page is for company admins',
@@ -779,7 +779,7 @@ async function loadAll(){
       getDocs(query(collection(db, 'invites'), where('orgId', '==', id)))
     ]);
     if (!orgSnap.exists()){
-      noAccess('Company not found', 'That company could not be found.', viewerIsOwner ? 'Go to the owner console →' : undefined, viewerIsOwner ? '/owner' : undefined);
+      noAccess('Company not found', 'That company could not be found.', viewerIsOwner ? 'Go to Super Admin →' : undefined, viewerIsOwner ? '/owner' : undefined);
       return false;
     }
     org = Object.assign({ id: id }, orgSnap.data(), { createdAtMs: msOf(orgSnap.data().createdAt), updatedAtMs: msOf(orgSnap.data().updatedAt) });

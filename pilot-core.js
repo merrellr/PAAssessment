@@ -33,7 +33,7 @@
       { id: 'group', text: 'Agree who is in the pilot group and how many people', hint: 'A team of 10 to 30 gives clear results without a long setup.' },
       { id: 'dates', text: 'Agree the start and end dates (4 to 6 weeks works well)' },
       { id: 'contact', text: 'Get the admin contact and the person who signs off', hint: 'Enter them on the company record in the console.' },
-      { id: 'company', text: 'Create the company in the owner console', auto: 'company' },
+      { id: 'company', text: 'Create the company in Super Admin', auto: 'company' },
       { id: 'admin', text: 'Invite their admin and confirm they joined', auto: 'admin' },
       { id: 'focus', text: 'Set their focus areas (the skills they care about most)' },
       { id: 'kickoff', text: 'Send the kickoff email: what to do, by when, who to ask' }

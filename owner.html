@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Owner Console — Product Advisory Learning</title>
+<title>Super Admin — Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -86,6 +86,15 @@
   .chips{ display:flex; gap:6px; flex-wrap:wrap; }
 
   .inline-check{ display:flex; align-items:center; gap:8px; font-size:0.8125rem; color: var(--ink-soft); margin: 0 0 12px 2px; cursor:pointer; }
+  /* iPhone-style switch for paid features: green on, red off */
+  .ws-ask{ display:inline-flex; align-items:center; gap:10px; }
+  .pa-switch{ position:relative; width:51px; height:31px; flex:none; border:0; padding:0; border-radius:999px; cursor:pointer; background:#e5484d; transition:background .2s; }
+  .pa-switch.on{ background:#30c35a; }
+  .pa-switch .knob{ position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 2px 4px rgb(0 0 0 / .25); transition:transform .2s; }
+  .pa-switch.on .knob{ transform:translateX(20px); }
+  .pa-switch:focus-visible{ outline:2px solid var(--navy, #1f3a5f); outline-offset:2px; }
+  .pa-switch:disabled{ opacity:.5; cursor:default; }
+  @media (prefers-reduced-motion: reduce){ .pa-switch, .pa-switch .knob{ transition:none; } }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
 <link rel="stylesheet" href="focus-board.css">
@@ -204,7 +213,7 @@ const OwnerLogic = (function(){
     </svg>
     <div>
       <div style="font-family:var(--sans); font-weight:600; font-size:0.6562rem; letter-spacing:0.06em; color:var(--gray); line-height:1;">PRODUCT ADVISORY</div>
-      <div class="brand-word">Owner Console</div>
+      <div class="brand-word">Super Admin</div>
     </div>
   </a>
   <div class="brand-accent-bar"></div>
@@ -229,7 +238,7 @@ const OwnerLogic = (function(){
 
       <div class="card" id="listCard" style="order:0;">
         <div class="section-head">
-          <div><span class="eyebrow">Owner console</span><h2>Companies</h2></div>
+          <div><span class="eyebrow">Super Admin</span><h2>Companies</h2></div>
           <div class="btn-row">
             <a class="btn btn-ghost" id="reportsLink" href="/reports" style="text-decoration:none; display:inline-block; font-family:var(--display); font-weight:600; font-size:0.875rem; border-radius:8px; padding:10px 18px; border:1px solid var(--line); color:var(--ink-soft);">Reports</a>
             <a class="btn btn-ghost" id="toolRoadmapLink" href="/owner-tools" style="text-decoration:none; display:inline-block; font-family:var(--display); font-weight:600; font-size:0.875rem; border-radius:8px; padding:10px 18px; border:1px solid var(--line); color:var(--ink-soft);">Tool roadmap</a>
@@ -366,6 +375,10 @@ const OwnerLogic = (function(){
         </div>
         <div class="notice" id="detailNotice"></div>
         <div class="field-error" id="detailError" style="margin:0 0 12px;"></div>
+        <div class="pa-features">
+          <h3 style="font-size:1rem;margin:4px 0 8px;">Paid features</h3>
+          <dl class="summary" id="detailFeatures"></dl>
+        </div>
         <details class="pa-more" id="detailMore">
           <summary>More details</summary>
           <div class="pa-more-body">
@@ -969,6 +982,11 @@ async function setPaidFeature(key, label, on){
 }
 
 function currentOrg(){ return orgs.find(o => o.id === currentOrgId); }
+/* A paid feature's on/off switch (green on, red off). The hidden words keep it clear for screen readers. */
+function paidSwitch(id, label, on){
+  return el('button', { type: 'button', class: 'pa-switch' + (on ? ' on' : ''), id, role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': label, title: (on ? 'Turn off ' : 'Turn on ') + label },
+    el('span', { class: 'knob', 'aria-hidden': 'true' }), el('span', { class: 'sr-only', text: on ? 'Turn off' : 'Turn on' }));
+}
 
 async function showDetail(id){
   currentOrgId = id;
@@ -1058,19 +1076,23 @@ function renderDetail(){
   item('Billing address', org.billingAddress || '—');
   item('Notes', org.notes || '—');
   item('Focus areas, in priority order', focusChips);
-  const askBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-small', id: 'wsAskBtn', text: detail.wsAsk ? 'Turn off' : 'Turn on' });
+  // Paid features stay visible (not under "More details"), so they are easy to switch on
+  const features = $('detailFeatures');
+  features.innerHTML = '';
+  const feature = (label, node) => { features.appendChild(el('div', null, el('dt', { text: label }), el('dd', null, node))); };
+  const askBtn = paidSwitch('wsAskBtn', 'Workspace Ask', !!detail.wsAsk);
   askBtn.addEventListener('click', () => setWorkspaceAsk(!detail.wsAsk));
-  item('Workspace Ask (paid)', el('span', { class: 'ws-ask' }, el('span', { id: 'wsAskState', text: detail.wsAskError ? 'Unknown ' : detail.wsAsk ? 'On ' : 'Off ' }), askBtn));
-  const stBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-small', id: 'stylesBtn', text: detail.styles ? 'Turn off' : 'Turn on' });
+  feature('Workspace Ask', el('span', { class: 'ws-ask' }, el('span', { id: 'wsAskState', text: detail.wsAskError ? 'Unknown ' : detail.wsAsk ? 'On ' : 'Off ' }), askBtn));
+  const stBtn = paidSwitch('stylesBtn', 'DISC Work Styles team view', !!detail.styles);
   stBtn.addEventListener('click', () => setPaidFeature('styles', 'The DISC Work Styles team view', !detail.styles));
-  item('DISC Work Styles team view (paid)', el('span', { class: 'ws-ask' }, el('span', { text: detail.wsAskError ? 'Unknown ' : detail.styles ? 'On ' : 'Off ' }), stBtn));
+  feature('DISC Work Styles team view', el('span', { class: 'ws-ask' }, el('span', { text: detail.wsAskError ? 'Unknown ' : detail.styles ? 'On ' : 'Off ' }), stBtn));
   // Guides: the company's admins choose Guide Admins, who build guides on guide.productadvisory.co; members follow them in Learning
-  const gdBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-small', id: 'guidesBtn', text: detail.guides ? 'Turn off' : 'Turn on' });
+  const gdBtn = paidSwitch('guidesBtn', 'Guides', !!detail.guides);
   gdBtn.addEventListener('click', () => {
     if (detail.guides && !window.confirm('Turn Guides off for ' + ((currentOrg() || {}).name || 'this company') + '? Their Guide Admins lose access to the guide site and members stop seeing Company guides. Nothing is deleted.')) return;
     setPaidFeature('guides', 'Guides', !detail.guides);
   });
-  item('Guides (paid)', el('span', { class: 'ws-ask' }, el('span', { id: 'guidesState', text: detail.wsAskError ? 'Unknown ' : detail.guides ? 'On ' : 'Off ' }), gdBtn));
+  feature('Guides', el('span', { class: 'ws-ask' }, el('span', { id: 'guidesState', text: detail.wsAskError ? 'Unknown ' : detail.guides ? 'On ' : 'Off ' }), gdBtn));
 
   $('usersHint').textContent = (org.plan === 'seat' ? 'Every active person, including admins, uses one seat. ' : '') + 'People join with their own invite link.';
   renderPeople();
