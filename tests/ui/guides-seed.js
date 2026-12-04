@@ -12,6 +12,8 @@
   window.__seed = function(store){
     if (scn === 'nocompany') return;
     store['memberships/uM'] = { orgId: 'orgA', orgName: 'Acme Example', role: 'member', status: scn === 'removed' ? 'removed' : 'active' };
+    if (scn === 'off') return;
+    store['orgFeatures/orgA'] = { guides: true };
     if (scn === 'empty') return;
     store['orgGuides/orgA/guides/g1'] = { status: 'published', title: 'Submit an expense', description: 'For new starters', steps: 2, version: 3, updatedByName: 'Gail Admin',
       doc: guide('Submit an expense', [

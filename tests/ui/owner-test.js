@@ -298,6 +298,10 @@ function finish(){
 
     /* ---- Guide Admins: the owner switches it on for one person ---- */
     const gaBtn = () => rowsIn('userTableWrap').find(r => /Jane Smith/.test(textOf(r))).querySelector('[data-guide-admin]');
+    t('with Guides off for the company, nobody has a Guide Admin button', !gaBtn() && $('guidesBtn') && $('guidesBtn').textContent === 'Turn on' && /Off/.test($('guidesState').textContent));
+    $('guidesBtn').click(); await sleep(150);
+    const gFeat = Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).map(k => window.__store[k]).find(f => f.guides === true);
+    t('the owner switches Guides on for the company', !!gFeat && /Guides is now on/.test($('detailNotice').textContent) && $('guidesBtn').textContent === 'Turn off', JSON.stringify(gFeat));
     t('an active member has Make Guide Admin', !!gaBtn() && gaBtn().textContent === 'Make Guide Admin' && gaBtn().getAttribute('aria-pressed') === 'false');
     t('invited people have no Guide Admin button', rowsIn('userTableWrap').filter(r => /Invited/.test(textOf(r))).every(r => !r.querySelector('[data-guide-admin]')));
     const janeId = gaBtn().dataset.guideAdmin;

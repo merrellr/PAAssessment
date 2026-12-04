@@ -56,7 +56,7 @@
   <div class="card" id="stateNoAccess" hidden>
     <span class="eyebrow">Guide Studio</span>
     <h1 tabindex="-1">Guide Studio is for Guide Admins</h1>
-    <p>Guide Admins record their company's workflows and turn them into step by step guides for the team. If you'd like to build guides for your company, ask Product Advisory to make you a Guide Admin.</p>
+    <p id="noAccessText">Guide Admins record their company's workflows and turn them into step by step guides for the team. If you'd like to build guides for your company, ask your company admin to make you a Guide Admin.</p>
     <a class="btn ghost" href="/feedback?about=other">Ask Product Advisory</a>
   </div>
 
@@ -110,8 +110,15 @@ onAuthStateChanged(auth, async (user) => {
   if (!user){ show('stateSignedOut'); return; }
   let ga = null, owner = false;
   try { const s = await getDoc(doc(db, 'guideAdmins', user.uid)); ga = s.exists() ? s.data() : null; } catch (e) { ga = null; }
-  if (!ga){ try { owner = (await getDoc(doc(db, 'platformAdmins', user.uid))).exists(); } catch (e) { owner = false; } }
-  if (!ga && !owner){ show('stateNoAccess'); $('stateNoAccess').querySelector('h1').focus(); return; }
+  // a Guide Admin's company must have Guides switched on (orgFeatures.guides, set by Product Advisory)
+  let on = false;
+  if (ga){ try { const f = await getDoc(doc(db, 'orgFeatures', ga.orgId)); on = f.exists() && f.data().guides === true; } catch (e) { on = false; } }
+  if (!ga || !on){ try { owner = (await getDoc(doc(db, 'platformAdmins', user.uid))).exists(); } catch (e) { owner = false; } }
+  if (owner) ga = null;
+  if (!owner && !(ga && on)){
+    if (ga) $('noAccessText').textContent = 'You are a Guide Admin for ' + (ga.orgName || 'your company') + ', but Guides is switched off for the company right now. Your company admin can ask Product Advisory to switch it back on.';
+    show('stateNoAccess'); $('stateNoAccess').querySelector('h1').focus(); return;
+  }
   $('orgLine').textContent = ga ? 'Guide Admin · ' + (ga.orgName || 'your company') : 'Platform owner';
   $('meEmail').textContent = user.email || '';
   show('page');

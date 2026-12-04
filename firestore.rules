@@ -432,9 +432,10 @@ service cloud.firestore {
     match /orgFeatures/{orgId} {
       allow get: if isPlatformOwner() || isActiveMemberOf(orgId);
       allow create, update: if isPlatformOwner()
-        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'updatedAt'])
         && request.resource.data.get('wsAsk', false) is bool
         && request.resource.data.get('styles', false) is bool
+        && request.resource.data.get('guides', false) is bool
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
@@ -929,10 +930,24 @@ service cloud.firestore {
     // ------------------------------------------------------------ Guide Admins (guide.productadvisory.co)
     // People the owner lets build guides for their company, from the owner console. A person can read their own
     // (Learning shows them Guide Studio; the guide site lets them author); only the owner lists or changes them.
+    // Company admins choose their own Guide Admins once the owner has switched Guides on for the company
+    // (orgFeatures.guides), and only from the company's active people. They see and remove only their company's.
+    function guidesOn(orgId) {
+      return exists(/databases/$(database)/documents/orgFeatures/$(orgId))
+        && get(/databases/$(database)/documents/orgFeatures/$(orgId)).data.get('guides', false) == true;
+    }
+    function isActiveMemberUidOf(uid, orgId) {
+      return exists(/databases/$(database)/documents/memberships/$(uid))
+        && get(/databases/$(database)/documents/memberships/$(uid)).data.orgId == orgId
+        && get(/databases/$(database)/documents/memberships/$(uid)).data.status == 'active';
+    }
     match /guideAdmins/{uid} {
-      allow get: if isSignedIn() && (uid == request.auth.uid || isPlatformOwner());
-      allow list: if isPlatformOwner();
-      allow create, update: if isPlatformOwner()
+      allow get: if isSignedIn() && (uid == request.auth.uid || isPlatformOwner() || isActiveAdminOf(resource.data.orgId));
+      allow list: if isPlatformOwner() || (isSignedIn() && isActiveAdminOf(resource.data.orgId));
+      allow create, update: if (isPlatformOwner()
+          || (isActiveAdminOf(request.resource.data.orgId) && guidesOn(request.resource.data.orgId)
+              && isActiveMemberUidOf(uid, request.resource.data.orgId)
+              && (resource == null || resource.data.orgId == request.resource.data.orgId)))
         && request.resource.data.keys().hasOnly(['orgId', 'orgName', 'email', 'name', 'grantedAt', 'grantedBy'])
         && request.resource.data.orgId is string && request.resource.data.orgId.matches('^[A-Za-z0-9_-]{1,64}$')
         && request.resource.data.orgName is string && request.resource.data.orgName.size() <= 100
@@ -940,7 +955,7 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 100
         && request.resource.data.grantedBy == request.auth.uid
         && request.resource.data.grantedAt == request.time;
-      allow delete: if isPlatformOwner();
+      allow delete: if isPlatformOwner() || (isSignedIn() && isActiveAdminOf(resource.data.orgId));
     }
 
     // ------------------------------------------------------------ Company guides (guide.productadvisory.co)
@@ -952,7 +967,8 @@ service cloud.firestore {
       return isSignedIn()
         && exists(/databases/$(database)/documents/guideAdmins/$(request.auth.uid))
         && get(/databases/$(database)/documents/guideAdmins/$(request.auth.uid)).data.orgId == orgId
-        && isActiveMemberOf(orgId);
+        && isActiveMemberOf(orgId)
+        && guidesOn(orgId);
     }
     function canEditGuidesOf(orgId) {
       return (isPlatformOwner() || isGuideAdminOf(orgId))
@@ -975,7 +991,7 @@ service cloud.firestore {
     }
     match /orgGuides/{orgId}/guides/{guideId} {
       allow read: if isPlatformOwner() || isGuideAdminOf(orgId)
-        || (isActiveMemberOf(orgId) && resource.data.status == 'published');
+        || (isActiveMemberOf(orgId) && guidesOn(orgId) && resource.data.status == 'published');
       allow create: if canEditGuidesOf(orgId)
         && guideId.matches('^[A-Za-z0-9_-]{4,64}$')
         && validCompanyGuide(request.resource.data)
@@ -1007,7 +1023,7 @@ service cloud.firestore {
     // Admins and the owner read them (the company dashboard shows who has finished each guide).
     match /orgGuideProgress/{orgId}/people/{uid} {
       allow read: if isSignedIn() && (uid == request.auth.uid || isPlatformOwner() || isActiveAdminOf(orgId) || isGuideAdminOf(orgId));
-      allow create, update: if isSignedIn() && uid == request.auth.uid && isActiveMemberOf(orgId)
+      allow create, update: if isSignedIn() && uid == request.auth.uid && isActiveMemberOf(orgId) && guidesOn(orgId)
         && request.resource.data.keys().hasOnly(['name', 'guides', 'updatedAt'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 100
         && request.resource.data.guides is map && request.resource.data.guides.size() <= 300

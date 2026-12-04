@@ -917,6 +917,7 @@ async function loadDetail(){
     if (id !== currentOrgId) return;
     detail.wsAsk = !!(f.exists() && f.data().wsAsk === true);
     detail.styles = !!(f.exists() && f.data().styles === true);
+    detail.guides = !!(f.exists() && f.data().guides === true);
   } catch (err){
     console.error('Could not read paid features:', err);
     detail.wsAskError = true;
@@ -1063,6 +1064,13 @@ function renderDetail(){
   const stBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-small', id: 'stylesBtn', text: detail.styles ? 'Turn off' : 'Turn on' });
   stBtn.addEventListener('click', () => setPaidFeature('styles', 'The DISC Work Styles team view', !detail.styles));
   item('DISC Work Styles team view (paid)', el('span', { class: 'ws-ask' }, el('span', { text: detail.wsAskError ? 'Unknown ' : detail.styles ? 'On ' : 'Off ' }), stBtn));
+  // Guides: the company's admins choose Guide Admins, who build guides on guide.productadvisory.co; members follow them in Learning
+  const gdBtn = el('button', { type: 'button', class: 'btn btn-ghost btn-small', id: 'guidesBtn', text: detail.guides ? 'Turn off' : 'Turn on' });
+  gdBtn.addEventListener('click', () => {
+    if (detail.guides && !window.confirm('Turn Guides off for ' + ((currentOrg() || {}).name || 'this company') + '? Their Guide Admins lose access to the guide site and members stop seeing Company guides. Nothing is deleted.')) return;
+    setPaidFeature('guides', 'Guides', !detail.guides);
+  });
+  item('Guides (paid)', el('span', { class: 'ws-ask' }, el('span', { id: 'guidesState', text: detail.wsAskError ? 'Unknown ' : detail.guides ? 'On ' : 'Off ' }), gdBtn));
 
   $('usersHint').textContent = (org.plan === 'seat' ? 'Every active person, including admins, uses one seat. ' : '') + 'People join with their own invite link.';
   renderPeople();
@@ -1109,7 +1117,7 @@ function personRow(p){
   if (p.kind === 'member'){
     actions.appendChild(el('button', { class: 'btn btn-ghost btn-small', type: 'button', text: expandedShares[p.id] ? 'Hide details' : 'Details',
       onclick: () => { expandedShares[p.id] = !expandedShares[p.id]; renderPeople(); } }));
-    if (p.status === 'active' && !detail.guideAdminsError){
+    if (p.status === 'active' && !detail.guideAdminsError && (detail.guides || (detail.guideAdmins || {})[p.id])){
       const ga = !!(detail.guideAdmins || {})[p.id];
       actions.appendChild(el('button', { class: 'btn btn-ghost btn-small', type: 'button', 'data-guide-admin': p.id, 'aria-pressed': ga ? 'true' : 'false',
         text: ga ? 'Guide Admin ✓' : 'Make Guide Admin', title: ga ? 'Click to stop them being a Guide Admin' : 'Let them build guides in Guide Studio',

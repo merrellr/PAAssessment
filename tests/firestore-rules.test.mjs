@@ -706,11 +706,23 @@ await allow('the owner makes someone a Guide Admin', () => setDoc(doc(owner, 'gu
 await deny('the grant must say who gave it', () => setDoc(doc(owner, 'guideAdmins/memberA'), gaDoc({ grantedBy: 'someoneElse' })));
 await deny('and carry the server time', () => setDoc(doc(owner, 'guideAdmins/memberA'), gaDoc({ grantedAt: Timestamp.fromDate(new Date(2020, 1, 1)) })));
 await deny('no extra fields', () => setDoc(doc(owner, 'guideAdmins/memberA'), gaDoc({ role: 'superuser' })));
-await deny('a company admin cannot make Guide Admins', () => setDoc(doc(adminA, 'guideAdmins/memberA'), gaDoc({ grantedBy: 'adminA' })));
+await deny('a company admin cannot make Guide Admins while Guides is off for the company', () => setDoc(doc(adminA, 'guideAdmins/memberA'), gaDoc({ grantedBy: 'adminA' })));
+await deny('a company admin cannot switch Guides on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { wsAsk: false, styles: true, guides: true, updatedAt: serverTimestamp() }));
+await deny('the switch is true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { wsAsk: false, styles: true, guides: 'yes', updatedAt: serverTimestamp() }));
+await allow('the owner switches Guides on for a company', () => setDoc(doc(owner, 'orgFeatures/orgA'), { wsAsk: false, styles: true, guides: true, updatedAt: serverTimestamp() }));
+await allow('then its company admin makes one of their people a Guide Admin', () => setDoc(doc(adminA, 'guideAdmins/memberA'), gaDoc({ grantedBy: 'adminA' })));
+await deny('the grant still says who gave it', () => setDoc(doc(adminA, 'guideAdmins/memberA'), gaDoc({ grantedBy: 'owner1' })));
+await deny('not someone outside the company', () => setDoc(doc(adminA, 'guideAdmins/adminB'), gaDoc({ grantedBy: 'adminA', email: 'admin@b.com' })));
+await deny('not someone removed from it', () => setDoc(doc(adminA, 'guideAdmins/exAdminA'), gaDoc({ grantedBy: 'adminA', email: 'ex@a.com' })));
+await deny('not for a company where they are not admin', () => setDoc(doc(adminB, 'guideAdmins/adminB'), gaDoc({ grantedBy: 'adminB', orgId: 'orgB' })));
+await allow('the company admin lists their company\'s Guide Admins', () => getDocs(query(collection(adminA, 'guideAdmins'), where('orgId', '==', 'orgA'))));
+await deny('but not another company\'s', () => getDocs(query(collection(adminB, 'guideAdmins'), where('orgId', '==', 'orgA'))));
+await allow('and removes one', () => deleteDoc(doc(adminA, 'guideAdmins/memberA')));
+await allow('the owner can still make one directly', () => setDoc(doc(owner, 'guideAdmins/memberA'), gaDoc()));
 await deny('nobody makes themselves one', () => setDoc(doc(memberA, 'guideAdmins/memberA'), gaDoc({ grantedBy: 'memberA' })));
 await allow('a Guide Admin reads their own', () => getDoc(doc(memberA, 'guideAdmins/memberA')));
-await deny('not someone else\'s', () => getDoc(doc(adminA, 'guideAdmins/memberA')));
-await deny('only the owner lists them', () => getDocs(collection(adminA, 'guideAdmins')));
+await deny('not someone else\'s', () => getDoc(doc(adminB, 'guideAdmins/memberA')));
+await deny('nobody but the owner lists them all', () => getDocs(collection(adminA, 'guideAdmins')));
 await allow('the owner lists a company\'s Guide Admins', () => getDocs(query(collection(owner, 'guideAdmins'), where('orgId', '==', 'orgA'))));
 await deny('a Guide Admin cannot remove themselves', () => deleteDoc(doc(memberA, 'guideAdmins/memberA')));
 await allow('the owner stops it', () => deleteDoc(doc(owner, 'guideAdmins/memberA')));
@@ -774,6 +786,13 @@ await allow('a Guide Admin reads it (to see who has finished)', () => getDoc(doc
 await deny('a plain member cannot read a colleague\'s', () => env.withSecurityRulesDisabled(async (ctx) => {
   await setDoc(doc(ctx.firestore(), 'orgGuideProgress/orgA/people/adminA'), { name: 'A', guides: {}, updatedAt: now() });
 }).then(() => getDoc(doc(asUser('stB', 'stB@a.com'), 'orgGuideProgress/orgA/people/adminA'))));
+await allow('(the owner switches Guides off for the company)', () => setDoc(doc(owner, 'orgFeatures/orgA'), { wsAsk: false, styles: true, guides: false, updatedAt: serverTimestamp() }));
+await deny('with Guides off, members cannot record progress', () => setDoc(doc(memberA, 'orgGuideProgress/orgA/people/memberA'), gp()));
+await deny('nor read published guides', () => getDocs(query(collection(asUser('stB', 'stB@a.com'), 'orgGuides/orgA/guides'), where('status', '==', 'published'))));
+await deny('and Guide Admins cannot share new ones', () => setDoc(doc(memberA, 'orgGuides/orgA/guides/guide_off1'), cg()));
+await deny('nor can the company admin make Guide Admins', () => setDoc(doc(adminA, 'guideAdmins/memberA'), gaDoc({ grantedBy: 'adminA' })));
+await allow('the owner still can', () => setDoc(doc(owner, 'orgGuides/orgA/guides/guide_off2'), cg({ createdBy: 'owner1', updatedBy: 'owner1' })));
+await allow('(switched back on)', () => setDoc(doc(owner, 'orgFeatures/orgA'), { wsAsk: false, styles: true, guides: true, updatedAt: serverTimestamp() }));
 
 console.log('\n--- team assignments (orgAssignments) ---');
 const assignItem = { id: 'abc1234567', course: 'discovery-novice', due: '2026-12-15', note: 'Before planning', assignedAt: '2026-11-16' };

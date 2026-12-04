@@ -71,7 +71,7 @@
   <div class="card" id="stateNoCompany" hidden>
     <span class="eyebrow">Company guides</span>
     <h1 tabindex="-1">Guides come from your company</h1>
-    <p>When your company shares step by step guides for its tools and processes, they appear here. Your account isn't part of a company on Learning yet.</p>
+    <p id="noCompanyText">When your company shares step by step guides for its tools and processes, they appear here. Your account isn't part of a company on Learning yet.</p>
     <a class="btn ghost" href="/lms-dashboard">Back to your dashboard</a>
   </div>
 
@@ -218,6 +218,11 @@ onAuthStateChanged(auth, async (user) => {
     const md = m.exists() ? m.data() : null;
     if (!md || md.status !== 'active' || !md.orgId){ show('stateNoCompany'); return; }
     orgId = md.orgId; orgName = md.orgName || '';
+    const f = await getDoc(doc(db, 'orgFeatures', orgId)).catch(() => null);
+    if (!(f && f.exists() && f.data().guides === true)){
+      $('noCompanyText').textContent = 'Company guides isn\u2019t switched on for ' + (orgName || 'your company') + ' yet. When it is, the step by step guides your company shares appear here.';
+      show('stateNoCompany'); return;
+    }
   } catch (e) { show('stateNoCompany'); return; }
   try {
     const [gs, pr] = await Promise.all([

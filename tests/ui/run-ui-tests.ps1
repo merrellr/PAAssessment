@@ -186,8 +186,8 @@ $base = "http://127.0.0.1:$Port"
 $results = @()
 try {
   $results += Run-Page 'owner console' "$base/owner-test.html" 300000
-  foreach ($s in 'admin', 'owner', 'member', 'signedout') { $results += Run-Page "guide studio: $s" "$base/studio-test.html?scn=$s" 25000 }
-  foreach ($s in 'member', 'empty', 'nocompany', 'removed', 'signedout') { $results += Run-Page "company guides: $s" "$base/guides-test.html?scn=$s" 25000 }
+  foreach ($s in 'admin', 'off', 'owner', 'member', 'signedout') { $results += Run-Page "guide studio: $s" "$base/studio-test.html?scn=$s" 25000 }
+  foreach ($s in 'member', 'empty', 'off', 'nocompany', 'removed', 'signedout') { $results += Run-Page "company guides: $s" "$base/guides-test.html?scn=$s" 25000 }
   $results += Run-Page "company guides: deeplink" "$base/guides-test.html?scn=deeplink&g=g2" 25000
   $results += Run-Page "company guides: hidden" "$base/guides-test.html?scn=hidden&g=g3" 25000
   foreach ($s in 'ready', 'admin', 'nophone', 'rejoin', 'denied', 'flaky', 'sharefail', 'signedout', 'notfound', 'expired', 'revoked', 'used', 'elsewhere', 'herealready', 'joinedbefore') {
