@@ -295,6 +295,20 @@ function finish(){
     const hideBtn = Array.prototype.slice.call($('userTableWrap').querySelectorAll('button')).find(b => b.textContent === 'Hide details');
     hideBtn.click(); await sleep(60);
     t('Hide details closes it', !$('userTableWrap').querySelector('.share-box'));
+
+    /* ---- Guide Admins: the owner switches it on for one person ---- */
+    const gaBtn = () => rowsIn('userTableWrap').find(r => /Jane Smith/.test(textOf(r))).querySelector('[data-guide-admin]');
+    t('an active member has Make Guide Admin', !!gaBtn() && gaBtn().textContent === 'Make Guide Admin' && gaBtn().getAttribute('aria-pressed') === 'false');
+    t('invited people have no Guide Admin button', rowsIn('userTableWrap').filter(r => /Invited/.test(textOf(r))).every(r => !r.querySelector('[data-guide-admin]')));
+    const janeId = gaBtn().dataset.guideAdmin;
+    gaBtn().click(); await sleep(150);
+    const ga = window.__store['guideAdmins/' + janeId];
+    t('Make Guide Admin records the company, name and who gave it', !!ga && ga.orgId && ga.name === 'Jane Smith' && ga.email === 'jane@acme.com' && ga.grantedBy && gaBtn().textContent === 'Guide Admin ✓' && /is now a Guide Admin/.test($('detailNotice').textContent), JSON.stringify(ga));
+    t('and it is in the company activity', Object.keys(window.__store).some(k => /\/audit\//.test(k) && window.__store[k].action === 'guideadmin.added'));
+    const realConfirm = window.confirm; window.confirm = () => true;
+    gaBtn().click(); await sleep(150);
+    window.confirm = realConfirm;
+    t('clicking it again stops it', !window.__store['guideAdmins/' + janeId] && gaBtn().textContent === 'Make Guide Admin');
     const goneRow = rowsIn('userTableWrap').find(r => /Moderate Experience \(48%\)/.test(textOf(r)));
     Array.prototype.slice.call(goneRow.querySelectorAll('button')).find(b => b.textContent === 'Details').click(); await sleep(60);
     t('a deleted account shows "Name and email removed" and no answers note when none were saved',

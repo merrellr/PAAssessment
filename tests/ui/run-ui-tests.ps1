@@ -108,6 +108,7 @@ function Build-Page($page, $out, $seedScript, $testScript) {
   [System.IO.File]::WriteAllText("$site\$out", $html)
 }
 Build-Page 'owner.html' 'owner-test.html' $null 'owner-test.js'
+Build-Page 'guide-studio.html' 'studio-test.html' 'studio-seed.js' 'studio-test.js'
 Build-Page 'join.html' 'join-test.html' 'join-seed.js' 'join-test.js'
 Build-Page 'lms-dashboard.html' 'dash-test.html' 'dash-seed.js' 'dash-test.js'
 Build-Page 'lms-dashboard.html' 'twostep-test.html' 'twostep-seed.js' 'twostep-test.js'
@@ -183,6 +184,7 @@ $base = "http://127.0.0.1:$Port"
 $results = @()
 try {
   $results += Run-Page 'owner console' "$base/owner-test.html" 300000
+  foreach ($s in 'admin', 'owner', 'member', 'signedout') { $results += Run-Page "guide studio: $s" "$base/studio-test.html?scn=$s" 25000 }
   foreach ($s in 'ready', 'admin', 'nophone', 'rejoin', 'denied', 'flaky', 'sharefail', 'signedout', 'notfound', 'expired', 'revoked', 'used', 'elsewhere', 'herealready', 'joinedbefore') {
     $results += Run-Page "join page: $s" "$base/join-test.html?scn=$s&token=$tok" 20000
   }

@@ -700,6 +700,22 @@ await deny('and cannot write it', () => setDoc(doc(memberA, 'slackUsers/memberA'
 await deny('the run\'s memory is the script\'s alone', () => getDoc(doc(memberA, 'slackState/memberA')));
 await deny('nobody writes it from a browser', () => setDoc(doc(memberA, 'slackState/memberA'), { s: '{}' }));
 
+console.log('\n--- Guide Admins (guideAdmins) ---');
+const gaDoc = (over = {}) => Object.assign({ orgId: 'orgA', orgName: 'Acme', email: 'member@a.com', name: 'Mem Ber', grantedAt: serverTimestamp(), grantedBy: 'owner1' }, over);
+await allow('the owner makes someone a Guide Admin', () => setDoc(doc(owner, 'guideAdmins/memberA'), gaDoc()));
+await deny('the grant must say who gave it', () => setDoc(doc(owner, 'guideAdmins/memberA'), gaDoc({ grantedBy: 'someoneElse' })));
+await deny('and carry the server time', () => setDoc(doc(owner, 'guideAdmins/memberA'), gaDoc({ grantedAt: Timestamp.fromDate(new Date(2020, 1, 1)) })));
+await deny('no extra fields', () => setDoc(doc(owner, 'guideAdmins/memberA'), gaDoc({ role: 'superuser' })));
+await deny('a company admin cannot make Guide Admins', () => setDoc(doc(adminA, 'guideAdmins/memberA'), gaDoc({ grantedBy: 'adminA' })));
+await deny('nobody makes themselves one', () => setDoc(doc(memberA, 'guideAdmins/memberA'), gaDoc({ grantedBy: 'memberA' })));
+await allow('a Guide Admin reads their own', () => getDoc(doc(memberA, 'guideAdmins/memberA')));
+await deny('not someone else\'s', () => getDoc(doc(adminA, 'guideAdmins/memberA')));
+await deny('only the owner lists them', () => getDocs(collection(adminA, 'guideAdmins')));
+await allow('the owner lists a company\'s Guide Admins', () => getDocs(query(collection(owner, 'guideAdmins'), where('orgId', '==', 'orgA'))));
+await deny('a Guide Admin cannot remove themselves', () => deleteDoc(doc(memberA, 'guideAdmins/memberA')));
+await allow('the owner stops it', () => deleteDoc(doc(owner, 'guideAdmins/memberA')));
+await allow('the owner can log it in the company activity', () => setDoc(doc(owner, 'orgs/orgA/audit/ga1'), { action: 'guideadmin.added', actorUid: 'owner1', actorEmail: 'owner@x.com', targetEmail: 'member@a.com', detail: '', at: serverTimestamp() }));
+
 console.log('\n--- team assignments (orgAssignments) ---');
 const assignItem = { id: 'abc1234567', course: 'discovery-novice', due: '2026-12-15', note: 'Before planning', assignedAt: '2026-11-16' };
 const saveAssign = (db, orgId, items, over = {}) => setDoc(doc(db, 'orgAssignments/' + orgId), Object.assign({ items: items, updatedAt: serverTimestamp() }, over));

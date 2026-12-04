@@ -489,7 +489,7 @@ const firebaseConfig = {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, collection, query, where, writeBatch,
+  getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, writeBatch,
   getCountFromServer, serverTimestamp, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
@@ -901,6 +901,16 @@ async function loadDetail(){
     console.error('Could not read shared records:', err);
     detail.sharesError = true;
   }
+  // Guide Admins in this company (guideAdmins): they build guides in Guide Studio
+  detail.guideAdmins = {};
+  try {
+    const gSnap = await getDocs(query(collection(db, 'guideAdmins'), where('orgId', '==', id)));
+    if (id !== currentOrgId) return;
+    gSnap.docs.forEach(d => { detail.guideAdmins[d.id] = d.data(); });
+  } catch (err){
+    console.error('Could not read the Guide Admins:', err);
+    detail.guideAdminsError = true;
+  }
   // Paid extras switched on for this company (orgFeatures): Ask in the Team Knowledge Workspace
   try {
     const f = await getDoc(doc(db, 'orgFeatures', id));
@@ -911,6 +921,31 @@ async function loadDetail(){
     console.error('Could not read paid features:', err);
     detail.wsAskError = true;
   }
+}
+
+/* Makes a person a Guide Admin for this company, or stops it. A Guide Admin sees Guide Studio in Learning and can
+   build guides on guide.productadvisory.co; nothing else about their account changes. */
+async function setGuideAdmin(p, on, btn){
+  const org = currentOrg();
+  if (!org) return;
+  if (!on && !window.confirm('Stop ' + (p.name || p.email) + ' being a Guide Admin? Guides they made stay in their browser.')) return;
+  if (btn) btn.disabled = true;
+  try {
+    if (on){
+      await setDoc(doc(db, 'guideAdmins', p.id), { orgId: org.id, orgName: String(org.name || '').slice(0, 100), email: String(p.email || '').slice(0, 254),
+        name: String(p.name || '').slice(0, 100), grantedAt: serverTimestamp(), grantedBy: currentUser.uid });
+      detail.guideAdmins[p.id] = { orgId: org.id };
+    } else {
+      await deleteDoc(doc(db, 'guideAdmins', p.id));
+      delete detail.guideAdmins[p.id];
+    }
+    logAudit(org.id, on ? 'guideadmin.added' : 'guideadmin.removed', p.email || '', '');
+    $('detailNotice').textContent = (p.name || p.email) + (on ? ' is now a Guide Admin. They see Guide Studio in their menu.' : ' is no longer a Guide Admin.');
+  } catch (err){
+    console.error('Could not change Guide Admin:', err);
+    $('detailNotice').textContent = "Couldn't change Guide Admin. The latest security rules may not be published yet.";
+  }
+  renderPeople();
 }
 
 /* Switches Ask in the company's Team Knowledge Workspace on or off. Members read the switch; Apps Script checks
@@ -1074,6 +1109,12 @@ function personRow(p){
   if (p.kind === 'member'){
     actions.appendChild(el('button', { class: 'btn btn-ghost btn-small', type: 'button', text: expandedShares[p.id] ? 'Hide details' : 'Details',
       onclick: () => { expandedShares[p.id] = !expandedShares[p.id]; renderPeople(); } }));
+    if (p.status === 'active' && !detail.guideAdminsError){
+      const ga = !!(detail.guideAdmins || {})[p.id];
+      actions.appendChild(el('button', { class: 'btn btn-ghost btn-small', type: 'button', 'data-guide-admin': p.id, 'aria-pressed': ga ? 'true' : 'false',
+        text: ga ? 'Guide Admin ✓' : 'Make Guide Admin', title: ga ? 'Click to stop them being a Guide Admin' : 'Let them build guides in Guide Studio',
+        onclick: (e) => setGuideAdmin(p, !ga, e.currentTarget) }));
+    }
     if (p.status === 'active' && p.id !== currentUser.uid){
       actions.appendChild(el('button', { class: 'btn btn-danger btn-small', type: 'button', text: 'Remove',
         onclick: (e) => removeMember(p, e.currentTarget) }));
