@@ -8,6 +8,18 @@
 
 const CATEGORY_KEYS = ["discovery", "strategy", "prioritization", "execution", "stakeholder", "aiIndividual", "aiOrg"];
 const QUESTION_COUNT = 14; // matches the number of questions in the assessment
+
+// Skill Check v2: columns added after "Assessment ID", so no existing column moves.
+// A row without a question-set version is from before versioning and counts as "v1".
+const SET_COL_ = 9 + 7 + QUESTION_COUNT + 1;   // 0-based index of "Question set version"
+const EXTRA_HEADERS_ = ["Question set version", "Role", "Tool fit", "Follow-ups", "Not sure"];
+function rowSet_(r) { return String((r && r[SET_COL_]) || "").trim() || "v1"; }
+// The newest version among rows: version names sort by date ("2026-12"); "v1" is the oldest.
+function newestSet_(sets) {
+  var best = null, key = function (v) { return v === "v1" ? "0000" : String(v); };
+  sets.forEach(function (v) { if (v && (best === null || key(v) > key(best))) best = v; });
+  return best;
+}
 const SHEET_NAME = "Responses";
 const PROGRESS_SHEET_NAME = "Progress";
 const PROGRESS_HEADER = ["Last Updated", "Email", "Domain", "Tier", "Course ID", "Assignment Status", "Lessons Completed", "Total Lessons", "Percent Complete", "Course Status"];
@@ -60,6 +72,12 @@ function doPost(e) {
   // Same id the browser saves on the person's Firestore result, so the
   // two records of one assessment can be matched up.
   row.push(data.assessmentId || "");
+  // Skill Check v2: unscored answers. Follow-ups are JSON (quick replies and own words, capped in the browser).
+  row.push(String(data.questionSetVersion || "").slice(0, 20));
+  row.push(String(data.role || "").slice(0, 60));
+  row.push(String(data.toolFit || "").slice(0, 60));
+  row.push(String(data.followUps || "").slice(0, 3000));
+  row.push(String(data.notSure || "").slice(0, 60));
 
   sheet.appendRow(row.map(leadSafeCell_));
   return ContentService.createTextOutput("OK");
@@ -331,6 +349,7 @@ function getOrCreateSheet() {
   ];
   for (let i = 1; i <= QUESTION_COUNT; i++) fullHeader.push("Q" + i);
   fullHeader.push("Assessment ID");
+  EXTRA_HEADERS_.forEach(function (h) { fullHeader.push(h); });
 
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
@@ -1492,12 +1511,16 @@ function rpFunnelInsights_(f) {
 }
 
 function rpSkills_(responses) {
+  // compare like with like: only the newest question set in the period
+  var set = newestSet_(responses.map(function (r) { return r.set || "v1"; }));
+  var all = responses.length;
+  responses = responses.filter(function (r) { return (r.set || "v1") === set; });
   var areas = Object.keys(RP_SKILL_NAMES_).map(function (k) {
     var vals = responses.map(function (r) { return r.cats[k]; }).filter(function (v) { return typeof v === 'number'; });
     var sum = vals.reduce(function (a, b) { return a + b; }, 0);
     return { key: k, label: RP_SKILL_NAMES_[k], n: vals.length, avg: vals.length ? Math.round(sum / vals.length) : null };
   });
-  return { n: responses.length, tiers: rpCounts_(responses.map(function (r) { return r.tier; })), areas: areas };
+  return { n: responses.length, tiers: rpCounts_(responses.map(function (r) { return r.tier; })), areas: areas, questionSet: set, leftOut: all - responses.length };
 }
 
 function rpSkillInsights_(sk) {
@@ -1509,6 +1532,7 @@ function rpSkillInsights_(sk) {
   if (hi.avg - lo.avg >= 25) out.push({ severity: 'watch', text: 'There is a ' + (hi.avg - lo.avg) + '-point gap between the strongest and weakest areas, so content and messaging about ' + lo.label + ' could meet a real need.' });
   var top = sk.tiers[0];
   if (top) out.push({ severity: 'info', text: 'Most people land at "' + top.label + '" (' + rpShare_(top.count, sk.n) + '%).' });
+  if (sk.leftOut) out.push({ severity: 'info', text: 'These figures cover question set ' + sk.questionSet + ' only; ' + rpPlural_(sk.leftOut, 'assessment') + ' on an earlier question set are left out.' });
   return out;
 }
 
@@ -1633,7 +1657,7 @@ function rpLoad_() {
   var responses = rpRows_(SHEET_NAME).map(function (r) {
     var cats = {};
     CATEGORY_KEYS.forEach(function (k, i) { var n = Number(r[9 + i]); cats[k] = isFinite(n) && r[9 + i] !== '' ? n : null; });
-    return { ms: rpMs_(r[0]), tier: String(r[8] || ''), overall: rpNum_(r[7]), cats: cats, size: String(r[5] || ''), industry: String(r[6] || ''), job: String(r[4] || '') };
+    return { ms: rpMs_(r[0]), tier: String(r[8] || ''), overall: rpNum_(r[7]), cats: cats, size: String(r[5] || ''), industry: String(r[6] || ''), job: String(r[4] || ''), set: rowSet_(r) };
   }).filter(function (r) { return r.ms > 0; });
   var funnel = rpRows_(FUNNEL_SHEET_NAME).map(function (r) { return { ms: rpMs_(r[0]), event: String(r[2] || ''), tier: String(r[3] || '') }; }).filter(function (f) { return f.ms > 0; });
   var progress = rpRows_(PROGRESS_SHEET_NAME).map(function (r) {
@@ -3496,12 +3520,16 @@ function notifyResultsByEmail_() {
 function notifyPlatform_() {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
   var rows = sheet ? sheet.getDataRange().getValues().slice(1) : [];
+  // averages from the newest question set only, so old and new scores are never mixed
+  var total = rows.length;   // every completion still counts
+  var set = newestSet_(rows.map(rowSet_));
+  rows = rows.filter(function (r) { return rowSet_(r) === set; });
   var avg = {};
   CATEGORY_KEYS.forEach(function (k, j) {
     var sum = rows.reduce(function (a, r) { return a + (Number(r[9 + j]) || 0); }, 0);
     avg[k] = rows.length ? Math.round(sum / rows.length) : 0;
   });
-  return { totalCompletions: rows.length, categoryAverages: avg };
+  return { totalCompletions: total, categoryAverages: avg };
 }
 
 // One company's people, invites and snapshots, shaped as company.html has them.
@@ -3932,6 +3960,8 @@ function bmIsExcluded_(email, ex) {
 
 // The anonymised numbers, from the Responses rows (pure: easy to test).
 function benchmarkFrom_(rows, ex) {
+  var set = newestSet_(rows.map(rowSet_));
+  rows = rows.filter(function (r) { return rowSet_(r) === set; });   // one question set at a time
   var people = {};
   rows.forEach(function (r) {
     var email = String(r[2] || '').toLowerCase().trim();

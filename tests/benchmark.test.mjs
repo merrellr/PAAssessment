@@ -63,5 +63,16 @@ t('the tab never contains an email', !JSON.stringify(tab).includes('@a.com') && 
 const small = ctx.benchmarkFrom_(rows.slice(0, 5), []);
 t('fewer than 30 people: marked not ready to publish', small.publishable === false && small.people === 5);
 
+
+// Skill Check v2: question sets. The version sits after Assessment ID (index 31); rows without one are v1.
+{
+  const vrow = (email, pct, ver) => { const r = row('2026-12-05T10:00:00Z', email, pct, 'Lots of Experience', 'Under 50', 'Software'); while (r.length < 30) r.push(''); r.push('id-' + email); r.push(ver || ''); return r; };
+  t('no version means v1', ctx.rowSet_(vrow('a@x.com', 50)) === 'v1' && ctx.rowSet_(vrow('a@x.com', 50, '2026-12')) === '2026-12');
+  t('the newest question set wins over v1', ctx.newestSet_(['v1', '2026-12', 'v1']) === '2026-12' && ctx.newestSet_([]) === null);
+  const b = ctx.benchmarkFrom_([vrow('old@x.com', 20), vrow('n1@x.com', 80, '2026-12'), vrow('n2@x.com', 60, '2026-12')], []);
+  t('benchmarks use the newest question set only', b.people === 2 && b.overall.mean === 70, JSON.stringify([b.people, b.overall.mean]));
+  t('one question set: everyone counts', ctx.benchmarkFrom_([vrow('a@x.com', 20), vrow('b@x.com', 40)], []).people === 2);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -244,10 +244,105 @@
     .card-inner{ padding: 26px 20px 24px; }
     .q-text{ font-size:1.0312rem; }
   }
+
+  /* ---------------- Skill Check v2 (skill-check.js): intro, Compass, rail, results */
+  .card{ max-width: 1040px; }
+  .narrow{ max-width: 640px; margin-left:auto; margin-right:auto; }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  .sc-intro{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:32px; align-items:start; }
+  .sc-intro h1{ font-size:clamp(1.75rem,3.6vw,2.5rem); font-weight:900; line-height:1.1; letter-spacing:-0.01em; }
+  .sc-facts{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 22px; padding:0; list-style:none; }
+  .sc-facts li{ background:var(--tint); border-radius:999px; padding:6px 12px; font-size:0.875rem; color:var(--ink); }
+  .sc-areas{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:22px 0 0; padding:0; list-style:none; }
+  .sc-areas li{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:0.875rem; font-weight:700; color:var(--ink); }
+  .sc-areas small{ display:block; color:var(--gray); font-weight:400; }
+  .sc-get{ background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .sc-get h2{ font-size:1.25rem; font-weight:900; margin-bottom:4px; }
+  .sc-get p{ margin-bottom:8px; }
+  .sc-get ol{ margin:0; padding:0; list-style:none; counter-reset:get; }
+  .sc-get li{ display:grid; grid-template-columns:22px 1fr; gap:8px; padding:9px 0; border-top:1px solid var(--line); color:var(--ink); counter-increment:get; }
+  .sc-get li:first-child{ border-top:0; }
+  .sc-get li::before{ content:counter(get); color:var(--cyan); font-weight:900; }
+
+  .sc-quiz{ display:grid; grid-template-columns:250px minmax(0,1fr); gap:24px; align-items:start; }
+  .sc-rail{ position:sticky; top:16px; display:grid; gap:14px; }
+  .sc-box{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .sc-box h3{ font-size:0.8125rem; color:var(--gray); font-weight:700; margin:0 0 8px; font-family:var(--sans); }
+  .sc-area{ display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; font-size:0.8125rem; color:var(--ink); }
+  .sc-area.on{ background:var(--tint); font-weight:700; }
+  .sc-dots{ display:flex; gap:4px; }
+  .sc-dots i{ width:9px; height:9px; border-radius:50%; border:1.5px solid var(--line); }
+  .sc-dots i.f{ background:var(--cyan); border-color:var(--cyan); }
+  .sc-dots i.u{ background:var(--warn); border-color:var(--warn); }
+  .sc-trail{ display:flex; flex-direction:column; gap:6px; max-height:300px; overflow:auto; }
+  .sc-chip{ text-align:left; background:var(--bg); border:1px solid transparent; border-radius:8px; padding:6px 10px; font:inherit; font-size:0.8125rem; line-height:1.35; color:var(--ink); cursor:pointer; }
+  .sc-chip b{ display:block; }
+  .sc-chip:hover{ border-color:var(--cyan); }
+  .sc-chip[aria-current="step"]{ border-color:var(--navy); }
+  .sc-chip.u b::after{ content:" · not sure"; color:var(--warn); font-weight:700; }
+  .sc-empty{ font-size:0.8125rem; color:var(--gray); margin:0; }
+  .sc-mob{ display:none; margin-top:18px; border-top:1px solid var(--line); padding-top:12px; }
+  .sc-mob summary{ cursor:pointer; font-weight:700; color:var(--ink); min-height:32px; }
+  .progress-rail{ gap:3px; margin-bottom:18px; }
+  .progress-seg{ height:5px; border-radius:3px; }
+  .progress-seg.cur{ background:var(--navy); }
+  .sc-coach{ display:grid; grid-template-columns:40px 1fr; gap:12px; align-items:start; margin-bottom:18px; }
+  .sc-av{ width:40px; height:40px; border-radius:50%; background:var(--tint); color:var(--navy); display:grid; place-items:center; }
+  .sc-av svg{ width:26px; height:26px; }
+  .sc-say{ background:var(--bg); border-radius:4px 14px 14px 14px; padding:10px 14px; min-height:44px; color:var(--ink); font-size:0.9375rem; line-height:1.5; }
+  .sc-who{ display:block; font-size:0.75rem; font-weight:700; color:var(--gray); }
+  .sc-help{ background:none; border:0; padding:4px 0; color:var(--navy); font:inherit; font-size:0.875rem; font-weight:700; cursor:pointer; text-decoration:underline; }
+  .sc-def{ background:var(--tint); border-radius:10px; padding:10px 14px; font-size:0.875rem; color:var(--ink); margin:6px 0 0; }
+  .sc-opts{ display:grid; gap:9px; margin-top:14px; }
+  .sc-opts .option{ display:grid; grid-template-columns:24px 1fr; gap:12px; align-items:center; margin:0; min-height:50px; }
+  .sc-opts .option .k{ width:24px; height:24px; border-radius:6px; border:1px solid var(--line); font-size:0.75rem; display:grid; place-items:center; color:var(--gray); }
+  .sc-opts .option.selected .k{ background:var(--navy); border-color:var(--navy); color:var(--btn-ink, #fff); }
+  .sc-opts .option.ns{ border-style:dashed; color:var(--ink-soft); }
+  .option:focus-visible, .sc-chip:focus-visible, .sc-help:focus-visible, .sc-link:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
+  .sc-nav{ display:flex; align-items:center; gap:12px; margin-top:18px; flex-wrap:wrap; }
+  .sc-nav .sp{ flex:1; }
+  .sc-nav small{ color:var(--gray); font-size:0.8125rem; }
+  .sc-link{ background:none; border:0; color:var(--navy); font:inherit; font-weight:700; padding:8px 0; cursor:pointer; }
+  .sc-fu textarea{ width:100%; min-height:80px; margin-top:12px; padding:10px 12px; border:1.5px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font:inherit; font-size:0.9375rem; resize:vertical; }
+  .sc-fu .field-hint{ margin-top:4px; }
+  .q-text{ font-size:clamp(1.125rem,2.2vw,1.375rem); font-weight:900; }
+  .q-text:focus{ outline:none; }
+
+  .sc-lowest{ text-align:center; margin:-12px auto 22px; }
+  .sc-res{ display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:20px; align-items:start; margin-bottom:20px; }
+  .sc-res-side{ display:grid; gap:16px; }
+  .sc-res .sc-box{ padding:18px; }
+  .sc-res h3, .sc-plan h3{ font-size:1.0625rem; color:var(--navy-deep); font-family:var(--display); font-weight:900; margin:0 0 8px; }
+  .bar-fill.lo{ background:var(--warn) !important; }
+  .bar-row .pct.lo{ color:var(--warn); }
+  .bar-track{ position:relative; overflow:visible; }
+  .bar-peer{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.55; }
+  .sc-first{ background:var(--navy); color:var(--btn-ink, #fff); border-radius:14px; padding:18px; }
+  .sc-first h3{ color:inherit; font-size:0.875rem; opacity:.85; margin:0 0 6px; }
+  .sc-first p{ color:inherit; font-size:1.0625rem; font-weight:700; margin:0; }
+  .sc-watch{ background:var(--warn-bg); border-radius:10px; padding:12px 14px; margin-top:10px; font-size:0.9062rem; color:var(--ink); }
+  .sc-watch b{ display:block; color:var(--warn); }
+  .sc-plan{ margin-bottom:8px; }
+  .sc-plan dl{ display:grid; grid-template-columns:72px 1fr; gap:0 12px; margin:6px 0 0; }
+  .sc-plan dt{ font-weight:900; color:var(--cyan); padding:9px 0; border-top:1px solid var(--line); }
+  .sc-plan dd{ margin:0; padding:9px 0; border-top:1px solid var(--line); color:var(--ink); }
+  .sc-plan dt:first-of-type, .sc-plan dd:first-of-type{ border-top:0; }
+  .sc-legend{ display:flex; gap:16px; font-size:0.8125rem; color:var(--gray); margin-top:6px; flex-wrap:wrap; }
+
+  @media (max-width: 820px){
+    .sc-intro, .sc-res, .sc-quiz{ grid-template-columns:1fr; }
+    .sc-rail{ display:none; }
+    .sc-mob{ display:block; }
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .sc-say{ animation: scPop .25s ease-out; }
+    @keyframes scPop{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+  }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
 <script src="analytics.js"></script>
 <script src="assessment-history.js"></script>
+<script src="skill-check.js"></script>
 </head>
 <body>
 <script src="pa-shell.js"></script>
@@ -274,55 +369,52 @@
         <span style="color:var(--gray);"> · </span>
         <button type="button" onclick="discardSavedQuiz()" style="background:none; border:none; padding:0; color:var(--ink-soft); font-family:inherit; font-size:0.8438rem; cursor:pointer; text-decoration:underline;">Start over</button>
       </div>
-      <span class="eyebrow">Skill Check</span>
-      <h1>How well-rounded is your product + AI practice?</h1>
-      <p>Fourteen quick questions about the product skills you use every day, and how you're actually working with AI, both on your own and across your team. Answer honestly, and in a few minutes you'll have a real skill breakdown across seven areas, plus courses built around exactly where you are: scenarios to work through, quick checks, the occasional calculator. Not a reading list. Something to actually work through.</p>
-
-      <div class="preview-card">
-        <div class="preview-caption">A peek at what you get</div>
-        <div class="preview-grid">
-          <div class="preview-col">
-            <div class="preview-col-label">Your skill breakdown</div>
-            <div class="mini-bar-row"><span>Discovery</span><b>72%</b></div>
-            <div class="mini-track"><div class="mini-fill" style="width:72%;"></div></div>
-            <div class="mini-bar-row"><span>Prioritization</span><b>41%</b></div>
-            <div class="mini-track"><div class="mini-fill" style="width:41%; background:var(--warn);"></div></div>
-            <div class="mini-bar-row"><span>AI fluency</span><b>58%</b></div>
-            <div class="mini-track"><div class="mini-fill" style="width:58%;"></div></div>
-          </div>
-          <div class="preview-col">
-            <div class="preview-col-label">Courses matched to you</div>
-            <div class="mini-lesson">
-              <div class="mini-lesson-q">Quick check: what turns a feature list into a roadmap?</div>
-              <div class="mini-opt mini-opt-correct">✓ Each item ties to a business goal</div>
-              <div class="mini-opt">A longer timeline</div>
-            </div>
-          </div>
+      <div class="sc-intro">
+        <div>
+          <span class="eyebrow">Skill Check</span>
+          <h1>How well-rounded is your product and AI practice?</h1>
+          <p>Answer honestly. There are no wrong answers, and most PMs land somewhere in the middle.</p>
+          <ul class="sc-facts" aria-label="About this skill check">
+            <li>About 4 minutes</li><li>3 about you, then 14 questions</li><li>7 skill areas</li><li>One tap per answer</li>
+          </ul>
+          <button class="btn btn-primary" onclick="startQuiz()">Start with Compass →</button>
+          <ul class="sc-areas" id="introAreas" aria-label="The seven skill areas"></ul>
         </div>
-        <div class="preview-note">Example only, yours will reflect your own answers</div>
-      </div>
-
-      <div class="nav-row" style="justify-content:flex-start;">
-        <button class="btn btn-primary" onclick="startQuiz()">Start assessment →</button>
+        <div class="sc-get">
+          <h2>What you get</h2>
+          <p>Your scores right away. Create an account to keep them.</p>
+          <ol>
+            <li>A score for each area</li>
+            <li>Watch-outs: patterns in your answers worth a second look</li>
+            <li>One first step to take this week</li>
+            <li>A 30/60/90-day plan and courses matched to your level</li>
+          </ol>
+        </div>
       </div>
     </div>
 
-    <!-- SCREEN 2: QUESTIONS -->
+    <!-- SCREEN 2: QUESTIONS (one step at a time, drawn by renderStep) -->
     <div data-screen="quiz">
-      <div class="progress-rail" id="progressRail"></div>
-      <div class="q-count" id="qCount"></div>
-      <div class="q-category" id="qCategory"></div>
-      <div class="q-text" id="qText"></div>
-      <div id="optionsWrap"></div>
-      <div class="nav-row">
-        <button class="btn btn-ghost" id="backBtn" onclick="goBack()">← Back</button>
-        <button class="btn btn-primary" id="nextBtn" onclick="goNext()" disabled>Next →</button>
+      <div class="sc-quiz">
+        <aside class="sc-rail" aria-label="Your progress">
+          <div class="sc-box"><h3 id="railCount"></h3><div id="railAreas"></div></div>
+          <div class="sc-box"><h3>Your answers</h3><div class="sc-trail" id="railTrail"></div></div>
+        </aside>
+        <section class="sc-step" aria-label="Skill Check">
+          <div class="progress-rail" id="progressRail" aria-hidden="true"></div>
+          <div class="sc-coach">
+            <span class="sc-av" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.7 13.2 10.8 20.3 12 13.2 13.2 12 20.3 10.8 13.2 3.7 12 10.8 10.8Z" fill="currentColor"/><path d="M18.15 5.85 12 12 13.94 13.94Z" fill="#2563EB"/><path d="M18.15 5.85 12 12 10.06 10.06Z" fill="#5B9BFF"/><circle cx="12" cy="12" r="1.05" fill="#0F172A"/></svg></span>
+            <div class="sc-say" id="coachSay" aria-live="polite"><span class="sc-who" id="coachWho">Compass</span><span id="coachText"></span></div>
+          </div>
+          <div id="stepBody"></div>
+          <details class="sc-mob" id="mobAnswers"><summary id="mobSummary">Your answers (0)</summary><div class="sc-trail" id="mobTrail" style="margin-top:8px;"></div></details>
+        </section>
       </div>
     </div>
 
     <!-- SCREEN: AI ADOPTION SCENARIO (a 15th step, shown only when the two
          AI Fluency — Organizational questions already scored moderate or
-         higher — see the gate in goNext()). Free text, graded server-side. -->
+         higher — see the gate in finishQuestions()). Free text, graded server-side. -->
     <div data-screen="scenario">
       <span class="q-category">AI Fluency — Organizational</span>
       <div class="q-text" style="margin-bottom:16px;">One more thing: a real scenario</div>
@@ -368,12 +460,25 @@
         <div class="score-sub" id="scoreSub"></div>
       </div>
       <p class="tier-desc" id="tierDesc"></p>
+      <p class="sc-lowest" id="lowestLine"></p>
 
-      <div class="section-block">
-        <h3>Skill breakdown</h3>
-        <div class="section-sub">How you scored across each area</div>
-        <div id="barsWrap"></div>
+      <div class="sc-res">
+        <div class="sc-box">
+          <h3>Your areas</h3>
+          <div id="barsWrap"></div>
+          <div class="sc-legend" id="barsLegend" hidden></div>
+        </div>
+        <div class="sc-res-side">
+          <div class="sc-first"><h3>Your first step this week</h3><p id="firstStepText"></p></div>
+          <div class="sc-box"><h3>Watch-outs</h3><div id="watchWrap"></div></div>
+        </div>
       </div>
+      <div class="sc-box sc-plan">
+        <h3>Your 90-day plan</h3>
+        <dl id="planWrap"></dl>
+      </div>
+
+      <div class="narrow">
 
       <div class="section-block" id="scenarioFeedbackSection" style="display:none;">
         <h3>Applying it in practice</h3>
@@ -444,12 +549,13 @@
       <div class="retake-row">
         <button onclick="restart()">Retake the assessment</button>
       </div>
+      </div>
     </div>
 
   </div>
 </div>
 
-<div style="max-width:640px; margin:20px auto 0; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
+<div style="max-width:1040px; width:100%; margin:20px auto 0; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
   © <span id="footerYear"></span> Product Advisory, LLC. All rights reserved. &nbsp;·&nbsp;
   <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Privacy Policy</a> &nbsp;·&nbsp;
   <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Terms of Use</a> &nbsp;·&nbsp;
@@ -515,6 +621,11 @@ window.saveAssessmentResult = async function(resultObj){
     existing = existingDoc.assessmentResult || null;
   } catch (e){ /* first write, or offline — treat as no prior attempt */ }
 
+  // "Since you started" compares results from the same question set only: the
+  // first attempt at a new version becomes the new starting point. Earlier
+  // attempts stay in assessmentHistory, labelled with their version.
+  const SCk = window.SkillCheck;
+  if (existing && SCk && SCk.versionOf(existing) !== SCk.versionOf(resultObj)) existing = null;
   const now = new Date().toISOString();
   const merged = Object.assign({}, resultObj, {
     submittedAt: now,
@@ -658,153 +769,13 @@ const CATEGORIES = {
 
 /* ================================================================
    EASY-EDIT ZONE 3: QUESTIONS
-   Each question is tagged with a "cat" matching a key in
-   CATEGORIES above. Every answer is worth 0-3 points. Add,
-   remove, or reword freely as long as each cat has at least
-   one question.
+   The questions, Compass's lines, the follow-ups, the first steps and
+   the 30/60/90 plan live in skill-check.js. Each question's "cat"
+   matches a key in CATEGORIES above. Change QUESTION_SET_VERSION there
+   whenever a question or its points change.
    ================================================================ */
-const QUESTIONS = [
-  {
-    cat: "discovery",
-    text: "How do you typically validate a new product idea before building it?",
-    options: [
-      { text: "I usually rely on gut instinct or internal opinions", points: 0 },
-      { text: "I occasionally talk to a few customers or review basic data", points: 1 },
-      { text: "I run structured discovery (interviews, surveys, prototypes) regularly", points: 2 },
-      { text: "I've built a repeatable discovery process my team follows", points: 3 }
-    ]
-  },
-  {
-    cat: "discovery",
-    text: "How well do you understand your market's competitive landscape?",
-    options: [
-      { text: "I have a general sense but haven't documented it", points: 0 },
-      { text: "I track a few competitors informally", points: 1 },
-      { text: "I maintain a structured view of the competitive landscape", points: 2 },
-      { text: "I use competitive insight to actively shape strategy and positioning", points: 3 }
-    ]
-  },
-  {
-    cat: "strategy",
-    text: "How would you describe your approach to setting product strategy?",
-    options: [
-      { text: "I mostly execute on requests from stakeholders", points: 0 },
-      { text: "I contribute ideas, but strategy is set by others", points: 1 },
-      { text: "I set strategy for my product area with some oversight", points: 2 },
-      { text: "I set and defend strategy independently, tied to business outcomes", points: 3 }
-    ]
-  },
-  {
-    cat: "strategy",
-    text: "How do you build and communicate your product roadmap?",
-    options: [
-      { text: "I don't have a formal roadmap process", points: 0 },
-      { text: "I maintain a basic feature list or timeline", points: 1 },
-      { text: "I maintain an outcome-based roadmap I review regularly", points: 2 },
-      { text: "I run a roadmap process other teams align their plans around", points: 3 }
-    ]
-  },
-  {
-    cat: "prioritization",
-    text: "When two important features compete for the same sprint, how do you decide?",
-    options: [
-      { text: "I go with whoever is loudest or highest-ranking", points: 0 },
-      { text: "I use rough judgment case by case", points: 1 },
-      { text: "I apply a consistent framework (e.g. RICE, value vs. effort)", points: 2 },
-      { text: "I've built or adapted a prioritization framework my org uses", points: 3 }
-    ]
-  },
-  {
-    cat: "prioritization",
-    text: "How comfortable are you saying no to a stakeholder request?",
-    options: [
-      { text: "Very uncomfortable, I usually try to fit everything in", points: 0 },
-      { text: "I can push back occasionally with support", points: 1 },
-      { text: "I regularly say no and explain the trade-off clearly", points: 2 },
-      { text: "I'm trusted to make and defend hard trade-off calls org-wide", points: 3 }
-    ]
-  },
-  {
-    cat: "execution",
-    text: "How would you describe your day-to-day work with engineering and design?",
-    options: [
-      { text: "I hand off requirements and stay largely uninvolved after", points: 0 },
-      { text: "I check in periodically during a sprint or cycle", points: 1 },
-      { text: "I'm closely involved throughout, unblocking issues as they arise", points: 2 },
-      { text: "I've shaped how my team's whole delivery process runs", points: 3 }
-    ]
-  },
-  {
-    cat: "execution",
-    text: "How do you know when a launched feature is actually working?",
-    options: [
-      { text: "I don't usually revisit it after launch", points: 0 },
-      { text: "I check basic usage numbers occasionally", points: 1 },
-      { text: "I define success metrics before launch and track them after", points: 2 },
-      { text: "I run structured post-launch reviews that inform future roadmap", points: 3 }
-    ]
-  },
-  {
-    cat: "stakeholder",
-    text: "How do you handle disagreement with a senior stakeholder about direction?",
-    options: [
-      { text: "I usually defer to them", points: 0 },
-      { text: "I raise concerns but often let it go if pushed back", points: 1 },
-      { text: "I make my case with data and reach alignment most of the time", points: 2 },
-      { text: "I'm regularly sought out to align stakeholders across teams", points: 3 }
-    ]
-  },
-  {
-    cat: "stakeholder",
-    text: "How would you rate your comfort presenting product plans to leadership?",
-    options: [
-      { text: "I avoid it when I can", points: 0 },
-      { text: "I can do it, but feel unprepared or nervous", points: 1 },
-      { text: "I present confidently and handle tough questions well", points: 2 },
-      { text: "I coach others on how to present to leadership", points: 3 }
-    ]
-  },
-  {
-    cat: "aiIndividual",
-    text: "How would you describe your personal use of AI tools in your own work?",
-    options: [
-      { text: "I don't use AI tools yet", points: 0 },
-      { text: "I've experimented casually with tools like ChatGPT", points: 1 },
-      { text: "I use AI tools regularly for specific tasks (research, writing, analysis)", points: 2 },
-      { text: "AI tools are fully integrated into my personal workflow", points: 3 }
-    ]
-  },
-  {
-    cat: "aiIndividual",
-    text: "How comfortable are you writing product requirements for an AI-powered feature?",
-    options: [
-      { text: "I've never done this", points: 0 },
-      { text: "I could contribute with guidance", points: 1 },
-      { text: "I could lead this with some support", points: 2 },
-      { text: "I regularly lead this independently", points: 3 }
-    ]
-  },
-  {
-    cat: "aiOrg",
-    text: "How would you describe your organization's approach to AI adoption?",
-    options: [
-      { text: "There's no clear AI strategy or guidance at my organization", points: 0 },
-      { text: "Individuals experiment on their own without coordination", points: 1 },
-      { text: "There's some shared guidance or tooling across teams", points: 2 },
-      { text: "There's a clear AI strategy with governance and cross-team enablement", points: 3 }
-    ]
-  },
-  {
-    cat: "aiOrg",
-    text: "What's your role in shaping how your organization adopts AI?",
-    options: [
-      { text: "I'm not involved in this at all", points: 0 },
-      { text: "I occasionally share ideas but don't drive decisions", points: 1 },
-      { text: "I actively contribute to AI strategy or tooling decisions", points: 2 },
-      { text: "I lead or co-lead AI strategy or governance for my organization", points: 3 }
-    ]
-  }
-];
+const SC = window.SkillCheck;
+const QUESTIONS = SC.QUESTIONS;
 
 /* ================================================================
    EASY-EDIT ZONE 4: OVERALL TIER LABELS
@@ -821,35 +792,63 @@ const TIERS = [
 /* ================================================================
    Engine below this line — no need to edit to update content above.
    ================================================================ */
-let current = 0;
-let answers = new Array(QUESTIONS.length).fill(null);
+/* The steps: the 3 "about you" questions (unscored), then the 14 skill questions. */
+const V = SC.QUESTION_SET_VERSION;
+const STEPS = SC.PROFILE.map(p => ({ kind: 'profile', id: p.id, short: p.short, text: p.text, options: p.options.map(t => ({ text: t })) }))
+  .concat(QUESTIONS.map(q => Object.assign({ kind: 'q' }, q)));
+const PROFILE_N = SC.PROFILE.length;
+const stepCat = (s) => s.kind === 'profile' ? 'profile' : s.cat;
+const areaLabel = (cat) => cat === 'profile' ? 'About you' : CATEGORIES[cat].label;
+const escHtml = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let current = 0;          // the step on screen
+let far = 0;              // the furthest step reached, for "Return to where I was"
+let answers = {};         // skill answers: { questionId: optionIndex }
+let profile = {};         // about you: { role, companySize, toolFit: optionIndex }
+let followUps = {};       // { ruleId: { ask, choice?, text? } or { ask, skipped: true } }
+let pendingFollow = null; // the follow-up on screen, if any
+let coachLine = '';
+let helpOpen = false;
+let stepTimer = null;     // the short pause after a tap, before moving on
 
 function showScreen(name){
   document.querySelectorAll('[data-screen]').forEach(el => el.classList.remove('active'));
   document.querySelector('[data-screen="' + name + '"]').classList.add('active');
 }
 
+function valueAt(i){
+  const s = STEPS[i];
+  const v = s.kind === 'profile' ? profile[s.id] : answers[s.id];
+  return v === undefined ? null : v;
+}
+function notSureAt(i){ const v = valueAt(i); return v !== null && !!STEPS[i].options[v].notSure; }
+function answeredCount(){ return STEPS.filter((s, i) => valueAt(i) !== null).length; }
+// The "about you" answers as words, for saving and logging.
+function profileText(){
+  const out = {};
+  SC.PROFILE.forEach(p => { const v = profile[p.id]; out[p.id] = v === undefined ? '' : p.options[v]; });
+  return out;
+}
+
 /* ================================================================
    QUIZ RESUME
    A refresh or an accidental back-navigation mid-assessment used to
    wipe every answer. Progress is mirrored to sessionStorage (this
-   tab only, cleared on tab close) so it can be picked back up.
+   tab only, cleared on tab close) so it can be picked back up. The
+   key carries the question-set version, so a half-finished attempt
+   at an earlier question set is never resumed into this one.
    ================================================================ */
-const QUIZ_STORE_KEY = 'pa_quiz_progress';
+const QUIZ_STORE_KEY = 'pa_quiz_progress_' + V;
+const OLD_QUIZ_STORE_KEYS = ['pa_quiz_progress'];
 
 function saveQuizProgress(){
   try {
-    sessionStorage.setItem(QUIZ_STORE_KEY, JSON.stringify({ answers: answers, current: current }));
+    sessionStorage.setItem(QUIZ_STORE_KEY, JSON.stringify({ v: V, step: current, far: far, answers: answers, profile: profile, followUps: followUps }));
   } catch (e) { /* storage disabled — resume just won't be offered */ }
 }
 function loadQuizProgress(){
-  try {
-    const data = JSON.parse(sessionStorage.getItem(QUIZ_STORE_KEY) || 'null');
-    if (!data || !Array.isArray(data.answers) || data.answers.length !== QUESTIONS.length) return null;
-    if (typeof data.current !== 'number' || data.current < 0 || data.current >= QUESTIONS.length) return null;
-    if (data.current === 0 && !data.answers.some(a => a !== null)) return null; // nothing worth resuming
-    return data;
-  } catch (e) { return null; }
+  try { OLD_QUIZ_STORE_KEYS.forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
+  try { return SC.readProgress(JSON.parse(sessionStorage.getItem(QUIZ_STORE_KEY) || 'null')); } catch (e) { return null; }
 }
 function clearQuizProgress(){
   try { sessionStorage.removeItem(QUIZ_STORE_KEY); } catch (e) {}
@@ -858,12 +857,14 @@ function clearQuizProgress(){
 window.resumeQuiz = function(){
   const data = loadQuizProgress();
   const bar = document.getElementById('resumeBar');
-  if (!data){ if (bar) bar.style.display = 'none'; return; }
-  answers = data.answers.slice();
-  current = data.current;
-  buildProgressRail();
-  renderQuestion();
+  if (bar) bar.style.display = 'none';
+  if (!data) return;
+  answers = data.answers; profile = data.profile; followUps = data.followUps;
+  current = data.step; far = data.far;
+  pendingFollow = null; helpOpen = false;
+  coachLine = 'Welcome back. Pick up where you left off.';
   showScreen('quiz');
+  renderStep(true);
 };
 window.discardSavedQuiz = function(){
   clearQuizProgress();
@@ -875,15 +876,17 @@ function startQuiz(){
   clearQuizProgress();
   const bar = document.getElementById('resumeBar');
   if (bar) bar.style.display = 'none';
-  current = 0;
-  answers = new Array(QUESTIONS.length).fill(null);
+  clearTimeout(stepTimer);
+  current = 0; far = 0;
+  answers = {}; profile = {}; followUps = {};
+  pendingFollow = null; helpOpen = false;
+  coachLine = SC.LINES.hello;
   scenarioGradingPromise = null; // discard any stale grade from a previous attempt this page load
   scenarioGradeResult = null;
   quizAttemptId++;
-  buildProgressRail();
-  renderQuestion();
   showScreen('quiz');
-  funnelEvent('assessmentStarted');
+  renderStep(true);
+  funnelEvent('assessmentStarted', { questionSetVersion: V });
 }
 
 /* ================================================================
@@ -918,50 +921,186 @@ function clearFieldError(fieldId){
   if (err) err.textContent = '';
 }
 
-function buildProgressRail(){
-  const rail = document.getElementById('progressRail');
-  rail.innerHTML = '';
-  QUESTIONS.forEach((_, i) => {
-    const seg = document.createElement('div');
-    seg.className = 'progress-seg';
-    seg.id = 'seg-' + i;
-    rail.appendChild(seg);
+/* ================================================================
+   ONE STEP AT A TIME
+   Compass's line on top, then the question (or a follow-up). One tap
+   picks an answer and moves on after a short pause; 1 to 5 on the
+   keyboard do the same. The rail (desktop) and "Your answers" (phone)
+   list every answer so far; tap one to change it.
+   ================================================================ */
+function renderIntroAreas(){
+  const ul = document.getElementById('introAreas');
+  if (!ul) return;
+  ul.innerHTML = SC.CAT_ORDER.map(c => '<li>' + escHtml(CATEGORIES[c].label) + '<small>' +
+    QUESTIONS.filter(q => q.cat === c).length + ' questions</small></li>').join('');
+}
+
+function questionHtml(s){
+  const v = valueAt(current);
+  const where = s.kind === 'profile'
+    ? 'About you · ' + (current + 1) + ' of ' + PROFILE_N
+    : CATEGORIES[s.cat].label + ' · Question ' + (current - PROFILE_N + 1) + ' of ' + QUESTIONS.length;
+  let h = '<div class="q-count" id="qCount">' + escHtml(where) + '</div>' +
+    '<h2 class="q-text" id="qText" tabindex="-1">' + escHtml(s.text) + '</h2>';
+  if (s.help) h += '<button type="button" class="sc-help" id="helpBtn" aria-expanded="' + helpOpen + '" aria-controls="helpDef">What does this mean?</button>' +
+    '<p class="sc-def" id="helpDef"' + (helpOpen ? '' : ' hidden') + '>' + escHtml(s.help) + '</p>';
+  h += '<div class="sc-opts" id="optionsWrap" role="group" aria-labelledby="qText">' + s.options.map((o, k) =>
+    '<button type="button" class="option' + (o.notSure ? ' ns' : '') + (v === k ? ' selected' : '') + '" data-o="' + k + '" aria-pressed="' + (v === k) + '">' +
+    '<span class="k" aria-hidden="true">' + (k + 1) + '</span><span>' + escHtml(o.text) + '</span></button>').join('') + '</div>';
+  h += '<div class="sc-nav">' + (current > 0 ? '<button type="button" class="sc-link" id="backBtn">← Back</button>' : '') + '<span class="sp"></span>' +
+    (far > current ? '<button type="button" class="sc-link" id="resumeBtn">Return to where I was →</button>'
+      : '<small aria-hidden="true">Tip: press 1 to ' + s.options.length + '</small>') + '</div>';
+  return h;
+}
+
+function followUpHtml(f){
+  return '<div class="sc-fu"><h2 class="q-text sr-only" id="qText" tabindex="-1">Quick follow-up, not scored</h2>' +
+    '<div class="sc-opts" id="optionsWrap" role="group" aria-label="Quick replies">' + f.options.map((t, k) =>
+      '<button type="button" class="option" data-f="' + k + '"><span class="k" aria-hidden="true">' + (k + 1) + '</span><span>' + escHtml(t) + '</span></button>').join('') + '</div>' +
+    '<label class="sr-only" for="fuText">Or say it in your own words (optional)</label>' +
+    '<textarea id="fuText" maxlength="' + SC.FOLLOW_TEXT_MAX + '" placeholder="Or say it in your own words (optional)" aria-describedby="fuHint"></textarea>' +
+    '<div class="field-hint" id="fuHint">Optional. Please leave out names and customer details.</div>' +
+    '<div class="sc-nav"><button type="button" class="sc-link" id="fuSend">Send</button><span class="sp"></span><button type="button" class="sc-link" id="fuSkip">Skip</button></div></div>';
+}
+
+function renderStep(focus){
+  const s = STEPS[current];
+  document.getElementById('progressRail').innerHTML = STEPS.map((x, i) =>
+    '<div class="progress-seg' + (i === current ? ' cur' : valueAt(i) !== null ? ' done' : '') + '"></div>').join('');
+
+  // Compass: a reaction to the last answer, plus an introduction when a new area starts.
+  let line = coachLine;
+  const prevCat = current > 0 ? stepCat(STEPS[current - 1]) : 'profile';
+  if (!pendingFollow && s.kind === 'q' && s.cat !== prevCat && SC.AREA_INTROS[s.cat]) line = (line ? line + ' ' : '') + SC.AREA_INTROS[s.cat];
+  document.getElementById('coachWho').textContent = pendingFollow ? 'Compass · quick follow-up, not scored' : 'Compass';
+  document.getElementById('coachText').textContent = pendingFollow ? pendingFollow.ask : line;
+  const say = document.getElementById('coachSay');
+  say.style.animation = 'none'; void say.offsetWidth; say.style.animation = '';
+
+  const body = document.getElementById('stepBody');
+  body.innerHTML = pendingFollow ? followUpHtml(pendingFollow) : questionHtml(s);
+  body.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => choose(Number(b.dataset.o)); });
+  body.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => doneFollow(Number(b.dataset.f)); });
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+  on('backBtn', goBack);
+  on('resumeBtn', () => { current = far; pendingFollow = null; helpOpen = false; coachLine = ''; saveQuizProgress(); renderStep(true); });
+  on('helpBtn', () => {
+    helpOpen = !helpOpen;
+    document.getElementById('helpBtn').setAttribute('aria-expanded', String(helpOpen));
+    document.getElementById('helpDef').hidden = !helpOpen;
+  });
+  on('fuSend', () => {
+    const ta = document.getElementById('fuText');
+    if (ta.value.trim()) doneFollow(null); else ta.focus();
+  });
+  on('fuSkip', () => { document.getElementById('fuText').value = ''; doneFollow(null); });
+  renderRail();
+
+  if (focus){
+    const h = document.getElementById('qText');
+    if (h) h.focus({ preventScroll: true });
+    const top = document.querySelector('.sc-step').getBoundingClientRect().top;
+    if (top < 0) window.scrollTo(0, window.scrollY + top - 16);
+  }
+}
+
+function renderRail(){
+  const cur = STEPS[current];
+  const n = answeredCount();
+  document.getElementById('railCount').textContent = n + ' of ' + STEPS.length + ' answered';
+  document.getElementById('railAreas').innerHTML = ['profile'].concat(SC.CAT_ORDER).map(c => {
+    const idx = STEPS.map((s, i) => i).filter(i => stepCat(STEPS[i]) === c);
+    const done = idx.filter(i => valueAt(i) !== null).length, unsure = idx.filter(notSureAt).length;
+    return '<div class="sc-area' + (stepCat(cur) === c ? ' on' : '') + '"><span>' + escHtml(areaLabel(c)) + '</span>' +
+      '<span class="sc-dots" role="img" aria-label="' + done + ' of ' + idx.length + ' answered' + (unsure ? ', ' + unsure + ' not sure' : '') + '">' +
+      idx.map(i => '<i class="' + (valueAt(i) === null ? '' : notSureAt(i) ? 'u' : 'f') + '"></i>').join('') + '</span></div>';
+  }).join('');
+  const chips = STEPS.map((s, i) => {
+    const v = valueAt(i);
+    if (v === null) return '';
+    return '<button type="button" class="sc-chip' + (notSureAt(i) ? ' u' : '') + '" data-j="' + i + '"' + (i === current && !pendingFollow ? ' aria-current="step"' : '') + '>' +
+      '<b>' + escHtml(s.short) + '</b>' + escHtml(s.options[v].text) + '<span class="sr-only">. Change this answer</span></button>';
+  }).join('') || '<p class="sc-empty">Your answers will collect here. Tap one to change it.</p>';
+  document.getElementById('mobSummary').textContent = 'Your answers (' + n + ')';
+  ['railTrail', 'mobTrail'].forEach(id => {
+    const t = document.getElementById(id);
+    t.innerHTML = chips;
+    t.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => editStep(Number(b.dataset.j)); });
+    const c = t.querySelector('[aria-current]');
+    t.scrollTop = c ? Math.max(0, c.offsetTop - 40) : t.scrollHeight;
   });
 }
 
-function updateProgressRail(){
-  QUESTIONS.forEach((_, i) => {
-    document.getElementById('seg-' + i).classList.toggle('done', i <= current && answers[i] !== null);
-  });
-}
-
-function renderQuestion(){
-  const q = QUESTIONS[current];
-  document.getElementById('qCount').textContent = 'Question ' + (current + 1) + ' of ' + QUESTIONS.length;
-  document.getElementById('qCategory').textContent = CATEGORIES[q.cat].label;
-  document.getElementById('qText').textContent = q.text;
-
-  const wrap = document.getElementById('optionsWrap');
-  wrap.innerHTML = '';
-  q.options.forEach((opt, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'option' + (answers[current] === i ? ' selected' : '');
-    btn.textContent = opt.text;
-    btn.onclick = () => selectOption(i);
-    wrap.appendChild(btn);
-  });
-
-  document.getElementById('backBtn').style.visibility = current === 0 ? 'hidden' : 'visible';
-  document.getElementById('nextBtn').disabled = answers[current] === null;
-  document.getElementById('nextBtn').textContent = current === QUESTIONS.length - 1 ? 'See my result →' : 'Next →';
-  updateProgressRail();
-}
-
-function selectOption(i){
-  answers[current] = i;
+function editStep(i){
+  clearTimeout(stepTimer); stepTimer = null;
+  current = i; pendingFollow = null; helpOpen = false;
+  coachLine = SC.LINES.edit;
   saveQuizProgress();
-  renderQuestion();
+  renderStep(true);
 }
+
+function choose(k){
+  if (stepTimer) return;   // already moving on
+  const s = STEPS[current];
+  const before = valueAt(current);
+  if (s.kind === 'profile') profile[s.id] = k; else answers[s.id] = k;
+  if (before !== null && before !== k) funnelEvent('answerEdited', { step: s.id, questionSetVersion: V });
+  coachLine = SC.reaction(s.id, k);
+  document.querySelectorAll('#optionsWrap [data-o]').forEach((b, j) => { b.classList.toggle('selected', j === k); b.setAttribute('aria-pressed', String(j === k)); });
+  saveQuizProgress();
+  renderRail();
+  const at = current;
+  stepTimer = setTimeout(() => {
+    stepTimer = null;
+    if (current !== at) return;
+    const f = s.kind === 'q' ? SC.followUpAfter(s.id, answers, followUps) : null;
+    if (f){
+      pendingFollow = f;
+      funnelEvent('followUpShown', { followUp: f.id, questionSetVersion: V });
+      renderStep(true);
+      return;
+    }
+    advance();
+  }, 250);
+}
+
+// A follow-up answered (a quick reply, own words, or both) or skipped. Never scored.
+function doneFollow(choice){
+  const f = pendingFollow;
+  if (!f) return;
+  const ta = document.getElementById('fuText');
+  const v = SC.cleanFollowUp(f, choice, ta ? ta.value : '');
+  followUps[f.id] = v;
+  pendingFollow = null;
+  coachLine = v.skipped ? SC.LINES.followSkip : SC.LINES.followThanks;
+  // the event says which follow-up and whether own words were given, never what was said
+  funnelEvent(v.skipped ? 'followUpSkipped' : 'followUpAnswered', { followUp: f.id, ownWords: !!v.text, questionSetVersion: V });
+  saveQuizProgress();
+  advance();
+}
+
+function advance(){
+  helpOpen = false;
+  if (current >= STEPS.length - 1){
+    far = STEPS.length - 1;
+    finishQuestions();
+    return;
+  }
+  current++;
+  far = Math.max(far, current);
+  saveQuizProgress();
+  renderStep(true);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!document.querySelector('[data-screen="quiz"].active')) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
+  const n = Number(e.key);
+  if (!(n >= 1 && n <= 5)) return;
+  const b = document.querySelectorAll('#optionsWrap .option')[n - 1];
+  if (b){ e.preventDefault(); b.click(); }
+});
 
 let lastScores = null; // cached so the results screen + logging use the same computed scores
 
@@ -988,18 +1127,29 @@ function buildResultObj(scores){
     tier: getTier(scores.overallPct).name,
     categoryPct: categoryPct,
     assessmentId: currentAssessmentId,
+    // Which question set these answers belong to: history, the dashboard and
+    // reports only compare results from the same version.
+    questionSetVersion: V,
     // The wording is stored with each answer (not just its index) so a
     // result stays readable even after the questions are edited later.
     answers: QUESTIONS.map((q, i) => {
-      const picked = q.options[answers[i]];
-      return {
+      const picked = q.options[answers[q.id]];
+      const a = {
         n: i + 1,
         cat: q.cat,
         question: q.text,
         answer: picked ? picked.text : '',
         points: picked ? picked.points : 0
       };
-    })
+      if (picked && picked.notSure) a.notSure = true;
+      return a;
+    }),
+    notSure: SC.notSureIds(answers).map(id => QUESTIONS.findIndex(q => q.id === id) + 1),
+    // Unscored, and private: org-share-core.js never passes these to a company.
+    profile: profileText(),
+    // every rule is named (null when not asked): the account save merges, so a
+    // follow-up from an earlier attempt must not linger
+    followUps: SC.FOLLOW_UPS.reduce((o, f) => { o[f.id] = followUps[f.id] ? JSON.parse(JSON.stringify(followUps[f.id])) : null; return o; }, {})
   };
 }
 
@@ -1015,37 +1165,31 @@ let scenarioGradeResult = null;
 // anything, so it can never clobber a newer attempt's saved result.
 let quizAttemptId = 0;
 
-async function goNext(){
-  if (answers[current] === null) return;
-  if (current === QUESTIONS.length - 1){
-    const mcScores = computeScores();
+// After the last question: the scenario gate, then the results.
+async function finishQuestions(){
+  const mcScores = computeScores();
 
-    // Gate: only respondents already showing some org AI-adoption
-    // engagement (moderate or better on the two multiple-choice
-    // questions) get the scenario — asking it of someone who just said
-    // their org has no AI strategy at all would be a non sequitur.
-    if (SCENARIO_ENABLED && mcScores.catPct.aiOrg > 25){
-      lastScores = mcScores;
-      showScenarioScreen();
-      return;
-    }
-
-    // Switched off for the free assessment, but shown locked to the same
-    // people, as a pointer to the Enterprise assessment.
-    if (!SCENARIO_ENABLED && SCENARIO_LOCKED && mcScores.catPct.aiOrg > 25){
-      lastScores = mcScores;
-      showScreen('scenarioLocked');
-      funnelEvent('scenarioLockedShown');
-      return;
-    }
-
-    clearQuizProgress(); // assessment finished — nothing left to resume
-    await finishAssessment(mcScores);
-  } else {
-    current++;
-    saveQuizProgress();
-    renderQuestion();
+  // Gate: only respondents already showing some org AI-adoption
+  // engagement (moderate or better on the two multiple-choice
+  // questions) get the scenario — asking it of someone who just said
+  // their org has no AI strategy at all would be a non sequitur.
+  if (SCENARIO_ENABLED && mcScores.catPct.aiOrg > 25){
+    lastScores = mcScores;
+    showScenarioScreen();
+    return;
   }
+
+  // Switched off for the free assessment, but shown locked to the same
+  // people, as a pointer to the Enterprise assessment.
+  if (!SCENARIO_ENABLED && SCENARIO_LOCKED && mcScores.catPct.aiOrg > 25){
+    lastScores = mcScores;
+    showScreen('scenarioLocked');
+    funnelEvent('scenarioLockedShown');
+    return;
+  }
+
+  clearQuizProgress(); // assessment finished — nothing left to resume
+  await finishAssessment(mcScores);
 }
 
 // Master switch for the free-text "VP buy-in" question. While false, nobody
@@ -1257,8 +1401,15 @@ function logResult(lead, scores){
     overallScore: scores.overallTotal,
     overallMax: scores.overallMax,
     tier: tier.name,
-    assessmentId: currentAssessmentId
+    assessmentId: currentAssessmentId,
+    questionSetVersion: V
   });
+  const prof = profileText();
+  if (!payload.companySize) payload.companySize = prof.companySize;
+  payload.role = prof.role;
+  payload.toolFit = prof.toolFit;
+  payload.followUps = Object.keys(followUps).length ? JSON.stringify(followUps) : '';
+  payload.notSure = SC.notSureIds(answers).map(id => QUESTIONS.findIndex(q => q.id === id) + 1).join(',');
   Object.keys(CATEGORIES).forEach(key => {
     payload[key + 'Pct'] = Math.round(scores.catPct[key]);
   });
@@ -1267,7 +1418,8 @@ function logResult(lead, scores){
   // us later see exactly which answer choices are most common,
   // not just the rolled-up category percentages.
   QUESTIONS.forEach((q, i) => {
-    payload['q' + (i + 1)] = q.options[answers[i]].text;
+    const picked = q.options[answers[q.id]];
+    payload['q' + (i + 1)] = picked ? picked.text : '';
   });
 
   fetch(RESULTS_LOG_URL, {
@@ -1279,9 +1431,11 @@ function logResult(lead, scores){
 
 function goBack(){
   if (current === 0) return;
+  clearTimeout(stepTimer); stepTimer = null;
   current--;
+  pendingFollow = null; helpOpen = false; coachLine = '';
   saveQuizProgress();
-  renderQuestion();
+  renderStep(true);
 }
 
 function restart(){
@@ -1292,29 +1446,7 @@ function restart(){
 }
 
 function computeScores(){
-  const catTotals = {};
-  const catMax = {};
-  Object.keys(CATEGORIES).forEach(k => { catTotals[k] = 0; catMax[k] = 0; });
-
-  let overallTotal = 0, overallMax = 0;
-  QUESTIONS.forEach((q, i) => {
-    const pts = q.options[answers[i]].points;
-    catTotals[q.cat] += pts;
-    catMax[q.cat] += 3;
-    overallTotal += pts;
-    overallMax += 3;
-  });
-
-  const catPct = {};
-  Object.keys(CATEGORIES).forEach(k => {
-    catPct[k] = catMax[k] > 0 ? (catTotals[k] / catMax[k]) * 100 : 0;
-  });
-
-  return {
-    overallPct: (overallTotal / overallMax) * 100,
-    overallTotal, overallMax,
-    catPct, catTotals, catMax
-  };
+  return SC.score(answers);   // "Not sure" scores 0
 }
 
 /* Folds the AI adoption scenario's graded tier into the aiOrg domain as
@@ -1351,21 +1483,10 @@ function getTier(pct){
   return TIERS.find(t => pct >= t.min && pct <= t.max) || TIERS[0];
 }
 
+/* Shown to everyone, signed in or not: the first step, watch-outs and plan
+   are only here. Signed in, the dashboard section links to the dashboard,
+   where the result is already saved. */
 function showResults(scores, lead){
-  if (window.isLoggedIn){
-    // Already have an account — no need to show the full results page here at
-    // all, the dashboard now displays this same information front and center.
-    const resultsScreen = document.querySelector('[data-screen="results"]');
-    resultsScreen.innerHTML = `
-      <span class="eyebrow">Your result</span>
-      <h1>Saving your results…</h1>
-      <p>Taking you to your dashboard, where your updated results and courses are waiting.</p>
-    `;
-    showScreen('results');
-    setTimeout(() => { window.location.href = '/lms-dashboard?justAssessed=1'; }, 900);
-    return;
-  }
-
   const { overallPct, overallTotal, overallMax, catPct } = scores;
   const tier = getTier(overallPct);
   window.__resultsTier = tier;
@@ -1377,6 +1498,7 @@ function showResults(scores, lead){
   drawGauge(overallPct);
   drawBadge(tier, (lead && lead.name) || '');
   renderBars(catPct);
+  renderAdvice(catPct);
   renderGrowthAreas(catPct);
   if (window.renderDashboardAccessSection) window.renderDashboardAccessSection();
 
@@ -1388,7 +1510,20 @@ function showResults(scores, lead){
   document.getElementById('scenarioFeedbackToggle').textContent = 'Why this score? →';
 
   showScreen('results');
-  funnelEvent('resultsViewed', { tier: tier.name });
+  window.scrollTo(0, 0);
+  funnelEvent('resultsViewed', { tier: tier.name, questionSetVersion: V });
+}
+
+/* Your lowest areas, a first step this week, up to 3 watch-outs and a
+   30/60/90-day plan (skill-check.js). */
+function renderAdvice(catPct){
+  const lo = SC.lowestAreas(catPct);
+  document.getElementById('lowestLine').textContent = 'Your lowest areas are ' + CATEGORIES[lo[0]].label + ' and ' + CATEGORIES[lo[1]].label + '.';
+  document.getElementById('firstStepText').textContent = SC.firstStep(catPct).text;
+  document.getElementById('watchWrap').innerHTML = SC.watchOuts(answers, followUps).map(w =>
+    '<div class="sc-watch"><b>' + escHtml(w.title) + '</b>' + escHtml(w.text) + '</div>').join('');
+  document.getElementById('planWrap').innerHTML = SC.plan(catPct).map(p =>
+    '<dt>' + p.days + ' days</dt><dd>' + escHtml(p.steps[0]) + '. ' + escHtml(p.steps[1]) + '.</dd>').join('');
 }
 
 /* The badge shows the person's name, but with the form gone we don't
@@ -1429,17 +1564,27 @@ window.updateSignupStrength = function(){
 function renderBars(catPct){
   const wrap = document.getElementById('barsWrap');
   wrap.innerHTML = '';
+  // Peer figures by company size: hidden until SHOW_BENCHMARKS is on and the band
+  // has BENCHMARK_MIN_SAMPLE results (skill-check.js). No table is published yet.
+  const peer = SC.benchmarkFor(profileText().companySize, window.SKILL_CHECK_BENCHMARKS || null);
   Object.keys(CATEGORIES).forEach(key => {
     const cat = CATEGORIES[key];
     const pct = Math.round(catPct[key]);
+    const lo = pct <= 33;
+    const p = peer && peer.catPct && isFinite(Number(peer.catPct[key])) ? Math.round(Number(peer.catPct[key])) : null;
     const row = document.createElement('div');
     row.className = 'bar-row';
     row.innerHTML = `
-      <div class="bar-row-top"><span>${cat.label}</span><span class="pct">${pct}%</span></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${cat.color};"></div></div>
+      <div class="bar-row-top"><span>${cat.label}</span><span class="pct${lo ? ' lo' : ''}">${pct}%${lo ? '<span class="sr-only"> (low)</span>' : ''}</span></div>
+      <div class="bar-track"><div class="bar-fill${lo ? ' lo' : ''}" style="width:${pct}%; background:${cat.color};"></div>${p === null ? '' : `<span class="bar-peer" style="left:${p}%;" title="Peers: ${p}%"></span>`}</div>
     `;
     wrap.appendChild(row);
   });
+  const legend = document.getElementById('barsLegend');
+  if (legend){
+    legend.hidden = !peer;
+    legend.textContent = peer ? 'The line is the average for PMs at companies with ' + profileText().companySize.toLowerCase() + ' people (' + peer.n + ' results).' : '';
+  }
 }
 
 function renderGrowthAreas(catPct){
@@ -1582,6 +1727,8 @@ function downloadBadge(){
   };
   img.src = url;
 }
+
+renderIntroAreas();
 
 // On load, offer to pick up an assessment left in progress this tab.
 if (loadQuizProgress()){

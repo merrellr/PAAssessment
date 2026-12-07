@@ -267,6 +267,8 @@
       tierLabel: a ? (a.tier || (overallPct !== null ? LEVEL_LABELS[tierSlugForPct(overallPct)] : null)) : null,
       overallPct: overallPct === null ? null : Math.round(overallPct),
       categoryPct: a && a.categoryPct ? a.categoryPct : null,
+      // which set of questions the latest result answered ("v1" before versioning)
+      questionSet: a ? (a.questionSetVersion || 'v1') : null,
       answers: a && Array.isArray(a.answers) ? a.answers : [],
       takenAt: a && a.submittedAt ? a.submittedAt : null,
       planCourses: planCourses,
@@ -323,13 +325,29 @@
     });
   }
 
+  /* ----------------------------------------------------- question sets */
+  // Team averages compare like with like: only people whose latest result is on the newest
+  // question set count. Version names sort by date ("2026-12"); "v1" is the oldest.
+  function newestQuestionSet(rows) {
+    let best = null;
+    const key = (v) => (v === 'v1' ? '0000' : String(v));
+    (rows || []).forEach(r => {
+      const p = r && r.progress;
+      if (!p || !(p.assessed || p.categoryPct)) return;
+      const v = setOf(p);
+      if (best === null || key(v) > key(best)) best = v;
+    });
+    return best;
+  }
+  function setOf(p) { return (p && p.questionSet) || 'v1'; }
+
   /* ----------------------------------------------------------- the roll-up */
   // Numbers for the top of the dashboard. `rows` are the ACTIVE people only.
   function rollup(rows) {
     const out = {
       people: rows.length, assessed: 0, notAssessed: 0, assessedNotStarted: 0, learning: 0, finished: 0, inactive: 0,
       byTier: TIER_SLUGS.map(s => ({ slug: s, label: LEVEL_LABELS[s], count: 0 })),
-      avgOverall: null, avgPlanPct: null,
+      avgOverall: null, avgPlanPct: null, questionSet: newestQuestionSet(rows), earlierSet: 0,
       domains: DOMAINS.map(d => ({ key: d[0], label: d[1], avg: null, n: 0 })),
       weakest: null, strongest: null
     };
@@ -343,8 +361,9 @@
       if (p.status === 'finished') out.finished++;
       if (p.inactive) out.inactive++;
       if (p.tierSlug) out.byTier[TIER_SLUGS.indexOf(p.tierSlug)].count++;
-      if (p.overallPct !== null) { overallSum += p.overallPct; overallN++; }
       if (p.planPct !== null) { planSum += p.planPct; planN++; }
+      if (p.assessed && setOf(p) !== out.questionSet) { out.earlierSet++; return; }   // left out of the score averages
+      if (p.overallPct !== null) { overallSum += p.overallPct; overallN++; }
       if (p.categoryPct) {
         DOMAINS.forEach(d => {
           const v = p.categoryPct[d[0]];
@@ -372,15 +391,18 @@
   const SCORE_BANDS = [0, 25, 40, 55, 70];   // the colour steps: 0-24, 25-39, 40-54, 55-69, 70+
   function scoreBand(v) { let b = 0; SCORE_BANDS.forEach((min, i) => { if (v >= min) b = i; }); return b; }
   function skillGrid(rows, sortBy) {
+    const current = newestQuestionSet(rows);
     const people = rows.filter(r => r.progress && r.progress.categoryPct).map(r => ({
       id: r.id, name: r.name || r.email || 'Name not shared',
       scores: DOMAINS.map(d => { const v = Number(r.progress.categoryPct[d[0]]); return isFinite(v) ? Math.round(v) : null; }),
-      overall: r.progress.overallPct
+      overall: r.progress.overallPct,
+      earlierSet: setOf(r.progress) !== current
     }));
     const k = typeof sortBy === 'number' ? sortBy : -1;
     people.sort((a, b) => k < 0 ? a.name.localeCompare(b.name) : ((a.scores[k] === null ? 999 : a.scores[k]) - (b.scores[k] === null ? 999 : b.scores[k])) || a.name.localeCompare(b.name));
+    const same = people.filter(p => !p.earlierSet);   // averages, gap, strength and mentors: newest question set only
     const areas = DOMAINS.map((d, i) => {
-      const xs = people.map(p => p.scores[i]).filter(v => v !== null);
+      const xs = same.map(p => p.scores[i]).filter(v => v !== null);
       return { key: d[0], label: d[1], avg: xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null,
         below40: xs.filter(v => v < 40).length, above70: xs.filter(v => v >= 70).length, n: xs.length };
     });
@@ -390,10 +412,10 @@
     let mentors = [];
     if (strength) {
       const i = DOMAINS.findIndex(d => d[0] === strength.key);
-      mentors = people.filter(p => p.scores[i] !== null && p.scores[i] >= 60).sort((a, b) => b.scores[i] - a.scores[i]).slice(0, 2).map(p => p.name);
+      mentors = same.filter(p => p.scores[i] !== null && p.scores[i] >= 60).sort((a, b) => b.scores[i] - a.scores[i]).slice(0, 2).map(p => p.name);
     }
-    const overalls = people.map(p => p.overall).filter(v => typeof v === 'number');
-    return { people: people, areas: areas, gap: gap, strength: strength, mentors: mentors,
+    const overalls = same.map(p => p.overall).filter(v => typeof v === 'number');
+    return { people: people, areas: areas, questionSet: current, earlierSet: people.length - same.length, gap: gap, strength: strength, mentors: mentors,
       overallAvg: overalls.length ? Math.round(overalls.reduce((a, b) => a + b, 0) / overalls.length) : null,
       notAssessed: rows.length - people.length,
       // the course that fits the team in its biggest gap: the level its average points to
@@ -514,7 +536,7 @@
   }
 
   function buildTeamCsv(rows) {
-    const head = ['Name', 'Email', 'Role', 'Status', 'Inactive 30+ days', 'Overall level', 'Overall %']
+    const head = ['Name', 'Email', 'Role', 'Status', 'Inactive 30+ days', 'Overall level', 'Overall %', 'Question set']
       .concat(DOMAINS.map(d => d[1] + ' %'))
       .concat(['Lessons done in plan', 'Lessons in plan', 'Plan complete %', 'Courses finished', 'Courses assigned', 'Last active', 'Joined']);
     const lines = [head.map(csvCell).join(',')];
@@ -523,7 +545,7 @@
       const cells = [
         r.name, r.email, r.role === 'admin' ? 'Admin' : 'Member',
         r.status === 'removed' ? 'Former member' : STATUS_LABELS[p.status], p.inactive ? 'Yes' : '',
-        p.tierLabel || '', p.overallPct === null ? '' : p.overallPct
+        p.tierLabel || '', p.overallPct === null ? '' : p.overallPct, p.questionSet || ''
       ];
       DOMAINS.forEach(d => {
         const v = p.categoryPct ? p.categoryPct[d[0]] : null;
@@ -538,11 +560,11 @@
   }
 
   function buildAnswersCsv(rows) {
-    const lines = [['Name', 'Email', 'Assessment taken', 'Question #', 'Category', 'Question', 'Answer', 'Points'].map(csvCell).join(',')];
+    const lines = [['Name', 'Email', 'Assessment taken', 'Question set', 'Question #', 'Category', 'Question', 'Answer', 'Points'].map(csvCell).join(',')];
     rows.forEach(r => {
       const p = r.progress;
       p.answers.forEach(x => {
-        lines.push([r.name, r.email, p.takenAt ? p.takenAt.slice(0, 10) : '', x.n, x.cat, x.question, x.answer, x.points].map(csvCell).join(','));
+        lines.push([r.name, r.email, p.takenAt ? p.takenAt.slice(0, 10) : '', p.questionSet || '', x.n, x.cat, x.question, x.answer, x.points].map(csvCell).join(','));
       });
     });
     return lines.join('\r\n');
@@ -554,7 +576,7 @@
     csvCell, buildInviteCsv, prettyCourseId, tierSlugForPct,
     assignedCourses, lessonsDone, memberProgress, buildTeamRows, filterTeamRows, rollup, buildTeamCsv, buildAnswersCsv,
     AUDIT_ACTIONS, buildAuditEntry, describeAudit,
-    SCORE_BANDS, scoreBand, skillGrid,
+    SCORE_BANDS, scoreBand, skillGrid, newestQuestionSet,
     DEFAULT_FOCUS_ORDER, FOCUS_TOP, moveItem, availableFocus, placeFocus, removeFocus, focusIsCustom, focusRank, focusProgress
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

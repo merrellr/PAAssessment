@@ -162,6 +162,7 @@
   .as-chg.down{ color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
   .as-chg.same{ color: var(--gray); background: color-mix(in srgb, var(--gray) 12%, transparent); }
   .as-latest{ font-size: 0.6875rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--cyan); }
+  .as-older{ font-size: 0.6875rem; font-weight: 700; color: var(--gray); }
   .as-areas{ list-style: none; margin: 0; padding: 0 14px 12px; display: grid; gap: 6px; }
   .as-areas li{ display: grid; grid-template-columns: minmax(0, 1fr) 42px 44px; gap: 8px; align-items: center; font-size: 0.8125rem; }
   .as-bar{ grid-column: 1 / -1; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--gray) 18%, transparent); overflow: hidden; }
@@ -1409,23 +1410,27 @@ function showAssessments(data){
     const a = el('a', '', 'Take the free assessment'); a.href = '/'; p.append(a, ' (about 10 minutes) to get a plan made for you.');
     body.appendChild(p); return;
   }
-  if (all.length > 1){
-    const first = all[all.length - 1], last = all[0], d = Math.round(last.overallPct - first.overallPct);
+  // Scores are compared only within one question set; older sets are labelled.
+  const ver = (a) => AssessHistory.version(a);
+  const sameSet = all.filter(a => ver(a) === ver(all[0]));
+  if (sameSet.length > 1){
+    const first = sameSet[sameSet.length - 1], last = sameSet[0], d = Math.round(last.overallPct - first.overallPct);
     body.appendChild(el('p', 'as-since', 'Since your first assessment (' + day(first.submittedAt) + '): ' + (d > 0 ? '+' : '') + d + ' points'
       + (first.tier && first.tier !== last.tier ? ', from ' + first.tier + ' to ' + last.tier : '') + '.'));
   }
   const list = el('ol', 'as-list');
   all.forEach((a, i) => {
-    const prev = all[i + 1];
+    const prev = all.slice(i + 1).filter(x => ver(x) === ver(a))[0];
     const det = el('details'); if (i === 0) det.open = true;
     const sum = el('summary');
     sum.append(el('span', 'as-date', day(a.submittedAt)), el('span', 'as-tier', a.tier || 'Assessment'), el('span', 'as-pct', a.overallPct + '%'));
     const c = prev ? change(a.overallPct, prev.overallPct) : null;
     if (c) sum.appendChild(c);
     if (i === 0) sum.appendChild(el('span', 'as-latest', 'Latest'));
+    if (ver(a) !== ver(all[0])) sum.appendChild(el('span', 'as-older', 'Earlier question set'));
     det.appendChild(sum);
     if (a.categoryPct){
-      const before = all.slice(i + 1).filter(x => x.categoryPct)[0];
+      const before = all.slice(i + 1).filter(x => x.categoryPct && ver(x) === ver(a))[0];
       const ul = el('ul', 'as-areas');
       CompanyCore.DOMAINS.forEach(dm => {
         const v = a.categoryPct[dm[0]];

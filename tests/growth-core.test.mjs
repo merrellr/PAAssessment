@@ -48,5 +48,16 @@ console.log('--- my growth ---');
   t('spark points run left to right inside the box', G.sparkPoints([{ v: 0 }, { v: 100 }], 200, 56) === '0.0,52.0 200.0,4.0' && G.sparkPoints([{ v: 50 }], 200, 56) === '100.0,28.0');
 }
 
+
+console.log('--- question sets ---');
+{
+  const doms = [['discovery', 'Discovery'], ['strategy', 'Strategy']];
+  const a = (at, v, ver) => Object.assign({ submittedAt: at, overallPct: v, categoryPct: { discovery: v, strategy: v } }, ver ? { questionSetVersion: ver } : {});
+  const g = G.growth([a('2026-01-01T00:00:00Z', 20), a('2026-12-01T00:00:00Z', 50, '2026-12')], doms, NOW);
+  t('a first attempt at a new question set is a new starting point, not growth', g.state === 'one' && g.attempts === 1 && g.overallThen === 50, JSON.stringify(g).slice(0, 120));
+  const g2 = G.growth([a('2026-01-01T00:00:00Z', 20), a('2026-12-01T00:00:00Z', 50, '2026-12'), a('2026-12-05T00:00:00Z', 60, '2026-12')], doms, NOW);
+  t('growth compares attempts at the same question set', g2.state === 'two' && g2.overallThen === 50 && g2.overallNow === 60);
+  t('older attempts without a version still compare with each other', G.growth([a('2026-01-01T00:00:00Z', 20), a('2026-02-01T00:00:00Z', 30)], doms, NOW).overallThen === 20);
+}
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
