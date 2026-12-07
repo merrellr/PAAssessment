@@ -89,6 +89,22 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       }
     }
     {
+      // From your skill check: first step, watch-outs and the 90-day plan (skill-check.js)
+      const sa = document.getElementById('skillAdvice');
+      const txt = sa ? sa.textContent.replace(/\s+/g, ' ') : '';
+      if (window.__scn === 'skilladvice'){
+        t('Home shows the first step this week from the skill check', !sa.hidden && /From your skill check/.test(txt) && sa.querySelector('.sa-first').textContent === window.SkillCheck.FIRST_STEPS.prioritization, txt.slice(0, 160));
+        t('with the watch-outs, using the follow-up reply', /Strategy without the "no"/.test(txt) && /You said: "Leadership overrides it"/.test(txt) && sa.querySelectorAll('.sa-watch li').length <= 3);
+        const det = sa.querySelector('details.sa-plan');
+        t('and the 90-day plan, folded', !!det && !det.open && det.querySelectorAll('dt').length === 3 && /30 days/.test(det.textContent));
+        t('it links to all results', sa.querySelector('.hc-all').getAttribute('href') === '/profile#assessments');
+        t('nothing private is shown on Home', !/Under 50|They fit well|Product manager/.test(txt));
+      }
+      if (window.__scn === 'plain'){
+        t('a result from the earlier question set: an invitation to retake instead', !sa.hidden && /The skill check has new questions/.test(txt) && !sa.querySelector('.sa-first') && sa.querySelector('a.btn').href === document.getElementById('takeAssessmentLink').href, txt.slice(0, 160));
+      }
+    }
+    {
       const gp = document.getElementById('growthPanel');
       if (window.__scn === 'growth'){
         const rows = Array.prototype.map.call(gp.querySelectorAll('.growth-row'), r => r.textContent.replace(/\s+/g, ' ').trim());

@@ -40,7 +40,7 @@
         'aiIndividual-novice': { completed: [1, 2], lastLesson: 2, updatedAt: new Date(now - 1 * DAY).toISOString() }
       },
       answers: answers, lessonLog: lessonLog, goals: { weeklyLessons: 3, focus: ['strategy', 'aiIndividual'] }, targets: { roleId: 'spm', personal: {} },
-      assessmentResult: { tier: 'Moderate Experience', overallPct: 57, categoryPct: PCT, submittedAt: taken, firstSubmittedAt: taken, assessmentId: 'demo' },
+      assessmentResult: { tier: 'Moderate Experience', overallPct: 57, categoryPct: PCT, submittedAt: taken, firstSubmittedAt: taken, assessmentId: 'demo', questionSetVersion: '2026-12' },
       studyPlan: null   // built on the page (PlanCore needs the lesson list), started 8 days ago
     };
   }

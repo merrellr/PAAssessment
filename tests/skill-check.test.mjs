@@ -86,5 +86,22 @@ t('progress from another version is not reused', S.readProgress(Object.assign({}
 t('nothing answered: nothing to resume', S.readProgress({ v: '2026-12', step: 0, answers: {}, profile: {} }) === null);
 t('an impossible step is not trusted', S.readProgress(Object.assign({}, saved, { step: 17 })) === null);
 
+
+// advice for a saved result (the dashboard)
+{
+  const a = by(Object.assign(all(2), { s1: 3, s2: 3, p2: 0, d1: 3 }));
+  const sc = S.score(a);
+  const saved = { questionSetVersion: '2026-12', categoryPct: {}, followUps: { p2: { ask: 'x', choice: 'Leadership overrides it' }, e2: null, o1: null },
+    answers: S.QUESTIONS.map((q, i) => ({ n: i + 1, cat: q.cat, question: q.text, answer: q.options[a[q.id]].text, points: q.options[a[q.id]].points })) };
+  S.CAT_ORDER.forEach(k => { saved.categoryPct[k] = Math.round(sc.catPct[k]); });
+  const adv = S.adviceFromResult(saved);
+  t('a saved result gives the same first step, watch-outs and plan as the results page', adv && adv.firstStep.area === S.firstStep(sc.catPct).area && J(adv.watchOuts) === J(S.watchOuts(a, { p2: saved.followUps.p2 })) && J(adv.plan) === J(S.plan(sc.catPct)), J(adv));
+  t('and names the two lowest areas', adv.lowest.length === 2 && adv.lowest[0] === 'prioritization');
+  t('a result from the earlier question set gives no advice', S.adviceFromResult(Object.assign({}, saved, { questionSetVersion: undefined })) === null);
+  t('nor does one without area scores', S.adviceFromResult({ questionSetVersion: '2026-12' }) === null && S.adviceFromResult(null) === null);
+  const partial = S.adviceFromResult(Object.assign({}, saved, { answers: [{ n: 1, answer: 'Something else entirely' }, { n: 99, answer: 'x' }] }));
+  t('without every answer: a first step and plan, but no watch-outs guessed', partial.watchOuts.length === 0 && partial.plan.length === 3 && !!partial.firstStep.text);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exit(1);
