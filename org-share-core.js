@@ -8,7 +8,7 @@
 
 const ASSESSMENT_FIELDS = [
   'tier', 'overallPct', 'overallTotal', 'overallMax', 'categoryPct', 'assessmentId',
-  'submittedAt', 'firstSubmittedAt', 'firstOverallPct', 'firstTier', 'answers'
+  'submittedAt', 'firstSubmittedAt', 'firstOverallPct', 'firstTier', 'answers', 'questionSetVersion'
 ];
 
 const ANSWER_FIELDS = ['n', 'cat', 'question', 'answer', 'points'];

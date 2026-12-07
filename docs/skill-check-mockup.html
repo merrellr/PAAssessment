@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill Check Mockup</title>
+<meta name="claude:search" content="A clickable mockup of a product management and AI skill assessment that runs as a guided conversation. A helper named Compass reacts to each answer, asks an occasional follow-up, and tracks progress across seven skill areas. It ends with a results page of area scores, watch-outs, a first step and a 90-day plan. Similar to a quiz, survey or self-assessment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product tool, calm and encouraging
+   IDEA a coach's clipboard: one question at a time, with a running record beside it
+   PICTURE the live question card itself, with the area map and answer trail beside it
+   COLOUR Product Advisory: deep slate ground, signal blue #3b74e0 for actions, cyan #35c2e8 for progress
+   TYPE Lato 900 for titles, Lato for text
+   LAYOUT laptop: rail left (areas + answers), card right; phone: slim progress strip, card, answers folded below */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#131820);--sf:light-dark(#ffffff,#181e28);--sf2:light-dark(#eef2f8,#1d2430);--ln:light-dark(#d9e0ea,#2a3240);--ink:light-dark(#141a24,#e6eaf0);--mut:light-dark(#566173,#98a3b3);--pri:light-dark(#2f66d0,#3b74e0);--cy:light-dark(#0e8fb3,#35c2e8);--cyS:light-dark(#dff4fb,#14303b);--warn:light-dark(#a35a00,#f0b45a);--warnS:light-dark(#fff2df,#33280f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lato,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px);border-bottom:1px solid var(--ln);background:var(--sf)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.01em}
+.logo b{border:1.5px solid var(--ink);padding:1px 6px;border-radius:4px}
+.logo span{color:var(--cy);font-size:13px;font-weight:700;margin-left:6px}
+header .sp{flex:1}
+.ghost{background:none;border:1px solid var(--ln);border-radius:8px;padding:8px 12px;font-size:14px;min-height:40px}
+.ghost[aria-pressed=true]{border-color:var(--warn);color:var(--warn)}
+main{max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 60px}
+h1{font-weight:900;font-size:clamp(30px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:900;font-size:22px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 12px}
+.mut{color:var(--mut)}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:700;min-height:46px}
+.link{background:none;border:0;color:var(--cy);padding:8px 0;font-weight:700}
+/* intro */
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+.facts span{background:var(--sf2);border-radius:99px;padding:6px 12px;font-size:14px}
+.get{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:20px}
+.get ul{margin:8px 0 0;padding:0;list-style:none}
+.get li{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}
+.get li:first-child{border-top:0}
+.get li i{color:var(--cy);font-style:normal;font-weight:900}
+.areasMini{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:20px}
+.areasMini div{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700}
+.areasMini small{display:block;color:var(--mut);font-weight:400}
+/* quiz */
+.quiz{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.rail{position:sticky;top:16px;display:grid;gap:16px}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.box h3{margin:0 0 10px;font-size:14px;color:var(--mut);font-weight:700}
+.area{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;font-size:14px}
+.area.on{background:var(--cyS);font-weight:700}
+.dots{display:flex;gap:4px}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ln)}
+.dots i.f{background:var(--cy);border-color:var(--cy)}
+.dots i.u{background:var(--warn);border-color:var(--warn)}
+.trail{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.chip{text-align:left;background:var(--sf2);border:1px solid transparent;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.35}
+.chip b{display:block;font-size:13px}
+.chip:hover{border-color:var(--cy)}
+.chip.cur{border-color:var(--pri)}
+.empty{font-size:13px;color:var(--mut)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:clamp(18px,3vw,28px)}
+.strip{display:flex;gap:3px;margin-bottom:18px}
+.strip i{flex:1;height:5px;border-radius:3px;background:var(--ln)}
+.strip i.f{background:var(--cy)}
+.strip i.c{background:var(--pri)}
+.coach{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;margin-bottom:18px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--pri);display:grid;place-items:center}
+.say{background:var(--sf2);border-radius:4px 14px 14px 14px;padding:10px 14px;min-height:44px}
+.say .who{font-size:13px;font-weight:700;color:var(--mut);display:block}
+.meta{font-size:13px;font-weight:700;color:var(--cy);margin-bottom:4px}
+.q{font-size:clamp(20px,2.4vw,24px);font-weight:900;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+.help{background:none;border:0;padding:4px 0;color:var(--cy);font-size:14px;font-weight:700}
+.def{background:var(--cyS);border-radius:10px;padding:10px 14px;font-size:14px;margin:6px 0 0}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:center;text-align:left;background:var(--sf);border:1.5px solid var(--ln);border-radius:10px;padding:12px 14px;min-height:52px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--pri)}
+.opt .k{width:22px;height:22px;border-radius:6px;border:1px solid var(--ln);font-size:12px;display:grid;place-items:center;color:var(--mut)}
+.opt.sel{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 14%,var(--sf))}
+.opt.sel .k{background:var(--pri);color:#fff;border-color:var(--pri)}
+.opt.ns{border-style:dashed;color:var(--mut)}
+.nav{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.nav .sp{flex:1}
+.nav small{color:var(--mut);font-size:13px}
+textarea{width:100%;min-height:80px;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-top:10px}
+.mobAns{display:none}
+/* results */
+.res{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin-bottom:8px}
+.big{font-size:clamp(56px,9vw,84px);font-weight:900;line-height:1;color:var(--cy)}
+.row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 46px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}
+.row:first-of-type{border-top:0}
+.bar{position:relative;height:12px;background:var(--sf2);border-radius:6px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--cy)}
+.bar i.lo{background:var(--warn)}
+.bar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--cy);margin-right:6px;vertical-align:-1px}
+.legend s{display:inline-block;width:2px;height:12px;background:var(--ink);opacity:.55;margin-right:6px;vertical-align:-2px}
+.watch{border-left:0;background:var(--warnS);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:15px}
+.watch b{display:block;color:var(--warn)}
+.first{background:var(--pri);color:#fff;border-radius:14px;padding:18px}
+.first h3{margin:0 0 6px;font-size:14px;opacity:.85}
+.first p{font-size:18px;font-weight:700;margin:0}
+.plan{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;margin-top:6px}
+.plan dt{font-weight:900;color:var(--cy);padding-top:8px}
+.plan dd{margin:0;padding:8px 0;border-top:1px solid var(--ln)}
+.plan dt+dd{border-top:0}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+/* design notes */
+.note{display:none;background:var(--warn);color:var(--bg);font-size:12px;font-weight:900;border-radius:99px;padding:2px 9px;margin:0 0 6px;width:max-content;max-width:100%}
+body.notes .note{display:block}
+body.notes .noted{outline:2px dashed var(--warn);outline-offset:4px;border-radius:10px}
+.sample{font-size:13px;color:var(--mut);margin-top:12px}
+@media(max-width:820px){.intro,.res{grid-template-columns:1fr}.quiz{grid-template-columns:1fr}.rail{display:none}.mobAns{display:block;margin-top:16px}}
+@media(max-width:520px){.hero{grid-template-columns:1fr;gap:6px}.row{grid-template-columns:minmax(0,110px) minmax(0,1fr) 40px}.logo span{display:none}}
+@media(prefers-reduced-motion:no-preference){.say{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>Product</b> Advisory <span>Learning</span></div>
+  <div class="sp"></div>
+  <button class="ghost" id="notesBtn" aria-pressed="false">Show design notes</button>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const AREAS={profile:'About you',discovery:'Customer & market discovery',strategy:'Strategy & roadmapping',prioritization:'Prioritization & trade-offs',execution:'Execution & delivery',stakeholder:'Stakeholders & influence',aiInd:'AI fluency: you',aiOrg:'AI fluency: your org'};
+const INTROS={discovery:'First area: discovery, how you learn what to build.',strategy:'Next: strategy. Less about the plan, more about whether people share it.',prioritization:'Now prioritization, the part everyone finds hardest.',execution:'On to execution: how work actually ships, and whether it worked.',stakeholder:'Next: stakeholders. How you hold a position with senior people.',aiInd:'Two on your own use of AI.',aiOrg:'Last area: how your company handles AI.'};
+const NS={t:'Not sure',p:0,ns:true};
+const STEPS=[
+{id:'role',cat:'profile',short:'Role',text:'First, what best describes your role?',opts:['Product manager','Senior or lead PM','Head of product or VP','Founder or GM','Moving into product'].map(t=>({t})),react:'Thanks. I\'ll match the examples and benchmarks to that.'},
+{id:'size',cat:'profile',short:'Company size',text:'Roughly how many people work at your company?',opts:['Under 50','50 to 250','250 to 1,000','More than 1,000'].map(t=>({t})),react:'Good, that helps me compare you with similar companies.'},
+{id:'tools',cat:'profile',short:'Tool fit',text:'How well do your current tools (roadmap, analytics, AI) fit how you actually work?',opts:['They fit well','Some workarounds','Lots of spreadsheets and side tools','We have outgrown them'].map(t=>({t})),react:'Noted. It won\'t change your score, but it shapes the plan.'},
+{id:'d1',cat:'discovery',short:'Last customer talk',text:'When did you last talk to a customer or user directly?',opts:[{t:'This week',p:3},{t:'This month',p:2},{t:'This quarter',p:1},{t:'I can\'t remember',p:0}],react:['That\'s honest, and very common. Many PMs get pulled away from customers.','Recent customer contact is one of the strongest habits a PM can have.']},
+{id:'d2',cat:'discovery',short:'Evidence before build',text:'Before your last feature went into build, what evidence did you have that it was worth building?',opts:[{t:'Mostly a stakeholder asked for it',p:0},{t:'Some anecdotes or support tickets',p:1},{t:'Interviews or data pointing to the problem',p:2},{t:'A tested prototype or experiment result',p:3}],react:['Stakeholder-driven builds are where most teams start.','That\'s solid evidence. Few teams test before building.']},
+{id:'s1',cat:'strategy',short:'Shared strategy',text:'If someone on your team were asked what your product strategy is, what would they say?',opts:[{t:'They\'d describe the backlog',p:0},{t:'It depends who you ask',p:1},{t:'Roughly the same goals',p:2},{t:'The same goals, and how we\'ll measure them',p:3},NS],react:['A strategy only some people can repeat is the usual starting point.','A strategy people can repeat is rarer than you\'d think.']},
+{id:'s2',cat:'strategy',short:'Roadmap today',text:'What is on your roadmap right now?',opts:[{t:'We don\'t keep a roadmap',p:0},{t:'Features with dates',p:1},{t:'Problems or outcomes, plus some features',p:2},{t:'Outcomes tied to business goals, reviewed monthly',p:3}],react:['Feature-and-date roadmaps are where most teams sit.','Outcome roadmaps make trade-offs much easier to defend.']},
+{id:'p1',cat:'prioritization',short:'Tie-breaker',text:'Two important requests compete for the same sprint. What usually decides it?',help:'RICE scores an idea by Reach, Impact, Confidence and Effort, so ideas can be compared on one scale.',opts:[{t:'Whoever is loudest or most senior',p:0},{t:'My judgment, case by case',p:1},{t:'A shared framework, such as RICE',p:2},{t:'A framework the org agreed on, with the trade-off written down',p:3}],react:['Deciding case by case is where most PMs start.','Writing down the trade-off is what makes a framework stick.']},
+{id:'p2',cat:'prioritization',short:'Requests declined',text:'In the last month, how many stakeholder requests did you turn down or defer?',opts:[{t:'None. We try to fit everything in',p:0},{t:'One or two, with my manager\'s backing',p:1},{t:'Several, and I explained the trade-off',p:2},{t:'Several, and people accepted the call',p:3},NS],react:['Saying no is a skill, and it gets easier with a clear strategy behind you.','Being trusted to say no is a strong signal of seniority.']},
+{id:'e1',cat:'execution',short:'During a sprint',text:'Where are you during a sprint with engineering and design?',opts:[{t:'I hand off requirements and step back',p:0},{t:'I check in a few times',p:1},{t:'Closely involved, unblocking as issues come up',p:2},{t:'I\'ve shaped how the whole delivery process runs',p:3}],react:['Plenty of PMs are stretched too thin to stay close.','Staying close to delivery shortens every feedback loop.']},
+{id:'e2',cat:'execution',short:'Last launch worked?',text:'Think of your last launch. Do you know whether it worked?',opts:[{t:'We didn\'t check',p:0},{t:'We looked at usage once',p:1},{t:'We set success metrics first and checked them',p:2},{t:'Results fed straight into the next roadmap decision',p:3},NS],react:['Most launches are never measured, so you\'re far from alone.','Closing the loop after launch is where real learning happens.']},
+{id:'k1',cat:'stakeholder',short:'Senior disagreement',text:'The last time a senior leader disagreed with your direction, what happened?',opts:[{t:'I changed course',p:0},{t:'I raised concerns, then let it go',p:1},{t:'I made the case with data and we aligned',p:2},{t:'We aligned, and I brought other teams along',p:3}],react:['Deferring is understandable, especially without data to lean on.','Aligning with data is exactly the move.']},
+{id:'k2',cat:'stakeholder',short:'Presenting to leaders',text:'How often do you present product plans to leadership?',opts:[{t:'Never so far',p:0},{t:'When asked, and it\'s stressful',p:1},{t:'Regularly, and I\'m comfortable',p:2},{t:'Regularly, and I coach others',p:3}],react:['Presenting is a muscle, and it builds quickly with practice.','Comfort in the room with leadership opens a lot of doors.']},
+{id:'a1',cat:'aiInd',short:'AI this week',text:'Which of these best describes what you did with AI tools this week?',opts:[{t:'Nothing yet',p:0},{t:'Drafted or summarized something',p:1},{t:'Regular research, analysis or specs',p:2},{t:'It\'s built into my workflow, with prompts or agents I reuse',p:3}],react:['Lots of PMs are still at the start here, and it moves fast once you begin.','Reusable prompts and agents are where the time savings compound.']},
+{id:'a2',cat:'aiInd',short:'AI feature specs',text:'Could you write requirements for an AI feature today, including how you\'d measure its quality?',help:'Measuring an AI feature\'s quality usually means evals: a fixed set of test inputs with the answers you expect, run on every change.',opts:[{t:'I\'ve never done this',p:0},{t:'With guidance',p:1},{t:'I could lead it with some support',p:2},{t:'I\'ve done it, evals included',p:3}],react:['Few PMs have written an AI spec yet. It\'s very learnable.','Specifying quality for AI is the scarcest skill in this set.']},
+{id:'o1',cat:'aiOrg',short:'AI guidance',text:'Does your company have written guidance on which AI tools you can use, and with what data?',opts:[{t:'No',p:0},{t:'Informally. People do their own thing',p:1},{t:'Some shared guidance or approved tools',p:2},{t:'A clear policy, approved tools and training',p:3},NS],react:['Most companies are still catching up on this.','Clear guidance makes everyone faster, not slower.']},
+{id:'o2',cat:'aiOrg',short:'Your AI role',text:'What\'s your part in how your company adopts AI?',opts:[{t:'I\'m not involved',p:0},{t:'I share ideas now and then',p:1},{t:'I help decide strategy or tools',p:2},{t:'I lead or co-lead it',p:3}],react:['That\'s everything. Let me pull your results together.','That\'s everything. Let me pull your results together.']}
+];
+const FOLLOW={
+p2:{when:a=>avg(['s1','s2'],a)>=2&&pts('p2',a)<=1,ask:'You described a clear strategy, but you rarely turn requests down. What usually gets in the way?',opts:['Leadership overrides it','I don\'t want to let people down','The strategy isn\'t written where others see it','Something else']},
+e2:{when:a=>pts('s2',a)>=2&&pts('e2',a)<=1,ask:'Your roadmap is built on outcomes, but launches aren\'t measured. How do you tell which outcomes moved?',opts:['Gut feel and anecdotes','Someone else tracks it','We don\'t, really','Something else']},
+o1:{when:a=>pts('a1',a)>=2&&pts('o1',a)<=1,ask:'You use AI a lot, without clear company guidance. Do you ever put customer or company data into these tools?',opts:['Never','Sometimes','Often','Not sure']}
+};
+const PEER={'Under 50':[48,40,45,52,44,50,34],'50 to 250':[52,50,48,55,50,46,40],'250 to 1,000':[50,56,52,58,55,42,46],'More than 1,000':[46,58,55,60,58,40,52]};
+const NSL={s1:'whether your team shares the strategy',p2:'how many requests you declined',e2:'whether your last launch worked',o1:'your company\'s AI guidance'};
+const CATS=Object.keys(AREAS).filter(k=>k!=='profile');
+const ACT={discovery:'Book three 30-minute customer calls this week, about a problem, not a feature.',strategy:'Write your strategy on one page (goals, bets, how you\'ll measure) and ask two teammates to repeat it back.',prioritization:'Score your next five requests with RICE and share the trade-off note with stakeholders.',execution:'Pick your last launch, define one success metric now, and pull the numbers.',stakeholder:'Ask to present a 10-minute roadmap update at the next leadership meeting.',aiInd:'Build one reusable prompt for a task you repeat weekly, such as research synthesis.',aiOrg:'Draft a one-page "which tools, which data" guide and bring it to your manager.'};
+const PLAN={discovery:['Run five customer interviews on one problem','Set up a monthly discovery rhythm','Test one prototype before your next build'],strategy:['Write the one-page strategy','Re-cut the roadmap around three outcomes','Review it monthly with leadership'],prioritization:['Adopt one scoring framework','Publish trade-offs with each decision','Agree the framework with your org'],execution:['Define success metrics for the next launch','Hold a post-launch review','Feed results into the roadmap'],stakeholder:['Map your key stakeholders and what they need','Present a roadmap update','Lead one cross-team alignment'],aiInd:['Use AI daily for one task','Build three reusable prompts','Write a spec for an AI feature with evals'],aiOrg:['Draft AI tool and data guidance','Run a pilot with one team','Propose a lightweight governance rhythm']};
+let S={i:-1,ans:{},fu:{},far:0,follow:null,last:null,help:false};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pts(id,a){const s=STEPS.find(x=>x.id===id),v=(a||S.ans)[id];return v==null?0:(s.opts[v].p||0)}
+function avg(ids,a){return ids.reduce((t,i)=>t+pts(i,a),0)/ids.length}
+function catPct(c){const qs=STEPS.filter(s=>s.cat===c);return Math.round(qs.reduce((t,s)=>t+pts(s.id),0)/(qs.length*3)*100)}
+function isNS(id){const s=STEPS.find(x=>x.id===id),v=S.ans[id];return v!=null&&!!s.opts[v].ns}
+const avatar='<div class="av" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#35c2e8"/></svg></div>';
+function intro(){app.innerHTML=`<div class="intro"><div>
+<h1>How well-rounded is your product and AI practice?</h1>
+<p class="mut">Answer honestly. There are no wrong answers, and most PMs land somewhere in the middle.</p>
+<div class="note">Expectations up front: time, count, reassurance</div>
+<div class="facts noted"><span>About 4 minutes</span><span>3 about you, then 14 questions</span><span>7 skill areas</span><span>One tap per answer</span></div>
+<button class="btn" id="go">Start with Compass</button> <button class="link" id="demo">Or skip ahead with sample answers</button>
+<div class="areasMini">${CATS.map(c=>`<div>${AREAS[c]}<small>2 questions</small></div>`).join('')}</div></div>
+<div class="get"><h2>What you get</h2><p class="mut">Your scores right away. Create an account to keep them.</p><ul>
+<li><i>1</i><span>A score for each area, compared with PMs at companies your size</span></li>
+<li><i>2</i><span>Watch-outs: patterns in your answers worth a second look</span></li>
+<li><i>3</i><span>One first step to take this week</span></li>
+<li><i>4</i><span>A 30/60/90-day plan and courses matched to your level</span></li></ul></div></div>`;
+document.getElementById('go').onclick=()=>{S.i=0;S.last={t:'Hi, I\'m Compass. Three quick questions about you, then 14 across seven areas. Pick whatever is closest to true.'};quiz()};
+document.getElementById('demo').onclick=()=>{const pick=[1,1,2,1,2,3,2,1,2,0,1,1,2,0,2,2,1];STEPS.forEach((s,k)=>S.ans[s.id]=pick[k]);S.fu={p2:2};results()};}
+function stepsDone(){return STEPS.filter(s=>S.ans[s.id]!=null).length}
+function rail(){const cur=STEPS[S.i];
+const areas=Object.keys(AREAS).map(c=>{const qs=STEPS.filter(s=>s.cat===c);return `<div class="area ${cur&&cur.cat===c?'on':''}"><span>${AREAS[c]}</span><span class="dots">${qs.map(s=>`<i class="${S.ans[s.id]==null?'':isNS(s.id)?'u':'f'}"></i>`).join('')}</span></div>`}).join('');
+const chips=STEPS.filter(s=>S.ans[s.id]!=null).map(s=>`<button class="chip ${s===cur?'cur':''}" data-j="${STEPS.indexOf(s)}"><b>${esc(s.short)}</b>${esc(s.opts[S.ans[s.id]].t)}</button>`).join('');
+return {areas,chips:chips||'<div class="empty">Your answers will collect here. Tap one to change it.</div>'}}
+function quiz(){const s=STEPS[S.i],r=rail(),n=STEPS.length;
+const prevCat=S.i>0?STEPS[S.i-1].cat:'profile',newArea=s.cat!=='profile'&&s.cat!==prevCat;
+let say=S.last?S.last.t:'';if(newArea&&!S.follow)say=(say?say+' ':'')+INTROS[s.cat];
+const qNum=s.cat==='profile'?`About you · ${S.i+1} of 3`:`${AREAS[s.cat]} · Question ${S.i-2} of 14`;
+let body;
+if(S.follow){const f=FOLLOW[S.follow];body=`<div class="note">Adaptive follow-up: only when two answers pull apart</div>
+<div class="coach noted">${avatar}<div class="say"><span class="who">Compass · quick follow-up, not scored</span>${esc(f.ask)}</div></div>
+<div class="opts">${f.opts.map((t,k)=>`<button class="opt" data-f="${k}"><span class="k">${k+1}</span><span>${esc(t)}</span></button>`).join('')}</div>
+<textarea id="fuTxt" placeholder="Or say it in your own words (optional)"></textarea>
+<div class="nav"><button class="link" id="fuSend">Send</button><div class="sp"></div><button class="link" id="skip">Skip</button></div>`}
+else{body=`<div class="note">Reaction line: Compass responds to your last answer</div>
+<div class="coach noted">${avatar}<div class="say" aria-live="polite"><span class="who">Compass</span>${esc(say)}</div></div>
+<div class="meta">${qNum}</div><h2 class="q">${esc(s.text)}</h2>
+${s.help?`<button class="help" id="hb" aria-expanded="${S.help}">What does this mean?</button>${S.help?`<p class="def">${esc(s.help)}</p>`:''}`:''}
+<div class="note">One tap moves on. "Not sure" is a real answer</div>
+<div class="opts noted">${s.opts.map((o,k)=>`<button class="opt ${o.ns?'ns':''} ${S.ans[s.id]===k?'sel':''}" data-o="${k}"><span class="k">${k+1}</span><span>${esc(o.t)}</span></button>`).join('')}</div>
+<div class="nav">${S.i>0?'<button class="link" id="back">← Back</button>':''}<div class="sp"></div>${S.far>S.i?'<button class="link" id="resume">Return to where I was →</button>':'<small>Tip: press 1 to 5</small>'}</div>`}
+app.innerHTML=`<div class="quiz"><aside class="rail"><div class="note">Area map fills as you go (amber = not sure)</div><div class="box noted"><h3>${stepsDone()} of ${n} answered</h3>${r.areas}</div><div class="note">Answer trail: tap any answer to change it</div><div class="box noted"><h3>Your answers</h3><div class="trail">${r.chips}</div></div></aside>
+<section class="card"><div class="strip" aria-hidden="true">${STEPS.map((x,k)=>`<i class="${k===S.i?'c':S.ans[x.id]!=null?'f':''}"></i>`).join('')}</div>${body}
+<details class="mobAns"><summary>Your answers (${stepsDone()})</summary><div class="trail" style="margin-top:8px">${r.chips}</div></details></section></div>`;
+app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>choose(+b.dataset.o));
+app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{S.i=+b.dataset.j;S.follow=null;S.last={t:'Sure, change it if you like. Your other answers stay as they are.'};S.help=false;quiz()});
+app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>doneFollow(b.dataset.f));
+const g=id=>document.getElementById(id);
+if(g('back'))g('back').onclick=()=>{S.i--;S.last=null;S.help=false;quiz()};
+if(g('resume'))g('resume').onclick=()=>{S.i=S.far;S.last=null;S.help=false;quiz()};
+if(g('hb'))g('hb').onclick=()=>{S.help=!S.help;quiz()};
+if(g('skip'))g('skip').onclick=()=>doneFollow(null);
+if(g('fuSend'))g('fuSend').onclick=()=>{const v=g('fuTxt').value.trim();if(v)doneFollow('t:'+v)};
+app.querySelectorAll('.trail').forEach(t=>{const c=t.querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'});else t.scrollTop=t.scrollHeight});}
+function choose(k){const s=STEPS[S.i];S.ans[s.id]=k;const btns=app.querySelectorAll('[data-o]');btns.forEach((b,j)=>b.classList.toggle('sel',j===k));
+const o=s.opts[k];S.last={t:Array.isArray(s.react)?(o.ns?'"Not sure" is useful too. I\'ll flag it as something to find out.':s.react[(o.p||0)>=2?1:0]):s.react};
+setTimeout(()=>{if(FOLLOW[s.id]&&S.fu[s.id]===undefined&&FOLLOW[s.id].when(S.ans)){S.follow=s.id;quiz();return}advance()},260)}
+function doneFollow(v){S.fu[S.follow]=v;S.follow=null;S.last={t:v===null?'No problem, moving on.':'Thanks, that helps. I\'ll use it in your watch-outs.'};advance()}
+function advance(){if(S.i>=STEPS.length-1){S.far=STEPS.length;results();return}S.i++;S.far=Math.max(S.far,S.i);S.help=false;quiz()}
+function results(){const size=STEPS[1].opts[S.ans.size]?.t||'50 to 250',peer=PEER[size];
+const pc=CATS.map(c=>catPct(c)),tot=Math.round(pc.reduce((a,b)=>a+b,0)/pc.length),peerTot=Math.round(peer.reduce((a,b)=>a+b,0)/peer.length);
+const tier=tot>75?'Advanced experience':tot>50?'Lots of experience':tot>25?'Moderate experience':'Getting started';
+const order=CATS.map((c,k)=>({c,v:pc[k]})).sort((a,b)=>a.v-b.v);
+const w=[];
+if(avg(['s1','s2'])>=2&&pts('p2')<=1)w.push(['Strategy without the "no"','Your strategy is clear, but requests still get through. '+(S.fu.p2!=null&&S.fu.p2!==null&&!String(S.fu.p2).startsWith('t:')?`You said: "${esc(FOLLOW.p2.opts[S.fu.p2])}". `:'')+'Make the strategy visible, then point to it when you decline.']);
+if(pts('s2')>=2&&pts('e2')<=1)w.push(['Outcomes you can\'t see','Your roadmap is built on outcomes, but launches aren\'t measured, so the roadmap can\'t learn.']);
+if(pts('a1')>=2&&pts('o1')<=1)w.push(['AI use ahead of guidance','Heavy AI use with no company guidance is a data risk. '+(S.fu.o1==='1'||S.fu.o1==='2'||S.fu.o1===1||S.fu.o1===2?'You said you sometimes use customer or company data. ':'')+'Find out what is allowed.']);
+const ns=STEPS.filter(s=>isNS(s.id));if(ns.length)w.push(['Blind spots',`You weren't sure about ${ns.map(s=>NSL[s.id]).join(' or ')}. Finding out is a quick win.`]);
+if(pts('d1')<=1&&pts('d2')<=1)w.push(['Building on requests, not evidence','Little recent customer contact and stakeholder-led builds usually go together. Discovery is your highest-leverage fix.']);
+if(!w.length)w.push(['No conflicts found','Your answers line up across areas. Focus on your two lowest areas below.']);
+const lo=order[0].c,lo2=order[1].c;
+app.innerHTML=`<div class="hero"><div class="big">${tot}%</div><div><h1 style="margin:0">${tier}</h1><p class="mut" style="margin:4px 0 0">PMs at companies with ${esc(size.toLowerCase())} people average ${peerTot}%. Your lowest areas are ${AREAS[lo].toLowerCase()} and ${AREAS[lo2].toLowerCase()}.</p></div></div>
+<div class="res"><div class="box"><div class="note">Peer comparison from the profile questions</div><h2>Your areas</h2><div class="noted">${CATS.map((c,k)=>`<div class="row"><span>${AREAS[c]}</span><div class="bar"><i class="${pc[k]<=33?'lo':''}" style="width:${pc[k]}%"></i><s style="left:${peer[k]}%"></s></div><b>${pc[k]}%</b></div>`).join('')}</div>
+<div class="legend"><span><i></i>You</span><span><s></s>Peers at your company size</span></div>
+<p class="sample">Peer figures are sample data for this mockup.</p></div>
+<div style="display:grid;gap:16px"><div class="first"><h3>Your first step this week</h3><p>${ACT[lo]}</p></div>
+<div class="box"><div class="note">Watch-outs come from answer patterns and follow-ups</div><h2>Watch-outs</h2><div class="noted">${w.slice(0,3).map(x=>`<div class="watch"><b>${esc(x[0])}</b>${x[1]}</div>`).join('')}</div></div></div>
+<div class="box"><h2>Your 90-day plan</h2><dl class="plan">${[0,1,2].map(k=>`<dt>${(k+1)*30} days</dt><dd>${PLAN[lo][k]}. ${PLAN[lo2][k]}.</dd>`).join('')}</dl></div>
+<div class="box"><h2>Keep your results</h2><p class="mut">Create an account to save these scores and open the courses matched to your level.</p><div class="cta"><button class="btn" data-t="Account creation isn't part of this mockup.">Create your account</button><button class="ghost" data-t="Badges aren't part of this mockup.">Download badge</button><button class="ghost" id="again">Retake</button></div></div></div>`;
+app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>toast(b.dataset.t));
+document.getElementById('again').onclick=()=>{S={i:-1,ans:{},fu:{},far:0,follow:null,last:null,help:false};intro()};window.scrollTo(0,0)}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+document.addEventListener('keydown',e=>{if(S.i<0||!app.querySelector('.quiz')||e.target.tagName==='TEXTAREA')return;const n=+e.key;if(n>=1&&n<=5){const b=app.querySelectorAll('.opt')[n-1];if(b)b.click()}});
+const nb=document.getElementById('notesBtn');nb.onclick=()=>{const on=document.body.classList.toggle('notes');nb.setAttribute('aria-pressed',on);nb.textContent=on?'Hide design notes':'Show design notes'};
+intro();
+}
+</script>
+</body>

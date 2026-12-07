@@ -151,6 +151,7 @@
   .hm th{ font-weight: 700; color: var(--ink-soft); }
   .hm th.hm-person{ text-align:left; padding: 4px 6px; white-space: nowrap; color: var(--ink); }
   .hm th.hm-person span{ display:block; font-weight: 400; font-size: 0.6875rem; color: var(--gray); }
+  .hm th.hm-person small.hm-older{ display:block; font-weight: 400; font-size: 0.6875rem; color: var(--gray); }
   .hm thead button{ width:100%; min-height: 40px; padding: 4px; border: 0; border-radius: 8px; background: transparent; font: 700 0.75rem var(--sans); color: var(--ink); cursor: pointer; }
   .hm thead button[aria-pressed="true"]{ background: var(--tint); color: var(--navy); }
   .hm thead button small{ display:block; font-weight: 400; font-size: 0.625rem; color: var(--gray); }
@@ -1022,6 +1023,7 @@ function renderRollup(){
           el('span', { class: 'fill', style: 'width:' + (d.avg || 0) + '%;' })),
         el('div', { class: 'val', text: d.avg === null ? '—' : d.avg + '%' })));
     });
+    if (r.earlierSet) areas.appendChild(el('p', { class: 'hint', style: 'margin-top:10px;', text: plural(r.earlierSet, 'person', 'people') + ' took an earlier question set, so the averages leave them out until they retake it.' }));
   }
   charts.appendChild(areas);
 }
@@ -1407,7 +1409,7 @@ function renderSkillsGrid(){
     table.appendChild(el('thead', null, head));
     const body = el('tbody');
     g.people.forEach(p => {
-      const tr = el('tr', null, el('th', { scope: 'row', class: 'hm-person', text: p.name }));
+      const tr = el('tr', null, el('th', { scope: 'row', class: 'hm-person' }, p.name, p.earlierSet ? el('small', { class: 'hm-older', text: ' earlier question set' }) : null));
       p.scores.forEach(v => tr.appendChild(cell(v)));
       tr.appendChild(el('td', { class: 'hm-plain', text: p.overall === null || p.overall === undefined ? '—' : String(p.overall) }));
       body.appendChild(tr);

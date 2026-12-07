@@ -3,7 +3,7 @@
 
    The progress document keeps the latest result in assessmentResult (what the dashboard, lessons and
    plan use) and the past ones in assessmentHistory: a list of
-     { submittedAt, tier, overallPct, categoryPct, assessmentId }      (no answers, to stay small)
+     { submittedAt, tier, overallPct, categoryPct, assessmentId, questionSetVersion }   (no answers, to stay small)
    oldest first, at most MAX. Older accounts have no list yet: list() also counts their latest result
    and the first attempt kept on it (firstSubmittedAt, firstOverallPct, firstTier, with no area scores;
    marked partial), so nothing they already had is lost. */
@@ -20,6 +20,7 @@
       Object.keys(r.categoryPct).forEach(k => { const v = Number(r.categoryPct[k]); if (isFinite(v)) e.categoryPct[k] = Math.round(v); });
     }
     if (r.assessmentId) e.assessmentId = String(r.assessmentId);
+    if (r.questionSetVersion) e.questionSetVersion = String(r.questionSetVersion).slice(0, 20);
     if (r.partial) e.partial = true;
     return e;
   }
@@ -65,5 +66,24 @@
   // Two accounts' histories together (combining accounts).
   function combine(a, b) { return union([list(a), list(b)]); }
 
-  root.AssessHistory = { MAX, entry, list, add, combine };
+  /* Question sets. Each result says which set of questions it answered (questionSetVersion); results
+     from before versioning have none and count as "v1". Scores are only compared within one version. */
+  const LEGACY = 'v1';
+  function version(e) { return (e && e.questionSetVersion) || LEGACY; }
+  // Version names sort by date ("2026-12"); "v1" is the oldest.
+  function versionKey(v) { return v === LEGACY ? '0000' : String(v); }
+  function newestVersion(versions) {
+    let best = null;
+    (versions || []).forEach(v => { if (v && (best === null || versionKey(v) > versionKey(best))) best = v; });
+    return best;
+  }
+  // The attempts at the same question set as the latest one, oldest first.
+  function sameVersionAsLatest(attempts) {
+    const all = attempts || [];
+    if (!all.length) return [];
+    const v = version(all[all.length - 1]);
+    return all.filter(a => version(a) === v);
+  }
+
+  root.AssessHistory = { MAX, entry, list, add, combine, LEGACY, version, newestVersion, sameVersionAsLatest };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
