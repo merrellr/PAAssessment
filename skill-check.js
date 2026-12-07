@@ -261,11 +261,32 @@
     return { step: data.step, far: far, answers: answers, profile: profile, followUps: followUps };
   }
 
+  /* The first step, watch-outs and plan for a SAVED result (the dashboard), rebuilt from its saved
+     answers and follow-ups. null when the result is from another question set or has no area scores,
+     so an old result is never read against new questions. */
+  function adviceFromResult(r) {
+    if (!r || versionOf(r) !== QUESTION_SET_VERSION || !r.categoryPct || typeof r.categoryPct !== 'object') return null;
+    const catPct = {};
+    for (const k of CAT_ORDER) { const v = Number(r.categoryPct[k]); if (!isFinite(v)) return null; catPct[k] = v; }
+    const answers = {};
+    (Array.isArray(r.answers) ? r.answers : []).forEach(a => {
+      const q = a && QUESTIONS[Number(a.n) - 1];
+      if (!q) return;
+      const i = q.options.findIndex(o => o.text === a.answer);
+      if (i >= 0) answers[q.id] = i;
+    });
+    const fu = {};
+    FOLLOW_UPS.forEach(f => { const v = r.followUps && r.followUps[f.id]; if (v && typeof v === 'object') fu[f.id] = v; });
+    // watch-outs read answer patterns, so they need every answer; without them, only the first step and plan
+    const complete = Object.keys(answers).length === QUESTIONS.length;
+    return { firstStep: firstStep(catPct), watchOuts: complete ? watchOuts(answers, fu) : [], plan: plan(catPct), lowest: lowestAreas(catPct).slice(0, 2) };
+  }
+
   const api = {
     QUESTION_SET_VERSION, LEGACY_VERSION, SHOW_BENCHMARKS, BENCHMARK_MIN_SAMPLE, FOLLOW_TEXT_MAX,
     PROFILE, QUESTIONS, LINES, AREA_INTROS, FOLLOW_UPS, NOT_SURE_LABELS, FIRST_STEPS, PLAN_STEPS, CAT_ORDER,
     pts, avg, isNotSure, notSureIds, reaction, followUpAfter, cleanFollowUp, score, lowestAreas, firstStep, plan,
-    watchOuts, benchmarkFor, versionOf, readProgress
+    watchOuts, benchmarkFor, versionOf, readProgress, adviceFromResult
   };
   root.SkillCheck = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

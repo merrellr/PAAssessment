@@ -196,6 +196,20 @@
   .step-side b{ font-size: 0.8125rem; color: var(--navy-deep); }
   .step-sub{ font-size: 0.75rem !important; color: var(--gray) !important; }
   .growth-card{ margin-top: 14px; }
+  /* From your skill check (skill-check.js): first step, watch-outs, 90-day plan */
+  .sa-card{ margin-top: 14px; padding: 22px 24px; }
+  .sa-card h2{ font-family: var(--display); font-size: 1.15rem; color: var(--navy-deep); margin: 0; }
+  .sa-first{ margin: 10px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--navy); color: var(--btn-ink); font-weight: 700; font-size: 1rem; line-height: 1.45; }
+  .sa-card h3{ font-size: 0.875rem; color: var(--ink); margin: 16px 0 6px; }
+  .sa-watch{ list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .sa-watch li{ background: var(--warn-bg); border-radius: 10px; padding: 10px 12px; font-size: 0.8438rem; color: var(--ink); line-height: 1.45; }
+  .sa-watch b{ display: block; color: var(--warn); }
+  .sa-plan{ margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .sa-plan summary{ cursor: pointer; font-weight: 700; font-size: 0.875rem; color: var(--navy); min-height: 32px; display: flex; align-items: center; }
+  .sa-plan dl{ display: grid; grid-template-columns: 64px 1fr; gap: 0 12px; margin: 6px 0 0; }
+  .sa-plan dt{ font-weight: 900; color: var(--cyan); padding: 7px 0; }
+  .sa-plan dd{ margin: 0; padding: 7px 0; font-size: 0.8438rem; color: var(--ink); }
+  .sa-card .sa-note{ margin: 8px 0 12px; font-size: 0.875rem; color: var(--ink-soft); }
   .growth-head{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap: 10px; }
   .growth-head h2{ font-family:var(--display); font-size: 1.15rem; color: var(--navy-deep); margin: 0; }
   .growth-head p{ margin: 3px 0 0; font-size: 0.8125rem; color: var(--ink-soft); }
@@ -457,6 +471,7 @@
 <script src="assignments-core.js"></script>
 <script src="assessment-history.js"></script>
 <script src="growth-core.js"></script>
+<script src="skill-check.js"></script>
 <script src="saved-tools-core.js"></script>
 <script src="notes-core.js"></script>
 <script src="coach-core.js"></script>
@@ -749,6 +764,7 @@
             <div class="home-card" id="homeNext"></div>
           </div>
           <div class="card growth-card" id="growthPanel" hidden></div>
+          <section class="card sa-card" id="skillAdvice" hidden aria-labelledby="skillAdviceTitle"></section>
         <div class="card refresher" id="spacedReviewCard" style="display:none;">
           <span class="eyebrow">Quick refresher</span>
           <p class="refresher-why">One question from a course you finished a while ago. Recalling it now helps it stick.</p>
@@ -1688,6 +1704,7 @@ async function loadDashboard(user){
   renderHome(user, progress, assessmentResult, recommended, assessmentUrl, assignedCards);
   renderTeamAssignments(assignedCards);
   renderGrowth(progress);
+  renderSkillAdvice(assessmentResult);
   renderAssignedStat(progress, assessmentResult);
   renderWeekGoal(progress);
   renderBadges(user, progress, assessmentResult);
@@ -2940,6 +2957,32 @@ function renderHome(user, progress, assessmentResult, recommended, assessmentUrl
   renderHomeTools(user);
   renderHomeNotes(user);
   document.getElementById('homeBand').hidden = false;
+}
+
+/* From your skill check (skill-check.js): the first step this week, watch-outs and the 90-day plan, rebuilt from the
+   saved result. A result from the earlier question set gets a short invitation to retake instead. No result: hidden. */
+function renderSkillAdvice(result){
+  const box = document.getElementById('skillAdvice'), SC = window.SkillCheck;
+  if (!box) return;
+  box.hidden = true; box.innerHTML = '';
+  if (!SC || !result) return;
+  const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const retake = document.getElementById('takeAssessmentLink').href;
+  const adv = SC.adviceFromResult(result);
+  if (!adv){
+    if (SC.versionOf(result) === SC.QUESTION_SET_VERSION) return;
+    box.innerHTML = '<div class="hc-head"><div><span class="eyebrow">New skill check</span><h2 id="skillAdviceTitle">Get a first step and a 90-day plan</h2></div></div>' +
+      '<p class="sa-note">The skill check has new questions. Retake it (about 4 minutes) for a first step this week, watch-outs from your answers and a 30/60/90-day plan. Your earlier results stay in your history.</p>' +
+      '<a class="btn btn-primary" style="display:inline-block; width:auto; padding:10px 20px; text-decoration:none;" href="' + esc(retake) + '">Retake the skill check →</a>';
+    box.hidden = false;
+    return;
+  }
+  let html = '<div class="hc-head"><div><span class="eyebrow">From your skill check</span><h2 id="skillAdviceTitle">Your first step this week</h2></div><a class="hc-all" href="/profile#assessments">All results →</a></div>' +
+    '<p class="sa-first">' + esc(adv.firstStep.text) + '</p>';
+  if (adv.watchOuts.length) html += '<h3>Watch-outs</h3><ul class="sa-watch">' + adv.watchOuts.map(w => '<li><b>' + esc(w.title) + '</b>' + esc(w.text) + '</li>').join('') + '</ul>';
+  html += '<details class="sa-plan"><summary>Your 90-day plan</summary><dl>' + adv.plan.map(p => '<dt>' + p.days + ' days</dt><dd>' + esc(p.steps[0]) + '. ' + esc(p.steps[1]) + '.</dd>').join('') + '</dl></details>';
+  box.innerHTML = html;
+  box.hidden = false;
 }
 
 /* My growth (growth-core.js): the first assessment with area scores against the latest, area by area, and every

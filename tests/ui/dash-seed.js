@@ -48,6 +48,16 @@
     if (scn === 'removedold') store['memberships/uDash'] = { orgId: 'orgA', orgName: 'Acme Health', role: 'member', status: 'removed', inviteToken: 't', joinedAt: Timestamp.fromMillis(Date.now() - 400 * 864e5), endedAt: Timestamp.fromMillis(Date.now() - 90 * 864e5), email: 'dash@acme.com', displayName: 'Dash User' };
     if (scn === 'owner' || scn === 'demo') store['platformAdmins/uDash'] = { note: 'owner' };
     if (scn === 'assignedrole') store['orgRoles/orgA/people/uDash'] = { roleId: 'gpm', assignedAt: Timestamp ? Timestamp.now() : null, assignedBy: 'uAdmin' };
+    // a result on the current Skill Check question set, with every answer and one follow-up reply
+    if (scn === 'skilladvice' && window.SkillCheck) {
+      const SC = window.SkillCheck, want = { s1: 3, s2: 3, p2: 0 };
+      const answers = SC.QUESTIONS.map((q, i) => { const o = q.options.find(x => x.points === (q.id in want ? want[q.id] : 2) && !x.notSure); return { n: i + 1, cat: q.cat, question: q.text, answer: o.text, points: o.points }; });
+      store['progress/uDash'].assessmentResult = { tier: 'Lots of Experience', overallPct: 64, overallTotal: 27, overallMax: 42, assessmentId: 'dash-v2', submittedAt: '2026-12-07T10:00:00.000Z',
+        questionSetVersion: SC.QUESTION_SET_VERSION, answers: answers,
+        categoryPct: { discovery: 67, strategy: 100, prioritization: 33, execution: 67, stakeholder: 67, aiIndividual: 67, aiOrg: 67 },
+        profile: { role: 'Product manager', companySize: 'Under 50', toolFit: 'They fit well' },
+        followUps: { p2: { ask: 'Q', choice: 'Leadership overrides it' }, e2: null, o1: null } };
+    }
     // an earlier assessment, so My growth can compare (discovery grew most, stakeholder dropped a little)
     if (scn === 'growth') store['progress/uDash'].assessmentHistory = [
       { assessmentId: 'dash-0', submittedAt: '2026-06-01T10:00:00.000Z', tier: 'Limited Experience', overallPct: 38,
