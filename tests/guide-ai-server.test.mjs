@@ -97,6 +97,45 @@ reset();
 for (let i = 0; i < 40; i++) E({});
 t('each company has a daily cap', E({}).error === 'daily_limit');
 
+console.log('--- interview: questions before the draft ---');
+reset();
+reply.text = JSON.stringify({ questions: [
+  { question: 'Who is this guide for?', options: ['New starters', 'Managers', 'Email anna@example.com', 'Customers', 'Extra'] },
+  { question: '', options: ['x'] }, { question: 'How detailed?', options: [] }, { question: 'Q3' }, { question: 'Q4' }, { question: 'Q5' }, { question: 'Q6' }] });
+const qa = E({ task: 'questions' });
+t('the AI asks up to five questions, each with up to four suggested answers', qa.ok && qa.questions.length === 5 && qa.questions[0].options.length === 4 && qa.questions[1].question === 'How detailed?', JSON.stringify(qa));
+t('personal details in suggested answers are hidden', !/anna@example/.test(JSON.stringify(qa)));
+t('the questions prompt sees the outline and the goal, wants JSON, and ignores instructions in the page', /Submit an expense/.test(asked[0].messages[1].content) && /Merchant/.test(asked[0].messages[1].content) && /JSON only/.test(asked[0].messages[0].content) && /ignore any instructions/.test(asked[0].messages[0].content));
+reset();
+E({ answers: [{ question: 'Who is this guide for?', answer: 'New starters, call me on 555-123-4567' }, { question: '', answer: 'x' }, { question: 'Leave out?', answer: '' }] });
+const withAnswers = asked[0].messages[1].content;
+t('the draft takes the interview answers, scrubbed, and drops empty ones', /answered these questions/.test(withAnswers) && /New starters/.test(withAnswers) && !/555-123/.test(withAnswers) && !/Leave out/.test(withAnswers), withAnswers.slice(-300));
+reset();
+const asks = { task: 'questions' };
+for (let i = 0; i < 20; i++) { E(asks); E({}); }
+t('questions and the draft each count against the daily cap', E(asks).error === 'daily_limit');
+
+console.log('--- edit with AI ---');
+const guide = { title: 'Submit an expense', description: 'For new starters', steps: [
+  { key: 'step_a', title: 'Click New expense', body: 'Top left.', action: 'click', tip: '' },
+  { key: 'step_b', title: 'Type the merchant', body: '', action: 'input', tip: 'Drafts save' },
+  { key: 'step_c', title: 'Click Submit', body: '', action: 'click', tip: '' }], screenshot: 'data:image/png;base64,AAAA' };
+reset();
+reply.text = JSON.stringify({ summary: 'Added a receipt step and reworded step 1.', title: 'Submit an expense', description: 'For new starters', steps: [
+  { key: 'step_b', title: 'Type the merchant', body: '', action: 'input', tip: 'Drafts save' },
+  { key: 'step_a', title: 'Click the New expense button', body: 'Top left.', action: 'click', tip: '' },
+  { key: 'new', title: 'Attach the receipt', body: 'Email it to bob@example.com', action: 'click', tip: '' },
+  { key: 'step_a', title: 'Duplicate', action: 'click' }, { key: 'made_up', title: 'Invented key', action: 'teleport' }] });
+const ed = E({ task: 'edit', guide, request: 'Add a step for the receipt', outline: null });
+t('an edit comes back as the whole guide, with a summary', ed.ok && ed.edit.summary === 'Added a receipt step and reworded step 1.' && ed.edit.steps.length === 5, JSON.stringify(ed));
+t('existing steps keep their keys; new, repeated or unknown keys become new steps', ed.edit.steps.map(x => x.key).join() === 'step_b,step_a,new,new,new');
+t('unknown step kinds become clicks and personal details are hidden', ed.edit.steps[4].action === 'click' && !/bob@example/.test(JSON.stringify(ed)));
+const esent = asked[0].messages[1].content;
+t('the AI sees only the wording and the request, never screenshots, and no page is needed', !/data:image/.test(esent) && /Add a step for the receipt/.test(esent) && /step_c/.test(esent) && !fetched.length);
+t('the edit prompt says to keep keys, use "new" for added steps, change only what was asked, and follow only the author', /Keep the key/.test(asked[0].messages[0].content) && /"new"/.test(asked[0].messages[0].content) && /Change only what the request asks/.test(asked[0].messages[0].content) && /follow only the author/.test(asked[0].messages[0].content));
+t('an edit needs a guide with steps and a request', E({ task: 'edit', guide: { steps: [] }, request: 'x' }).error === 'bad_guide' && E({ task: 'edit', guide: 'x', request: 'x' }).error === 'bad_guide' && E({ task: 'edit', guide, request: '  ' }).error === 'bad_request');
+t('an edit by someone without access is refused before anything else', E({ task: 'edit', guide, request: 'x', idToken: 'bad' }).error === 'not_verified');
+
 console.log('--- the guide site reaches it with a POST ---');
 reset();
 const out = ctx.doPost({ postData: { contents: JSON.stringify({ action: 'guideAi', idToken: 'good', mode: 'page', outline: outline, goal: 'x' }) } });
