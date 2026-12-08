@@ -517,6 +517,25 @@ async function readBlob(d){ return await d.blob.text(); }
       $('guideAdminList').querySelector('[data-remove-ga="uCy"]').click(); await sleep(200);
       window.confirm = realConfirm;
       t('Remove stops it', !window.__store['guideAdmins/uCy'] && !/Cy C/.test(textOf($('guideAdminList'))));
+
+      // Assigning a company guide to the team (guides-core.js), next to the assigned course
+      const aItems = () => Array.prototype.slice.call($('assignList').querySelectorAll('.assign-item'));
+      t('with Guides on, a guide can be assigned too', textOf($('assignAddBtn')) === '+ Assign a course or guide');
+      $('assignAddBtn').click(); await sleep(50);
+      const gopts = Array.prototype.map.call($('assignCourse').querySelectorAll('optgroup[label="Company guides"] option'), o => o.value);
+      t('only published guides can be picked', gopts.join() === 'guide:g1', gopts.join());
+      setVal('assignCourse', 'guide:g1');
+      setVal('assignNote', 'Everyone before month end');
+      $('assignSaveBtn').click(); await until(() => aItems().length === 2);
+      const saved = window.__store['orgAssignments/orgA'].items;
+      t('the guide is saved next to the course, which is kept', saved.length === 2 && saved[0].course === 'discovery-novice' && saved[1].kind === 'guide' && saved[1].guide === 'g1' && saved[1].title === 'Submit an expense' && saved[1].note === 'Everyone before month end', JSON.stringify(saved));
+      const gi = $('assignList').querySelector('[data-guide-assignment="g1"]');
+      t('the assigned guide shows who has finished it', !!gi && /Guide/.test(textOf(gi)) && /2\/6/.test(textOf(gi)) && /Who hasn't finished \(4\)/.test(textOf(gi)) && /2 steps/.test(textOf(gi)), gi && textOf(gi));
+      t('and the activity log names it', Object.keys(window.__store).some(k => /^orgs\/orgA\/audit\//.test(k) && window.__store[k].action === 'assignment.added' && /Guide: Submit an expense/.test(window.__store[k].detail)));
+      confirmAnswer = true;
+      btn(gi, 'Remove').click(); await until(() => aItems().length === 1);
+      const after = window.__store['orgAssignments/orgA'].items;
+      t('removing the guide keeps the course', after.length === 1 && after[0].course === 'discovery-novice', JSON.stringify(after));
     } else if (scn === 'guidesdenied'){
       t('if the guides cannot be read, the card says so and the rest of the page works', shown() === 'page' && vis('guidesOn') && /Couldn't load the company guides/.test(textOf($('guidesList'))));
     } else if (scn === 'assign'){

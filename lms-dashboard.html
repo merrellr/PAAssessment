@@ -469,6 +469,7 @@
 <script src="analytics.js"></script>
 <script src="learning-home-core.js"></script>
 <script src="assignments-core.js"></script>
+<script src="guides-core.js"></script>
 <script src="assessment-history.js"></script>
 <script src="growth-core.js"></script>
 <script src="skill-check.js"></script>
@@ -1371,10 +1372,33 @@ async function fetchTeamAssignments(user){
   try {
     const m = await getDoc(doc(db, 'memberships', user.uid));
     if (!m.exists() || m.data().status !== 'active') return [];
-    const a = await getDoc(doc(db, 'orgAssignments', m.data().orgId));
-    return a.exists() && Array.isArray(a.data().items) ? a.data().items : [];
+    const orgId = m.data().orgId;
+    const a = await getDoc(doc(db, 'orgAssignments', orgId));
+    const items = a.exists() && Array.isArray(a.data().items) ? a.data().items : [];
+    await fetchAssignedGuides(user, orgId, items);
+    return items;
   } catch (err){
     return [];
+  }
+}
+
+/* Assigned company guides (guides-core.js): the published ones, and which this person has finished. Read only when
+   something is assigned; if the guide list can't be read, nothing is shown for them (the rest still is). */
+let guideCards = [];
+async function fetchAssignedGuides(user, orgId, items){
+  const G = window.GuidesCore;
+  guideCards = [];
+  if (!G || !G.assignedGuides(items).length) return;
+  try {
+    const [gSnap, pSnap] = await Promise.all([
+      getDocs(query(collection(db, 'orgGuides', orgId, 'guides'), where('status', '==', 'published'))),
+      getDoc(doc(db, 'orgGuideProgress', orgId, 'people', user.uid))
+    ]);
+    const published = gSnap.docs.map(d => ({ id: d.id, title: String(d.data().title || '') }));
+    const d = new Date(), today = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    guideCards = G.guidesForLearner(items, pSnap.exists() ? pSnap.data() : null, published, today).map(c => Object.assign({ kind: 'guide' }, c));
+  } catch (err){
+    guideCards = [];
   }
 }
 
@@ -1384,7 +1408,9 @@ function teamAssignmentCards(items, progress){
   const known = {};
   Object.keys(CATALOG).forEach(id => { known[id] = CATALOG[id].lessons.length; });
   const d = new Date(), today = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  return A.forLearner(items, progress, CATALOG, known, today);
+  const courses = A.forLearner(items, progress, CATALOG, known, today);
+  // courses and assigned guides together: everything still to do first, then the finished ones
+  return courses.filter(c => !c.finished).concat(guideCards.filter(c => !c.finished), courses.filter(c => c.finished), guideCards.filter(c => c.finished));
 }
 
 function renderTeamAssignments(cards){
@@ -1393,6 +1419,13 @@ function renderTeamAssignments(cards){
   const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const left = cards.filter(c => !c.finished).length;
   const rows = cards.map(c => {
+    if (c.kind === 'guide'){
+      const cls = c.finished ? 'done' : c.overdue ? 'overdue' : c.soon ? 'soon' : '';
+      return '<div class="assign-row" data-assigned-guide="' + esc(c.guide) + '"><div><b>' + esc(c.title) + '</b><span class="assign-due ' + cls + '">' + esc(c.dueLabel) + '</span>' +
+        '<div class="assign-meta">' + (c.finished ? 'Company guide · done' : 'Company guide · step by step') + '</div>' +
+        (c.note ? '<div class="assign-note">“' + esc(c.note) + '”</div>' : '') +
+        '</div><a class="assign-go' + (c.finished ? ' is-done' : '') + '" href="/guides?g=' + encodeURIComponent(c.guide) + '">' + (c.finished ? 'Go through again' : 'Start →') + '</a></div>';
+    }
     const href = '/lesson?course=' + encodeURIComponent(c.course) + '&lesson=' + c.next + '&v=' + CONTENT_VERSION;
     const cls = c.finished ? 'done' : c.overdue ? 'overdue' : c.soon ? 'soon' : '';
     const label = c.finished ? 'Review' : c.done ? 'Continue →' : 'Start →';
@@ -1403,7 +1436,7 @@ function renderTeamAssignments(cards){
       '</div><a class="assign-go' + (c.finished ? ' is-done' : '') + '" href="' + esc(href) + '">' + label + '</a></div>';
   }).join('');
   const html = '<span class="eyebrow">From your company</span><h2>Assigned to your team</h2>' +
-    '<p>' + (left ? 'Your company asked everyone to finish ' + (cards.length === 1 ? 'this course' : 'these courses') + '. ' + left + ' to go.' : 'You have finished everything your company assigned. Nice work.') + '</p>' + rows;
+    '<p>' + (left ? 'Your company asked everyone to finish ' + (cards.length === 1 ? (cards[0].kind === 'guide' ? 'this guide' : 'this course') : cards.some(c => c.kind === 'guide') ? 'these' : 'these courses') + '. ' + left + ' to go.' : 'You have finished everything your company assigned. Nice work.') + '</p>' + rows;
   boxes.forEach(b => { b.innerHTML = html; b.hidden = false; });
 }
 
@@ -1701,7 +1734,7 @@ async function loadDashboard(user){
   renderProfilePrompt(progress);
   const recommended = assessmentResult ? renderRecommendations(assessmentResult, progress, await fetchCompanyFocus(user)) : [];
   const assignedCards = teamAssignmentCards(await fetchTeamAssignments(user), progress);
-  renderHome(user, progress, assessmentResult, recommended, assessmentUrl, assignedCards);
+  renderHome(user, progress, assessmentResult, recommended, assessmentUrl, assignedCards.filter(c => c.kind !== 'guide'));   // the next lesson step is courses only
   renderTeamAssignments(assignedCards);
   renderGrowth(progress);
   renderSkillAdvice(assessmentResult);

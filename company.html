@@ -432,7 +432,7 @@
       <div class="section-head">
         <div>
           <h2>Team assignments</h2>
-          <div class="hint" style="margin:4px 0 0;">Ask everyone to finish a course, by a date if you like. It shows at the top of each person's dashboard, and here you can see who has finished.</div>
+          <div class="hint" style="margin:4px 0 0;">Ask everyone to finish a course or a company guide, by a date if you like. It shows at the top of each person's dashboard, and here you can see who has finished.</div>
         </div>
         <div class="btn-row">
           <button class="btn btn-primary btn-small" id="assignAddBtn" type="button">+ Assign a course</button>
@@ -442,7 +442,7 @@
         <h3 style="margin-top:0;">New assignment</h3>
         <div class="grid-3">
           <div>
-            <label class="field-label" for="assignCourse">Course</label>
+            <label class="field-label" for="assignCourse">What to assign</label>
             <select class="text-input" id="assignCourse"></select>
           </div>
           <div>
@@ -859,10 +859,12 @@ async function loadAll(){
   }
   // The team's assignments, read separately too.
   data.assignments = [];
+  data.guideAssignments = [];   // assigned company guides, kept in the same list (guides-core.js)
   data.assignError = false;
   try {
     const asSnap = await getDoc(doc(db, 'orgAssignments', id));
     data.assignments = A.normalize(asSnap.exists() ? asSnap.data().items : [], C.LESSON_COUNTS);
+    data.guideAssignments = window.GuidesCore.assignedGuides(asSnap.exists() ? asSnap.data().items : []);
   } catch (err){
     console.error('Could not read the team assignments:', err);
     data.assignError = true;
@@ -1229,6 +1231,7 @@ function localToday(){ const d = new Date(); return new Date(d.getTime() - d.get
 function renderAssignments(){
   if (typeof gridView !== 'undefined') renderSkillsGrid();   // the gap's "Already assigned" follows the list
   $('assignAddBtn').style.display = isArchived() ? 'none' : 'inline-block';
+  $('assignAddBtn').textContent = guidesToAssign().length ? '+ Assign a course or guide' : '+ Assign a course';
   const box = $('assignList');
   box.innerHTML = '';
   if (data.assignError){
@@ -1236,8 +1239,8 @@ function renderAssignments(){
     $('assignAddBtn').style.display = 'none';
     return;
   }
-  if (!data.assignments.length){
-    box.appendChild(el('p', { class: 'empty', text: "Nothing assigned yet. Assign a course and it shows at the top of everyone's dashboard." }));
+  if (!data.assignments.length && !data.guideAssignments.length){
+    box.appendChild(el('p', { class: 'empty', text: "Nothing assigned yet. Assign a course" + (guidesToAssign().length ? ' or a company guide' : '') + " and it shows at the top of everyone's dashboard." }));
     return;
   }
   const today = localToday();
@@ -1264,6 +1267,41 @@ function renderAssignments(){
     if (p.behind.length){
       const list = el('ul', { class: 'assign-behind' });
       p.behind.forEach(b => list.appendChild(el('li', { text: b.name + ': ' + (b.done ? b.done + ' of ' + b.total + ' lessons' : 'not started') })));
+      wrap.appendChild(el('details', { class: 'more', style: 'margin-top:8px;' }, el('summary', { text: "Who hasn't finished (" + p.behind.length + ')' }), list));
+    }
+    box.appendChild(wrap);
+  });
+  renderGuideAssignments(box, today);
+}
+
+// Assigned company guides: who has finished each one (orgGuideProgress), like the courses above.
+function guidesToAssign(){ const g = data.guides || {}; return g.on && !g.error ? g.list : []; }
+function renderGuideAssignments(box, today){
+  const G = window.GuidesCore, g = data.guides || { progress: {} };
+  const people = activeRows().map(r => ({ uid: r.id, name: r.name, email: r.email }));
+  A.sorted(data.guideAssignments).forEach(item => {
+    const p = G.guideTeamProgress(item, people, g.progress || {}, today);
+    const live = guidesToAssign().find(x => x.id === item.guide);
+    const dueClass = p.people && p.finished === p.people ? 'due-done' : p.overdue ? 'due-overdue' : p.soon ? 'due-soon' : '';
+    const remove = isArchived() ? null : el('button', { class: 'btn btn-ghost btn-small', type: 'button', text: 'Remove' });
+    if (remove) remove.addEventListener('click', () => removeAssignment(item, remove));
+    const wrap = el('div', { class: 'assign-item', 'data-guide-assignment': item.guide },
+      el('div', { class: 'assign-head' },
+        el('strong', { text: (live ? live.title : item.title) }),
+        el('span', { class: 'pill', text: 'Guide' }),
+        el('span', { class: 'pill ' + dueClass, text: p.dueLabel }),
+        remove),
+      item.note ? el('p', { class: 'assign-note', text: item.note }) : null,
+      el('div', { class: 'barrow ' + (p.pct >= 75 ? 'high' : '') },
+        el('div', { text: 'Finished' }),
+        el('div', { class: 'track', role: 'img', 'aria-label': p.finished + ' of ' + p.people + ' people have finished' },
+          el('span', { class: 'fill', style: 'width:' + p.pct + '%;' })),
+        el('div', { class: 'val', text: p.finished + '/' + p.people })),
+      el('div', { class: 'cell-sub', text: !live ? 'This guide is no longer published, so people can\'t see it. Remove it, or publish it again.'
+        : p.people ? (live.steps.length + ' steps') + (item.assignedAt ? ' · assigned ' + A.prettyDay(item.assignedAt) : '') : 'Nobody has joined yet.' }));
+    if (p.behind.length){
+      const list = el('ul', { class: 'assign-behind' });
+      p.behind.forEach(n => list.appendChild(el('li', { text: n })));
       wrap.appendChild(el('details', { class: 'more', style: 'margin-top:8px;' }, el('summary', { text: "Who hasn't finished (" + p.behind.length + ')' }), list));
     }
     box.appendChild(wrap);
@@ -1347,7 +1385,7 @@ async function setCompanyGuideAdmin(p, on, btn){
 function fillAssignCourses(){
   const sel = $('assignCourse');
   sel.innerHTML = '';
-  sel.appendChild(el('option', { value: '', text: 'Choose a course' }));
+  sel.appendChild(el('option', { value: '', text: guidesToAssign().length ? 'Choose a course or a guide' : 'Choose a course' }));
   const taken = {};
   data.assignments.forEach(x => { taken[x.course] = true; });
   C.DOMAINS.forEach(d => {
@@ -1361,6 +1399,19 @@ function fillAssignCourses(){
     });
     sel.appendChild(g);
   });
+  // Published company guides, when Guides is on (guides-core.js)
+  const guides = guidesToAssign();
+  if (guides.length){
+    const taken2 = {};
+    data.guideAssignments.forEach(x => { taken2[x.guide] = true; });
+    const g = el('optgroup', { label: 'Company guides' });
+    guides.forEach(x => {
+      const o = el('option', { value: 'guide:' + x.id, text: x.title + ' (guide, ' + x.steps.length + ' steps)' + (taken2[x.id] ? ' · already assigned' : '') });
+      if (taken2[x.id]) o.disabled = true;
+      g.appendChild(o);
+    });
+    sel.appendChild(g);
+  }
 }
 
 function openAssignForm(preset){
@@ -1457,14 +1508,20 @@ $('assignCancelBtn').addEventListener('click', () => {
 });
 $('assignSaveBtn').addEventListener('click', async () => {
   const course = $('assignCourse').value, due = $('assignDue').value, note = $('assignNote').value;
-  const r = A.add(data.assignments, { course: course, due: due, note: note }, C.LESSON_COUNTS, localToday(), A.newId());
+  const G = window.GuidesCore, isGuide = course.indexOf('guide:') === 0;
+  const total = data.assignments.length + data.guideAssignments.length;
+  const r = isGuide ? G.assignGuide(data.assignments, data.guideAssignments, { guide: course.slice(6), due: due, note: note }, guidesToAssign(), localToday(), A.newId())
+    : total >= A.MAX ? { error: 'You can have up to ' + A.MAX + ' assignments at a time. Remove a finished one first.' }
+    : A.add(data.assignments, { course: course, due: due, note: note }, C.LESSON_COUNTS, localToday(), A.newId());
   if (r.error){ $('assignError').textContent = r.error; return; }
   $('assignSaveBtn').disabled = true;
   $('assignError').textContent = '';
   try {
-    await setDoc(doc(db, 'orgAssignments', org.id), { items: r.items, updatedAt: serverTimestamp() });
-    data.assignments = r.items;
-    logAudit('assignment.added', '', C.prettyCourseId(course) + (due ? ', due ' + due : ''));
+    const courses = isGuide ? data.assignments : r.items, guides = isGuide ? r.guides : data.guideAssignments;
+    await setDoc(doc(db, 'orgAssignments', org.id), { items: G.withGuides(courses, guides), updatedAt: serverTimestamp() });
+    data.assignments = courses; data.guideAssignments = guides;
+    const label = isGuide ? 'Guide: ' + guides[guides.length - 1].title : C.prettyCourseId(course);
+    logAudit('assignment.added', '', label + (due ? ', due ' + due : ''));
     $('assignForm').style.display = 'none';
     renderAssignments();
     $('notice').textContent = 'Assigned. It now shows at the top of everyone\'s dashboard.';
@@ -1477,13 +1534,16 @@ $('assignSaveBtn').addEventListener('click', async () => {
 });
 
 async function removeAssignment(item, button){
-  if (!window.confirm('Remove "' + C.prettyCourseId(item.course) + '" from the team\'s assignments? Nobody loses their progress; it just stops showing as assigned.')) return;
+  const G = window.GuidesCore, isGuide = item.kind === 'guide';
+  const label = isGuide ? 'Guide: ' + item.title : C.prettyCourseId(item.course);
+  if (!window.confirm('Remove "' + (isGuide ? item.title : label) + '" from the team\'s assignments? Nobody loses their progress; it just stops showing as assigned.')) return;
   button.disabled = true;
-  const next = A.remove(data.assignments, item.id, C.LESSON_COUNTS);
+  const courses = isGuide ? data.assignments : A.remove(data.assignments, item.id, C.LESSON_COUNTS);
+  const guides = isGuide ? G.unassignGuide(data.guideAssignments, item.id) : data.guideAssignments;
   try {
-    await setDoc(doc(db, 'orgAssignments', org.id), { items: next, updatedAt: serverTimestamp() });
-    data.assignments = next;
-    logAudit('assignment.removed', '', C.prettyCourseId(item.course));
+    await setDoc(doc(db, 'orgAssignments', org.id), { items: G.withGuides(courses, guides), updatedAt: serverTimestamp() });
+    data.assignments = courses; data.guideAssignments = guides;
+    logAudit('assignment.removed', '', label);
     renderAssignments();
     $('notice').textContent = 'Assignment removed.';
   } catch (err){
