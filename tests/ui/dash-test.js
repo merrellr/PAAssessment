@@ -83,6 +83,17 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         t('Continue opens the next lesson not done', go && /Continue/.test(go.textContent) && /course=discovery-novice&lesson=3/.test(go.getAttribute('href')), go && go.getAttribute('href'));
         t('a course with no lessons done says Start', /Start/.test(home.querySelectorAll('.assign-row a')[1].textContent));
       }
+      if (window.__scn === 'assignedguide'){
+        for (let i = 0; i < 100 && home.hidden; i++) await sleep(30);
+        const rows = Array.prototype.slice.call(home.querySelectorAll('.assign-row'));
+        const txt = (r) => r.textContent.replace(/\s+/g, ' ').trim();
+        t('assigned company guides sit with the assigned course, finished ones last', rows.length === 3 && /Strateg/i.test(txt(rows[0])) && /Submit an expense/.test(txt(rows[1])) && /Book leave/.test(txt(rows[2])), rows.map(txt).join(' | '));
+        t('a guide that is no longer published is left out', !/Old process/.test(home.textContent));
+        t('a guide to do opens on the Guides page', /Start/.test(rows[1].querySelector('a').textContent) && rows[1].querySelector('a').getAttribute('href') === '/guides?g=gExp' && /Company guide/.test(txt(rows[1])));
+        t('a finished guide says so, and can be gone through again', /Finished/.test(txt(rows[2])) && /Go through again/.test(rows[2].querySelector('a').textContent));
+        t('the note is text, never markup; and it counts what is left', /Before <i>payday<\/i>/.test(home.textContent) && !home.querySelector('.assign-note i') && /2 to go/.test(home.textContent));
+        t('the next best step on Home is still a lesson', /Lesson \d+ of \d+/.test(document.getElementById('homeResume').textContent), document.getElementById('homeResume').textContent.slice(0, 120));
+      }
       if (window.__scn === 'member' || window.__scn === 'removed' || window.__scn === 'plain'){
         await sleep(100);
         t('with nothing assigned, or no active company, there is no assignments card', home.hidden && learn.hidden);
@@ -356,7 +367,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     if (!/^demo/.test(window.__scn)) t('"Your next best step": the course in progress, with the next lesson to open', /Your next best step/.test(resumeCard.textContent) && resumeCard.classList.contains('wide') && /Customer & Market Discovery/.test(resumeCard.textContent) && (window.__scn === 'threelessons' ? /3 of 5 lessons done/.test(resumeCard.textContent) && goA && /course=discovery-moderate&lesson=4/.test(goA.getAttribute('href')) && /lesson 4/.test(goA.textContent)
       : /2 of 5 lessons done/.test(resumeCard.textContent) && goA && /course=discovery-novice&lesson=3/.test(goA.getAttribute('href')) && /lesson 3/.test(goA.textContent)), resumeCard.textContent + ' ' + (goA && goA.getAttribute('href')));
     const side = resumeCard.querySelector('.step-side');
-    t('with a course in progress, "After that" still shows what comes next, and says why', !!side && /After that/.test(side.textContent) && (window.__scn === 'assigned' ? /Product Strategy/.test(side.textContent) && /company asked/.test(side.textContent) : /lesson 1/.test(side.textContent) && /assessment/.test(side.textContent)), side && side.textContent);
+    t('with a course in progress, "After that" still shows what comes next, and says why', !!side && /After that/.test(side.textContent) && ((window.__scn === 'assigned' || window.__scn === 'assignedguide') ? /Product Strategy/.test(side.textContent) && /company asked/.test(side.textContent) : /lesson 1/.test(side.textContent) && /assessment/.test(side.textContent)), side && side.textContent);
     t('the separate "Up next" card makes way for the wide card', nextCard.hidden);
     // the dashboard review: one "Up next" card, a slim top card, badges below the work
     if (!/^demo/.test(window.__scn)) {
