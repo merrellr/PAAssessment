@@ -119,7 +119,7 @@ async function readBlob(d){ return await d.blob.text(); }
       t('the page opens for an admin', shown() === 'page', shown());
       t('only the admin is in the company', rowsIn('teamWrap').length === 1);
       t('they have not shared anything yet and the page says so', /Nothing shared yet/.test(textOf(rowsIn('teamWrap')[0])), textOf(rowsIn('teamWrap')[0]));
-      t('roll-up counts one person who has not taken the assessment', tileNum('People') === '1' && /1 have not/.test($('tiles').textContent), $('tiles').textContent);
+      t('roll-up counts one person who has not taken the assessment', tileNum('People') === '1' && /1 has not/.test($('tiles').textContent), $('tiles').textContent);
       t('charts say there are no assessments yet instead of drawing empty bars', /No assessments yet/.test($('rollupCharts').textContent) && !$('rollupCharts').querySelector('.stackbar'));
       t('no former members card', !vis('formerCard'));
       t('with nobody assessed, the focus card shows no percentage yet and says why', /Progress on our focus: —/.test(txt('focusSummary')) && /once people have taken the assessment/.test(txt('focusSummary')), txt('focusSummary'));
@@ -173,7 +173,7 @@ async function readBlob(d){ return await d.blob.text(); }
       const hist = rowsIn('activityWrap');
       t('Recent activity starts with the saved history, newest first, in plain sentences', hist.length === 3 && /focus priorities: 1\. AI Fluency — Organizational/.test(textOf(hist[0])) && /ann@acme\.com/.test(textOf(hist[0])) && /invited ben@acme\.com \(member\)/.test(textOf(hist[1])) && /owner@x\.com.*created the company/.test(textOf(hist[2])), hist.map(textOf).join(' | '));
       t('roll-up: 6 people', tileNum('People') === '6', tileNum('People'));
-      t('roll-up: 5 took the assessment, 1 has not', tileNum('Took the assessment') === '5' && /1 have not/.test($('tiles').textContent));
+      t('roll-up: 5 took the assessment, 1 has not', tileNum('Took the assessment') === '5' && /1 has not/.test($('tiles').textContent));
       t('roll-up: 2 learning, 1 finished', tileNum('Learning now') === '2' && tileNum('Finished their plan') === '1');
       t('roll-up: 1 quiet for 30+ days, highlighted as needing attention', tileNum('Quiet for 30+ days') === '1' && $('tiles').querySelector('.tile.attn'));
       const bar = $('rollupCharts').querySelector('.stackbar');
