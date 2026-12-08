@@ -370,136 +370,6 @@
       <div class="split" id="rollupCharts"></div>
     </div>
 
-    <div class="card" id="focusCard">
-      <div class="section-head">
-        <div>
-          <h2>Our focus</h2>
-          <div class="hint" style="margin:4px 0 0;" id="focusHint"></div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-ghost btn-small" id="focusEditBtn" type="button">Edit priorities</button>
-        </div>
-      </div>
-      <div id="focusSummary"></div>
-
-      <div id="focusEditor" style="display:none; margin-top:18px;">
-        <h3 style="margin-top:0;">Priority order</h3>
-        <div class="hint">Drag skill areas into <strong>Priority order</strong>, most important at the top, or use the arrow and + buttons. When two areas are equally good next steps for someone, the higher-ranked one is recommended first. It never hides a person's other gaps.</div>
-        <div class="focus-board">
-          <div class="focus-col">
-            <div class="focus-col-title">Priority order</div>
-            <ul class="focus-list" id="focusRanked"></ul>
-          </div>
-          <div class="focus-col">
-            <div class="focus-col-title">Not a priority</div>
-            <ul class="focus-list" id="focusBucket"></ul>
-          </div>
-        </div>
-        <div class="field-error" id="focusError"></div>
-        <div class="btn-row">
-          <button class="btn btn-primary btn-small" id="focusSaveBtn" type="button">Save priorities</button>
-          <button class="btn btn-ghost btn-small" id="focusResetBtn" type="button">Reset to default order</button>
-          <button class="btn btn-ghost btn-small" id="focusCancelBtn" type="button">Cancel</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" id="skillsGridCard">
-      <div class="section-head">
-        <div>
-          <h2>Team skills</h2>
-          <div class="hint" style="margin:4px 0 0;" id="skillsGridHint">Each person's latest score in each skill area (0 to 100). Click an area to sort by it, lowest first.</div>
-        </div>
-        <div class="seg-toggle" role="group" aria-label="Show">
-          <button type="button" id="gridByPerson" aria-pressed="true">By person</button>
-          <button type="button" id="gridTeamOnly" aria-pressed="false">Team only</button>
-        </div>
-      </div>
-      <div class="hm-layout">
-        <div class="hm-main" id="skillsGrid"></div>
-        <div class="hm-side" id="skillsCallouts"></div>
-      </div>
-    </div>
-
-    <div class="card" id="stylesCard">
-      <div class="section-head">
-        <div>
-          <h2>DISC Work Styles: who can see them</h2>
-          <div class="hint" style="margin:4px 0 0;">Each person can take the free DISC Work Styles check. Choose how their results are shared in your company. Only names and scores are ever shared, never answers.</div>
-        </div>
-      </div>
-      <div id="stylesBody"></div>
-    </div>
-
-    <div class="card" id="shapeTeamCard">
-      <div class="section-head">
-        <div>
-          <h2>Skills shape against roles</h2>
-          <div class="hint" style="margin:4px 0 0;">Assign each person a role in the team list below. Their skills shape (28 competencies, from the skill check, practice and lessons) then shows against it here, the next time they open My Learning. They're told their manager can see it.</div>
-        </div>
-      </div>
-      <div id="shapeTeam"></div>
-    </div>
-
-    <div class="card" id="assignCard">
-      <div class="section-head">
-        <div>
-          <h2>Team assignments</h2>
-          <div class="hint" style="margin:4px 0 0;">Ask everyone to finish a course or a company guide, by a date if you like. It shows at the top of each person's dashboard, and here you can see who has finished.</div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary btn-small" id="assignAddBtn" type="button">+ Assign a course</button>
-        </div>
-      </div>
-      <div id="assignForm" style="display:none; margin-bottom:16px;">
-        <h3 style="margin-top:0;">New assignment</h3>
-        <div class="grid-3">
-          <div>
-            <label class="field-label" for="assignCourse">What to assign</label>
-            <select class="text-input" id="assignCourse"></select>
-          </div>
-          <div>
-            <label class="field-label" for="assignDue">Due date (optional)</label>
-            <input class="text-input" type="date" id="assignDue">
-          </div>
-          <div>
-            <label class="field-label" for="assignNote">Note to the team (optional)</label>
-            <input class="text-input" type="text" id="assignNote" maxlength="200" autocomplete="off" placeholder="Why it matters, or when you'll discuss it">
-          </div>
-        </div>
-        <div class="field-error" id="assignError"></div>
-        <div class="btn-row">
-          <button class="btn btn-primary btn-small" id="assignSaveBtn" type="button">Assign to everyone</button>
-          <button class="btn btn-ghost btn-small" id="assignCancelBtn" type="button">Cancel</button>
-        </div>
-      </div>
-      <div id="assignList"></div>
-    </div>
-
-    <div class="card" id="guidesCard" style="display:none;">
-      <div class="section-head">
-        <div>
-          <h2>Company guides</h2>
-          <div class="hint" style="margin:4px 0 0;" id="guidesHint">Step by step guides for your own tools and processes. Guide Admins build them on the guide site; your people follow them in Learning, and you see who has finished each one. Only completion is recorded, never what anyone typed.</div>
-        </div>
-      </div>
-      <div id="guidesOff" style="display:none;">
-        <p class="empty" style="margin-bottom:12px;">Guides isn't switched on for your company yet. Ask us and we'll set it up with you.</p>
-        <a class="btn btn-primary btn-small" id="guidesRequest" href="/request-info?src=guides&amp;who=org">Request Guides</a>
-      </div>
-      <div id="guidesOn" style="display:none;">
-        <h3 style="margin:0 0 6px;">Guide Admins</h3>
-        <p class="hint" style="margin:0 0 10px;">They build and publish your company's guides. Choose them from your people.</p>
-        <ul class="assign-behind" id="guideAdminList"></ul>
-        <div class="btn-row" style="margin:8px 0 18px; align-items:center;">
-          <select class="text-input" id="guideAdminPick" aria-label="Choose a person to make a Guide Admin" style="max-width:280px;"></select>
-          <button class="btn btn-ghost btn-small" id="guideAdminAdd" type="button">Make Guide Admin</button>
-        </div>
-        <h3 style="margin:0 0 6px;">Published guides</h3>
-        <div id="guidesList"></div>
-      </div>
-    </div>
-
     <div class="card" id="peopleCard">
       <div class="section-head">
         <div>
@@ -523,17 +393,6 @@
         </select>
       </div>
       <div class="table-wrap" id="teamWrap"><p class="empty">Loading…</p></div>
-    </div>
-
-    <div class="card" id="slackCard">
-      <div class="section-head">
-        <div>
-          <h2>Slack</h2>
-          <div class="hint" style="margin:4px 0 0;">Connect your company's Slack and people get a direct message when they finish a course, get their skill check results, or have an assigned course coming due. Your team channel can get celebrations, assignment status and a Monday summary. Free, and each person can choose what they get.</div>
-        </div>
-      </div>
-      <div id="slackBody"></div>
-      <p class="status-line" id="slackStatus" role="status" aria-live="polite"></p>
     </div>
 
     <div class="card" id="linksCard" style="display:none;">
@@ -622,6 +481,147 @@
 
       <h3 style="margin-top:6px;">Invitations waiting</h3>
       <div class="table-wrap" id="inviteWrap"></div>
+    </div>
+
+    <div class="card" id="assignCard">
+      <div class="section-head">
+        <div>
+          <h2>Team assignments</h2>
+          <div class="hint" style="margin:4px 0 0;">Ask everyone to finish a course or a company guide, by a date if you like. It shows at the top of each person's dashboard, and here you can see who has finished.</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" id="assignAddBtn" type="button">+ Assign a course</button>
+        </div>
+      </div>
+      <div id="assignForm" style="display:none; margin-bottom:16px;">
+        <h3 style="margin-top:0;">New assignment</h3>
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="assignCourse">What to assign</label>
+            <select class="text-input" id="assignCourse"></select>
+          </div>
+          <div>
+            <label class="field-label" for="assignDue">Due date (optional)</label>
+            <input class="text-input" type="date" id="assignDue">
+          </div>
+          <div>
+            <label class="field-label" for="assignNote">Note to the team (optional)</label>
+            <input class="text-input" type="text" id="assignNote" maxlength="200" autocomplete="off" placeholder="Why it matters, or when you'll discuss it">
+          </div>
+        </div>
+        <div class="field-error" id="assignError"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" id="assignSaveBtn" type="button">Assign to everyone</button>
+          <button class="btn btn-ghost btn-small" id="assignCancelBtn" type="button">Cancel</button>
+        </div>
+      </div>
+      <div id="assignList"></div>
+    </div>
+
+    <div class="card" id="skillsGridCard">
+      <div class="section-head">
+        <div>
+          <h2>Team skills</h2>
+          <div class="hint" style="margin:4px 0 0;" id="skillsGridHint">Each person's latest score in each skill area (0 to 100). Click an area to sort by it, lowest first.</div>
+        </div>
+        <div class="seg-toggle" role="group" aria-label="Show">
+          <button type="button" id="gridByPerson" aria-pressed="true">By person</button>
+          <button type="button" id="gridTeamOnly" aria-pressed="false">Team only</button>
+        </div>
+      </div>
+      <div class="hm-layout">
+        <div class="hm-main" id="skillsGrid"></div>
+        <div class="hm-side" id="skillsCallouts"></div>
+      </div>
+    </div>
+
+    <div class="card" id="focusCard">
+      <div class="section-head">
+        <div>
+          <h2>Our focus</h2>
+          <div class="hint" style="margin:4px 0 0;" id="focusHint"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-small" id="focusEditBtn" type="button">Edit priorities</button>
+        </div>
+      </div>
+      <div id="focusSummary"></div>
+
+      <div id="focusEditor" style="display:none; margin-top:18px;">
+        <h3 style="margin-top:0;">Priority order</h3>
+        <div class="hint">Drag skill areas into <strong>Priority order</strong>, most important at the top, or use the arrow and + buttons. When two areas are equally good next steps for someone, the higher-ranked one is recommended first. It never hides a person's other gaps.</div>
+        <div class="focus-board">
+          <div class="focus-col">
+            <div class="focus-col-title">Priority order</div>
+            <ul class="focus-list" id="focusRanked"></ul>
+          </div>
+          <div class="focus-col">
+            <div class="focus-col-title">Not a priority</div>
+            <ul class="focus-list" id="focusBucket"></ul>
+          </div>
+        </div>
+        <div class="field-error" id="focusError"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" id="focusSaveBtn" type="button">Save priorities</button>
+          <button class="btn btn-ghost btn-small" id="focusResetBtn" type="button">Reset to default order</button>
+          <button class="btn btn-ghost btn-small" id="focusCancelBtn" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="stylesCard">
+      <div class="section-head">
+        <div>
+          <h2>DISC Work Styles: who can see them</h2>
+          <div class="hint" style="margin:4px 0 0;">Each person can take the free DISC Work Styles check. Choose how their results are shared in your company. Only names and scores are ever shared, never answers.</div>
+        </div>
+      </div>
+      <div id="stylesBody"></div>
+    </div>
+
+    <div class="card" id="shapeTeamCard">
+      <div class="section-head">
+        <div>
+          <h2>Skills shape against roles</h2>
+          <div class="hint" style="margin:4px 0 0;">Assign each person a role in the People list above. Their skills shape (28 competencies, from the skill check, practice and lessons) then shows against it here, the next time they open My Learning. They're told their manager can see it.</div>
+        </div>
+      </div>
+      <div id="shapeTeam"></div>
+    </div>
+
+    <div class="card" id="guidesCard" style="display:none;">
+      <div class="section-head">
+        <div>
+          <h2>Company guides</h2>
+          <div class="hint" style="margin:4px 0 0;" id="guidesHint">Step by step guides for your own tools and processes. Guide Admins build them on the guide site; your people follow them in Learning, and you see who has finished each one. Only completion is recorded, never what anyone typed.</div>
+        </div>
+      </div>
+      <div id="guidesOff" style="display:none;">
+        <p class="empty" style="margin-bottom:12px;">Guides isn't switched on for your company yet. Ask us and we'll set it up with you.</p>
+        <a class="btn btn-primary btn-small" id="guidesRequest" href="/request-info?src=guides&amp;who=org">Request Guides</a>
+      </div>
+      <div id="guidesOn" style="display:none;">
+        <h3 style="margin:0 0 6px;">Guide Admins</h3>
+        <p class="hint" style="margin:0 0 10px;">They build and publish your company's guides. Choose them from your people.</p>
+        <ul class="assign-behind" id="guideAdminList"></ul>
+        <div class="btn-row" style="margin:8px 0 18px; align-items:center;">
+          <select class="text-input" id="guideAdminPick" aria-label="Choose a person to make a Guide Admin" style="max-width:280px;"></select>
+          <button class="btn btn-ghost btn-small" id="guideAdminAdd" type="button">Make Guide Admin</button>
+        </div>
+        <h3 style="margin:0 0 6px;">Published guides</h3>
+        <div id="guidesList"></div>
+      </div>
+    </div>
+
+    <div class="card" id="slackCard">
+      <div class="section-head">
+        <div>
+          <h2>Slack</h2>
+          <div class="hint" style="margin:4px 0 0;">Connect your company's Slack and people get a direct message when they finish a course, get their skill check results, or have an assigned course coming due. Your team channel can get celebrations, assignment status and a Monday summary. Free, and each person can choose what they get.</div>
+        </div>
+      </div>
+      <div id="slackBody"></div>
+      <p class="status-line" id="slackStatus" role="status" aria-live="polite"></p>
     </div>
 
     <div class="card" id="formerCard" style="display:none;">
@@ -1885,7 +1885,7 @@ function renderShapeTeam(){
   const people = activeRows().map(r => ({ r, sh: personShape(r) })).filter(x => x.sh);
   const assignedN = activeRows().filter(r => data.roles[r.id]).length;
   if (!people.length){
-    box.appendChild(el('p', { class: 'empty', text: assignedN ? plural(assignedN, 'person has', 'people have') + ' a role. Their shapes show here after they next open My Learning.' : 'No roles assigned yet. Pick a role for each person in the team list below.' }));
+    box.appendChild(el('p', { class: 'empty', text: assignedN ? plural(assignedN, 'person has', 'people have') + ' a role. Their shapes show here after they next open My Learning.' : 'No roles assigned yet. Pick a role for each person in the People list above.' }));
     return;
   }
   const K = window.CompetencyCore, AREA = {}; C.DOMAINS.forEach(d => { AREA[d[0]] = d[1]; });

@@ -158,7 +158,7 @@ async function readBlob(d){ return await d.blob.text(); }
       /* ---------------- a normal company admin ---------------- */
       t('the page opens for the admin', shown() === 'page', shown());
       { const jn = $('jumpNav'), links = jn ? Array.prototype.map.call(jn.querySelectorAll('a'), x => x.textContent) : [];
-        t('a Jump to bar lists the sections showing, in page order, People among them', jn && !jn.hidden && links[0] === 'Report' && links.indexOf('People') > links.indexOf('Guides') && links[links.length - 1] === 'Activity', links.join());
+        t('a Jump to bar lists the sections showing, in page order, People near the top', jn && !jn.hidden && links[0] === 'Report' && links.slice(0, 4).join() === 'Report,Team,People,Add people' && links[links.length - 1] === 'Activity', links.join());
         const tb = document.querySelector('#teamWrap table.data');
         t('the People table is labelled for phones (each cell has its column name)', tb && tb.classList.contains('stackable') && tb.querySelector('tbody td:nth-child(2)').getAttribute('data-label') === 'Role', tb && tb.className); }
       t('Guides not switched on: the card offers Request Guides, and nothing else', vis('guidesCard') && vis('guidesOff') && !vis('guidesOn') && /request-info\?src=guides/.test($('guidesRequest').getAttribute('href')));
