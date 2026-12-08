@@ -83,6 +83,33 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         t('Continue opens the next lesson not done', go && /Continue/.test(go.textContent) && /course=discovery-novice&lesson=3/.test(go.getAttribute('href')), go && go.getAttribute('href'));
         t('a course with no lessons done says Start', /Start/.test(home.querySelectorAll('.assign-row a')[1].textContent));
       }
+      if (window.__scn === 'cvlocked'){
+        window.showView('learning'); window.setLearnTab('readiness'); await sleep(300);
+        const cp = document.getElementById('cvPanel');
+        t('CV: without access it is still shown, with an example and how to get it' + '', cp.querySelector('.cv-locked') && /Add your CV or LinkedIn profile/.test(cp.textContent) && cp.querySelectorAll('.cv-example li q').length === 2 && document.getElementById('cvGet').getAttribute('href') === '/request-info?topic=cv' && !document.getElementById('cvFile'), cp.textContent.slice(0, 120));
+      }
+      if (window.__scn === 'cv'){
+        window.showView('learning'); window.setLearnTab('readiness'); await sleep(300);
+        const cp = document.getElementById('cvPanel');
+        t('CV: with access, a file or pasted text, LinkedIn steps, a consent tick and sharing on by default', document.getElementById('cvFile') && document.getElementById('cvText') && /Save to PDF/.test(cp.textContent) && !document.getElementById('cvConsent').checked && document.getElementById('cvShare').checked && /3 of 3 reads left/.test(cp.textContent), cp.textContent.slice(0, 160));
+        document.getElementById('cvText').value = 'Sam Example\nSenior Product Manager at a fictional company. Contact sam@example.com or +1 (555) 010-0199.\n' +
+          'Led quarterly roadmap planning tied to company OKRs for a team of nine engineers. Ran customer interviews every quarter and turned them into themes the team used. Wrote launch plans with marketing and support.';
+        document.getElementById('cvRead').click(); await sleep(60);
+        t('CV: nothing is sent until the consent box is ticked', window.__cvPosts.filter(b => b.op === 'analyze').length === 0 && /Tick the box/.test(document.getElementById('cvMsg').textContent));
+        document.getElementById('cvConsent').checked = true; document.getElementById('cvRead').click();
+        let rec = null; for (let i = 0; i < 40 && !rec; i++){ await sleep(100); rec = (store['progress/uDash'] || {}).cvEvidence; }
+        const sent = window.__cvPosts.find(b => b.op === 'analyze') || {};
+        t('CV: the text sent has the name, email and phone taken out', sent.text && !/Sam Example|sam@example|555/.test(sent.text) && /Led quarterly roadmap/.test(sent.text) && sent.idToken === 'tok', (sent.text || '').slice(0, 120));
+        t('CV: kept are the levels, quotes that are really in the CV, a summary and the share choice (no text)', rec && rec.levels['s.roadmap'] === 3 && rec.levels['d.research'] === 2 && rec.quotes['s.roadmap'] && !rec.quotes['d.research'] && rec.share === true && !('text' in rec) && Object.keys(rec).sort().join() === 'at,levels,quotes,share,source,summary', JSON.stringify(rec || {}).slice(0, 200));
+        await sleep(200);
+        t('CV: the result shows each competency with its quote', /From your CV/.test(cp.textContent) && cp.querySelectorAll('.cv-list li').length === 2 && /Led quarterly roadmap planning/.test(cp.querySelector('.cv-list q').textContent));
+        const sp = document.getElementById('shapePanel');
+        t('CV: My shape counts it and says so', /\(and your CV\)/.test(sp.textContent) && sp.querySelectorAll('.sh-cvm').length === 2);
+        document.getElementById('cvShare').click(); await sleep(150);
+        t('CV: sharing can be turned off', store['progress/uDash'].cvEvidence.share === false && /Only you can see it/.test(document.getElementById('cvMsg').textContent));
+        const oc = window.confirm; window.confirm = () => true; document.getElementById('cvDelete').click(); window.confirm = oc; await sleep(200);
+        t('CV: delete removes it, and the shape goes back', !('cvEvidence' in store['progress/uDash']) && document.getElementById('cvFile') && !/\(and your CV\)/.test(document.getElementById('shapePanel').textContent));
+      }
       if (window.__scn === 'assignedguide'){
         for (let i = 0; i < 100 && home.hidden; i++) await sleep(30);
         const rows = Array.prototype.slice.call(home.querySelectorAll('.assign-row'));

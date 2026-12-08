@@ -487,6 +487,8 @@
 <script src="competencies-core.js"></script>
 <script src="shape-core.js"></script>
 <script src="shape-ui.js"></script>
+<script src="cv-core.js"></script>
+<script src="cv-ui.js"></script>
 <script src="styles-core.js"></script>
 <script src="styles-ui.js"></script>
 <script src="styles-org-core.js"></script>
@@ -818,6 +820,7 @@
     <div class="cc-panel" id="planPanel" role="tabpanel" aria-labelledby="ltab-plan" data-only="learning" data-coach="plan"></div>
     <div class="cc-panel" id="libraryPanel" role="tabpanel" aria-labelledby="ltab-library" data-only="learning" data-coach="library"></div>
     <div class="cc-panel" id="shapePanel" data-only="learning" data-coach="readiness"></div>
+    <div class="cc-panel" id="cvPanel" data-only="learning" data-coach="readiness"></div>
     <div class="cc-panel" id="stylePanel" data-only="learning" data-coach="readiness"></div>
     <div class="cc-panel" id="readinessPanel" role="tabpanel" aria-labelledby="ltab-readiness" data-only="learning" data-coach="readiness"></div>
     <div class="cc-panel" id="gapsPanel" role="tabpanel" aria-labelledby="ltab-gaps" data-only="learning" data-coach="gaps"></div>
@@ -1076,7 +1079,7 @@ import {
   sendPasswordResetEmail, sendEmailVerification, updateProfile,
   updatePassword, reauthenticateWithCredential, EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc as fsSetDoc, increment, collection, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc as fsSetDoc, increment, collection, query, where, getDocs, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 // Every write on this page goes through here, so the owner's demo mode (?demo=1, demo.js) never saves anything.
 const setDoc = (...a) => window.__paDemo ? Promise.resolve() : fsSetDoc(...a);
 const DEMO_ASKED = new URLSearchParams(location.search).get('demo') === '1';
@@ -1766,19 +1769,41 @@ function renderCoach(user, progress, assessmentResult, assessmentUrl){
     CoachUI.render({ homeStep: window.__homeStep || null, areas, pct, assessedAt: at || null, planArea: plan && !plan.over && !plan.week.complete ? plan.week.d : null, assessedLabel: at ? 'Skill check, ' + new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '',
       log: progress.answers || [], progress, bank: window.CoachBank || null, resume, lessonsDone, assessUrl: assessmentUrl, now: Date.now() });
     // My shape: the 28 competencies against the target role (the same progress.targets as Profile's role targets)
-    if (window.ShapeUI && window.RolesCore) (async () => {
+    const cvKeys = window.CompetencyCore ? CompetencyCore.LIST.map(c => c.key) : [];
+    const drawShape = () => window.ShapeUI && window.RolesCore && (async () => {
       const tg = progress.targets || {};
+      const cv = window.CvCore ? CvCore.shapeInput(progress.cvEvidence, cvKeys) : {};
       // a role the company assigned wins, and then the company can see this shape against it (told on screen)
       const assigned = window.__paDemo ? '' : await assignedRole(db, auth.currentUser || user);
-      const shape = ShapeUI.render({ pct, log: progress.answers || [], progress, bank: window.CoachBank || null }, { roles: RolesCore.rolesFor(), roleId: assigned || tg.roleId || '', assigned: !!assigned, personal: tg.personal || {},
+      const sctx = { pct, log: progress.answers || [], progress, bank: window.CoachBank || null, cv };
+      const shape = ShapeUI.render(sctx, { roles: RolesCore.rolesFor(), roleId: assigned || tg.roleId || '', assigned: !!assigned, personal: tg.personal || {},
         save: v => {
           progress.targets = { roleId: v.roleId || '', personal: v.personal || {}, updatedAt: new Date().toISOString() };
           const t2 = RolesCore.forProgress(progress, assessmentResult || null), tt = document.getElementById('targetTile');
           if (tt && window.RolesUI) tt.innerHTML = RolesUI.tile(t2);
           return setDoc(doc(db, 'progress', user.uid), { targets: progress.targets }, { merge: true });
         } });
-      if (!window.__paDemo && shape && auth.currentUser) syncOrgShape(db, auth.currentUser, shape.levels).catch(() => {});
+      // the company's copy includes the CV only while the person shares it (on by default; CvUI)
+      const cvShared = !!(window.CvCore && CvCore.forCompany(progress.cvEvidence, cvKeys));
+      const orgLevels = shape && Object.keys(cv).length && !cvShared ? ShapeCore.levels(Object.assign({}, sctx, { cv: null })) : shape && shape.levels;
+      if (!window.__paDemo && shape && auth.currentUser) syncOrgShape(db, auth.currentUser, orgLevels).catch(() => {});
     })();
+    drawShape();
+    // CV or LinkedIn evidence for My shape (paid: Compass Pro, or the company's orgFeatures.cv); the backend decides
+    if (window.CvUI && window.CvCore && window.CompetencyCore) {
+      const names = {}; CompetencyCore.LIST.forEach(c => { names[c.key] = c.name; });
+      const cvPost = async (body) => {
+        const idToken = await (auth.currentUser || user).getIdToken();
+        const r = await fetch(RESULTS_LOG_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: 'cvEvidence', idToken }, body)) });
+        return r.json();
+      };
+      CvUI.render({ record: progress.cvEvidence || null, keys: cvKeys, names,
+        status: () => window.__paDemo ? Promise.resolve({ entitled: false }) : cvPost({ op: 'status' }),
+        analyze: (text, source) => cvPost({ op: 'analyze', text, source }),
+        save: rec => { progress.cvEvidence = rec; return setDoc(doc(db, 'progress', user.uid), { cvEvidence: rec }, { merge: true }); },
+        remove: () => setDoc(doc(db, 'progress', user.uid), { cvEvidence: deleteField() }, { merge: true }).then(() => { delete progress.cvEvidence; }),
+        onChange: () => drawShape() });
+    }
     // DISC Work Styles: how they like to work, next to what they know (work-styles.html)
     if (window.StylesCore && window.StylesUI && document.getElementById('stylePanel')) {
       const ws = progress.workStyle, r = ws && ws.complete ? StylesCore.score(ws.answers || {}) : null, d = progress.workStyleDraft;

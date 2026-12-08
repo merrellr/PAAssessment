@@ -3,7 +3,7 @@
 // much evidence), the target role as a dashed outline, the top three gaps with the next lesson, and every
 // competency in a table.
 //   ShapeUI.render(ctx, { roles, roleId, personal, save: function ({ roleId, personal }) { return Promise } })
-// ctx: { pct, log, progress, bank }.
+// ctx: { pct, log, progress, bank, cv }  (cv: CvCore.shapeInput(progress.cvEvidence), counted as stated experience).
 (function (root) {
   var S = root.ShapeCore, K = root.CompetencyCore;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -32,7 +32,7 @@
       var group = rows.filter(function (r) { return r.area === a; }), a0 = ang, tpath = [], cpath = [];
       group.forEach(function (r) {
         var s = ang + unit * 0.08, e = ang + unit * 0.92;
-        if (r.level) out.push('<path class="sh-petal s-' + r.strength + '" d="' + wedge(r0, rOf(r.level), s, e) + '"><title>' + esc(r.name + ': ' + lvLabel(r.level) + (r.target ? ', target ' + LEVEL[r.target] : '') + '. ' + STRENGTH[r.strength] + '.') + '</title></path>');
+        if (r.level) out.push('<path class="sh-petal s-' + r.strength + '" d="' + wedge(r0, rOf(r.level), s, e) + '"><title>' + esc(r.name + ': ' + lvLabel(r.level) + (r.target ? ', target ' + LEVEL[r.target] : '') + '. ' + STRENGTH[r.strength] + (r.cv ? ', including your CV' : '') + '.') + '</title></path>');
         else out.push('<path class="sh-petal s-none" d="' + wedge(r0, r0 + 4, s, e) + '"><title>' + esc(r.name + ': not yet known') + '</title></path>');
         if (r.target) tpath.push([rOf(r.target), ang, ang + unit]);
         if (cmpT && cmpT[r.key]) cpath.push([rOf(cmpT[r.key]), ang, ang + unit]);
@@ -81,11 +81,11 @@
     var table = '<details class="sh-all"><summary>All 28 competencies</summary><div class="sh-tw"><table><thead><tr><th scope="col">Competency</th><th scope="col">Area</th><th scope="col">You</th>' + (role ? '<th scope="col">' + esc(role.title) + '</th>' : '') + '<th scope="col">Evidence</th></tr></thead><tbody>' +
       rows.map(function (r) {
         return '<tr class="' + (r.status ? 'st-' + r.status : '') + '"><th scope="row">' + esc(r.name) + '</th><td>' + esc(AREA_SHORT[r.area]) + '</td><td>' + esc(lvLabel(r.level)) + '</td>' +
-          (role ? '<td>' + (r.target ? esc(LEVEL[r.target]) + (r.status === 'met' ? ' <span class="sh-met">✓</span>' : '') : '–') + '</td>' : '') + '<td>' + esc(STRENGTH[r.strength]) + '</td></tr>';
+          (role ? '<td>' + (r.target ? esc(LEVEL[r.target]) + (r.status === 'met' ? ' <span class="sh-met">✓</span>' : '') : '–') + '</td>' : '') + '<td>' + esc(STRENGTH[r.strength]) + (r.cv ? ' <span class="sh-cvm" title="Includes your CV">· CV</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div></details>';
     var placed = state.placed;
     return '<section class="card sh-card" aria-labelledby="shT"><div class="sh-head"><div><span class="eyebrow">My shape</span><h2 id="shT">Your skills shape</h2>' +
-      '<p class="cc-muted">28 competencies under the seven skill areas, from your skill check, practice and lessons. Like readiness, it isn’t a grade: it moves as you practise.</p></div>' +
+      '<p class="cc-muted">28 competencies under the seven skill areas, from your skill check, practice and lessons' + (state.ctx.cv && Object.keys(state.ctx.cv).length ? ' (and your CV)' : '') + '. Like readiness, it isn’t a grade: it moves as you practise.</p></div>' +
       '<div class="sh-target-pick"><label for="shRole">Measured against</label><select id="shRole"' + (state.opts.assigned ? ' disabled aria-describedby="shConsent"' : '') + '>' + roleOptions(state.opts.roles, role ? role.id : '') + '</select>' +
       (state.opts.assigned ? '<p class="sh-consent" id="shConsent"><b>Your company assigned this role.</b> Your manager can see your skills shape against it (your levels and how much evidence is behind each, never your answers).</p>' : '') +
       '<button type="button" class="linklike" id="shPlace">Place me automatically</button>' +
@@ -104,7 +104,7 @@
   function shiftView(role, other, cmp, otherT) {
     if (!other || !otherT) return '';
     var fromT = {}; ((cmp && cmp.rows) || []).forEach(function (r) { fromT[r.key] = r.target; });
-    if (!role) S.levels({ pct: state.ctx.pct, log: state.ctx.log, progress: state.ctx.progress, questions: state.ctx.questions }).forEach(function (c) { fromT[c.key] = Math.round(c.level); });
+    if (!role) S.levels({ pct: state.ctx.pct, log: state.ctx.log, progress: state.ctx.progress, questions: state.ctx.questions, cv: state.ctx.cv }).forEach(function (c) { fromT[c.key] = Math.round(c.level); });
     var sh = S.shift(fromT, otherT), chip = function (x) { return '<li><b>' + esc(x.name) + '</b> <span class="cc-muted">' + LEVEL[x.from] + ' → ' + LEVEL[x.to] + '</span></li>'; };
     return '<div class="sh-shift"><h3>Shape shift: ' + esc(role ? role.title : 'you') + ' → ' + esc(other.title) + '</h3>' +
       (sh.more.length ? '<p class="sh-sk">Asks for more</p><ul>' + sh.more.slice(0, 5).map(chip).join('') + '</ul>' : '') +
@@ -114,7 +114,7 @@
 
   function draw() {
     var ctx = state.ctx, opts = state.opts;
-    var lv = S.levels({ pct: ctx.pct, log: ctx.log, progress: ctx.progress, questions: ctx.questions });
+    var lv = S.levels({ pct: ctx.pct, log: ctx.log, progress: ctx.progress, questions: ctx.questions, cv: ctx.cv });
     var role = opts.roleId && root.RolesCore ? root.RolesCore.roleById(opts.roles, opts.roleId) : null;
     var targets = role && root.RolesCore ? root.RolesCore.targetsFor(role, opts.personal) : null;
     var cmp = role ? S.compare(lv, S.targetsFor(targets, role.standard === false ? null : role.id), ctx.progress, ctx.bank) : null;

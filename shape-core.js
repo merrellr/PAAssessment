@@ -4,7 +4,9 @@
 //   - the skill check: the area's level is the starting point for its four competencies (it counts as 2 answers);
 //   - practice: each answer to a question tagged to the competency, at that question's level (right: that level;
 //     a miss: one below), the last 10 counting;
-//   - lessons finished: finishing a lesson at a level means at least half a level below it.
+//   - lessons finished: finishing a lesson at a level means at least half a level below it;
+//   - a CV or LinkedIn profile (cv-core.js, paid): what someone says about themselves, so it counts as one answer at
+//     that level ("stated experience"), below practice. ctx.cv: { key: level }.
 // Evidence strength says how much is behind each level: thin, some or strong. No DOM: shape-ui.js draws it,
 // tests/shape-core.test.mjs checks it. Needs competencies-core.js (and roles-core.js for roles).
 (function (root) {
@@ -35,11 +37,12 @@
     return K.LIST.map(function (c) {
       var e = ev[c.key], prior = areaLevelFromPct(ctx.pct ? ctx.pct[c.area] : undefined);
       var recent = e.pts.slice(-RECENT), n = recent.length, sum = recent.reduce(function (a, b) { return a + b; }, 0);
-      var w = prior ? PRIOR_WEIGHT : 0, level = w + n ? (prior * w + sum) / (w + n) : 0;
+      var cv = ctx.cv && ctx.cv[c.key] >= 1 && ctx.cv[c.key] <= 4 ? Math.round(ctx.cv[c.key]) : 0, cw = cv ? 1 : 0;
+      var w = prior ? PRIOR_WEIGHT : 0, level = w + n + cw ? (prior * w + sum + cv * cw) / (w + n + cw) : 0;
       if (e.lessonLevel) level = Math.max(level, e.lessonLevel - 0.5);
-      var weight = n + e.lessons * 0.5 + (prior ? 2 : 0);
+      var weight = n + e.lessons * 0.5 + (prior ? 2 : 0) + cw;
       return { key: c.key, area: c.area, name: c.name, level: round(level), prior: prior, answers: e.pts.length, recent: n,
-        lessons: e.lessons,
+        lessons: e.lessons, cv: cv,
         strength: !level ? 'none' : weight >= 10 ? 'strong' : weight >= 4 ? 'some' : 'thin' };
     });
   }

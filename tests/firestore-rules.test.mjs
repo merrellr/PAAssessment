@@ -600,6 +600,8 @@ await deny('another company cannot read it', () => getDoc(doc(adminB, 'orgFeatur
 await deny('a stranger cannot read it', () => getDoc(doc(stranger, 'orgFeatures/orgA')));
 await deny('only known switches', () => setDoc(doc(owner, 'orgFeatures/orgA'), { wsAsk: true, unlimited: true, updatedAt: serverTimestamp() }));
 await deny('a switch is true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { wsAsk: 'yes', updatedAt: serverTimestamp() }));
+await allow('the owner switches CV evidence on', () => setDoc(doc(owner, 'orgFeatures/orgA'), { cv: true, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('CV evidence is true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { cv: 'yes', updatedAt: serverTimestamp() }));
 await allow('the owner switches it off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { wsAsk: false, updatedAt: serverTimestamp() }));
 await deny('nobody deletes it', () => deleteDoc(doc(owner, 'orgFeatures/orgA')));
 

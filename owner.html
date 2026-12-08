@@ -931,6 +931,7 @@ async function loadDetail(){
     detail.wsAsk = !!(f.exists() && f.data().wsAsk === true);
     detail.styles = !!(f.exists() && f.data().styles === true);
     detail.guides = !!(f.exists() && f.data().guides === true);
+    detail.cv = !!(f.exists() && f.data().cv === true);
   } catch (err){
     console.error('Could not read paid features:', err);
     detail.wsAskError = true;
@@ -1093,6 +1094,10 @@ function renderDetail(){
     setPaidFeature('guides', 'Guides', !detail.guides);
   });
   feature('Guides', el('span', { class: 'ws-ask' }, el('span', { id: 'guidesState', text: detail.wsAskError ? 'Unknown ' : detail.guides ? 'On ' : 'Off ' }), gdBtn));
+  // CV evidence: members add a CV or LinkedIn profile to My shape (the AI reads it; 3 a month each)
+  const cvBtn = paidSwitch('cvBtn', 'CV evidence', !!detail.cv);
+  cvBtn.addEventListener('click', () => setPaidFeature('cv', 'CV evidence', !detail.cv));
+  feature('CV evidence', el('span', { class: 'ws-ask' }, el('span', { id: 'cvState', text: detail.wsAskError ? 'Unknown ' : detail.cv ? 'On ' : 'Off ' }), cvBtn));
 
   $('usersHint').textContent = (org.plan === 'seat' ? 'Every active person, including admins, uses one seat. ' : '') + 'People join with their own invite link.';
   renderPeople();

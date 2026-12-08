@@ -66,5 +66,15 @@ t('every benchmark names a standard role and a real competency, at a level from 
   t('shape shift Senior PM → Head of Product: more vision and executive presence, less delivery planning', sh.more.some(x => x.key === 's.vision') && sh.more.some(x => x.key === 'k.exec') && sh.less.some(x => x.key === 'e.plan') && sh.more[0].diff >= sh.more[sh.more.length - 1].diff); }
 t('a company\'s own role (no benchmark) takes its area targets', S.targetsFor({ strategy: 3 }, 'acme-lead')['s.vision'] === 3);
 
+// A CV (cv-core.js) counts as one answer at its level: "stated experience", below practice
+{
+  const base = S.levels({ pct, log: [], progress: {}, questions: QS });
+  const withCv = S.levels({ pct, log: [], progress: {}, questions: QS, cv: { 'd.framing': 4, 's.vision': 1, 'bogus.key': 4 } });
+  t('a CV level moves a competency a third of the way from the skill check (3 → 3.3)', get(withCv, 'd.framing').level === 3.3 && get(withCv, 'd.framing').cv === 4, get(withCv, 'd.framing').level);
+  t('it can pull a level down too', get(withCv, 's.vision').level < get(base, 's.vision').level);
+  t('with nothing else, a CV alone gives a level, on thin evidence', (() => { const c = get(S.levels({ pct: null, log: [], progress: {}, questions: QS, cv: { 'e.plan': 3 } }), 'e.plan'); return c.level === 3 && c.strength === 'thin'; })());
+  t('competencies the CV does not mention are unchanged', get(withCv, 'd.research').level === get(base, 'd.research').level && get(withCv, 'd.research').cv === 0);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
