@@ -87,6 +87,8 @@ Copy-Item "$repo\analytics.js" $site
 Copy-Item "$repo\pa-prefs.js" $site
 Copy-Item "$repo\pa-shell.js" $site
 Copy-Item "$repo\pa-theme.css" $site
+Copy-Item "$repo\admin-tables.css" $site
+Copy-Item "$repo\admin-tables.js" $site
 Copy-Item "$repo\search-index.js" $site
 Copy-Item "$repo\pa-icons.js" $site
 Copy-Item "$repo\vendor" "$site\vendor" -Recurse

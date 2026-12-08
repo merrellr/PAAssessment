@@ -79,6 +79,8 @@
   [hidden]{ display:none !important; }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
+<link rel="stylesheet" href="admin-tables.css">
+<script src="admin-tables.js" defer></script>
 <link rel="stylesheet" href="charts.css">
 <script src="company-core.js"></script>
 <script src="charts.js"></script>
@@ -357,7 +359,7 @@ function bucketed(series, days){
 
 function render(){
   const r = report;
-  $('generated').textContent = 'Updated ' + new Date(r.generatedAt).toLocaleString() + '. Showing the last ' + r.days + ' days compared with the ' + r.days + ' before.';
+  $('generated').textContent = 'Updated ' + new Date(r.generatedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Showing the last ' + r.days + ' days compared with the ' + r.days + ' before.';
   const kp = {}; r.kpis.forEach(k => { kp[k.key] = k; });
 
   insightList('summaryList', r.summary);

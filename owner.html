@@ -55,6 +55,8 @@
   button.btn.btn-danger{ background:none; color: var(--warn); border: 1px solid var(--warn); }
   button.btn:disabled{ opacity:0.55; cursor: default; }
   .btn-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  /* row buttons stay on one line on wider screens (admin-tables.css lays rows out as cards on phones) */
+  @media (min-width: 900px){ table.data td:last-child > .btn-row{ flex-wrap:nowrap; gap:8px; } }
 
   .pill{ display:inline-block; font-size: 0.7188rem; font-weight:600; padding: 2px 9px; border-radius: 20px; background:var(--tint); color: var(--navy); white-space: nowrap; }
   .pill.archived, .pill.expired{ background:var(--warn-bg); color: var(--warn); }
@@ -74,6 +76,9 @@
   table.data td{ padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   table.data tr:last-child td{ border-bottom: none; }
   table.data tr.clickable{ cursor:pointer; }
+  .owner-links{ display:flex; flex-wrap:wrap; gap:8px; margin:-4px 0 16px; }
+  .owner-links a{ display:inline-flex; align-items:center; padding:6px 12px; border:1px solid var(--line); border-radius:999px; font-family:var(--display); font-weight:600; font-size:.8125rem; color:var(--ink-soft); text-decoration:none; background:var(--surface, transparent); }
+  .owner-links a:hover, .owner-links a:focus-visible{ border-color:var(--navy, #1f3c88); color:var(--navy, #1f3c88); }
   table.data tr.clickable:hover td{ background:var(--bg); }
   td.num, th.num, table.data th.num{ text-align:right; font-variant-numeric: tabular-nums; white-space:nowrap; }
   .cell-name{ font-family:var(--display); font-weight:600; }
@@ -83,12 +88,13 @@
   .summary{ display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px 24px; }
   .summary dt{ font-size: 0.7188rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gray); margin-bottom: 4px; font-weight:600; }
   .summary dd{ margin: 0; font-size: 0.875rem; line-height: 1.5; white-space: pre-line; }
+  #detailFeatures{ grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
   .chips{ display:flex; gap:6px; flex-wrap:wrap; }
 
   .inline-check{ display:flex; align-items:center; gap:8px; font-size:0.8125rem; color: var(--ink-soft); margin: 0 0 12px 2px; cursor:pointer; }
   /* iPhone-style switch for paid features: green on, red off */
   .ws-ask{ display:inline-flex; align-items:center; gap:10px; }
-  .pa-switch{ position:relative; width:51px; height:31px; flex:none; border:0; padding:0; border-radius:999px; cursor:pointer; background:#e5484d; transition:background .2s; }
+  .pa-switch{ position:relative; width:51px; height:31px; flex:none; border:0; padding:0; border-radius:999px; cursor:pointer; background:#8e98a4; transition:background .2s; }
   .pa-switch.on{ background:#30c35a; }
   .pa-switch .knob{ position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 2px 4px rgb(0 0 0 / .25); transition:transform .2s; }
   .pa-switch.on .knob{ transform:translateX(20px); }
@@ -97,6 +103,8 @@
   @media (prefers-reduced-motion: reduce){ .pa-switch, .pa-switch .knob{ transition:none; } }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
+<link rel="stylesheet" href="admin-tables.css">
+<script src="admin-tables.js" defer></script>
 <link rel="stylesheet" href="focus-board.css">
 
 <script src="vendor/Sortable.min.js"></script>
@@ -240,13 +248,15 @@ const OwnerLogic = (function(){
         <div class="section-head">
           <div><span class="eyebrow">Super Admin</span><h2>Companies</h2></div>
           <div class="btn-row">
-            <a class="btn btn-ghost" id="reportsLink" href="/reports" style="text-decoration:none; display:inline-block; font-family:var(--display); font-weight:600; font-size:0.875rem; border-radius:8px; padding:10px 18px; border:1px solid var(--line); color:var(--ink-soft);">Reports</a>
-            <a class="btn btn-ghost" id="toolRoadmapLink" href="/owner-tools" style="text-decoration:none; display:inline-block; font-family:var(--display); font-weight:600; font-size:0.875rem; border-radius:8px; padding:10px 18px; border:1px solid var(--line); color:var(--ink-soft);">Tool roadmap</a>
-            <a class="btn btn-ghost" id="coachAccessLink" href="/owner-coach" style="text-decoration:none; display:inline-block; font-family:var(--display); font-weight:600; font-size:0.875rem; border-radius:8px; padding:10px 18px; border:1px solid var(--line); color:var(--ink-soft);">Compass Pro access</a>
-            <a class="btn btn-ghost" id="demoLink" href="/lms-dashboard?demo=1" title="A fictional learner, for showing buyers. Nothing is saved." style="text-decoration:none; display:inline-block; font-family:var(--display); font-weight:600; font-size:0.875rem; border-radius:8px; padding:10px 18px; border:1px solid var(--line); color:var(--ink-soft);">Demo mode</a>
             <button class="btn btn-primary" id="newCompanyBtn" type="button">+ Create company</button>
           </div>
         </div>
+        <nav class="owner-links" aria-label="Owner tools">
+          <a class="owner-link" id="reportsLink" href="/reports">Reports</a>
+          <a class="owner-link" id="toolRoadmapLink" href="/owner-tools">Tool roadmap</a>
+          <a class="owner-link" id="coachAccessLink" href="/owner-coach">Compass Pro access</a>
+          <a class="owner-link" id="demoLink" href="/lms-dashboard?demo=1" title="A fictional learner, for showing buyers. Nothing is saved.">Demo mode</a>
+        </nav>
         <div class="notice" id="listNotice"></div>
         <div class="toolbar" id="listToolbar">
           <input class="text-input search" type="search" id="orgSearch" placeholder="Search by company name…" autocomplete="off">

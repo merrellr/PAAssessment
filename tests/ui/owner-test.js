@@ -304,7 +304,7 @@ function finish(){
     $('guidesBtn').click(); await sleep(150);
     const gFeat = Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).map(k => window.__store[k]).find(f => f.guides === true);
     t('the owner switches Guides on for the company', !!gFeat && /Guides is now on/.test($('detailNotice').textContent) && $('guidesBtn').textContent === 'Turn off', JSON.stringify(gFeat));
-    t('the Guides switch is a green on / red off switch that says its state', $('guidesBtn').getAttribute('role') === 'switch' && $('guidesBtn').getAttribute('aria-checked') === 'true' && $('guidesBtn').classList.contains('on') && getComputedStyle($('guidesBtn')).backgroundColor === 'rgb(48, 195, 90)' && getComputedStyle($('wsAskBtn')).backgroundColor === 'rgb(229, 72, 77)');
+    t('the Guides switch is a green on / grey off switch that says its state', $('guidesBtn').getAttribute('role') === 'switch' && $('guidesBtn').getAttribute('aria-checked') === 'true' && $('guidesBtn').classList.contains('on') && getComputedStyle($('guidesBtn')).backgroundColor === 'rgb(48, 195, 90)' && getComputedStyle($('wsAskBtn')).backgroundColor === 'rgb(142, 152, 164)');
     t('an active member has Make Guide Admin', !!gaBtn() && gaBtn().textContent === 'Make Guide Admin' && gaBtn().getAttribute('aria-pressed') === 'false');
     t('invited people have no Guide Admin button', rowsIn('userTableWrap').filter(r => /Invited/.test(textOf(r))).every(r => !r.querySelector('[data-guide-admin]')));
     const janeId = gaBtn().dataset.guideAdmin;
