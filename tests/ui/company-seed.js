@@ -144,6 +144,8 @@
       store['orgGuideProgress/orgA/people/uBen'] = { name: 'Ben B', guides: { g1: { doneAt: ago(1) } } };
       store['orgGuideProgress/orgA/people/uCy'] = { name: 'Cy C', guides: { g1: { doneAt: ago(2) } } };
       store['orgGuideProgress/orgA/people/uOld'] = { name: 'Old Timer', guides: { g1: { doneAt: ago(30) } } };
+      // an assigned course already there, so adding a guide must keep it
+      store['orgAssignments/orgA'] = { items: [{ id: 'a1discovery', course: 'discovery-novice', due: '', note: '', assignedAt: agoDay(5) }], updatedAt: T(10) };
     }
     if (scn === 'guidesdenied') window.__failList = /^orgGuides\//;
     if (scn === 'denied') window.__failList = /^memberships$/;
