@@ -74,5 +74,22 @@ t('fewer than 30 people: marked not ready to publish', small.publishable === fal
   t('one question set: everyone counts', ctx.benchmarkFrom_([vrow('a@x.com', 20), vrow('b@x.com', 40)], []).people === 2);
 }
 
+// Peer figures by company size for the results page: bands of 30 or more only, newest question set.
+{
+  const vrow = (iso, email, pct, size, ver) => { const r = row(iso, email, pct, 'Lots of Experience', size, 'Software', [pct, pct, pct, pct, pct, 40, 20]); while (r.length < 30) r.push(''); r.push('id-' + email); r.push(ver || ''); return r; };
+  const many = [];
+  for (let i = 0; i < 30; i++) many.push(vrow('2026-12-05T10:00:00Z', 'u' + i + '@a.com', 60, 'Under 50', '2026-12'));
+  many.push(vrow('2026-12-01T10:00:00Z', 'u0@a.com', 10, 'Under 50', '2026-12'));   // u0's earlier try: only the latest counts
+  for (let i = 0; i < 29; i++) many.push(vrow('2026-12-05T10:00:00Z', 'w' + i + '@b.com', 80, 'More than 1,000', '2026-12'));
+  for (let i = 0; i < 40; i++) many.push(vrow('2026-03-05T10:00:00Z', 'old' + i + '@c.com', 20, 'Under 50'));   // v1 rows
+  many.push(vrow('2026-12-05T10:00:00Z', 'owner@gmail.com', 99, 'Under 50', '2026-12'));
+  const bb = ctx.benchmarkBands_(many, ['owner@gmail.com', '@productadvisory.co']);
+  t('peer bands: the newest question set, each person once at their latest try', bb.ok && bb.set === '2026-12' && bb.bands['Under 50'] && bb.bands['Under 50'].n === 30 && bb.bands['Under 50'].overallPct === 60, JSON.stringify(bb.bands['Under 50']));
+  t('peer bands: area averages in the shape the results page reads', bb.bands['Under 50'].catPct.discovery === 60 && bb.bands['Under 50'].catPct.aiOrg === 20 && Object.keys(bb.bands['Under 50'].catPct).length === 7);
+  t('a band under 30 people is not sent at all', !('More than 1,000' in bb.bands) && bb.min === 30);
+  t('no emails or ids in what the page receives', !/@|id-/.test(JSON.stringify(bb)));
+  t('no rows: an empty table, not an error', ctx.benchmarkBands_([], []).ok === true && Object.keys(ctx.benchmarkBands_([], []).bands).length === 0);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -245,6 +245,12 @@ function doGet(e) {
     return jsonpOut_(e.parameter.callback, gradeScenarioWithQuota_(e.parameter.answer || "", e.parameter.cid || ""));
   }
 
+  // Peer figures by company size for the skill check results page (section 19). Anonymous
+  // averages only, and only for a size band with at least BENCHMARK_MIN_PUBLISH_ people.
+  if (e.parameter.action === "benchmarks") {
+    return jsonpOut_(e.parameter.callback, benchmarkBandsCached_());
+  }
+
   const sheet = getOrCreateSheet();
   const values = sheet.getDataRange().getValues();
   const rows = values.slice(1); // drop header row
@@ -1523,6 +1529,36 @@ function rpSkills_(responses) {
   return { n: responses.length, tiers: rpCounts_(responses.map(function (r) { return r.tier; })), areas: areas, questionSet: set, leftOut: all - responses.length };
 }
 
+// The "Follow-ups" cell: {"p2": {"ask", "choice", "text"} or {"ask", "skipped": true}}. Anything else is ignored.
+function rpFollowUpCell_(v) {
+  if (!v) return null;
+  try { var o = JSON.parse(String(v)); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (err) { return null; }
+}
+
+/* What people said when the skill check asked a follow-up (newest question set, in the period).
+   Owner only, and counts only: each choice, how many skipped, and how many answered in their
+   own words. The words themselves stay in the Sheet and are never sent to the page. */
+function rpFollowUps_(responses, set) {
+  var byId = {};
+  responses.filter(function (r) { return (r.set || 'v1') === set && r.fu; }).sort(function (a, b) { return b.ms - a.ms; }).forEach(function (r) {
+    Object.keys(r.fu).forEach(function (id) {
+      var f = r.fu[id];
+      if (!f || typeof f !== 'object') return;
+      var g = byId[id] = byId[id] || { id: id, ask: '', asked: 0, skipped: 0, choices: {}, ownWords: 0 };
+      if (!g.ask && f.ask) g.ask = String(f.ask).slice(0, 300);
+      g.asked++;
+      if (f.skipped || (!f.choice && !f.text)) { g.skipped++; return; }
+      if (f.choice) { var c = String(f.choice).slice(0, 120); g.choices[c] = (g.choices[c] || 0) + 1; }
+      if (f.text) g.ownWords++;
+    });
+  });
+  return Object.keys(byId).sort().map(function (id) {
+    var g = byId[id];
+    g.choices = Object.keys(g.choices).map(function (c) { return { label: c, count: g.choices[c] }; }).sort(function (a, b) { return b.count - a.count; });
+    return g;
+  });
+}
+
 function rpSkillInsights_(sk) {
   if (sk.n < RP_MIN_SAMPLE_) return [{ severity: 'info', thin: true, text: 'Only ' + rpPlural_(sk.n, 'assessment') + ' in this period, so skill averages would be misleading.' }];
   var scored = sk.areas.filter(function (a) { return a.avg !== null; });
@@ -1622,6 +1658,7 @@ function rpBuild_(data, nowMs, days, labelFn) {
 
   var winResponses = data.responses.filter(function (r) { return r.ms >= cur0 && r.ms < nowMs; });
   var skills = rpSkills_(winResponses);
+  skills.followUps = rpFollowUps_(winResponses, skills.questionSet);
   var leads = rpLeadStats_(data.leads, cur0, nowMs, nowMs);
 
   var insights = {
@@ -1657,7 +1694,7 @@ function rpLoad_() {
   var responses = rpRows_(SHEET_NAME).map(function (r) {
     var cats = {};
     CATEGORY_KEYS.forEach(function (k, i) { var n = Number(r[9 + i]); cats[k] = isFinite(n) && r[9 + i] !== '' ? n : null; });
-    return { ms: rpMs_(r[0]), tier: String(r[8] || ''), overall: rpNum_(r[7]), cats: cats, size: String(r[5] || ''), industry: String(r[6] || ''), job: String(r[4] || ''), set: rowSet_(r) };
+    return { ms: rpMs_(r[0]), tier: String(r[8] || ''), overall: rpNum_(r[7]), cats: cats, size: String(r[5] || ''), industry: String(r[6] || ''), job: String(r[4] || ''), set: rowSet_(r), fu: rpFollowUpCell_(r[SET_COL_ + 3]) };
   }).filter(function (r) { return r.ms > 0; });
   var funnel = rpRows_(FUNNEL_SHEET_NAME).map(function (r) { return { ms: rpMs_(r[0]), event: String(r[2] || ''), tier: String(r[3] || '') }; }).filter(function (f) { return f.ms > 0; });
   var progress = rpRows_(PROGRESS_SHEET_NAME).map(function (r) {
@@ -4005,6 +4042,50 @@ function benchmarkFrom_(rows, ex) {
   });
   if (changes.length) out.retakes = { people: changes.length, meanChange: bmRound_(bmMean_(changes)), improved: Math.round(changes.filter(function (c) { return c > 0; }).length / changes.length * 100) };
   return out;
+}
+
+/* Peer averages by company size, for the skill check results page. The same people as the
+   report above (newest question set, each person once at their latest attempt, the owner,
+   @productadvisory.co and BENCHMARK_EXCLUDE left out). A band appears only once it has
+   BENCHMARK_MIN_PUBLISH_ people; smaller bands are not sent at all. */
+function benchmarkBands_(rows, ex) {
+  var set = newestSet_(rows.map(rowSet_));
+  var latest = {};
+  rows.forEach(function (r) {
+    if (rowSet_(r) !== set) return;
+    var email = String(r[2] || '').toLowerCase().trim();
+    var when = r[0] instanceof Date ? r[0].getTime() : new Date(r[0]).getTime();
+    var pct = Number(r[7]), size = String(r[5] || '').trim();
+    if (!email || !size || !isFinite(when) || r[7] === '' || !isFinite(pct) || bmIsExcluded_(email, ex)) return;
+    if (!latest[email] || latest[email].when <= when) latest[email] = { when: when, pct: pct, size: size, r: r };
+  });
+  var groups = {};
+  Object.keys(latest).forEach(function (e) { var a = latest[e]; (groups[a.size] = groups[a.size] || []).push(a); });
+  var bands = {};
+  Object.keys(groups).forEach(function (size) {
+    var xs = groups[size];
+    if (xs.length < BENCHMARK_MIN_PUBLISH_) return;
+    var catPct = {};
+    CATEGORY_KEYS.forEach(function (k, j) {
+      var vals = xs.map(function (a) { return a.r[9 + j]; }).filter(function (v) { return v !== '' && isFinite(Number(v)); }).map(Number);
+      if (vals.length) catPct[k] = Math.round(bmMean_(vals));
+    });
+    bands[size] = { n: xs.length, overallPct: Math.round(bmMean_(xs.map(function (a) { return a.pct; }))), catPct: catPct };
+  });
+  return { ok: true, set: set, min: BENCHMARK_MIN_PUBLISH_, bands: bands };
+}
+
+function benchmarkBandsCached_() {
+  var cache = null, hit = null;
+  try { cache = CacheService.getScriptCache(); hit = cache.get('benchmarkBands'); } catch (err) { cache = null; }
+  if (hit) { try { return JSON.parse(hit); } catch (err) { /* rebuild */ } }
+  try {
+    var out = benchmarkBands_(getOrCreateSheet().getDataRange().getValues().slice(1), bmExcluded_());
+    if (cache) try { cache.put('benchmarkBands', JSON.stringify(out), 6 * 3600); } catch (err) { /* fine */ }
+    return out;
+  } catch (err) {
+    return { ok: false, bands: {} };
+  }
 }
 
 function benchmarkReport() {

@@ -127,6 +127,26 @@ console.log('--- skills ---');
   t('under five assessments says the averages would be misleading', G('rpSkillInsights_')(G('rpSkills_')([resp('Moderate Experience', 60)]))[0].thin === true);
 }
 
+console.log('--- follow-ups ---');
+{
+  const fu = (set, o, ms) => ({ ms: ms || 1, set, tier: 'x', cats: {}, fu: o });
+  const A = 'What usually gets in the way?';
+  const list = [
+    fu('2026-12', { p2: { ask: A, choice: 'Leadership overrides it' }, e2: null, o1: null }, 3),
+    fu('2026-12', { p2: { ask: A, choice: 'Leadership overrides it', text: 'Sales promises features first' } }, 5),
+    fu('2026-12', { p2: { ask: A, choice: 'Something else' } }, 4),
+    fu('2026-12', { p2: { ask: A, skipped: true } }, 2),
+    fu('v1', { p2: { ask: A, choice: 'Something else' } }, 6),
+    fu('2026-12', null, 7)
+  ];
+  const out = G('rpFollowUps_')(list, '2026-12');
+  const p2 = out.find(g => g.id === 'p2');
+  t('follow-ups: asked, skipped and each choice counted, most common first', out.length === 1 && p2.asked === 4 && p2.skipped === 1 && p2.choices[0].label === 'Leadership overrides it' && p2.choices[0].count === 2 && p2.choices[1].count === 1, JSON.stringify(p2));
+  t('follow-ups: the newest question set only', p2.choices.reduce((n, c) => n + c.count, 0) === 3);
+  t('follow-ups: own-words replies are counted, but the words are never sent', p2.ownWords === 1 && !('quotes' in p2) && !/Sales promises/.test(JSON.stringify(out)) && p2.ask === A);
+  t('the Follow-ups cell: bad or empty values are ignored', G('rpFollowUpCell_')('') === null && G('rpFollowUpCell_')('not json') === null && G('rpFollowUpCell_')('[1]') === null && G('rpFollowUpCell_')('{"p2":{"choice":"x"}}').p2.choice === 'x');
+}
+
 console.log('--- leads ---');
 {
   const L = (o) => Object.assign({ ms: ago(2), fit: 'Warm', source: 'toolkits', who: 'org', timeline: 'This month', size: '11 to 50 people', status: 'New' }, o || {});

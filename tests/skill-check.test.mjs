@@ -20,7 +20,7 @@ t('every question has ids, wording, 0 to 3 points and two reaction lines', S.QUE
 t('"Not sure" is offered on exactly four questions and scores 0', J(S.QUESTIONS.filter(q => q.options.some(o => o.notSure)).map(q => q.id)) === J(['s1', 'p2', 'e2', 'o1']) && S.QUESTIONS.every(q => q.options.filter(o => o.notSure).every(o => o.points === 0)));
 t('the RICE and evals questions explain themselves', /RICE/.test(S.QUESTIONS.find(q => q.id === 'p1').help) && /evals/.test(S.QUESTIONS.find(q => q.id === 'a2').help) && S.QUESTIONS.filter(q => q.help).length === 2);
 t('no question has more than 5 answers (number keys 1 to 5)', S.QUESTIONS.every(q => q.options.length <= 5) && S.PROFILE.every(p => p.options.length <= 5));
-t('profile reactions promise no benchmarks while they are hidden', !S.SHOW_BENCHMARKS && S.PROFILE.every(p => !/benchmark|similar companies|compare/i.test(p.react)));
+t('profile reactions never promise benchmarks (small bands show none)', S.PROFILE.every(p => !/benchmark|similar companies|compare/i.test(p.react)));
 
 // scoring
 const top = S.score(by(all(3)));
@@ -74,7 +74,7 @@ t('the 30/60/90 plan pairs the two lowest areas', pl.length === 3 && J(pl.map(x 
 
 // benchmarks
 const table = { '50 to 250': { n: 29, overallPct: 50 }, 'Under 50': { n: 30, overallPct: 48 } };
-t('benchmarks are off', S.benchmarkFor('Under 50', table) === null);
+t('benchmarks are on; switched off, nothing shows', S.SHOW_BENCHMARKS === true && S.benchmarkFor('Under 50', table, { show: false }) === null && S.benchmarkFor('Under 50', table).n === 30);
 t('switched on, a band needs at least 30 results', S.benchmarkFor('Under 50', table, { show: true }).n === 30 && S.benchmarkFor('50 to 250', table, { show: true }) === null);
 
 // versions and saved progress

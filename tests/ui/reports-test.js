@@ -55,6 +55,8 @@ function done(){
       t('the activity chart is drawn with three lines and a legend', !!svg && svg.querySelectorAll('polyline').length === 3 && q('#chartActivity .legend-item').length === 3, String(svg && svg.querySelectorAll('polyline').length));
       t('and has a text description for screen readers, with the totals', svg.getAttribute('role') === 'img' && /Assessments completed: \d+/.test(svg.getAttribute('aria-label')));
       t('the level mix bars list each level with its count', q('#chartTiers .bar-row').length === 2 && /Moderate Experience/.test(txt('chartTiers')) && /8/.test(textOf(q('#chartTiers .bar-val')[0])));
+      const fu = document.getElementById('followUps');
+      t('follow-up answers: the question, how often it was asked and skipped, and each choice', /What usually gets in the way\?/.test(fu.textContent) && /Asked 5 times; 4 answered, 1 skipped, 1 in their own words/.test(fu.textContent) && fu.querySelectorAll('.bar-row').length === 2, fu.textContent.slice(0, 200));
       const skills = q('#chartSkills .bar-row');
       t('seven skill areas with their averages as percentages; an area with no scores shows a dash', skills.length === 7 && /70%/.test(textOf(skills[4])) && /—/.test(textOf(skills[6])), skills.map(textOf).join(' | '));
       t('insights sit under the charts, with the thin-data notice kept out of the headline list', q('#insightsOverview .insight').length === 3 && q('#insightsSkills .insight').length === 1 && !/Too few/.test(txt('summaryList')));
