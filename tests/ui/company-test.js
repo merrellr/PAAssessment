@@ -157,6 +157,10 @@ async function readBlob(d){ return await d.blob.text(); }
       t('Slack: not connected, with Add to Slack for the admin', /Not connected/.test(txt('slackBody')) && !!$('slackConnectBtn'));
       /* ---------------- a normal company admin ---------------- */
       t('the page opens for the admin', shown() === 'page', shown());
+      { const jn = $('jumpNav'), links = jn ? Array.prototype.map.call(jn.querySelectorAll('a'), x => x.textContent) : [];
+        t('a Jump to bar lists the sections showing, in page order, People among them', jn && !jn.hidden && links[0] === 'Report' && links.indexOf('People') > links.indexOf('Guides') && links[links.length - 1] === 'Activity', links.join());
+        const tb = document.querySelector('#teamWrap table.data');
+        t('the People table is labelled for phones (each cell has its column name)', tb && tb.classList.contains('stackable') && tb.querySelector('tbody td:nth-child(2)').getAttribute('data-label') === 'Role', tb && tb.className); }
       t('Guides not switched on: the card offers Request Guides, and nothing else', vis('guidesCard') && vis('guidesOff') && !vis('guidesOn') && /request-info\?src=guides/.test($('guidesRequest').getAttribute('href')));
       t('no owner banner for a real admin', !vis('ownerBanner') && $('ownerBackLink').style.display === 'none');
       t('company name and plan', txt('orgName') === 'Acme Health' && /10 seats/.test(txt('orgPills')), txt('orgPills'));
