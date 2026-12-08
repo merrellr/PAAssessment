@@ -541,3 +541,24 @@ body.pa-demo .pa-notes-fab, body.pa-demo #homeNotes { display: none !important; 
 .cc-after span { font-weight: 700; color: var(--pa-ink); }
 /* on phones the floating Compass button is the way to ask, so the card keeps to the next step */
 @media (max-width: 640px) { #coachHome .cc-ask-home, #coachHome .cc-try { display: none; } }
+
+/* CV or LinkedIn evidence on My shape (cv-ui.js) */
+.cv-card { margin-bottom: 18px; }
+.cv-card h2 { margin: 2px 0 6px; font-size: 1.1rem; }
+.cv-card .f { margin: 10px 0; display: grid; gap: 4px; }
+.cv-card textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--pa-line); border-radius: 8px; }
+.cv-src { border: 0; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.cv-src legend { font-weight: 700; margin-bottom: 4px; }
+.cv-li { margin: 6px 0; font-size: .875rem; }
+.cv-li summary { cursor: pointer; color: var(--pa-primary); }
+.cv-tick { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; font-size: .875rem; line-height: 1.45; }
+.cv-tick input { margin-top: 3px; }
+.cv-go { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.cv-msg { min-height: 1.2em; font-size: .875rem; margin: 8px 0 0; }
+.cv-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.cv-list li { padding: 8px 10px; border: 1px solid var(--pa-line); border-radius: 10px; font-size: .9rem; }
+.cv-list q { display: block; margin-top: 4px; font-size: .84rem; color: var(--pa-ink-soft, inherit); font-style: italic; }
+.cv-lv { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--pa-tint); font-size: .72rem; }
+.cv-example { padding: 10px 12px; border: 1px dashed var(--pa-line); border-radius: 10px; margin: 10px 0; }
+.cv-ex-h { margin: 0; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.sh-cvm { font-size: .75rem; color: var(--pa-primary); }

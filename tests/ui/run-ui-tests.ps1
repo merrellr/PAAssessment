@@ -52,6 +52,8 @@ Copy-Item "$repo\styles-org-core.js" $site
 Copy-Item "$repo\competencies-core.js" $site
 Copy-Item "$repo\shape-core.js" $site
 Copy-Item "$repo\shape-ui.js" $site
+Copy-Item "$repo\cv-core.js" $site
+Copy-Item "$repo\cv-ui.js" $site
 Copy-Item "$repo\coach-ui.js" $site
 Copy-Item "$repo\coach.css" $site
 Copy-Item "$repo\plan-core.js" $site
@@ -195,7 +197,7 @@ try {
     $results += Run-Page "join page: $s" "$base/join-test.html?scn=$s&token=$tok" 20000
   }
   $results += Run-Page 'join page: badtoken' "$base/join-test.html?scn=badtoken&token=abc" 20000
-  foreach ($s in 'member', 'focus', 'focusdefault', 'admin', 'plain', 'removed', 'owner', 'threelessons', 'allfive', 'recentdone', 'removedold', 'profilecard', 'assigned', 'growth', 'tourstaken', 'activity', 'plan', 'library', 'assignedrole', 'skilladvice', 'assignedguide') { $results += Run-Page "dashboard: $s" "$base/dash-test.html?scn=$s" 25000 }
+  foreach ($s in 'member', 'focus', 'focusdefault', 'admin', 'plain', 'removed', 'owner', 'threelessons', 'allfive', 'recentdone', 'removedold', 'profilecard', 'assigned', 'growth', 'tourstaken', 'activity', 'plan', 'library', 'assignedrole', 'skilladvice', 'assignedguide', 'cv', 'cvlocked') { $results += Run-Page "dashboard: $s" "$base/dash-test.html?scn=$s" 25000 }
   $results += Run-Page "dashboard: demo mode (owner)" "$base/dash-test.html?scn=demo&demo=1" 25000
   $results += Run-Page "dashboard: live demo for any learner" "$base/dash-test.html?scn=demolearner&demo=1&src=site-services" 25000
   $results += Run-Page 'dashboard: tourlink' "$base/dash-test.html?scn=tourlink&tour=1" 25000

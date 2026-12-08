@@ -104,7 +104,7 @@ function finish(){
     t('company card shows the seat counts up front and folds the rest', $('detailSeats').querySelectorAll('.pa-seat').length === 3 && /Active/.test(textOf($('detailSeats'))) && /Available of 3/.test(textOf($('detailSeats'))) && $('detailMore').contains($('detailSummary')) && !$('detailMore').open, textOf($('detailSeats')));
     t('company page shows seats, notes and created / last modified', /of 3 seats in use/.test(summaryText) && /Pilot customer/.test(summaryText) && /Created/.test(summaryText) && /Last modified/.test(summaryText));
     const featText = textOf($('detailFeatures'));
-    t('paid features sit outside "More details", always visible', !$('detailMore').contains($('detailFeatures')) && /Workspace Ask/.test(featText) && /DISC Work Styles team view/.test(featText) && /Guides/.test(featText) && $('detailFeatures').contains($('guidesBtn')), featText);
+    t('paid features sit outside "More details", always visible', !$('detailMore').contains($('detailFeatures')) && /Workspace Ask/.test(featText) && /DISC Work Styles team view/.test(featText) && /Guides/.test(featText) && $('detailFeatures').contains($('guidesBtn')) && /CV evidence/.test(featText) && $('detailFeatures').contains($('cvBtn')), featText);
     t('Workspace Ask starts off for a new company', /Workspace Ask\s*Off/.test(featText) && $('wsAskBtn') && $('wsAskBtn').textContent === 'Turn on', featText);
     $('wsAskBtn').click(); await new Promise(r => setTimeout(r, 120));
     const featId = orgPath.split('/')[1], feat = window.__store['orgFeatures/' + featId];

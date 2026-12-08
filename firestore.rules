@@ -432,10 +432,11 @@ service cloud.firestore {
     match /orgFeatures/{orgId} {
       allow get: if isPlatformOwner() || isActiveMemberOf(orgId);
       allow create, update: if isPlatformOwner()
-        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'updatedAt'])
         && request.resource.data.get('wsAsk', false) is bool
         && request.resource.data.get('styles', false) is bool
         && request.resource.data.get('guides', false) is bool
+        && request.resource.data.get('cv', false) is bool
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }

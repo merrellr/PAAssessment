@@ -14,6 +14,23 @@
       return realFetch.apply(this, arguments);
     };
   }
+  // CV evidence: the Apps Script answers (status, then the AI's reading); 'cvlocked' has no access
+  if (scn === 'cv' || scn === 'cvlocked'){
+    window.__cvPosts = [];
+    var rf = window.fetch;
+    window.fetch = function(url, opts){
+      var b = null; try { b = opts && opts.body ? JSON.parse(opts.body) : null; } catch (e) {}
+      if (b && b.action === 'cvEvidence'){
+        window.__cvPosts.push(b);
+        var out = b.op === 'status' ? { ok: true, entitled: scn === 'cv', member: true, via: 'company', left: 3 }
+          : { ok: true, left: 2, result: { summary: 'A product manager with roadmap and research depth.', items: [
+              { key: 's.roadmap', level: 3, quote: 'Led quarterly roadmap planning tied to company OKRs' },
+              { key: 'd.research', level: 2, quote: 'Words that are not in the CV at all' }] } };
+        return Promise.resolve(new Response(JSON.stringify(out), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      }
+      return rf.apply(this, arguments);
+    };
+  }
   window.__seed = function(store, Timestamp){
     store['progress/uDash'] = {
       courses: { 'discovery-novice': { completed: [1, 2], lastLesson: 2, updatedAt: '2026-10-07T09:00:00.000Z', reflections: { l1: 'PRIVATE THOUGHTS' } } },
@@ -21,7 +38,7 @@
       assessmentResult: { tier: 'Moderate Experience', overallPct: 55, overallTotal: 23, overallMax: 42, categoryPct: { discovery: 40, strategy: 50, prioritization: 55, execution: 60, stakeholder: 65, aiIndividual: 45, aiOrg: 35 },
         assessmentId: 'dash-1', submittedAt: '2026-10-05T10:00:00.000Z', answers: [{ n: 1, cat: 'discovery', question: 'Q', answer: 'A', points: 1 }] }
     };
-    if (scn === 'member' || scn === 'focus' || scn === 'focusdefault' || scn === 'assigned' || scn === 'assignedrole' || scn === 'assignedguide') store['memberships/uDash'] = { orgId: 'orgA', orgName: 'Acme Health', role: 'member', status: 'active', inviteToken: 't', joinedAt: Timestamp.now(), endedAt: null, email: 'dash@acme.com', displayName: 'Dash User' };
+    if (scn === 'member' || scn === 'focus' || scn === 'focusdefault' || scn === 'assigned' || scn === 'assignedrole' || scn === 'assignedguide' || scn === 'cv' || scn === 'cvlocked') store['memberships/uDash'] = { orgId: 'orgA', orgName: 'Acme Health', role: 'member', status: 'active', inviteToken: 't', joinedAt: Timestamp.now(), endedAt: null, email: 'dash@acme.com', displayName: 'Dash User' };
     // a course counts as complete only when ALL its real lessons are done (discovery-moderate has 5)
     // a weekly goal of 2, with one lesson finished today and two last month
     if (scn === 'threelessons') { var d = new Date(), key = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
