@@ -14,10 +14,10 @@
   const QUESTION_SET_VERSION = '2026-12';
   const LEGACY_VERSION = 'v1';
 
-  /* Benchmarks ("PMs at companies your size") stay hidden until there
-     is enough real data. Even when switched on, a size band shows a
-     peer figure only once it has at least BENCHMARK_MIN_SAMPLE results. */
-  const SHOW_BENCHMARKS = false;
+  /* Benchmarks ("PMs at companies your size"). A size band shows a peer
+     figure only once it has at least BENCHMARK_MIN_SAMPLE results (the
+     Apps Script doesn't send smaller bands at all). Set to false to hide them. */
+  const SHOW_BENCHMARKS = true;
   const BENCHMARK_MIN_SAMPLE = 30;
 
   /* ---------------------------------------------- EASY-EDIT: ABOUT YOU
