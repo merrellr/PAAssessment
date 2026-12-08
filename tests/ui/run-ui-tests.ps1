@@ -129,6 +129,7 @@ Build-Page 'company.html' 'company-test.html' 'company-seed.js' 'company-test.js
 Build-Page 'tool-requests.html' 'tool-requests-test.html' 'tool-seed.js' 'tool-test.js'
 Build-Page 'my-tools.html' 'mytools-test.html' 'mytools-seed.js' 'mytools-test.js'
 Build-Page 'owner-tools.html' 'owner-tools-test.html' 'owner-tools-seed.js' 'owner-tools-test.js'
+Build-Page 'owner-coach.html' 'owner-coach-test.html' 'owner-coach-seed.js' 'owner-coach-test.js'
 Build-Page 'request-info.html' 'request-info-test.html' 'lead-seed.js' 'lead-test.js'
 Build-Page 'reports.html' 'reports-test.html' 'reports-seed.js' 'reports-test.js'
 Build-Page 'owner-pilot.html' 'pilot-test.html' 'pilot-seed.js' 'pilot-test.js'
@@ -245,6 +246,7 @@ try {
   $results += Run-Page 'email settings: off' "$base/es-test.html?scn=off&u=uLearn&k=goodsig&off=checkin" 20000
   $results += Run-Page 'email settings: adminoff' "$base/es-test.html?scn=adminoff&u=uLearn&k=goodsig&off=orgReport" 20000
   $results += Run-Page 'email settings: notadminoff' "$base/es-test.html?scn=notadminoff&u=uLearn&k=goodsig&off=orgReport" 20000
+  $results += Run-Page 'compass pro access' "$base/owner-coach-test.html" 20000
   foreach ($s in 'main', 'empty', 'notowner', 'signedout', 'launch') {
     $results += Run-Page "tool roadmap admin: $s" "$base/owner-tools-test.html?scn=$s" 40000
   }
