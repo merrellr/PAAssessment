@@ -44,15 +44,17 @@
   .grid-2{ display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 16px; }
   .grid-3{ display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 16px; }
 
-  button.btn{ font-family:var(--display); font-weight:600; font-size: 0.875rem; border-radius: 8px; padding: 10px 18px; border: none; cursor:pointer; }
-  button.btn.btn-primary{ background: linear-gradient(90deg, var(--navy) 0%, var(--primary-strong) 100%); color:var(--btn-ink); }
-  button.btn.btn-primary:hover{ opacity:0.92; }
+  a.btn{ display:inline-block; text-decoration:none; line-height:1.3; }
+  button.btn, a.btn{ font-family:var(--display); font-weight:600; font-size: 0.875rem; border-radius: 8px; padding: 10px 18px; border: none; cursor:pointer; }
+  button.btn.btn-primary, a.btn.btn-primary{ background: linear-gradient(90deg, var(--navy) 0%, var(--primary-strong) 100%); color:var(--btn-ink); }
+  button.btn.btn-primary:hover, a.btn.btn-primary:hover{ opacity:0.92; }
   button.btn.btn-ghost{ background:none; color: var(--ink-soft); border: 1px solid var(--line); }
   button.btn.btn-ghost:hover{ border-color: var(--cyan); }
-  button.btn.btn-small{ padding: 6px 12px; font-size: 0.7812rem; }
+  button.btn.btn-small, a.btn.btn-small{ padding: 6px 12px; font-size: 0.7812rem; }
   /* Slack card */
   .status-line{ font-size: 0.875rem; min-height: 1.2em; margin: 10px 0 0; color: var(--ink-soft); }
   .status-line.err{ color: var(--warn); }
+  .card > .status-line:empty{ min-height:0; margin:0; }
   .slack-row{ display:flex; flex-wrap:wrap; align-items:flex-end; gap: 8px 12px; margin: 10px 0 14px; }
   .slack-row .flabel{ display:block; width:100%; font-weight:700; font-size: 0.875rem; color: var(--ink); }
   .slack-row select{ font: inherit; font-size: 0.9375rem; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); min-width: 240px; max-width: 100%; }
@@ -112,7 +114,8 @@
   .chips{ display:flex; gap:6px; flex-wrap:wrap; }
 
   /* roll-up */
-  .tiles{ display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .tiles{ display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  @media (max-width: 640px){ .tiles{ grid-template-columns: 1fr 1fr; gap: 10px; } .tile{ padding: 12px 14px; } .tile .num{ font-size: 1.5rem; } }
   .tile{ border:1px solid var(--line); border-radius: 12px; padding: 14px 16px; background:var(--bg); }
   .tile .num{ font-family:var(--display); font-weight:700; font-size: 1.75rem; color: var(--navy-deep); line-height:1.1; font-variant-numeric: tabular-nums; }
   .tile .lbl{ font-size: 0.75rem; color: var(--ink-soft); margin-top: 4px; line-height: 1.35; }
@@ -196,6 +199,7 @@
   .barrow .fill{ display:block; height:100%; background: var(--navy); border-radius: 5px; }
   .barrow.low .fill{ background: var(--warn); }
   .barrow.high .fill{ background: var(--ok); }
+  @media (max-width: 640px){ #focusSummary .barrow{ grid-template-columns: 1fr 44px; row-gap: 4px; } #focusSummary .barrow > div:first-child{ grid-column: 1 / -1; } }
   .barrow .val{ text-align:right; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
   .barrow .tag{ display:block; font-size: 0.6875rem; color: var(--gray); }
   .meter{ width: 120px; height: 7px; border-radius: 4px; background:var(--line); overflow:hidden; margin-bottom: 4px; }
@@ -1003,7 +1007,7 @@ function renderRollup(){
     return;
   }
   tiles.appendChild(tile(r.people, 'People'));
-  tiles.appendChild(tile(r.assessed, 'Took the assessment' + (r.notAssessed ? ' (' + r.notAssessed + ' have not)' : '')));
+  tiles.appendChild(tile(r.assessed, 'Took the assessment' + (r.notAssessed ? ' (' + r.notAssessed + (r.notAssessed === 1 ? ' has not)' : ' have not)') : '')));
   tiles.appendChild(tile(r.learning, 'Learning now'));
   tiles.appendChild(tile(r.finished, 'Finished their plan'));
   tiles.appendChild(tile(r.inactive, 'Quiet for 30+ days', r.inactive > 0));
@@ -1636,8 +1640,8 @@ function statusPills(r){
 }
 
 function nameCell(r){
-  const label = r.name || r.email || '—';
-  const sub = r.name && r.email ? r.email : (r.removedIdentity ? (r.status === 'active' ? 'Name and email removed (account deleted). Remove them to free the seat.' : 'Name and email removed (account deleted)') : '');
+  const label = r.name || r.email || (r.removedIdentity ? 'Account deleted' : '—');
+  const sub = r.name && r.email ? r.email : (r.removedIdentity ? (r.status === 'active' ? 'Name and email removed. Remove them to free the seat.' : 'Name and email removed.') : '');
   return el('td', null,
     el('div', { class: 'cell-name' }, label, r.role === 'admin' ? el('span', { class: 'role-tag', text: 'Admin' }) : null),
     sub ? el('div', { class: 'cell-sub', text: sub }) : null);
@@ -2227,7 +2231,7 @@ function renderSlack(){
   const isMine = viewerIsAdminHere;
   const raw = data.slack.s;
   if (!raw || !raw.teamId){
-    box.append(el('p', { class: 'hint', text: 'Not connected.' }));
+    box.append(el('p', { class: 'empty', style: 'margin-top:0;', text: 'Not connected.' }));
     if (!isMine){ box.append(el('p', { class: 'hint', text: "Only the company's own admins can connect Slack." })); return; }
     box.append(el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-primary', type: 'button', id: 'slackConnectBtn', onclick: slackConnect }, 'Add to Slack')));
     box.append(el('p', { class: 'hint', text: "You'll go to Slack to approve it, then come back here. Slack may ask a workspace admin to approve the app first." }));
