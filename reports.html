@@ -31,6 +31,8 @@
   h2{ font-family:var(--display); font-size: 1rem; margin: 0 0 4px; color: var(--navy-deep); }
   p{ line-height:1.55; color: var(--ink-soft); font-size: 0.8438rem; margin: 0 0 10px; }
   .hint{ font-size: 0.7812rem; color: var(--gray); }
+  .fu-block{ margin-top:14px; } .fu-ask{ font-weight:600; margin:0 0 2px; }
+  .fu-quotes{ margin:8px 0 0; padding-left:18px; } .fu-quotes li{ margin:4px 0; }
   details.more summary{ cursor:pointer; font-family:var(--display); font-weight:600; font-size: 0.875rem; color: var(--navy); }
   .row{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
 
@@ -151,6 +153,9 @@
         <h2 style="margin-top:22px;">Average score by skill area</h2>
         <p class="hint" id="skillsHint"></p>
         <div id="chartSkills"></div>
+        <h2 style="margin-top:22px;">Follow-up answers</h2>
+        <p class="hint">What people chose when the skill check asked a follow-up question, on the current question set. Replies in their own words are shown without names.</p>
+        <div id="followUps"></div>
         <details class="more" style="margin-top:18px;">
           <summary id="insightsSummary">All observations</summary>
           <div class="insights" id="insightsOverview"></div>
@@ -371,6 +376,7 @@ function render(){
   const most = Math.max(0, ...r.skills.areas.map(a => a.n || 0));
   $('skillsHint').textContent = most ? 'Average of ' + most + ' assessment' + (most === 1 ? '' : 's') + ' in this period.' : 'No assessments in this period yet.';
   Charts.bars($('chartSkills'), r.skills.areas.map(a => ({ label: a.label, value: a.avg, note: a.n && a.n !== most ? 'based on ' + a.n : '' })), { max: 100, suffix: '%' });
+  renderFollowUps(r.skills.followUps || []);
   insightList('insightsOverview', r.insights.overview);
   insightList('insightsSkills', r.insights.skills);
   $('insightsSummary').textContent = 'All observations (' + (r.insights.overview.length + r.insights.skills.length) + ')';
@@ -389,6 +395,30 @@ function render(){
 }
 
 /* ---------------------------------------------------------------- controls */
+
+// Follow-up answers (skills.followUps): one block per question, choices as bars, own-words replies folded away.
+function renderFollowUps(list){
+  const box = $('followUps');
+  box.innerHTML = '';
+  if (!list.length){ box.appendChild(h('p', { class: 'chart-empty', text: 'No follow-up questions were answered in this period yet.' })); return; }
+  list.forEach(g => {
+    const answered = g.asked - g.skipped;
+    const block = h('div', { class: 'fu-block' },
+      h('p', { class: 'fu-ask', text: g.ask || g.id }),
+      h('p', { class: 'hint', text: 'Asked ' + g.asked + (g.asked === 1 ? ' time' : ' times') + '; ' + answered + ' answered, ' + g.skipped + ' skipped' + (g.ownWords ? ', ' + g.ownWords + ' in their own words' : '') + '.' }));
+    const chart = h('div');
+    block.appendChild(chart);
+    Charts.bars(chart, g.choices.map(c => ({ label: c.label, value: c.count })));
+    if (g.quotes.length){
+      const det = h('details', { class: 'more' }, h('summary', { text: 'Latest replies in their own words (' + g.quotes.length + ')' }));
+      const ul = h('ul', { class: 'fu-quotes' });
+      g.quotes.forEach(q => ul.appendChild(h('li', { text: q })));
+      det.appendChild(ul);
+      block.appendChild(det);
+    }
+    box.appendChild(block);
+  });
+}
 function applyControls(){
   Array.prototype.forEach.call(document.querySelectorAll('.period-btn'), b => b.setAttribute('aria-pressed', Number(b.dataset.days) === period ? 'true' : 'false'));
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), b => {

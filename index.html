@@ -1561,11 +1561,37 @@ window.updateSignupStrength = function(){
   hint.style.display = 'block';
 };
 
+/* Peer figures by company size: anonymous averages from the Apps Script (action=benchmarks),
+   which only sends a band with at least 30 people. Asked once, after the results show; the
+   bars are drawn again if a figure for this person's band comes back. */
+let barsPct = null, benchAsked = false;
+function loadBenchmarks(){
+  if (benchAsked || !SC.SHOW_BENCHMARKS || !RESULTS_LOG_URL || window.SKILL_CHECK_BENCHMARKS) return;
+  benchAsked = true;
+  const cb = 'paBench_' + Date.now();
+  const script = document.createElement('script');
+  let done = false;
+  const finish = (data) => {
+    if (done) return;
+    done = true; clearTimeout(timer); delete window[cb]; script.remove();
+    if (data && data.ok && data.set === V && data.bands && typeof data.bands === 'object'){
+      window.SKILL_CHECK_BENCHMARKS = data.bands;
+      if (barsPct && SC.benchmarkFor(profileText().companySize, data.bands)) renderBars(barsPct);
+    }
+  };
+  const timer = setTimeout(() => finish(null), 8000);
+  window[cb] = (data) => finish(data);
+  script.onerror = () => finish(null);
+  script.src = RESULTS_LOG_URL + '?action=benchmarks&callback=' + cb;
+  (window.PAJsonp || function (s) { document.body.appendChild(s); })(script);
+}
+
 function renderBars(catPct){
   const wrap = document.getElementById('barsWrap');
   wrap.innerHTML = '';
-  // Peer figures by company size: hidden until SHOW_BENCHMARKS is on and the band
-  // has BENCHMARK_MIN_SAMPLE results (skill-check.js). No table is published yet.
+  barsPct = catPct;
+  loadBenchmarks();
+  // Peer figures: only once SHOW_BENCHMARKS is on and the band has BENCHMARK_MIN_SAMPLE results (skill-check.js).
   const peer = SC.benchmarkFor(profileText().companySize, window.SKILL_CHECK_BENCHMARKS || null);
   Object.keys(CATEGORIES).forEach(key => {
     const cat = CATEGORIES[key];

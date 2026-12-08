@@ -51,6 +51,20 @@ async function answerAll(want, dflt, onFollow){
       done(); return;
     }
 
+    // Peer figures by company size (action=benchmarks): in "low" the Apps Script answers with a band for
+    // this person's size ("50 to 250", the second choice) and one for another size.
+    let benchAsks = 0;
+    if (scn === 'low') {
+      const real = window.PAJsonp;
+      window.PAJsonp = function (script) {
+        const m = /[?&]action=benchmarks&callback=([\w$]+)/.exec(script.src);
+        if (!m) return real(script);
+        benchAsks++;
+        const cat = { discovery: 55, strategy: 60, prioritization: 45, execution: 50, stakeholder: 65, aiIndividual: 40, aiOrg: 30 };
+        setTimeout(() => window[m[1]]({ ok: true, set: SC.QUESTION_SET_VERSION, min: 30, bands: { '50 to 250': { n: 34, overallPct: 49, catPct: cat }, 'Under 50': { n: 31, overallPct: 70, catPct: cat } } }), 50);
+      };
+    }
+
     // ---- intro
     t('the analytics script is on the page but does nothing on a local test server', !!document.querySelector('script[src="analytics.js"]') && window.dataLayer === undefined && !document.querySelector('script[src*="googletagmanager"]'));
     t('the intro screen is showing', active() === 'intro', active());
@@ -185,7 +199,15 @@ async function answerAll(want, dflt, onFollow){
     t('a first step for this week', textOf($('firstStepText')).length > 20);
     t('a 30/60/90-day plan', document.querySelectorAll('#planWrap dt').length === 3 && /30 days.*60 days.*90 days/.test(textOf($('planWrap'))));
     t('the lowest areas are named', /^Your lowest areas are .+ and .+\.$/.test(textOf($('lowestLine'))));
-    t('no peer comparison while benchmarks are hidden', $('barsLegend').hidden && !document.querySelector('.bar-peer'));
+    if (scn === 'low') {
+      await sleep(300);
+      const marks = Array.prototype.map.call(document.querySelectorAll('#barsWrap .bar-peer'), m => m.style.left);
+      t('peers at the same company size: a line on each area bar', marks.length === 7 && marks[0] === '55%' && marks[6] === '30%', marks.join());
+      t('with a legend naming the size band and how many results it rests on', !$('barsLegend').hidden && textOf($('barsLegend')) === 'The line is the average for PMs at companies with 50 to 250 people (34 results).', textOf($('barsLegend')));
+      t('the figures are asked for once', benchAsks === 1, String(benchAsks));
+    } else {
+      t('no peer line when no figures come back for this size', $('barsLegend').hidden && !document.querySelector('.bar-peer'));
+    }
     t('the badge and the course link are still there', !!$('badgeSvg').innerHTML && !!textOf($('firstCourseCtaText')));
     if (scn === 'high') {
       t('consistent strong answers: no conflicts found', watch.join() === 'No conflicts found', watch.join());
