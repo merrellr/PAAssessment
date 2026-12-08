@@ -32,7 +32,6 @@
   p{ line-height:1.55; color: var(--ink-soft); font-size: 0.8438rem; margin: 0 0 10px; }
   .hint{ font-size: 0.7812rem; color: var(--gray); }
   .fu-block{ margin-top:14px; } .fu-ask{ font-weight:600; margin:0 0 2px; }
-  .fu-quotes{ margin:8px 0 0; padding-left:18px; } .fu-quotes li{ margin:4px 0; }
   details.more summary{ cursor:pointer; font-family:var(--display); font-weight:600; font-size: 0.875rem; color: var(--navy); }
   .row{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
 
@@ -154,7 +153,7 @@
         <p class="hint" id="skillsHint"></p>
         <div id="chartSkills"></div>
         <h2 style="margin-top:22px;">Follow-up answers</h2>
-        <p class="hint">What people chose when the skill check asked a follow-up question, on the current question set. Replies in their own words are shown without names.</p>
+        <p class="hint">What people chose when the skill check asked a follow-up question, on the current question set. Replies in their own words are counted here; the words stay in the Responses sheet.</p>
         <div id="followUps"></div>
         <details class="more" style="margin-top:18px;">
           <summary id="insightsSummary">All observations</summary>
@@ -396,7 +395,7 @@ function render(){
 
 /* ---------------------------------------------------------------- controls */
 
-// Follow-up answers (skills.followUps): one block per question, choices as bars, own-words replies folded away.
+// Follow-up answers (skills.followUps): one block per question, with the choices as bars. Counts only.
 function renderFollowUps(list){
   const box = $('followUps');
   box.innerHTML = '';
@@ -409,13 +408,6 @@ function renderFollowUps(list){
     const chart = h('div');
     block.appendChild(chart);
     Charts.bars(chart, g.choices.map(c => ({ label: c.label, value: c.count })));
-    if (g.quotes.length){
-      const det = h('details', { class: 'more' }, h('summary', { text: 'Latest replies in their own words (' + g.quotes.length + ')' }));
-      const ul = h('ul', { class: 'fu-quotes' });
-      g.quotes.forEach(q => ul.appendChild(h('li', { text: q })));
-      det.appendChild(ul);
-      block.appendChild(det);
-    }
     box.appendChild(block);
   });
 }

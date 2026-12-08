@@ -143,7 +143,7 @@ console.log('--- follow-ups ---');
   const p2 = out.find(g => g.id === 'p2');
   t('follow-ups: asked, skipped and each choice counted, most common first', out.length === 1 && p2.asked === 4 && p2.skipped === 1 && p2.choices[0].label === 'Leadership overrides it' && p2.choices[0].count === 2 && p2.choices[1].count === 1, JSON.stringify(p2));
   t('follow-ups: the newest question set only', p2.choices.reduce((n, c) => n + c.count, 0) === 3);
-  t('follow-ups: replies in their own words, text only', p2.ownWords === 1 && p2.quotes.length === 1 && p2.quotes[0] === 'Sales promises features first' && p2.ask === A);
+  t('follow-ups: own-words replies are counted, but the words are never sent', p2.ownWords === 1 && !('quotes' in p2) && !/Sales promises/.test(JSON.stringify(out)) && p2.ask === A);
   t('the Follow-ups cell: bad or empty values are ignored', G('rpFollowUpCell_')('') === null && G('rpFollowUpCell_')('not json') === null && G('rpFollowUpCell_')('[1]') === null && G('rpFollowUpCell_')('{"p2":{"choice":"x"}}').p2.choice === 'x');
 }
 
