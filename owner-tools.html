@@ -62,12 +62,15 @@
   td.num, th.num, table.data th.num{ text-align:right; font-variant-numeric: tabular-nums; white-space:nowrap; }
   .cell-name{ font-family:var(--display); font-weight:600; }
   .cell-sub{ font-size: 0.75rem; color: var(--gray); margin-top: 2px; }
-  .tiles{ display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tiles{ display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+  @media (max-width: 420px){ .tiles{ grid-template-columns: 1fr 1fr; } }
   .tile{ border:1px solid var(--line); border-radius: 12px; padding: 14px 16px; background:var(--bg); }
   .tile .num{ font-family:var(--display); font-weight:700; font-size: 1.625rem; color: var(--navy-deep); line-height:1.1; font-variant-numeric: tabular-nums; }
   .tile .lbl{ font-size: 0.75rem; color: var(--ink-soft); margin-top: 4px; }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
+<link rel="stylesheet" href="admin-tables.css">
+<script src="admin-tables.js" defer></script>
 <script src="tool-core.js"></script>
 </head>
 <body>

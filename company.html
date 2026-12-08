@@ -65,6 +65,15 @@
   button.btn:disabled{ opacity:0.55; cursor: default; }
   button.btn:focus-visible, .text-input:focus-visible{ outline: 2px solid var(--cyan); outline-offset: 2px; }
   .btn-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  /* "Jump to" bar: the page is long, so its sections are one click away (built by the script at the end) */
+  .jump{ position:sticky; z-index:20; display:flex; gap:6px; overflow-x:auto; padding:8px 10px; margin:-8px 0 18px; background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:999px; scrollbar-width:none; }
+  .jump::-webkit-scrollbar{ display:none; }
+  .jump a{ flex:none; padding:5px 12px; border-radius:999px; font-family:var(--display); font-weight:600; font-size:.78rem; color:var(--ink-soft); text-decoration:none; white-space:nowrap; }
+  .jump a:hover, .jump a:focus-visible{ background:var(--surface); color:var(--navy); }
+  .jump a[aria-current="true"]{ background:var(--navy); color:#fff; }
+  [id$="Card"]{ scroll-margin-top:130px; }
+  /* row buttons stay on one line on wider screens (admin-tables.css lays rows out as cards on phones) */
+  @media (min-width: 900px){ table.data td:last-child > .btn-row{ flex-wrap:nowrap; gap:8px; } }
 
   .pill{ display:inline-block; font-size: 0.7188rem; font-weight:600; padding: 2px 9px; border-radius: 20px; background:var(--tint); color: var(--navy); white-space: nowrap; }
   .pill.archived, .pill.expired{ background:var(--warn-bg); color: var(--warn); }
@@ -233,6 +242,8 @@
   .sh-hm .hm-person{ min-width: 220px; }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
+<link rel="stylesheet" href="admin-tables.css">
+<script src="admin-tables.js" defer></script>
 
 <link rel="stylesheet" href="focus-board.css">
 <link rel="stylesheet" href="charts.css">
@@ -306,6 +317,8 @@
         </div>
       </details>
     </div>
+
+    <nav class="jump" id="jumpNav" aria-label="Sections on this page" hidden></nav>
 
     <div class="card" id="reportCard">
       <div class="section-head">
@@ -487,7 +500,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="peopleCard">
       <div class="section-head">
         <div>
           <h2>People</h2>
@@ -2550,5 +2563,47 @@ $('usersCreateBtn').addEventListener('click', async () => {
 });
 </script>
 <script type="module" src="account-menu.js"></script>
+<script>
+/* "Jump to" bar for the company page: one link per section that is showing, the current one highlighted. */
+(function(){
+  var SECTIONS = [['reportCard','Report'],['rollupCard','Team'],['focusCard','Focus'],['skillsGridCard','Skills'],['peopleCard','People'],
+    ['inviteCard','Add people'],['assignCard','Assignments'],['guidesCard','Guides'],['shapeTeamCard','Roles'],['stylesCard','Work styles'],
+    ['slackCard','Slack'],['formerCard','Former members'],['activityCard','Activity']];
+  var nav = document.getElementById('jumpNav'), page = document.getElementById('page');
+  if (!nav || !page) return;
+  var shown = function (el) { return el && el.style.display !== 'none' && !el.hidden && el.offsetParent !== null; };
+  var key = '';
+  function build(){
+    if (!shown(page)) return;
+    var list = SECTIONS.filter(function (x) { return shown(document.getElementById(x[0])); });
+    list.sort(function (a, b) { return document.getElementById(a[0]).compareDocumentPosition(document.getElementById(b[0])) & 2 ? 1 : -1; });
+    var k = list.map(function (x) { return x[0]; }).join();
+    if (k === key) return;
+    key = k;
+    nav.innerHTML = list.map(function (x) { return '<a href="#' + x[0] + '" data-jump="' + x[0] + '">' + x[1] + '</a>'; }).join('');
+    nav.hidden = list.length < 4;
+    var head = document.querySelector('.pa-nav');
+    nav.style.top = ((head ? head.offsetHeight : 64) + 8) + 'px';
+  }
+  nav.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-jump]'); if (!a) return;
+    e.preventDefault();
+    var t = document.getElementById(a.dataset.jump); if (!t) return;
+    t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    var h = t.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  });
+  function mark(){
+    var links = nav.querySelectorAll('a[data-jump]'), cur = null;
+    var best = -Infinity;
+    Array.prototype.forEach.call(links, function (a) { var t = document.getElementById(a.dataset.jump), y = t ? t.getBoundingClientRect().top : Infinity; if (y < 180 && y > best) { best = y; cur = a; } });
+    Array.prototype.forEach.call(links, function (a) { a.setAttribute('aria-current', a === cur ? 'true' : 'false'); });
+    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 40;
+  }
+  var tick = false;
+  addEventListener('scroll', function () { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; mark(); }); }, { passive: true });
+  new MutationObserver(function () { build(); }).observe(page, { attributes: true, subtree: true, attributeFilter: ['style', 'hidden'] });
+  build();
+})();
+</script>
 </body>
 </html>
