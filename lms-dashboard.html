@@ -758,7 +758,7 @@
               <li><strong>My Toolkits</strong>: the tools you have saved and worked on.</li>
             </ul>
             <p>Your progress saves as you go, so you can always come back to where you left off.</p>
-            <button class="btn btn-primary btn-gradient" style="width:auto; padding:10px 22px;" onclick="dismissWelcome()">Get started →</button>
+            <button class="btn btn-primary btn-gradient" style="width:auto; padding:10px 22px;" onclick="dismissWelcome()">Got it</button>
           </div>
           <div class="card assign-card" id="assignedHome" hidden></div>
           <section class="card home-plan" id="homePlan" hidden aria-label="Your study plan"></section>
@@ -903,11 +903,11 @@
 
     <div id="progressToast" style="display:none; background:var(--ok-bg); border:1px solid var(--ok); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:0.8438rem; color:var(--ok-ink); text-align:center;">Nice work! Updating your progress…</div>
 
-    <div data-only="home" class="card" id="assessmentPromptCard" style="display:none; margin-bottom:22px;">
+    <div data-only="learning" class="card" id="assessmentPromptCard" style="display:none; margin-bottom:22px;">
       <span class="eyebrow">Get started</span>
       <h1 style="font-size:1.1875rem;">Find your starting point</h1>
       <p>Answer a few questions about your product and AI skills to unlock courses matched to your level, across all seven skill areas below.</p>
-      <a id="takeAssessmentLink" href="/" class="btn btn-primary btn-gradient" style="display:inline-block; width:auto; padding:11px 22px; text-decoration:none; margin-bottom:14px;">Take the assessment →</a>
+      <a id="takeAssessmentLink" href="/" class="btn btn-primary btn-gradient" style="display:inline-block; width:auto; padding:11px 22px; text-decoration:none; margin-bottom:14px;">Take the skill check →</a>
 
       <div>
         <a onclick="toggleExamplePreview()" id="examplePreviewToggle" style="font-size:0.8125rem; color:var(--navy); cursor:pointer; text-decoration:underline;">See an example of your results</a>
@@ -2967,7 +2967,7 @@ function renderHome(user, progress, assessmentResult, recommended, assessmentUrl
 
   document.getElementById('homeHello').textContent = H.greeting(user.displayName, new Date().getHours());
   document.getElementById('homeSub').textContent = resume ? 'Pick up where you left off, or see what is next for you.'
-    : assessmentResult ? 'Here is the best place to start, from your assessment.' : 'Start with the skill assessment, and we will build your course plan.';
+    : assessmentResult ? 'Here is the best place to start, from your assessment.' : 'Start with the skill check, and we will build your course plan.';
 
   // the course step for Compass's "Up next" card (coach-ui.js), which takes the place of the cards below when it shows
   window.__homeStep = steps.length ? Object.assign({}, steps[0], { href: href(steps[0]), after: steps[1] || null })
