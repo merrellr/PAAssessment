@@ -281,7 +281,7 @@
   .home-card{ background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display:flex; flex-direction:column; gap: 6px; min-width: 0;
     box-shadow: 0 1px 2px rgba(22,33,62,0.04), 0 8px 24px rgba(22,33,62,0.05); }
   .home-card.lead{ border: 2px solid var(--cyan); }
-  .home-card .eyebrow{ display:block; font-size:0.6875rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color: var(--cyan-ink, var(--cyan)); margin: 0; }
+  .home-card .eyebrow, .growth-card .eyebrow, .sa-card .eyebrow{ display:block; font-size:0.6875rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color: var(--cyan-ink, var(--cyan)); margin: 0; }
   .home-card h2{ font-family:var(--display); font-size: 1rem; color: var(--navy-deep); margin: 0; line-height: 1.35; }
   .home-card p{ font-size: 0.8125rem; color: var(--ink-soft); margin: 0; line-height: 1.5; }
   .home-bar{ height: 8px; border-radius: 99px; background: var(--line); overflow:hidden; margin: 4px 0 2px; }
@@ -429,6 +429,7 @@
   #heroBand .hs-v{ font-family: var(--display); font-weight: 700; font-size: 1.25rem; color: var(--navy); }
   .home-grid > .home-badges{ margin: 0; align-self: start; }
   /* every card on Home: one action, top right */
+  .sa-card a.sa-go{ display:inline-block; width:auto; padding: 10px 20px; border-radius: 8px; font-family:var(--display); font-weight:600; font-size: 0.875rem; color: var(--btn-ink); text-decoration:none; }
   .hc-head, .hn-head{ display:flex; justify-content:space-between; align-items:flex-start; gap: 10px; }
   .hc-all{ font-size: 0.8125rem; font-weight: 700; color: var(--navy); white-space: nowrap; text-decoration: none; margin-top: 4px; }
   .hc-all:hover{ text-decoration: underline; }
@@ -3031,7 +3032,7 @@ function renderSkillAdvice(result){
     if (SC.versionOf(result) === SC.QUESTION_SET_VERSION) return;
     box.innerHTML = '<div class="hc-head"><div><span class="eyebrow">New skill check</span><h2 id="skillAdviceTitle">Get a first step and a 90-day plan</h2></div></div>' +
       '<p class="sa-note">The skill check has new questions. Retake it (about 4 minutes) for a first step this week, watch-outs from your answers and a 30/60/90-day plan. Your earlier results stay in your history.</p>' +
-      '<a class="btn btn-primary" style="display:inline-block; width:auto; padding:10px 20px; text-decoration:none;" href="' + esc(retake) + '">Retake the skill check →</a>';
+      '<a class="btn btn-primary sa-go" href="' + esc(retake) + '">Retake the skill check →</a>';
     box.hidden = false;
     return;
   }

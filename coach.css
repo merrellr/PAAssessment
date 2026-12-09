@@ -179,7 +179,7 @@
   .cc-next { grid-template-columns: 1fr; }
   .cc-home { padding: 18px 16px; }
   .cc-home-top { flex-direction: column; }
-  .cc-home-go { flex-direction: row; align-items: center; }
+  .cc-home-go { flex-direction: column; }
   .cc-next-ico, .cc-home-ico { display: none; }
   .cc-next-go, .cc-home-go { align-items: stretch; }
   .cc-style-bars li { grid-template-columns: 1fr auto; }
