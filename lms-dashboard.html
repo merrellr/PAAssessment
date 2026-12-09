@@ -207,7 +207,10 @@
   .sa-plan{ margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
   .sa-plan summary{ cursor: pointer; font-weight: 700; font-size: 0.875rem; color: var(--navy); min-height: 32px; display: flex; align-items: center; }
   .sa-plan dl{ display: grid; grid-template-columns: 64px 1fr; gap: 0 12px; margin: 6px 0 0; }
-  .sa-plan dt{ font-weight: 900; color: var(--cyan); padding: 7px 0; }
+  .sa-plan summary::-webkit-details-marker{ display: none; }
+  .sa-plan summary::after{ content: ""; width: 7px; height: 7px; margin-left: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+  .sa-plan[open] summary::after{ transform: rotate(-135deg) translateY(-2px); }
+  .sa-plan dt{ font-weight: 900; color: var(--cyan-ink); padding: 7px 0; }
   .sa-plan dd{ margin: 0; padding: 7px 0; font-size: 0.8438rem; color: var(--ink); }
   .sa-card .sa-note{ margin: 8px 0 12px; font-size: 0.875rem; color: var(--ink-soft); }
   .growth-head{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap: 10px; }
