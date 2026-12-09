@@ -118,6 +118,7 @@ async function readBlob(d){ return await d.blob.text(); }
     } else if (scn === 'empty'){
       t('the page opens for an admin', shown() === 'page', shown());
       t('only the admin is in the company', rowsIn('teamWrap').length === 1);
+      t('a new company shows the three setup steps, and Add people opens the add form', !$('setupCard').hidden && $('setupCard').querySelectorAll('.setup-steps li').length === 3 && ($('setupInviteBtn').click(), true) && vis('usersForm') && ($('usersCancelBtn').click(), true), txt('setupCard').slice(0, 80));
       t('they have not shared anything yet and the page says so', /Nothing shared yet/.test(textOf(rowsIn('teamWrap')[0])), textOf(rowsIn('teamWrap')[0]));
       t('roll-up counts one person who has not taken the assessment', tileNum('People') === '1' && /1 has not/.test($('tiles').textContent), $('tiles').textContent);
       t('charts say there are no assessments yet instead of drawing empty bars', /No assessments yet/.test($('rollupCharts').textContent) && !$('rollupCharts').querySelector('.stackbar'));
@@ -154,6 +155,7 @@ async function readBlob(d){ return await d.blob.text(); }
       annRemove.click(); await sleep(150);
       t('the owner can end a company admin\'s membership', window.__store['memberships/uAdmin'].status === 'removed' && !rowFor('teamWrap', 'Ann Admin') && /Ann Admin/.test($('formerWrap').textContent), window.__store['memberships/uAdmin'].status);
     } else if (scn === 'admin') {
+      t('a company with people already in it has no setup steps', $('setupCard').hidden);
       t('Slack: not connected, with Add to Slack for the admin', /Not connected/.test(txt('slackBody')) && !!$('slackConnectBtn'));
       /* ---------------- a normal company admin ---------------- */
       t('the page opens for the admin', shown() === 'page', shown());
