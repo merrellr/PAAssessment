@@ -51,6 +51,9 @@
   .bubble .note{ margin-top: 8px; font-size: .75rem; color: var(--pa-muted); }
   .typing{ color: var(--pa-muted); font-style: italic; }
   .ch-suggest{ display:flex; flex-wrap:wrap; gap: 8px; margin-top: 10px; }
+  .ch-suggest .cc-sg{ max-width: 100%; white-space: normal; text-align: left; line-height: 1.35; padding-top: 6px; padding-bottom: 6px; }
+  .cc-next.cc-next-chat{ grid-template-columns: minmax(0,1fr) auto; }
+  @media (max-width: 640px){ .cc-next.cc-next-chat{ grid-template-columns: 1fr; padding: 16px 18px; } .cc-next-chat .cc-next-go{ align-items: flex-start; } }
   .ch-form{ position: sticky; bottom: 12px; margin-top: 22px; }
   .ch-form .cc-ask{ max-width: none; margin: 0; }
   .ch-upgrade{ border: 1.5px solid var(--pa-primary); margin-top: 20px; }
@@ -176,7 +179,7 @@ function intro(){
   const nx = C.nextStep({ areas: AREAS, pct, log, progress, bank: BANK });
   const first = (user.displayName || '').split(' ')[0];
   return '<div class="msg coach"><span class="who" aria-hidden="true">' + COACH_ICON + '</span><div class="bubble"><p>' + (first ? 'Hi ' + esc(first) + '. ' : 'Hi. ') +
-    'Here\'s what I\'d suggest right now:</p><section class="card cc-next" style="grid-template-columns: minmax(0,1fr) auto; margin: 8px 0 12px"><div><h2 style="margin:0 0 6px; font-size:1.0625rem">' + esc(nx.title) + '</h2><p class="cc-why" style="font-size:.9062rem">' + esc(nx.why) + '</p></div>' +
+    'Here\'s what I\'d suggest right now:</p><section class="card cc-next cc-next-chat" style="margin: 8px 0 12px"><div><h2 style="margin:0 0 6px; font-size:1.0625rem">' + esc(nx.title) + '</h2><p class="cc-why" style="font-size:.9062rem">' + esc(nx.why) + '</p></div>' +
     '<div class="cc-next-go"><a class="cc-btn sm" href="' + esc(nx.action.href) + '">' + esc(nx.action.label) + '</a></div></section>' +
     (access.kind === 'used' ? '</div></div>' :
     '<p>Or tell me what\'s on your mind. A few things people ask at this point:</p><div class="ch-suggest">' +

@@ -97,7 +97,7 @@
 .bd-tile p{ margin: 0; font-size: 0.7812rem; color: var(--ink-soft); }
 .bd-tile p b{ color: var(--navy-deep); }
 .bd-tile-go{ font-size: 0.8438rem; font-weight: 700; color: var(--navy); white-space: nowrap; }
-@media (max-width: 560px){ .bd-tile{ flex-wrap: wrap; gap: 10px 14px; padding: 16px; } .bd-tile-go{ width: 100%; } .bd-tile .bd-stack .bd-medal{ margin-left: -18px; } .bd-tile .bd-stack .bd-medal:first-child{ margin-left: 0; } }
+@media (max-width: 560px){ .bd-tile{ flex-wrap: wrap; gap: 10px 14px; padding: 16px; } .bd-tile-go{ width: 100%; } .bd-tile-head .bd-tile-go{ width: auto; flex: none; } .bd-tile .bd-stack .bd-medal{ margin-left: -18px; } .bd-tile .bd-stack .bd-medal:first-child{ margin-left: 0; } }
 
 /* the My Badges window */
 .bd-lock, .bd-lock body{ overflow: hidden; }
