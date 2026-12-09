@@ -60,5 +60,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run tests/ui/run-ui-tests.mjs
         run: node tests/ui/run-ui-tests.mjs
-      - name: Accessibility (axe-core, WCAG 2.1 AA, light mode)
-        run: node tests/ui/a11y-contrast.mjs
+      - name: Accessibility (axe-core, WCAG 2.1 AA, light and dark)
+        run: node tests/ui/a11y-contrast.mjs --dark
