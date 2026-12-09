@@ -1904,7 +1904,7 @@ window.showView = function(v, anchorId, push){
   if (v === 'learning' && anchorId && LTABS.indexOf(anchorId) < 0){ const el = document.getElementById(anchorId); if (el && !el.closest('[data-coach]')) setLearnTab('courses'); }
   const url = v === 'learning' ? '/my-learning' : '/lms-dashboard';
   if (push !== false && location.pathname !== url) history.pushState({ view: v }, '', url + (anchorId ? '#' + anchorId : ''));
-  document.title = (v === 'learning' ? 'My Learning' : 'Home') + ' · Product Advisory Learning';
+  document.title = (v === 'learning' ? 'My Learning' : 'Home') + ' — Product Advisory Learning';
   document.querySelectorAll('a[href="/lms-dashboard"], a[href="/my-learning"]').forEach(a => {
     const mine = (a.getAttribute('href') === '/my-learning') === (v === 'learning');
     if (a.closest('.pa-nav, .profile-dropdown, .pa-acct-menu')){ if (mine) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
