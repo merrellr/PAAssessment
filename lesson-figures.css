@@ -1,6 +1,6 @@
 /* Lesson figures (lesson-figures.js), in the Product+ style of the articles on www.productadvisory.co. */
 .pf {
-  --pf-bg: #f4f2ee; --pf-card: #ffffff; --pf-ink: #151b2b; --pf-navy: #1d2a44; --pf-soft: #4a5568; --pf-mute: #6b7280; --pf-line: #d9d2c3;
+  --pf-bg: #f4f2ee; --pf-card: #ffffff; --pf-ink: #151b2b; --pf-navy: #1d2a44; --pf-soft: #4a5568; --pf-mute: #5b6270; --pf-line: #d9d2c3;
   --pf-teal: #1f7a6c; --pf-teal-t: #dcefe9; --pf-mint: #2a9a83; --pf-mint-t: #e0f4ee; --pf-amber: #a87a12; --pf-amber-t: #f8eccb; --pf-coral: #c0603f; --pf-coral-t: #f8e3da; --pf-sky: #2f6fa3; --pf-sky-t: #e2edf6; --pf-violet: #5d4cc0; --pf-violet-t: #e9e5fa; --pf-navy: #1d2a44; --pf-navy-t: #e3e7ef; --pf-sand: #7a6e55; --pf-sand-t: #ece6d9;
   --pf-on: #fff; --pf-deep: #1d2a44; --pf-dq: #fff; --pf-arrowhead: #8a8576; --pf-rule: #ece7dc; --pf-blend: multiply;
   --pf-serif: 'Fraunces', Georgia, 'Times New Roman', serif; --pf-sans: 'Inter', 'Lato', system-ui, sans-serif;

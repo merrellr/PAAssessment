@@ -56,7 +56,9 @@ jobs:
           node-version: 22
       - name: Install Playwright and Chromium
         run: |
-          npm install --no-save --no-audit --no-fund playwright@1
+          npm install --no-save --no-audit --no-fund playwright@1 axe-core@4.10.2
           npx playwright install --with-deps chromium
       - name: Run tests/ui/run-ui-tests.mjs
         run: node tests/ui/run-ui-tests.mjs
+      - name: Accessibility (axe-core, WCAG 2.1 AA, light mode)
+        run: node tests/ui/a11y-contrast.mjs

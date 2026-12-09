@@ -259,7 +259,7 @@
 .pl-item { display: grid; grid-template-columns: 22px 78px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--pa-line); font-size: .875rem; }
 .pl-item:first-child { border-top: 0; }
 .pl-tick { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--pa-line); display: grid; place-items: center; font-size: .7rem; font-weight: 800; }
-.pl-tick.done { background: var(--pa-good, #15803d); border-color: var(--pa-good, #15803d); color: #fff; }
+.pl-tick.done { background: #15803d; border-color: #15803d; color: #fff; }
 .pl-k { font-size: .6875rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pa-muted); }
 .pl-item a { color: var(--pa-ink); text-decoration: none; font-weight: 600; }
 .pl-item a:hover { color: var(--pa-primary); text-decoration: underline; }
