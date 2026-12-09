@@ -72,7 +72,7 @@
   .jump::-webkit-scrollbar{ display:none; }
   .jump a{ flex:none; padding:5px 12px; border-radius:999px; font-family:var(--display); font-weight:600; font-size:.78rem; color:var(--ink-soft); text-decoration:none; white-space:nowrap; }
   .jump a:hover, .jump a:focus-visible{ background:var(--surface); color:var(--navy); }
-  .jump a[aria-current="true"]{ background:var(--navy); color:#fff; }
+  .jump a[aria-current="true"]{ background:var(--navy); color:var(--btn-ink); }
   [id$="Card"]{ scroll-margin-top:130px; }
   /* row buttons stay on one line on wider screens (admin-tables.css lays rows out as cards on phones) */
   @media (min-width: 900px){ table.data td:last-child > .btn-row{ flex-wrap:nowrap; gap:8px; } }
@@ -183,7 +183,7 @@
   .hm-call p{ margin: 0 0 8px; font-size: 0.8125rem; color: var(--ink-soft); line-height: 1.5; }
   .seg-toggle{ display:inline-flex; gap: 3px; background: var(--bg); border-radius: 20px; padding: 3px; }
   .seg-toggle button{ min-height: 36px; padding: 0 14px; border: 0; border-radius: 17px; background: transparent; font: 700 0.75rem var(--sans); color: var(--ink-soft); cursor: pointer; }
-  .seg-toggle button[aria-pressed="true"]{ background: var(--navy); color: #ffffff; }
+  .seg-toggle button[aria-pressed="true"]{ background: var(--navy); color: var(--btn-ink); }
   .assign-item{ border-top: 1px solid var(--line); padding: 14px 0 4px; }
   .assign-item:first-child{ border-top: 0; padding-top: 4px; }
   .assign-head{ display:flex; flex-wrap:wrap; align-items:center; gap: 8px 10px; margin-bottom: 8px; }

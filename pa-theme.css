@@ -49,9 +49,9 @@
   :root:not([data-theme="light"]) {
     --pa-navy: #f3f6fa;
     --pa-navy-deep: #ffffff;
-    --pa-primary: #3b74e0;
-    --pa-primary-strong: #2f64cc;
-    --pa-btn-ink: #ffffff;
+    --pa-primary: #6a9cf2;
+    --pa-primary-strong: #8db3f6;
+    --pa-btn-ink: #0e1117;
     --pa-cyan: #4cc9ee;
     --pa-cyan-ink: #6ad3f2;
     --pa-bg: #0e1117;
@@ -71,9 +71,9 @@
 :root[data-theme="dark"] {
   --pa-navy: #f3f6fa;
   --pa-navy-deep: #ffffff;
-  --pa-primary: #3b74e0;
-  --pa-primary-strong: #2f64cc;
-  --pa-btn-ink: #ffffff;
+  --pa-primary: #6a9cf2;
+  --pa-primary-strong: #8db3f6;
+  --pa-btn-ink: #0e1117;
   --pa-cyan: #4cc9ee;
   --pa-cyan-ink: #6ad3f2;
   --pa-bg: #0e1117;
