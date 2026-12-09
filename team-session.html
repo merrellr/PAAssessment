@@ -356,7 +356,7 @@ function renderFacilitator(){
   const members = session.members || {};
   $('peopleHead').textContent = "Who's in (" + submittedCount() + ' of ' + memberCount() + ' have scored)';
   $('people').replaceChildren(...Object.keys(members).map(uid => el('li', { class: session.submitted && session.submitted[uid] ? 'in' : null },
-    (session.submitted && session.submitted[uid] ? '✓ ' : '… ') + members[uid] + (uid === user.uid ? ' (you)' : ''))));
+    (session.submitted && session.submitted[uid] ? '✓ ' : '') + members[uid] + (uid === user.uid ? ' (you)' : '') + (session.submitted && session.submitted[uid] ? '' : ' · still scoring'))));
   const acts = [];
   if (session.status === 'scoring'){
     const ready = submittedCount() >= 2;
