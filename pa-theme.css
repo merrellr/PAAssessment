@@ -691,6 +691,8 @@ html.pa-signed-out .pa-links a[data-signed-in] { display: none !important; }
 .pa-compass-fab:focus-visible { outline: 3px solid var(--pa-cyan); outline-offset: 3px; }
 html.cp-open .pa-compass-fab { display: none; }   /* the panel is open */
 @media (max-width: 760px) { .pa-compass-fab { right: 12px; bottom: 12px; width: 52px; height: 52px; } }
+/* phones: room at the end of the page so the Compass (and Notes) buttons never cover the last lines */
+@media (max-width: 760px) { html.has-compass body { padding-bottom: 76px; } }
 @media print { .pa-compass-fab { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pa-compass-fab:hover { transform: none; } }
 /* Notes (lessons) lives on the left: notes-ui.css */
