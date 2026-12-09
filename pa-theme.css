@@ -15,7 +15,7 @@
   --pa-primary-strong: #12305e;
   --pa-btn-ink: #ffffff;
   --pa-cyan: #35c2e8;
-  --pa-cyan-ink: #0b7ea6;
+  --pa-cyan-ink: #086f93;
   --pa-bg: #ffffff;
   --pa-band: #f2f4f7;
   --pa-tint: #e9f0fa;
@@ -23,7 +23,7 @@
   --pa-card: #ffffff;
   --pa-ink: #1e2633;
   --pa-ink-2: #485365;
-  --pa-muted: #6b7686;
+  --pa-muted: #5d6878;
   --pa-line: #dde3ea;
   --pa-on-dark: #ffffff;
   --pa-on-dark-2: #cfdcf0;
@@ -308,7 +308,7 @@
 }
 :root[data-accent="cyan"] {
   --pa-cyan: #35c2e8;
-  --pa-cyan-ink: #0b7ea6;
+  --pa-cyan-ink: #086f93;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-accent="cyan"]:not([data-theme="light"]) {
@@ -483,13 +483,13 @@
    ================================================================ */
 
 /* status colours the app uses (feedback, notices), light and dark */
-:root { --pa-ok: #2e8b57; --pa-ok-bg: #eef9f1; --pa-ok-ink: #1f6b47; --pa-warn: #c0622a; --pa-warn-bg: #fdf1ea;
+:root { --pa-ok: #24774a; --pa-ok-bg: #eef9f1; --pa-ok-ink: #1f6b47; --pa-warn: #ab5320; --pa-good: #166534; --pa-warn-bg: #fdf1ea;
   --pa-note-bg: #fff9e6; --pa-note-line: #e8d9a6; --pa-note-ink: #6e5410; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --pa-ok: #4cc38a; --pa-ok-bg: #12291d; --pa-ok-ink: #8fdcb1; --pa-warn: #f08a5d; --pa-warn-bg: #2d1a12;
+  :root:not([data-theme="light"]) { --pa-ok: #4cc38a; --pa-ok-bg: #12291d; --pa-ok-ink: #8fdcb1; --pa-warn: #f08a5d; --pa-good: #4cc38a; --pa-warn-bg: #2d1a12;
     --pa-note-bg: #2a2412; --pa-note-line: #4a3f1c; --pa-note-ink: #e9cf8a; }
 }
-:root[data-theme="dark"] { --pa-ok: #4cc38a; --pa-ok-bg: #12291d; --pa-ok-ink: #8fdcb1; --pa-warn: #f08a5d; --pa-warn-bg: #2d1a12;
+:root[data-theme="dark"] { --pa-ok: #4cc38a; --pa-ok-bg: #12291d; --pa-ok-ink: #8fdcb1; --pa-warn: #f08a5d; --pa-good: #4cc38a; --pa-warn-bg: #2d1a12;
   --pa-note-bg: #2a2412; --pa-note-line: #4a3f1c; --pa-note-ink: #e9cf8a; }
 
 /* the darkest chart colours (Advanced, Stakeholder, AI · Org) need a lighter shade on a dark page */
