@@ -52,6 +52,9 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
 h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,7vw,60px);line-height:1;margin:4px 0 0;text-wrap:balance}
 h1 em{color:var(--accent)}
+.beta{display:inline-block;vertical-align:middle;margin-left:12px;font:700 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:6px 10px;position:relative;top:-0.35em}
+.betanote{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.betanote a{color:var(--accent);font-weight:600}
 .lede{color:var(--muted);max-width:44ch;margin:0}
 .picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .pick{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:12px;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;font:inherit;min-width:0;min-height:62px;transition:border-color .15s, transform .15s}
@@ -180,7 +183,8 @@ footer a{color:inherit}
   <header>
     <div>
       <div class="eyebrow">A side project &middot; Robert Merrell</div>
-      <h1>Off the <em>Clock</em></h1>
+      <h1>Off the <em>Clock</em><span class="beta">Beta</span></h1>
+      <p class="betanote">In development &middot; early access. Things may change, and feedback is welcome. <a href="https://portfolio.productadvisory.co/contact">Send feedback</a></p>
     </div>
     <p class="lede">Five small, thinky games. Play as yourself or stay anonymous, and see how you stack up today, this week, and all time.</p>
   </header>
@@ -489,7 +493,7 @@ const MergeJar = {
     function orb(x, y, t){
       const r = R[t], a = ctx.globalAlpha;
       ctx.fillStyle = orbColor(t); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-      ctx.fillStyle = T.surface; ctx.globalAlpha = a * 0.22; ctx.beginPath(); ctx.arc(x - r*0.3, y - r*0.3, r*0.38, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.globalAlpha = a * (T.dark ? 0.16 : 0.26); ctx.beginPath(); ctx.arc(x - r*0.3, y - r*0.3, r*0.38, 0, 7); ctx.fill();
       ctx.globalAlpha = a;
       { ctx.fillStyle = orbInk(t); ctx.font = `700 ${Math.max(10, Math.round(r*0.58))}px ${T.mono}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t+1, x, y + 1); }
     }
