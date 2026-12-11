@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Off the Clock — five small, thinky games</title>
-<meta name="description" content="Five small, thinky games for a break: Merge Jar, Strata, Stackwise, Bloom and the Daily Flip puzzle.">
+<title>Off the Clock — six small, thinky games</title>
+<meta name="description" content="Six small, thinky games for a break: Merge Jar, Strata, Stackwise, Bloom, Roadmap and the Daily Flip puzzle.">
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -56,7 +56,7 @@ h1 em{color:var(--accent)}
 .betanote{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
 .betanote a{color:var(--accent);font-weight:600}
 .lede{color:var(--muted);max-width:44ch;margin:0}
-.picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pick{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:12px;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;font:inherit;min-width:0;min-height:62px;transition:border-color .15s, transform .15s}
 .pick:hover{border-color:var(--muted)}
 .pick:active{transform:scale(.98)}
@@ -117,6 +117,37 @@ canvas#cv{display:block;width:100%;height:auto;border-radius:12px;background:var
 .cell:active{transform:scale(.94)}
 .board.solved .cell{background:var(--c1);box-shadow:none}
 .flipbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.g-road i{position:absolute;border-radius:2px}
+.g-road i:nth-child(1){left:5px;top:6px;width:18px;height:12px;background:var(--c4)}
+.g-road i:nth-child(2){left:25px;top:6px;width:8px;height:12px;background:#3b7dd8}
+.g-road i:nth-child(3){left:5px;top:20px;width:8px;height:12px;background:#2e9b5e}
+.g-road i:nth-child(4){left:15px;top:20px;width:18px;height:12px;background:#9b4dca}
+.stage:has(.flip.rm) .hud,.stage:has(.flip.rm) .screen{max-width:560px}
+.flip.rm{max-width:560px;gap:12px;align-items:stretch}
+.rmtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rmlog{display:flex;gap:4px}
+.rmlog i{font:600 12px/1 var(--mono);font-style:normal;background:var(--sunk);color:var(--ink);border-radius:999px;padding:5px 8px}
+.rmboard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:4px;padding:8px;background:var(--sunk);border-radius:12px;transition:opacity .3s, transform .3s}
+.rmcell{appearance:none;border:0;border-radius:6px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);aspect-ratio:1;min-width:0;padding:0;cursor:pointer;touch-action:manipulation}
+.rmcell:focus-visible{outline:2px solid var(--ink);outline-offset:1px;z-index:2}
+.rmcell.ok{box-shadow:inset 0 0 0 3px var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.rmcell.bad{box-shadow:inset 0 0 0 3px var(--danger);background:color-mix(in srgb,var(--danger) 14%,var(--surface))}
+.rmblk{appearance:none;border:0;border-radius:7px;margin:1px;padding:4px 6px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;text-align:left;overflow:hidden;min-width:0;cursor:pointer;font:inherit;z-index:1}
+.rmblk b{font:700 14px/1.1 var(--mono)}
+.rmblk span{font-size:11px;line-height:1.15;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rmboard.shipped{opacity:.35;transform:translateY(-6px)}
+.rmhand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rmcard{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;text-align:left;font:inherit;cursor:pointer;min-height:48px;min-width:0}
+.rmcard:hover{border-color:var(--muted)}
+.rmcard[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.rmmini{display:grid;gap:1px;justify-content:center}
+.rmmini i{display:block;width:7px;height:7px;border-radius:1.5px}
+.rmtxt{display:flex;flex-direction:column;min-width:0}
+.rmtxt .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmtxt .sub{font-size:12px;color:var(--muted)}
+.rmcard .val{font:700 18px/1 var(--mono);text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.rmcard .val small{font:500 11px/1 var(--body);color:var(--danger)}
+@media (max-width:420px){.rmblk span{display:none}.rmblk b{font-size:12px}.rmblk{padding:3px 4px}}
 .meta{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 
 aside{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -167,8 +198,7 @@ canvas#card{width:100%;height:auto;border-radius:12px;border:1px solid var(--lin
 footer{color:var(--muted);font-size:12.5px;text-align:center}
 footer a{color:inherit}
 
-@media (max-width:1000px){.picker{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:860px){main{grid-template-columns:1fr}.picker{grid-template-columns:repeat(2,minmax(0,1fr))}.pick:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:860px){main{grid-template-columns:1fr}.picker{grid-template-columns:repeat(2,minmax(0,1fr))}.pick:last-child:nth-child(odd){grid-column:1/-1}.rmcard{grid-template-columns:auto 1fr auto}.rmhand{grid-template-columns:1fr}}
 @media (max-width:420px){.stage{padding:12px}.glyph{width:32px;height:32px}.pick{gap:9px;padding:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -186,7 +216,7 @@ footer a{color:inherit}
       <h1>Off the <em>Clock</em><span class="beta">Beta</span></h1>
       <p class="betanote">In development &middot; early access. Things may change, and feedback is welcome. <a href="https://portfolio.productadvisory.co/contact">Send feedback</a></p>
     </div>
-    <p class="lede">Five small, thinky games. Play as yourself or stay anonymous, and see how you stack up today, this week, and all time.</p>
+    <p class="lede">Six small, thinky games. Play as yourself or stay anonymous, and see how you stack up today, this week, and all time.</p>
   </header>
 
   <nav class="picker" id="picker" aria-label="Choose a game"></nav>
@@ -724,7 +754,7 @@ const Stackwise = {
    ====================================================================== */
 function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const DailyFlip = {
-  id:"flip", name:"Daily Flip", tag:"One puzzle a day",
+  id:"flip", name:"Daily Flip", tag:"One puzzle a day", dom:true,
   intro:"Tapping a tile flips it and its four neighbors. Turn every tile off. Everyone gets the same puzzle each day.",
   how:["Tap a tile to flip it and the tiles above, below, left, and right.", "Goal: every tile off.", "Par is the number of taps the puzzle was built with.", "Fewer taps and less time score higher. The clock starts on your first tap.", "Your first solve of the day goes on the board. Replays are for practice.", "Keys: arrows move between tiles, <kbd>Enter</kbd> flips, <kbd>U</kbd> undoes."],
   extra(){ return ""; },
@@ -895,13 +925,142 @@ const Bloom = {
   }
 };
 
+/* ======================================================================
+   6. ROADMAP  (fit the most valuable features into each sprint)
+   ====================================================================== */
+const RM_THEMES = [{n:"Growth", c:6}, {n:"Quality", c:4}, {n:"Platform", c:8}];
+// theme colors: deeper shades in light mode so white labels stay readable
+const rmCol = th => T.dark ? orbColor(RM_THEMES[th].c) : ["#2b67b8", "#1f7a48", "#8a3fbb"][th];
+const rmInk = th => T.dark ? orbInk(RM_THEMES[th].c) : "#ffffff";
+const RM_NAMES = [
+  ["Referral program", "Pricing page", "Onboarding checklist", "Usage dashboard", "Free trial", "In-app tips", "Team invites"],
+  ["Bug bash", "Perf pass", "Accessibility fixes", "Crash reporting", "Flaky tests", "Clearer errors", "Dark mode"],
+  ["SSO", "Audit log", "API rate limits", "Data export", "Billing v2", "Webhooks", "Search index"]
+];
+const RM_SHAPES = [[1,1], [2,1], [2,1], [3,1], [2,2], [4,1], [3,2], [4,2], [1,2], [1,3]];
+const Roadmap = {
+  id:"roadmap", name:"Roadmap", tag:"Plan the best quarter", dom:true,
+  intro:"Fit the most valuable features into each sprint. Five sprints make a quarter.",
+  how:["Tap a feature in the backlog, then tap the board: its top-left corner goes where you tap.", "Tap a placed feature to pick it back up. <kbd>R</kbd> or Rotate turns the one you're holding.", "The board is one sprint: 8 days by 4 people. Ship it when you're happy.", "Features you don't ship lose 1 point each sprint. Five sprints make a quarter.", "Everyone gets the same backlog each day. Keys: <kbd>1</kbd>–<kbd>8</kbd> pick a feature, arrows move on the board, <kbd>Enter</kbd> places, <kbd>S</kbd> ships."],
+  extra(){ return '<h3>Themes</h3><div class="row">' + RM_THEMES.map((t, i) => `<span class="row" style="gap:5px"><i style="display:block;width:14px;height:14px;border-radius:4px;background:${rmCol(i)}"></i><span class="meta">${t.n}</span></span>`).join("") + "</div>"; },
+  start(S, over){
+    const COLS = 8, ROWS = 4, HAND = 8, SPRINTS = 5, FULL = 15, BAL = 10, today = dayKey();
+    const rand = mulberry([..."roadmap|" + today].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261));
+    const deck = [];
+    for (let i = 0; i < 60; i++){
+      const [w, h] = RM_SHAPES[Math.floor(rand()*RM_SHAPES.length)], th = Math.floor(rand()*3), area = w*h;
+      const v = Math.max(1, Math.round(area*(1.6 + rand()*1.8) + rand()*2));
+      deck.push({id:i, w, h, v, v0:v, th, r:false, name:RM_NAMES[th][Math.floor(rand()*7)]});
+    }
+    let di = 0, hand = [], placed = [], sel = null, sprint = 1, total = 0, log = [], done = false, busy = false, focusI = 0;
+    const refill = () => { while (hand.length < HAND && di < deck.length) hand.push(deck[di++]); };
+    refill();
+    const dims = c => c.r ? [c.h, c.w] : [c.w, c.h];
+    const occ = () => { const o = Array(COLS*ROWS).fill(null); placed.forEach(p => { const [w, h] = dims(p.c); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o[(p.y+y)*COLS + p.x + x] = p; }); return o; };
+    const fits = (c, x, y) => { const [w, h] = dims(c); if (x + w > COLS || y + h > ROWS) return false; const o = occ(); for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (o[(y+yy)*COLS + x + xx]) return false; return true; };
+    const used = () => placed.reduce((a, p) => a + p.c.w*p.c.h, 0);
+    const sprintScore = () => {
+      const base = placed.reduce((a, p) => a + p.c.v, 0), full = used() === COLS*ROWS ? FULL : 0;
+      const bal = placed.length && [0, 1, 2].every(t => placed.some(p => p.c.th === t)) ? BAL : 0;
+      return {base, full, bal, sum: base + full + bal};
+    };
+    const box = $("#flip"); box.hidden = false; box.classList.add("rm"); cv.hidden = true;
+    setScore(0, "Score");
+    box.innerHTML = `<div class="rmtop"><span class="meta" id="rmSprint"></span><span class="rmlog" id="rmLog"></span></div>
+      <div class="rmboard" id="rmBoard" role="group" aria-label="Sprint board, 8 days by 4 people. Use the arrow keys to move."></div>
+      <div class="meta" id="rmStat"></div>
+      <div class="flipbar"><button type="button" class="btn" id="rmRot">Rotate</button><button type="button" class="btn primary" id="rmShip">Ship sprint</button></div>
+      <div class="rmhand" id="rmHand" role="group" aria-label="Backlog"></div>`;
+    const board = $("#rmBoard");
+    let html = "";
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++){ const i = y*COLS + x; html += `<button type="button" class="rmcell" data-i="${i}" style="grid-column:${x+1};grid-row:${y+1}" tabindex="${i === 0 ? 0 : -1}"></button>`; }
+    board.innerHTML = html;
+    const cells = [...board.querySelectorAll(".rmcell")];
+    const mini = c => { const [w, h] = dims(c); return `<span class="rmmini" style="grid-template-columns:repeat(${w},7px)" aria-hidden="true">${Array(w*h).fill(`<i style="background:${rmCol(c.th)}"></i>`).join("")}</span>`; };
+    const cardLabel = c => `${c.name}, ${RM_THEMES[c.th].n}, ${dims(c)[0]} by ${dims(c)[1]}, ${c.v} points${c.v < c.v0 ? ", was " + c.v0 : ""}`;
+    function render(){
+      board.querySelectorAll(".rmblk").forEach(b => b.remove());
+      const o = occ();
+      placed.forEach(p => {
+        const [w, h] = dims(p.c), b = document.createElement("button");
+        b.type = "button"; b.className = "rmblk"; b.tabIndex = -1;
+        b.style.cssText = `grid-column:${p.x+1} / span ${w};grid-row:${p.y+1} / span ${h};background:${rmCol(p.c.th)};color:${rmInk(p.c.th)}`;
+        b.innerHTML = `<b>${p.c.v}</b><span>${p.c.name}</span>`; b.setAttribute("aria-label", p.c.name + ", placed. Pick it back up.");
+        b.addEventListener("click", () => pickUp(p)); board.appendChild(b);
+      });
+      cells.forEach((el, i) => { const p = o[i]; el.setAttribute("aria-label", `Day ${i%COLS + 1}, person ${Math.floor(i/COLS) + 1}, ${p ? p.c.name : "free"}`); });
+      $("#rmHand").innerHTML = hand.length ? hand.map((c, k) => `<button type="button" class="rmcard" data-k="${k}" aria-pressed="${c === sel}" aria-label="${k+1}: ${cardLabel(c)}">${mini(c)}<span class="rmtxt"><span class="nm">${c.name}</span><span class="sub">${RM_THEMES[c.th].n} · ${c.w*c.h} cell${c.w*c.h > 1 ? "s" : ""}</span></span><span class="val">${c.v}${c.v < c.v0 ? `<small>was ${c.v0}</small>` : ""}</span></button>`).join("") : '<p class="note">The backlog is empty.</p>';
+      const sc = sprintScore();
+      $("#rmSprint").textContent = `Sprint ${sprint} of ${SPRINTS}`;
+      $("#rmLog").innerHTML = log.length ? '<span class="sr">Shipped sprints: </span>' + log.map(s => `<i>${s}</i>`).join("") : "";
+      $("#rmStat").textContent = `Capacity ${used()}/${COLS*ROWS} · this sprint ${sc.sum} pts` + (sc.full ? " (+15 full)" : "") + (sc.bal ? " (+10 balanced)" : "");
+      $("#rmShip").textContent = sprint === SPRINTS ? "Ship final sprint" : "Ship sprint";
+      $("#rmRot").disabled = !sel;
+      clearGhost();
+    }
+    const clearGhost = () => cells.forEach(el => el.classList.remove("ok", "bad"));
+    function ghost(i){
+      clearGhost(); if (!sel || done) return;
+      const x = i % COLS, y = Math.floor(i/COLS), [w, h] = dims(sel), good = fits(sel, x, y);
+      for (let yy = y; yy < Math.min(ROWS, y + h); yy++) for (let xx = x; xx < Math.min(COLS, x + w); xx++) cells[yy*COLS + xx].classList.add(good ? "ok" : "bad");
+    }
+    function pickUp(p){ if (done || busy) return; placed = placed.filter(q => q !== p); hand.unshift(p.c); sel = p.c; render(); say(p.c.name + " picked up"); }
+    function place(i){
+      if (done || busy) return;
+      const x = i % COLS, y = Math.floor(i/COLS);
+      if (!sel){ const p = occ()[i]; if (p) pickUp(p); return; }
+      if (!fits(sel, x, y)){ ghost(i); say("It doesn't fit there"); return; }
+      placed.push({c:sel, x, y}); hand = hand.filter(c => c !== sel); say(sel.name + " placed"); sel = null; render(); ghost(i);
+    }
+    function rotate(){ if (!sel || done) return; sel.r = !sel.r; render(); const f = document.activeElement; if (f && f.classList.contains("rmcell")) ghost(+f.dataset.i); }
+    function ship(){
+      if (done || busy) return;
+      const sc = sprintScore(); total += sc.sum; log.push(sc.sum); setScore(total);
+      say(`Sprint ${sprint} shipped: ${sc.sum} points` + (sc.full ? ", full sprint bonus" : "") + (sc.bal ? ", balanced bonus" : ""));
+      board.classList.add("shipped");
+      if (sprint === SPRINTS){ done = true; S.over = true; sel = null; render(); setTimeout(() => { if (board.isConnected) over(total, {log}); }, 700); return; }
+      busy = true;
+      setTimeout(() => {
+        busy = false; if (!board.isConnected) return;
+        board.classList.remove("shipped");
+        placed = []; sel = null; sprint++;
+        hand.forEach(c => c.v = Math.max(1, c.v - 1));
+        refill(); render();
+      }, 450);
+    }
+    S.on($("#rmHand"), "click", e => { const b = e.target.closest(".rmcard"); if (!b || done) return; const k = +b.dataset.k, c = hand[k]; sel = sel === c ? null : c; render(); $(`.rmcard[data-k="${k}"]`)?.focus(); });
+    S.on(board, "click", e => { const el = e.target.closest(".rmcell"); if (el) place(+el.dataset.i); });
+    S.on(board, "pointerover", e => { const el = e.target.closest(".rmcell"); if (el) ghost(+el.dataset.i); });
+    S.on(board, "pointerleave", clearGhost);
+    S.on(board, "focusin", e => { const el = e.target.closest(".rmcell"); if (el) ghost(+el.dataset.i); });
+    S.on(board, "keydown", e => {
+      const el = e.target.closest(".rmcell"); if (!el) return;
+      const i = +el.dataset.i, x = i % COLS, y = Math.floor(i/COLS);
+      const to = {ArrowLeft:[x-1, y], ArrowRight:[x+1, y], ArrowUp:[x, y-1], ArrowDown:[x, y+1]}[e.key];
+      if (!to) return; e.preventDefault();
+      const [nx, ny] = to; if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) return;
+      cells[focusI].tabIndex = -1; focusI = ny*COLS + nx; cells[focusI].tabIndex = 0; cells[focusI].focus();
+    });
+    S.on($("#rmRot"), "click", rotate);
+    S.on($("#rmShip"), "click", ship);
+    S.on(window, "keydown", e => {
+      if (e.key === "r" || e.key === "R"){ rotate(); }
+      else if (e.key === "s" || e.key === "S"){ ship(); }
+      else if (/^[1-8]$/.test(e.key) && hand[+e.key - 1]){ const c = hand[+e.key - 1]; sel = sel === c ? null : c; render(); say(sel ? sel.name + " selected" : "Nothing selected"); }
+    });
+    render();
+  }
+};
+
+
 /* ---------- wiring ---------- */
-const GAMES = [MergeJar, Strata, Stackwise, Bloom, DailyFlip];
+const GAMES = [MergeJar, Strata, Stackwise, Bloom, Roadmap, DailyFlip];
 const glyphs = {
   merge:'<span class="glyph g-merge" aria-hidden="true"><i></i><i></i><i></i></span>',
   strata:'<span class="glyph g-strata" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
   stack:'<span class="glyph g-stack" aria-hidden="true">' + [0,0,1,1, 0,2,1,1, 2,2,2,0].map((c,i) => `<i style="background:var(--c${c+1});opacity:${[0,1,4,5,6,8,9,10].includes(i)?1:0}"></i>`).join("") + '</span>',
   bloom:'<span class="glyph g-bloom" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
+  roadmap:'<span class="glyph g-road" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
   flip:'<span class="glyph g-flip" aria-hidden="true">' + [1,0,1,0,1,0,1,0,0].map(v => `<i class="${v?"on":""}"></i>`).join("") + '</span>'
 };
 $("#picker").innerHTML = GAMES.map(g => `<button type="button" class="pick" data-id="${g.id}" aria-pressed="false">${glyphs[g.id]}<span class="txt"><b>${g.name}</b><span data-tag>${g.tag}</span></span></button>`).join("");
@@ -914,7 +1073,7 @@ function renderSideExtra(){ if (!current) return; if (session && current.refresh
 function teardown(){
   if (session){ session.cleanup?.(); session.end(); session = null; }
   current && (current.refresh = null);
-  $("#pad").hidden = true; $("#pad").innerHTML = ""; $("#flip").hidden = true; $("#flip").innerHTML = ""; $("#ctl").hidden = true; cv.hidden = false;
+  $("#pad").hidden = true; $("#pad").innerHTML = ""; $("#flip").hidden = true; $("#flip").innerHTML = ""; $("#flip").className = "flip"; $("#ctl").hidden = true; cv.hidden = false;
 }
 
 function select(id, user){
@@ -932,7 +1091,7 @@ function select(id, user){
   $("#introText").textContent = current.intro + (best ? " Your best: " + fmt(best) + "." : "");
   $("#introHint").textContent = current.id === "stack" ? "Tip: a keyboard is easiest, but the buttons work well on a phone." : "";
   $("#startBtn").textContent = "Start";
-  if (current.id === "flip"){ $("#intro").hidden = true; idleDraw = null; play(); if (!LS.get("otc-learned-flip", 0)) Learn.open(current); }
+  if (current.dom){ $("#intro").hidden = true; idleDraw = null; play(); if (!LS.get("otc-learned-" + current.id, 0)) Learn.open(current); }
   else {
     $("#intro").hidden = false;
     sizeCanvas(...current.canvas);
@@ -949,10 +1108,10 @@ function play(){
   if (current.canvas) sizeCanvas(...current.canvas);
   session = makeSession();
   const g = current;
-  if (g.id !== "flip"){ $("#ctl").hidden = false; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").setAttribute("aria-pressed", "false"); }
+  if (!g.dom){ $("#ctl").hidden = false; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").setAttribute("aria-pressed", "false"); }
   g.start(session, (score, meta) => finish(g, score, meta));
   // bring the playfield into view on small screens, and keep keys from scrolling the page
-  if (g.id !== "flip"){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
+  if (!g.dom){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
 }
 // the first time someone starts a game, show its tutorial first; they can skip straight to playing
 $("#startBtn").addEventListener("click", () => { if (current && !LS.get("otc-learned-" + current.id, 0) && $("#startBtn").textContent === "Start") Learn.open(current, play); else play(); });
@@ -960,14 +1119,17 @@ $("#pauseBtn").addEventListener("click", () => { if (session) session.pause(!ses
 $("#restartBtn").addEventListener("click", () => { if (current) play(); });
 window.addEventListener("keydown", e => {
   if (typing(e) || modal() || e.metaKey || e.ctrlKey || e.altKey) return;
-  if ((e.key === "p" || e.key === "P" || e.key === "Escape") && session && current.id !== "flip"){ e.preventDefault(); session.pause(e.key === "Escape" ? true : !session.paused); }
+  if ((e.key === "p" || e.key === "P" || e.key === "Escape") && session && !current.dom){ e.preventDefault(); session.pause(e.key === "Escape" ? true : !session.paused); }
   else if ((e.key === "Enter" || e.key === " ") && !$("#intro").hidden && document.activeElement === document.body){ e.preventDefault(); play(); }
 });
 // Pause when the player looks away: another tab, another window, or the phone locks.
-document.addEventListener("visibilitychange", () => { if (document.hidden && session && current.id !== "flip") session.pause(true); });
-window.addEventListener("blur", () => { if (session && current.id !== "flip" && current.id !== "merge") session.pause(true); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && session && !current.dom) session.pause(true); });
+window.addEventListener("blur", () => { if (session && !current.dom && current.id !== "merge") session.pause(true); });
 
 /* ---------- tutorials: short animated lessons, then how to score more ---------- */
+function rmGrid(c, x0, y0, cs){ for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++){ c.fillStyle = T.surface; rr2(c, x0 + x*(cs+2), y0 + y*(cs+2), cs, cs, 4); c.fill(); } }
+function rmRect(c, x, y, w, h, th, v){ c.fillStyle = rmCol(th); rr2(c, x, y, w, h, 6); c.fill(); c.fillStyle = rmInk(th); c.font = "700 13px " + T.mono; c.textAlign = "left"; c.textBaseline = "top"; c.fillText(v, x + 5, y + 4); }
+function rmBlk(c, x0, y0, cs, x, y, w, h, th, v){ rmRect(c, x0 + x*(cs+2), y0 + y*(cs+2), w*(cs+2) - 2, h*(cs+2) - 2, th, v); }
 function rr2(c, x, y, w, h, r){ c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
 function dBg(c, w, h){ c.fillStyle = T.sunk; c.fillRect(0, 0, w, h); }
 function dOrb(c, x, y, t, r){
@@ -1107,6 +1269,29 @@ const LEARN = {
        dText(c, taps + " taps (par " + par + ") · " + secs + "s", w/2, 100, 13, T.muted, "600");
        c.fillStyle = T.line; rr2(c, 40, 118, w-80, 10, 5); c.fill(); c.fillStyle = sc > 800 ? T.c1 : T.c2; rr2(c, 40, 118, (w-80)*sc/1000, 10, 5); c.fill(); }}
   ],
+  roadmap:[
+    {t:"Pick a feature, then a spot", d:"Tap a feature in the backlog, then tap the board. Its top-left corner lands where you tap. The board is one sprint: 8 days across, 4 people down.",
+     demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = 64, y0 = 8; rmGrid(c, x0, y0, cs);
+       rmBlk(c, x0, y0, cs, 0, 0, 3, 1, 1, 6); rmBlk(c, x0, y0, cs, 0, 1, 1, 2, 2, 4);
+       const p = t % 2.8, e = ease((p - 0.5)/0.8), tx = x0 + 3*(cs+2), ty = y0 + 1*(cs+2), sx = 120, sy = 106;
+       if (p < 1.3){ const x = sx + (tx - sx)*e, y = sy + (ty - sy)*e; c.save(); if (p < 0.5){ c.strokeStyle = T.accent; c.lineWidth = 3; rr2(c, x-4, y-4, 2*cs+10, 2*cs+10, 8); c.stroke(); } rmRect(c, x, y, 2*cs+2, 2*cs+2, 0, 9); c.restore(); }
+       else { rmBlk(c, x0, y0, cs, 3, 1, 2, 2, 0, 9); dTap(c, tx + cs/2, ty + cs/2, (p - 1.3)*2); } }},
+    {t:"Make it fit", d:"Features can't overlap or hang off the board. A green outline means it fits; red means it doesn't. Rotate with R or the Rotate button to turn a long feature on its side.",
+     demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = 64, y0 = 8; rmGrid(c, x0, y0, cs);
+       rmBlk(c, x0, y0, cs, 0, 0, 4, 2, 2, 14); rmBlk(c, x0, y0, cs, 4, 0, 3, 1, 0, 7); rmBlk(c, x0, y0, cs, 0, 2, 2, 2, 1, 8);
+       const p = t % 3, rot = p > 1.5, gx = rot ? 7 : 5, gy = rot ? 0 : 3, gw = rot ? 1 : 4, gh = rot ? 4 : 1;
+       const bad = !rot; c.strokeStyle = bad ? T.danger : T.accent; c.lineWidth = 3; c.setLineDash([5, 4]);
+       rr2(c, x0 + gx*(cs+2), y0 + gy*(cs+2), Math.min(gw, 8 - gx)*(cs+2) - 2 + (bad ? 30 : 0), gh*(cs+2) - 2, 6); c.stroke(); c.setLineDash([]);
+       dText(c, bad ? "doesn't fit" : "rotated: fits", w/2, 146, 13, bad ? T.danger : T.accent, "700"); }},
+    {t:"Unshipped work loses value", d:"When you ship a sprint, anything left in the backlog loses 1 point: that's the cost of delay. New features join the backlog each sprint.",
+     demo(c, w, h, t){ dBg(c, w, h); const k = Math.floor(t/1.1) % 4, v = 10 - k;
+       rmRect(c, 110, 34, 100, 70, 1, v); dText(c, "Sprint " + (k + 1), 160, 128, 14, T.ink, "700");
+       if (k) dText(c, "was 10", 160, 146, 12, T.danger, "700"); }},
+    {t:"Score higher", d:"Each feature scores its points. Filling all 32 cells adds 15, and shipping at least one Growth, Quality and Platform feature adds 10. Compare points per cell, keep small features to plug gaps, and ship big-value work early.",
+     demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = 64, y0 = 8; rmGrid(c, x0, y0, cs);
+       [[0,0,4,2,2,15],[4,0,2,2,0,9],[6,0,2,1,1,4],[6,1,1,1,1,2],[7,1,1,1,0,3],[0,2,3,2,1,12],[3,2,4,1,0,10],[3,3,2,1,2,5],[5,3,2,1,1,4],[7,2,1,2,2,4]].forEach(a => rmBlk(c, x0, y0, cs, ...a));
+       const k = Math.floor(t/1.4) % 2; dText(c, k ? "+10 one of each theme" : "+15 every cell used", w/2, 146, 13, T.accent, "700"); }}
+  ],
   bloom:[
     {t:"One tap a round", d:"Dots drift around the field. Tap anywhere to open a bloom. You only get one tap each round, so pick your spot.",
      demo(c, w, h, t){ dBg(c, w, h); c.fillStyle = T.surface; rr2(c, 6, 6, w-12, h-12, 10); c.fill(); const p = t % 3;
@@ -1137,6 +1322,7 @@ const TIPS = {
   strata:["Watch the slab's leading edge, not its middle.", "Tap a beat early: the slab keeps moving while your finger lands.", "A miss of 4 pixels or less still counts as perfect.", "When the tower gets narrow, slow your rhythm and go for perfect streaks to win width back.", "The speed tops out around layer 45, so the rhythm settles after that."],
   stack:["Clearing four rows at once scores 8× a single row.", "Build rows one color at a time for pure lines, which triple a row's score.", "Hold a piece to save its color for the row that needs it.", "Keep the stack flat and leave one column open for the long piece.", "Hard drop when you are sure: it adds 2 points a row."],
   flip:["Order never matters, and tapping a tile twice cancels out.", "Chase the lights: tap below each lit tile, row by row, to push them to the bottom.", "Look for plus shapes in the starting pattern: each is one tap.", "The clock starts on your first tap, so plan first.", "Matching par keeps the full 1,000 before time; going under par earns nothing extra."],
+  roadmap:["Compare points per cell, not just points: a 9-point 2×2 beats a 10-point 4×2.", "Fill all 32 cells for +15: keep a few 1×1 and 2×1 features to plug gaps.", "Ship at least one Growth, Quality and Platform feature each sprint for +10.", "Unshipped features lose 1 point every sprint, so ship high-value work early.", "Rotate with R or the Rotate button: a 4×1 can run down one day instead of across."],
   bloom:["A dot's points are 10 × its place in the chain, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
 };
 
@@ -1199,7 +1385,7 @@ function finish(g, score, meta){
   $("#ovGame").textContent = g.name;
   $("#ovTitle").textContent = g.id === "flip" ? (meta.practice ? "Solved (practice)" : "Solved") : isBest ? "New personal best" : "Run complete";
   $("#ovScore").textContent = fmt(score);
-  $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? "layers high · best " + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
+  $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? "layers high · best " + fmt(Math.max(prevBest, score)) : g.id === "roadmap" ? "Sprints " + meta.log.join(" · ") + " · best " + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
   $("#nick").value = LS.get("otc-nick", "");
   $("#nickErr").textContent = "";
   const canPost = !(g.id === "flip" && meta.practice) && score > 0;
@@ -1207,7 +1393,7 @@ function finish(g, score, meta){
   drawCard();
   try { $("#over").showModal(); } catch(e){ $("#over").setAttribute("open", ""); }
   (canPost ? $("#nick") : $("#againBtn")).focus();
-  $("#intro").hidden = g.id === "flip"; $("#startBtn").textContent = "Play again";
+  $("#intro").hidden = !!g.dom; $("#startBtn").textContent = "Play again";
 }
 
 $("#nick").addEventListener("input", () => { $("#nickErr").textContent = ""; drawCard(); });
@@ -1227,9 +1413,9 @@ function post(){
   $("#againBtn").focus();
 }
 $("#postBtn").addEventListener("click", post);
-$("#againBtn").addEventListener("click", () => { $("#over").close(); if (current.id === "flip") select("flip"); else play(); });
+$("#againBtn").addEventListener("click", () => { $("#over").close(); if (current.dom) select(current.id); else play(); });
 $("#closeBtn").addEventListener("click", () => $("#over").close());
-$("#over").addEventListener("close", () => { if (current && current.id !== "flip") $("#startBtn").focus(); });
+$("#over").addEventListener("close", () => { if (current && !current.dom) $("#startBtn").focus(); });
 
 function shareText(){
   if (!pending) return "";
@@ -1238,6 +1424,7 @@ function shareText(){
     const row = Array.from({length:meta.moves}, (_, i) => i < meta.par ? "🟩" : "🟨").join("");
     return `Off the Clock · Daily Flip #${meta.num}\n${meta.moves} taps (par ${meta.par}) · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}\n${row}\nhttps://${SITE}#flip`;
   }
+  if (g.id === "roadmap") return `Off the Clock · Roadmap ${dayKey()}\n${fmt(score)} points · sprints ${meta.log.join(" / ")}\nhttps://${SITE}#roadmap`;
   const unit = g.id === "strata" ? " layers" : " points";
   return `I got ${fmt(score)}${unit} in ${g.name} on Off the Clock. Can you beat it?\nhttps://${SITE}#${g.id}`;
 }
@@ -1253,7 +1440,7 @@ function drawCard(){
   x.font = "italic 60px " + T.display; x.fillStyle = T.accent;
   const nm = nameCheck($("#nick").value); x.fillText(nm.ok ? nm.name : "Anonymous", 80, 410);
   x.fillStyle = T.muted; x.font = "500 30px " + T.body;
-  const sub = g.id === "flip" ? `Puzzle #${meta.num} · ${meta.moves} taps, par ${meta.par}` : g.id === "strata" ? "layers high" : g.id === "stack" ? `${meta.lines || 0} lines cleared` : g.id === "bloom" ? `reached round ${meta.round}` : "points";
+  const sub = g.id === "flip" ? `Puzzle #${meta.num} · ${meta.moves} taps, par ${meta.par}` : g.id === "strata" ? "layers high" : g.id === "stack" ? `${meta.lines || 0} lines cleared` : g.id === "bloom" ? `reached round ${meta.round}` : g.id === "roadmap" ? `sprints: ${meta.log.join(" · ")}` : "points";
   x.fillText(sub + "  ·  " + new Date().toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}), 80, 460);
   x.fillStyle = T.ink; x.font = "600 30px " + T.body; x.fillText(SITE, 80, 560);
 }
