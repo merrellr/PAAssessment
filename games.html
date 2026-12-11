@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Off the Clock — four small, thinky games</title>
-<meta name="description" content="Four small, thinky games for a break: Merge Jar, Strata, Stackwise and the Daily Flip puzzle.">
+<title>Off the Clock — six small, thinky games</title>
+<meta name="description" content="Six small, thinky games for a break: Merge Jar, Strata, Stackwise, Bloom, Roadmap and the Daily Flip puzzle.">
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -52,8 +52,11 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
 h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,7vw,60px);line-height:1;margin:4px 0 0;text-wrap:balance}
 h1 em{color:var(--accent)}
+.beta{display:inline-block;vertical-align:middle;margin-left:12px;font:700 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:6px 10px;position:relative;top:-0.35em}
+.betanote{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.betanote a{color:var(--accent);font-weight:600}
 .lede{color:var(--muted);max-width:44ch;margin:0}
-.picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pick{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:12px;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;font:inherit;min-width:0;min-height:62px;transition:border-color .15s, transform .15s}
 .pick:hover{border-color:var(--muted)}
 .pick:active{transform:scale(.98)}
@@ -64,9 +67,9 @@ h1 em{color:var(--accent)}
 .pick .txt{min-width:0}
 .glyph{flex:none;width:38px;height:38px;border-radius:10px;background:var(--sunk);position:relative;overflow:hidden}
 .g-merge i{position:absolute;border-radius:50%}
-.g-merge i:nth-child(1){width:18px;height:18px;left:4px;bottom:3px;background:var(--c2)}
-.g-merge i:nth-child(2){width:13px;height:13px;left:21px;bottom:4px;background:var(--c1)}
-.g-merge i:nth-child(3){width:10px;height:10px;left:15px;bottom:19px;background:var(--c3)}
+.g-merge i:nth-child(1){width:18px;height:18px;left:4px;bottom:3px;background:#f28c28}
+.g-merge i:nth-child(2){width:13px;height:13px;left:21px;bottom:4px;background:#2e9b5e}
+.g-merge i:nth-child(3){width:10px;height:10px;left:15px;bottom:19px;background:#3b7dd8}
 .g-strata i{position:absolute;height:6px;border-radius:2px;left:50%}
 .g-strata i:nth-child(1){width:26px;bottom:5px;transform:translateX(-50%);background:var(--c1)}
 .g-strata i:nth-child(2){width:22px;bottom:12px;transform:translateX(-44%);background:var(--c2)}
@@ -77,6 +80,11 @@ h1 em{color:var(--accent)}
 .g-flip{display:grid;grid-template-columns:repeat(3,8px);gap:3px;place-content:center}
 .g-flip i{width:8px;height:8px;border-radius:2px;background:var(--line)}
 .g-flip i.on{background:var(--c2)}
+.g-bloom i{position:absolute;border-radius:50%}
+.g-bloom i:nth-child(1){width:20px;height:20px;left:5px;top:5px;background:color-mix(in srgb,var(--accent) 30%,transparent);box-shadow:inset 0 0 0 2px var(--accent)}
+.g-bloom i:nth-child(2){width:14px;height:14px;left:19px;top:17px;background:color-mix(in srgb,#e8b923 35%,transparent);box-shadow:inset 0 0 0 2px #e8b923}
+.g-bloom i:nth-child(3){width:6px;height:6px;left:8px;top:28px;background:#3b7dd8}
+.g-bloom i:nth-child(4){width:6px;height:6px;left:28px;top:6px;background:#d64c9a}
 
 .stage:focus{outline:none}
 main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
@@ -109,6 +117,37 @@ canvas#cv{display:block;width:100%;height:auto;border-radius:12px;background:var
 .cell:active{transform:scale(.94)}
 .board.solved .cell{background:var(--c1);box-shadow:none}
 .flipbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.g-road i{position:absolute;border-radius:2px}
+.g-road i:nth-child(1){left:5px;top:6px;width:18px;height:12px;background:var(--c4)}
+.g-road i:nth-child(2){left:25px;top:6px;width:8px;height:12px;background:#3b7dd8}
+.g-road i:nth-child(3){left:5px;top:20px;width:8px;height:12px;background:#2e9b5e}
+.g-road i:nth-child(4){left:15px;top:20px;width:18px;height:12px;background:#9b4dca}
+.stage:has(.flip.rm) .hud,.stage:has(.flip.rm) .screen{max-width:560px}
+.flip.rm{max-width:560px;gap:12px;align-items:stretch}
+.rmtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rmlog{display:flex;gap:4px}
+.rmlog i{font:600 12px/1 var(--mono);font-style:normal;background:var(--sunk);color:var(--ink);border-radius:999px;padding:5px 8px}
+.rmboard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:4px;padding:8px;background:var(--sunk);border-radius:12px;transition:opacity .3s, transform .3s}
+.rmcell{appearance:none;border:0;border-radius:6px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);aspect-ratio:1;min-width:0;padding:0;cursor:pointer;touch-action:manipulation}
+.rmcell:focus-visible{outline:2px solid var(--ink);outline-offset:1px;z-index:2}
+.rmcell.ok{box-shadow:inset 0 0 0 3px var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.rmcell.bad{box-shadow:inset 0 0 0 3px var(--danger);background:color-mix(in srgb,var(--danger) 14%,var(--surface))}
+.rmblk{appearance:none;border:0;border-radius:7px;margin:1px;padding:4px 6px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;text-align:left;overflow:hidden;min-width:0;cursor:pointer;font:inherit;z-index:1}
+.rmblk b{font:700 14px/1.1 var(--mono)}
+.rmblk span{font-size:11px;line-height:1.15;font-weight:600;overflow-wrap:anywhere;hyphens:auto;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rmboard.shipped{opacity:.35;transform:translateY(-6px)}
+.rmhand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rmcard{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;text-align:left;font:inherit;cursor:pointer;min-height:48px;min-width:0}
+.rmcard:hover{border-color:var(--muted)}
+.rmcard[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.rmmini{display:grid;gap:1px;justify-content:center}
+.rmmini i{display:block;width:7px;height:7px;border-radius:1.5px}
+.rmtxt{display:flex;flex-direction:column;min-width:0}
+.rmtxt .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmtxt .sub{font-size:12px;color:var(--muted)}
+.rmcard .val{font:700 18px/1 var(--mono);text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.rmcard .val small{font:500 11px/1 var(--body);color:var(--danger)}
+@media (max-width:420px){.rmblk span{display:none}.rmblk b{font-size:12px}.rmblk{padding:3px 4px}}
 .meta{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 
 aside{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -118,6 +157,16 @@ aside{display:flex;flex-direction:column;gap:14px;min-width:0}
 .how li::marker{color:var(--muted)}
 kbd{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--sunk)}
 .side-extra:empty{display:none}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.linkbtn{appearance:none;border:0;background:none;color:var(--accent);font:600 13px var(--body);cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.overlay .row{justify-content:center}
+#learn .dlg{gap:12px}
+#lnCv{width:100%;height:auto;aspect-ratio:2/1;border-radius:12px;display:block;background:var(--sunk)}
+#lnTitle{font-size:30px}
+#lnText{margin:0;color:var(--ink);min-height:4.5em}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
 .side-extra{display:flex;flex-direction:column;gap:8px}
 .ladder{display:flex;align-items:flex-end;gap:3px;flex-wrap:wrap}
 .ladder i{border-radius:50%;display:block}
@@ -149,7 +198,7 @@ canvas#card{width:100%;height:auto;border-radius:12px;border:1px solid var(--lin
 footer{color:var(--muted);font-size:12.5px;text-align:center}
 footer a{color:inherit}
 
-@media (max-width:860px){main{grid-template-columns:1fr}.picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){main{grid-template-columns:1fr}.picker{grid-template-columns:repeat(2,minmax(0,1fr))}.pick:last-child:nth-child(odd){grid-column:1/-1}.rmcard{grid-template-columns:auto 1fr auto}.rmhand{grid-template-columns:1fr}}
 @media (max-width:420px){.stage{padding:12px}.glyph{width:32px;height:32px}.pick{gap:9px;padding:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -158,15 +207,16 @@ footer a{color:inherit}
 <a class="skip" href="#stage">Skip to the game</a>
 <div class="wrap">
   <div class="topbar">
-    <a href="/">&larr; Product Advisory</a>
+    <a href="https://assessment.productadvisory.co/">&larr; Product Advisory</a>
     <button type="button" class="themebtn" id="themeBtn" aria-label="Switch light or dark look">Dark</button>
   </div>
   <header>
     <div>
       <div class="eyebrow">A side project &middot; Robert Merrell</div>
-      <h1>Off the <em>Clock</em></h1>
+      <h1>Off the <em>Clock</em><span class="beta">Beta</span></h1>
+      <p class="betanote">In development &middot; early access. Things may change, and feedback is welcome. <a href="https://portfolio.productadvisory.co/contact">Send feedback</a></p>
     </div>
-    <p class="lede">Four small, thinky games. Play as yourself or stay anonymous, and see how you stack up today, this week, and all time.</p>
+    <p class="lede">Six small, thinky games. Play as yourself or stay anonymous, and see how you stack up today, this week, and all time.</p>
   </header>
 
   <nav class="picker" id="picker" aria-label="Choose a game"></nav>
@@ -182,7 +232,7 @@ footer a{color:inherit}
         <div class="overlay" id="intro">
           <h2 id="introTitle">Merge Jar</h2>
           <p id="introText"></p>
-          <button class="btn primary" id="startBtn" type="button">Start</button>
+          <div class="row"><button class="btn primary" id="startBtn" type="button">Start</button><button class="btn" id="introTut" type="button">How to play</button></div>
           <p class="hint" id="introHint"></p>
         </div>
       </div>
@@ -197,9 +247,13 @@ footer a{color:inherit}
 
     <aside>
       <div class="panel">
-        <h2>How to play</h2>
+        <div class="phead"><h2>How to play</h2><button type="button" class="linkbtn" id="tutBtn">Watch the tutorial</button></div>
         <ul class="how" id="how"></ul>
         <div class="side-extra" id="extra"></div>
+      </div>
+      <div class="panel">
+        <h2>Score higher</h2>
+        <ul class="how" id="tips"></ul>
       </div>
       <div class="panel">
         <h2>Leaderboard</h2>
@@ -213,8 +267,23 @@ footer a{color:inherit}
       </div>
     </aside>
   </main>
-  <footer>Off the Clock &middot; scores are kept in this browser. <a href="/">Back to Product Advisory</a></footer>
+  <footer>Off the Clock &middot; scores are kept in this browser. <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
 </div>
+
+<dialog id="learn" aria-labelledby="lnTitle">
+  <div class="dlg">
+    <div class="row" style="justify-content:space-between"><div class="eyebrow" id="lnGame">Tutorial</div><div class="meta" id="lnStep">Step 1 of 4</div></div>
+    <canvas id="lnCv" width="320" height="160" role="img" aria-label="Animated example"></canvas>
+    <h2 id="lnTitle">How to play</h2>
+    <p id="lnText"></p>
+    <div class="dots" id="lnDots" aria-hidden="true"></div>
+    <div class="row">
+      <button type="button" class="btn" id="lnBack">Back</button>
+      <button type="button" class="btn primary" id="lnNext">Next</button>
+      <button type="button" class="btn" id="lnSkip" style="margin-left:auto">Skip</button>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="over" aria-labelledby="ovTitle">
   <form class="dlg" method="dialog" id="overForm">
@@ -267,12 +336,21 @@ const darkNow = () => document.documentElement.dataset.theme ? document.document
 function applyTheme(){
   const pref = LS.get("otc-theme", null);
   if (pref) document.documentElement.dataset.theme = pref; else delete document.documentElement.dataset.theme;
-  readTokens();
+  readTokens(); T.dark = darkNow();
   $("#themeBtn").textContent = darkNow() ? "Light" : "Dark";
   renderSideExtra(); if (idleDraw) idleDraw();
 }
 $("#themeBtn").addEventListener("click", () => { LS.set("otc-theme", darkNow() ? "light" : "dark"); applyTheme(); });
 const pal = i => T["c" + ((i % 7 + 7) % 7 + 1)];
+// Eleven clearly different colors for orbs and dots: red, orange, yellow, lime, green, teal, blue, indigo, violet, pink, then ink.
+const ORB_L = ["#e04848","#f28c28","#e8b923","#7db83a","#2e9b5e","#1a9ca8","#3b7dd8","#5b4fcf","#9b4dca","#d64c9a","#3a2e28"];
+const ORB_D = ["#f06262","#f79a3e","#f2c94c","#93cc52","#44b577","#2db5c0","#5b97ec","#8378ea","#b26ce0","#e86aae","#f3e9d2"];
+const orbColor = t => (T.dark ? ORB_D : ORB_L)[((t % 11) + 11) % 11];
+const lum = hex => { const n = parseInt(hex.slice(1), 16), f = v => { v /= 255; return v <= 0.03928 ? v/12.92 : ((v + 0.055)/1.055) ** 2.4; }; return 0.2126*f(n >> 16) + 0.7152*f(n >> 8 & 255) + 0.0722*f(n & 255); };
+const orbInk = t => lum(orbColor(t)) > 0.3 ? "#1f1d19" : "#ffffff";
+const strataColor = i => orbColor([6, 1, 4, 9, 2, 7, 0, 5, 3, 8][Math.floor(i / 5) % 10]);
+const stackColor = c => orbColor([6, 0, 2][c]);
+const ease = p => p <= 0 ? 0 : p >= 1 ? 1 : p*p*(3 - 2*p);
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); } catch(e){}
 
 /* ---------- dates ---------- */
@@ -325,6 +403,7 @@ function local(e){
   return {x:(e.clientX - r.left) * VW / r.width, y:(e.clientY - r.top) * VH / r.height};
 }
 function rr(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+const modal = () => $("#over").open || $("#learn").open;
 const typing = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
 const say = t => { $("#live").textContent = ""; setTimeout(() => $("#live").textContent = t, 30); };
 
@@ -336,7 +415,7 @@ function makeSession(){
     paused: false, over: false,
     on(el, type, fn, opt){
       // keys go to the game only while it is in front: not while typing a name, a dialog is open, or it is paused
-      const h = type === "keydown" ? e => { if (typing(e) || $("#over").open || s.paused || e.metaKey || e.ctrlKey || e.altKey) return; fn(e); }
+      const h = type === "keydown" ? e => { if (typing(e) || modal() || s.paused || e.metaKey || e.ctrlKey || e.altKey) return; fn(e); }
               : /^pointer/.test(type) && el !== window ? e => { if (!s.paused) fn(e); } : fn;
       el.addEventListener(type, h, opt); offs.push(() => el.removeEventListener(type, h, opt));
     },
@@ -369,7 +448,7 @@ const MergeJar = {
   how:["Move to aim, then tap or click to drop.", "Matching orbs merge into a bigger one.", "Two of the largest orbs merge and vanish for a big bonus.", "If the pile stays above the dashed line, the run ends.", "Keys: <kbd>←</kbd> <kbd>→</kbd> to aim, <kbd>Space</kbd> to drop, <kbd>P</kbd> to pause."],
   R:[13,17,22,28,34,41,49,58,68,79,91],
   extra(){
-    return '<h3>Size ladder</h3><div class="ladder" role="img" aria-label="Eleven sizes, smallest to largest">' + this.R.map((r,i) => `<i style="width:${Math.round(r*0.42)}px;height:${Math.round(r*0.42)}px;background:${pal(i)}"></i>`).join("") + "</div>";
+    return '<h3>Size ladder</h3><div class="ladder" role="img" aria-label="Eleven sizes, smallest to largest">' + this.R.map((r,i) => `<i style="width:${Math.round(r*0.42)}px;height:${Math.round(r*0.42)}px;background:${orbColor(i)}" title="Size ${i+1}"></i>`).join("") + "</div>";
   },
   start(S, over){
     const R = this.R, W = VW, H = VH, L = 12, RW = W - 12, FLOOR = H - 12, LINE = 96, DROPY = 50;
@@ -377,7 +456,7 @@ const MergeJar = {
     const rnd = () => Math.floor(Math.random() * Math.random() * 5.2);
     let balls = [], cur = rnd(), next = rnd(), px = W/2, cool = 0, score = 0, warn = 0, done = false, pops = [];
     setScore(0, "Score");
-    const nextEl = () => { $("#extra").innerHTML = '<h3>Next</h3><div class="row"><i style="display:block;width:22px;height:22px;border-radius:50%;background:'+pal(next)+'"></i><span class="meta">size '+(next+1)+'</span></div>' + this.extra(); };
+    const nextEl = () => { $("#extra").innerHTML = '<h3>Next</h3><div class="row"><i style="display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:'+orbColor(next)+';color:'+orbInk(next)+';font:700 11px var(--mono);font-style:normal">'+(next+1)+'</i><span class="meta">size '+(next+1)+'</span></div>' + this.extra(); };
     this.refresh = nextEl; nextEl();
     const drop = () => {
       if (cool > 0 || done || S.paused) return;
@@ -409,11 +488,11 @@ const MergeJar = {
             if (a.t === b.t){
               a.dead = b.dead = true;
               const t = a.t;
-              if (t === R.length - 1){ score += 2000; pops.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, r:R[t], life:0.6, c:pal(t)}); }
+              if (t === R.length - 1){ score += 2000; pops.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, r:R[t], life:0.6, c:orbColor(t)}); }
               else {
                 born.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, vx:(a.vx+b.vx)/2, vy:Math.min(a.vy,b.vy)/2 - 60, t:t+1, age:0.6});
                 score += PTS[t+1];
-                pops.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, r:R[t+1], life:0.35, c:pal(t+1)});
+                pops.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, r:R[t+1], life:0.35, c:orbColor(t+1)});
               }
               break;
             }
@@ -443,10 +522,10 @@ const MergeJar = {
 
     function orb(x, y, t){
       const r = R[t], a = ctx.globalAlpha;
-      ctx.fillStyle = pal(t); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-      ctx.fillStyle = T.surface; ctx.globalAlpha = a * 0.22; ctx.beginPath(); ctx.arc(x - r*0.3, y - r*0.3, r*0.38, 0, 7); ctx.fill();
+      ctx.fillStyle = orbColor(t); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.globalAlpha = a * (T.dark ? 0.16 : 0.26); ctx.beginPath(); ctx.arc(x - r*0.3, y - r*0.3, r*0.38, 0, 7); ctx.fill();
       ctx.globalAlpha = a;
-      if (r > 16){ ctx.fillStyle = T.surface; ctx.font = `700 ${Math.round(r*0.55)}px ${T.mono}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t+1, x, y + 1); }
+      { ctx.fillStyle = orbInk(t); ctx.font = `700 ${Math.max(10, Math.round(r*0.58))}px ${T.mono}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t+1, x, y + 1); }
     }
     function draw(){
       ctx.clearRect(0, 0, W, H);
@@ -514,7 +593,7 @@ const Strata = {
     S.on(cv, "pointerdown", e => { e.preventDefault(); place(); });
     S.on(window, "keydown", e => { if (e.key === " " || e.key === "Enter"){ e.preventDefault(); if (!e.repeat) place(); } });
 
-    const band = i => pal(Math.floor(i / 5));
+    const band = strataColor;
     function slab(x, y, w, i){
       ctx.fillStyle = band(i); ctx.fillRect(x, y, w, BH - 1);
       const a = ctx.globalAlpha; ctx.fillStyle = T.surface; ctx.globalAlpha = a * 0.18; ctx.fillRect(x, y, w, 3); ctx.globalAlpha = a;
@@ -549,10 +628,10 @@ const SHAPES = {
 const rotCW = m => m[0].map((_, i) => m.map(r => r[i]).reverse());
 const rotCCW = m => rotCW(rotCW(rotCW(m)));
 const Stackwise = {
-  id:"stack", name:"Stackwise", tag:"Blocks with a color twist", canvas:[360, 480],
+  id:"stack", name:"Stackwise", tag:"Blocks in three colors", canvas:[360, 480],
   intro:"Falling blocks come in three colors. Clear lines as usual, but a line made of a single color is a pure line and scores triple.",
   how:["<kbd>←</kbd> <kbd>→</kbd> move, <kbd>↑</kbd> or <kbd>X</kbd> rotate, <kbd>Z</kbd> rotate back.", "<kbd>↓</kbd> soft drop, <kbd>Space</kbd> hard drop, <kbd>C</kbd> hold, <kbd>P</kbd> pause.", "On a phone, use the buttons, or drag the board to move and tap it to rotate.", "Clear a row that is all one color for a pure line bonus.", "Every 10 lines the level and speed go up."],
-  extra(){ return '<h3>Colors</h3><div class="row">' + [0,1,2].map(i => `<i style="display:block;width:18px;height:18px;border-radius:4px;background:${pal(i)}"></i>`).join("") + '<span class="meta">pure line ×3</span></div>'; },
+  extra(){ return '<h3>Colors</h3><div class="row">' + [0,1,2].map(i => `<i style="display:block;width:18px;height:18px;border-radius:4px;background:${stackColor(i)}"></i>`).join("") + '<span class="meta">pure line ×3</span></div>'; },
   start(S, over){
     const C = 24, COLS = 10, ROWS = 20, PX = 252;
     const board = Array.from({length:ROWS}, () => Array(COLS).fill(-1));
@@ -625,9 +704,9 @@ const Stackwise = {
     S.cleanup = stopRep;
 
     function cell(x, y, col, s, ghost){
-      if (ghost){ ctx.strokeStyle = pal(col); ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6; rr(x+2.5, y+2.5, s-5, s-5, 4); ctx.stroke(); ctx.globalAlpha = 1; return; }
+      if (ghost){ ctx.strokeStyle = stackColor(col); ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6; rr(x+2.5, y+2.5, s-5, s-5, 4); ctx.stroke(); ctx.globalAlpha = 1; return; }
       const a = ctx.globalAlpha;
-      ctx.fillStyle = pal(col); rr(x+1, y+1, s-2, s-2, 4); ctx.fill();
+      ctx.fillStyle = stackColor(col); rr(x+1, y+1, s-2, s-2, 4); ctx.fill();
       ctx.fillStyle = T.surface; ctx.globalAlpha = a * 0.2; rr(x+3, y+3, s-6, (s-6)*0.35, 2); ctx.fill(); ctx.globalAlpha = a;
     }
     function mini(m, col, x, y, s){
@@ -675,7 +754,7 @@ const Stackwise = {
    ====================================================================== */
 function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const DailyFlip = {
-  id:"flip", name:"Daily Flip", tag:"One puzzle a day",
+  id:"flip", name:"Daily Flip", tag:"One puzzle a day", dom:true,
   intro:"Tapping a tile flips it and its four neighbors. Turn every tile off. Everyone gets the same puzzle each day.",
   how:["Tap a tile to flip it and the tiles above, below, left, and right.", "Goal: every tile off.", "Par is the number of taps the puzzle was built with.", "Fewer taps and less time score higher. The clock starts on your first tap.", "Your first solve of the day goes on the board. Replays are for practice.", "Keys: arrows move between tiles, <kbd>Enter</kbd> flips, <kbd>U</kbd> undoes."],
   extra(){ return ""; },
@@ -734,15 +813,259 @@ const DailyFlip = {
   }
 };
 
+/* ======================================================================
+   5. BLOOM  (one tap, chain reactions)
+   ====================================================================== */
+const Bloom = {
+  id:"bloom", name:"Bloom", tag:"One tap, big chains", canvas:[360, 540],
+  intro:"Dots drift across the field. You get one tap a round: it opens a bloom, and any dot that touches a bloom blooms too. Catch enough dots to clear the round.",
+  how:["Tap or click once to open a bloom. That is your only tap this round.", "A dot that touches a bloom blooms too, so one tap can set off a long chain.", "Catch at least the target number of dots to clear the round.", "Miss the target and you lose one of your three lives.", "Keys: arrows move the aim, <kbd>Space</kbd> blooms, <kbd>P</kbd> pauses."],
+  extra(){ return ""; },
+  start(S, over){
+    const W = VW, H = VH, TOP = 58, L = 6, RT = W - 6, B = H - 6, DR = 6, BR = 42;
+    let level = 1, lives = 3, score = 0, dots = [], blooms = [], floats = [], tapped = false, caught = 0, need = 0, total = 0;
+    let phase = "play", timer = 0, msg = "", sub = "", aim = {x:W/2, y:(TOP+H)/2}, showAim = false, done = false;
+    setScore(0, "Score");
+    const setup = () => {
+      total = Math.min(60, 14 + level*4);
+      need = Math.min(total - 2, Math.ceil(total * Math.min(0.85, 0.12 + level*0.08)));
+      dots = [];
+      for (let i = 0; i < total; i++){
+        const a = Math.random()*Math.PI*2, sp = 32 + Math.random()*30 + level*3;
+        dots.push({x:L+DR + Math.random()*(RT-L-2*DR), y:TOP+DR + Math.random()*(B-TOP-2*DR), vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, c:i % 10});
+      }
+      blooms = []; tapped = false; caught = 0; phase = "play"; msg = "Round " + level; sub = "Catch " + need + " of " + total; timer = 1.4;
+    };
+    setup();
+    const bloomAt = (x, y) => { if (phase !== "play" || tapped || done || S.paused) return; tapped = true; blooms.push({x, y, age:0, d:0, c:-1}); };
+    S.on(cv, "pointermove", e => { const p = local(e); aim.x = p.x; aim.y = Math.max(TOP, p.y); showAim = e.pointerType === "mouse"; });
+    S.on(cv, "pointerdown", e => { e.preventDefault(); const p = local(e); if (p.y < TOP) return; aim.x = p.x; aim.y = p.y; bloomAt(p.x, p.y); });
+    S.on(cv, "pointerleave", () => { showAim = false; });
+    S.on(window, "keydown", e => {
+      const k = e.key, st = 16;
+      if (k === "ArrowLeft") aim.x -= st; else if (k === "ArrowRight") aim.x += st; else if (k === "ArrowUp") aim.y -= st; else if (k === "ArrowDown") aim.y += st;
+      else if (k === " " || k === "Enter"){ if (!e.repeat) bloomAt(aim.x, aim.y); }
+      else return;
+      aim.x = clamp(aim.x, L, RT); aim.y = clamp(aim.y, TOP, B); showAim = true; e.preventDefault();
+    });
+    // a bloom grows for 0.3s, stays open until 1.7s, then closes by 2.05s; it catches dots while open
+    const rOf = b => { const a = b.age; return a < 0.3 ? BR*ease(a/0.3) : a < 1.7 ? BR : a < 2.05 ? BR*(1 - ease((a-1.7)/0.35)) : 0; };
+    S.loop(dt => {
+      if (dt > 0 && !done){
+        for (const d of dots){
+          d.x += d.vx*dt; d.y += d.vy*dt;
+          if (d.x < L+DR){ d.x = L+DR; d.vx = Math.abs(d.vx); } if (d.x > RT-DR){ d.x = RT-DR; d.vx = -Math.abs(d.vx); }
+          if (d.y < TOP+DR){ d.y = TOP+DR; d.vy = Math.abs(d.vy); } if (d.y > B-DR){ d.y = B-DR; d.vy = -Math.abs(d.vy); }
+        }
+        for (const b of blooms) b.age += dt;
+        const open = blooms.filter(b => b.age < 1.7);
+        for (let i = dots.length - 1; i >= 0; i--){
+          const d = dots[i];
+          for (const b of open){
+            const r = rOf(b);
+            if ((d.x-b.x)**2 + (d.y-b.y)**2 < (r+DR)**2){
+              dots.splice(i, 1);
+              const depth = b.d + 1, pts = 10*depth;
+              blooms.push({x:d.x, y:d.y, age:0, d:depth, c:d.c});
+              caught++; score += pts; setScore(score);
+              floats.push({x:d.x, y:d.y - 12, t:0.8, s:"+" + pts});
+              break;
+            }
+          }
+        }
+        blooms = blooms.filter(b => b.age < 2.05);
+        if (phase === "play" && tapped && !blooms.length){
+          if (caught >= need){
+            const bonus = 50*level + (caught - need)*20;
+            score += bonus; setScore(score);
+            msg = "Round cleared"; sub = "+" + fmt(bonus) + " bonus"; say("Round " + level + " cleared");
+            level++; phase = "next"; timer = 1.6;
+          } else {
+            lives--;
+            if (lives <= 0){ done = true; S.over = true; msg = "Out of lives"; sub = "Caught " + caught + " of " + need; timer = 99; setTimeout(() => over(score, {round:level}), 1100); }
+            else { msg = "Missed the target"; sub = lives + (lives === 1 ? " life" : " lives") + " left"; phase = "next"; timer = 1.6; say(msg + ", " + sub); }
+          }
+        }
+        if (phase === "next"){ timer -= dt; if (timer <= 0) setup(); }
+        else if (timer > 0 && timer < 50) timer -= dt;
+        floats.forEach(f => { f.t -= dt; f.y -= 24*dt; }); floats = floats.filter(f => f.t > 0);
+      }
+      // draw
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = T.sunk; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = T.surface; rr(L, TOP, RT-L, B-TOP, 12); ctx.fill();
+      ctx.textBaseline = "alphabetic"; ctx.font = "700 11px " + T.mono; ctx.fillStyle = T.muted;
+      ctx.textAlign = "left"; ctx.fillText("ROUND " + level, 12, 20);
+      ctx.textAlign = "center"; ctx.fillStyle = T.ink; ctx.fillText(Math.min(caught, 999) + " / " + need, W/2, 20);
+      for (let i = 0; i < 3; i++){ ctx.fillStyle = i < lives ? T.danger : T.line; ctx.beginPath(); ctx.arc(W - 16 - i*16, 16, 5, 0, 7); ctx.fill(); }
+      ctx.fillStyle = T.line; rr(12, 30, W-24, 8, 4); ctx.fill();
+      ctx.fillStyle = caught >= need ? T.accent : T.c2; rr(12, 30, Math.max(8, (W-24)*Math.min(1, caught/need)), 8, 4); ctx.fill();
+      for (const b of blooms){
+        const r = rOf(b); if (r <= 0) continue;
+        const col = b.c < 0 ? T.accent : orbColor(b.c);
+        ctx.globalAlpha = 0.28; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 7); ctx.fill();
+        ctx.globalAlpha = 0.85; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      for (const d of dots){ ctx.fillStyle = orbColor(d.c); ctx.beginPath(); ctx.arc(d.x, d.y, DR, 0, 7); ctx.fill(); }
+      if (phase === "play" && !tapped && showAim && !done){
+        ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = T.ink; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(aim.x, aim.y, BR, 0, 7); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = T.ink; ctx.beginPath(); ctx.arc(aim.x, aim.y, 2.5, 0, 7); ctx.fill();
+      }
+      ctx.font = "700 12px " + T.mono; ctx.textAlign = "center";
+      for (const f of floats){ ctx.globalAlpha = Math.min(1, f.t*2); ctx.fillStyle = T.ink; ctx.fillText(f.s, f.x, f.y); }
+      ctx.globalAlpha = 1;
+      if (timer > 0 && msg){
+        ctx.globalAlpha = Math.min(1, timer*2);
+        ctx.fillStyle = T.ink; ctx.font = "italic 34px " + T.display; ctx.fillText(msg, W/2, (TOP+H)/2 - 6);
+        ctx.fillStyle = T.muted; ctx.font = "600 14px " + T.body; ctx.fillText(sub, W/2, (TOP+H)/2 + 20);
+        ctx.globalAlpha = 1;
+      }
+      veil();
+    });
+  }
+};
+
+/* ======================================================================
+   6. ROADMAP  (fit the most valuable features into each sprint)
+   ====================================================================== */
+const RM_THEMES = [{n:"Growth", c:6}, {n:"Quality", c:4}, {n:"Platform", c:8}];
+// theme colors: deeper shades in light mode so white labels stay readable
+const rmCol = th => T.dark ? orbColor(RM_THEMES[th].c) : ["#2b67b8", "#1f7a48", "#8a3fbb"][th];
+const rmInk = th => T.dark ? orbInk(RM_THEMES[th].c) : "#ffffff";
+const RM_NAMES = [
+  ["Referral program", "Pricing page", "Onboarding checklist", "Usage dashboard", "Free trial", "In-app tips", "Team invites"],
+  ["Bug bash", "Perf pass", "Accessibility fixes", "Crash reporting", "Flaky tests", "Clearer errors", "Dark mode"],
+  ["SSO", "Audit log", "API rate limits", "Data export", "Billing v2", "Webhooks", "Search index"]
+];
+const RM_SHAPES = [[1,1], [2,1], [2,1], [3,1], [2,2], [4,1], [3,2], [4,2], [1,2], [1,3]];
+const Roadmap = {
+  id:"roadmap", name:"Roadmap", tag:"Plan the best quarter", dom:true,
+  intro:"Fit the most valuable features into each sprint. Five sprints make a quarter.",
+  how:["Tap a feature in the backlog, then tap the board: its top-left corner goes where you tap.", "Tap a placed feature to pick it back up. <kbd>R</kbd> or Rotate turns the one you're holding.", "The board is one sprint: 8 days by 4 people. Ship it when you're happy.", "Features you don't ship lose 1 point each sprint. Five sprints make a quarter.", "Everyone gets the same backlog each day. Keys: <kbd>1</kbd>–<kbd>8</kbd> pick a feature, arrows move on the board, <kbd>Enter</kbd> places, <kbd>S</kbd> ships."],
+  extra(){ return '<h3>Themes</h3><div class="row">' + RM_THEMES.map((t, i) => `<span class="row" style="gap:5px"><i style="display:block;width:14px;height:14px;border-radius:4px;background:${rmCol(i)}"></i><span class="meta">${t.n}</span></span>`).join("") + "</div>"; },
+  start(S, over){
+    const COLS = 8, ROWS = 4, HAND = 8, SPRINTS = 5, FULL = 15, BAL = 10, today = dayKey();
+    const rand = mulberry([..."roadmap|" + today].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261));
+    const deck = [];
+    for (let i = 0; i < 60; i++){
+      const [w, h] = RM_SHAPES[Math.floor(rand()*RM_SHAPES.length)], th = Math.floor(rand()*3), area = w*h;
+      const v = Math.max(1, Math.round(area*(1.6 + rand()*1.8) + rand()*2));
+      deck.push({id:i, w, h, v, v0:v, th, r:false, name:RM_NAMES[th][Math.floor(rand()*7)]});
+    }
+    let di = 0, hand = [], placed = [], sel = null, sprint = 1, total = 0, log = [], done = false, busy = false, focusI = 0;
+    const refill = () => { while (hand.length < HAND && di < deck.length) hand.push(deck[di++]); };
+    refill();
+    const dims = c => c.r ? [c.h, c.w] : [c.w, c.h];
+    const occ = () => { const o = Array(COLS*ROWS).fill(null); placed.forEach(p => { const [w, h] = dims(p.c); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o[(p.y+y)*COLS + p.x + x] = p; }); return o; };
+    const fits = (c, x, y) => { const [w, h] = dims(c); if (x + w > COLS || y + h > ROWS) return false; const o = occ(); for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (o[(y+yy)*COLS + x + xx]) return false; return true; };
+    const used = () => placed.reduce((a, p) => a + p.c.w*p.c.h, 0);
+    const sprintScore = () => {
+      const base = placed.reduce((a, p) => a + p.c.v, 0), full = used() === COLS*ROWS ? FULL : 0;
+      const bal = placed.length && [0, 1, 2].every(t => placed.some(p => p.c.th === t)) ? BAL : 0;
+      return {base, full, bal, sum: base + full + bal};
+    };
+    const box = $("#flip"); box.hidden = false; box.classList.add("rm"); cv.hidden = true;
+    setScore(0, "Score");
+    box.innerHTML = `<div class="rmtop"><span class="meta" id="rmSprint"></span><span class="rmlog" id="rmLog"></span></div>
+      <div class="rmboard" id="rmBoard" role="group" aria-label="Sprint board, 8 days by 4 people. Use the arrow keys to move."></div>
+      <div class="meta" id="rmStat"></div>
+      <div class="flipbar"><button type="button" class="btn" id="rmRot">Rotate</button><button type="button" class="btn primary" id="rmShip">Ship sprint</button></div>
+      <div class="rmhand" id="rmHand" role="group" aria-label="Backlog"></div>`;
+    const board = $("#rmBoard");
+    let html = "";
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++){ const i = y*COLS + x; html += `<button type="button" class="rmcell" data-i="${i}" style="grid-column:${x+1};grid-row:${y+1}" tabindex="${i === 0 ? 0 : -1}"></button>`; }
+    board.innerHTML = html;
+    const cells = [...board.querySelectorAll(".rmcell")];
+    const mini = c => { const [w, h] = dims(c); return `<span class="rmmini" style="grid-template-columns:repeat(${w},7px)" aria-hidden="true">${Array(w*h).fill(`<i style="background:${rmCol(c.th)}"></i>`).join("")}</span>`; };
+    const cardLabel = c => `${c.name}, ${RM_THEMES[c.th].n}, ${dims(c)[0]} by ${dims(c)[1]}, ${c.v} points${c.v < c.v0 ? ", was " + c.v0 : ""}`;
+    function render(){
+      board.querySelectorAll(".rmblk").forEach(b => b.remove());
+      const o = occ();
+      placed.forEach(p => {
+        const [w, h] = dims(p.c), b = document.createElement("button");
+        b.type = "button"; b.className = "rmblk"; b.tabIndex = -1;
+        b.style.cssText = `grid-column:${p.x+1} / span ${w};grid-row:${p.y+1} / span ${h};background:${rmCol(p.c.th)};color:${rmInk(p.c.th)}`;
+        b.innerHTML = `<b>${p.c.v}</b><span>${p.c.name}</span>`; b.setAttribute("aria-label", p.c.name + ", placed. Pick it back up.");
+        b.addEventListener("click", () => pickUp(p)); board.appendChild(b);
+      });
+      cells.forEach((el, i) => { const p = o[i]; el.setAttribute("aria-label", `Day ${i%COLS + 1}, person ${Math.floor(i/COLS) + 1}, ${p ? p.c.name : "free"}`); });
+      $("#rmHand").innerHTML = hand.length ? hand.map((c, k) => `<button type="button" class="rmcard" data-k="${k}" aria-pressed="${c === sel}" aria-label="${k+1}: ${cardLabel(c)}">${mini(c)}<span class="rmtxt"><span class="nm">${c.name}</span><span class="sub">${RM_THEMES[c.th].n} · ${c.w*c.h} cell${c.w*c.h > 1 ? "s" : ""}</span></span><span class="val">${c.v}${c.v < c.v0 ? `<small>was ${c.v0}</small>` : ""}</span></button>`).join("") : '<p class="note">The backlog is empty.</p>';
+      const sc = sprintScore();
+      $("#rmSprint").textContent = `Sprint ${sprint} of ${SPRINTS}`;
+      $("#rmLog").innerHTML = log.length ? '<span class="sr">Shipped sprints: </span>' + log.map(s => `<i>${s}</i>`).join("") : "";
+      $("#rmStat").textContent = `Capacity ${used()}/${COLS*ROWS} · this sprint ${sc.sum} pts` + (sc.full ? " (+15 full)" : "") + (sc.bal ? " (+10 balanced)" : "");
+      $("#rmShip").textContent = sprint === SPRINTS ? "Ship final sprint" : "Ship sprint";
+      $("#rmRot").disabled = !sel;
+      clearGhost();
+    }
+    const clearGhost = () => cells.forEach(el => el.classList.remove("ok", "bad"));
+    function ghost(i){
+      clearGhost(); if (!sel || done) return;
+      const x = i % COLS, y = Math.floor(i/COLS), [w, h] = dims(sel), good = fits(sel, x, y);
+      for (let yy = y; yy < Math.min(ROWS, y + h); yy++) for (let xx = x; xx < Math.min(COLS, x + w); xx++) cells[yy*COLS + xx].classList.add(good ? "ok" : "bad");
+    }
+    function pickUp(p){ if (done || busy) return; placed = placed.filter(q => q !== p); hand.unshift(p.c); sel = p.c; render(); say(p.c.name + " picked up"); }
+    function place(i){
+      if (done || busy) return;
+      const x = i % COLS, y = Math.floor(i/COLS);
+      if (!sel){ const p = occ()[i]; if (p) pickUp(p); return; }
+      if (!fits(sel, x, y)){ ghost(i); say("It doesn't fit there"); return; }
+      placed.push({c:sel, x, y}); hand = hand.filter(c => c !== sel); say(sel.name + " placed"); sel = null; render(); ghost(i);
+    }
+    function rotate(){ if (!sel || done) return; sel.r = !sel.r; render(); const f = document.activeElement; if (f && f.classList.contains("rmcell")) ghost(+f.dataset.i); }
+    function ship(){
+      if (done || busy) return;
+      const sc = sprintScore(); total += sc.sum; log.push(sc.sum); setScore(total);
+      say(`Sprint ${sprint} shipped: ${sc.sum} points` + (sc.full ? ", full sprint bonus" : "") + (sc.bal ? ", balanced bonus" : ""));
+      board.classList.add("shipped");
+      if (sprint === SPRINTS){ done = true; S.over = true; sel = null; render(); setTimeout(() => { if (board.isConnected) over(total, {log}); }, 700); return; }
+      busy = true;
+      setTimeout(() => {
+        busy = false; if (!board.isConnected) return;
+        board.classList.remove("shipped");
+        placed = []; sel = null; sprint++;
+        hand.forEach(c => c.v = Math.max(1, c.v - 1));
+        refill(); render();
+      }, 450);
+    }
+    S.on($("#rmHand"), "click", e => { const b = e.target.closest(".rmcard"); if (!b || done) return; const k = +b.dataset.k, c = hand[k]; sel = sel === c ? null : c; render(); $(`.rmcard[data-k="${k}"]`)?.focus(); });
+    S.on(board, "click", e => { const el = e.target.closest(".rmcell"); if (el) place(+el.dataset.i); });
+    S.on(board, "pointerover", e => { const el = e.target.closest(".rmcell"); if (el) ghost(+el.dataset.i); });
+    S.on(board, "pointerleave", clearGhost);
+    S.on(board, "focusin", e => { const el = e.target.closest(".rmcell"); if (el) ghost(+el.dataset.i); });
+    S.on(board, "keydown", e => {
+      const el = e.target.closest(".rmcell"); if (!el) return;
+      const i = +el.dataset.i, x = i % COLS, y = Math.floor(i/COLS);
+      const to = {ArrowLeft:[x-1, y], ArrowRight:[x+1, y], ArrowUp:[x, y-1], ArrowDown:[x, y+1]}[e.key];
+      if (!to) return; e.preventDefault();
+      const [nx, ny] = to; if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) return;
+      cells[focusI].tabIndex = -1; focusI = ny*COLS + nx; cells[focusI].tabIndex = 0; cells[focusI].focus();
+    });
+    S.on($("#rmRot"), "click", rotate);
+    S.on($("#rmShip"), "click", ship);
+    S.on(window, "keydown", e => {
+      if (e.key === "r" || e.key === "R"){ rotate(); }
+      else if (e.key === "s" || e.key === "S"){ ship(); }
+      else if (/^[1-8]$/.test(e.key) && hand[+e.key - 1]){ const c = hand[+e.key - 1]; sel = sel === c ? null : c; render(); say(sel ? sel.name + " selected" : "Nothing selected"); }
+    });
+    render();
+  }
+};
+
+
 /* ---------- wiring ---------- */
-const GAMES = [MergeJar, Strata, Stackwise, DailyFlip];
+const GAMES = [MergeJar, Strata, Stackwise, Bloom, Roadmap, DailyFlip];
 const glyphs = {
   merge:'<span class="glyph g-merge" aria-hidden="true"><i></i><i></i><i></i></span>',
   strata:'<span class="glyph g-strata" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
   stack:'<span class="glyph g-stack" aria-hidden="true">' + [0,0,1,1, 0,2,1,1, 2,2,2,0].map((c,i) => `<i style="background:var(--c${c+1});opacity:${[0,1,4,5,6,8,9,10].includes(i)?1:0}"></i>`).join("") + '</span>',
+  bloom:'<span class="glyph g-bloom" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
+  roadmap:'<span class="glyph g-road" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
   flip:'<span class="glyph g-flip" aria-hidden="true">' + [1,0,1,0,1,0,1,0,0].map(v => `<i class="${v?"on":""}"></i>`).join("") + '</span>'
 };
-$("#picker").innerHTML = GAMES.map(g => `<button type="button" class="pick" data-id="${g.id}" aria-pressed="false">${glyphs[g.id]}<span class="txt"><b>${g.name}</b><span>${g.tag}</span></span></button>`).join("");
+$("#picker").innerHTML = GAMES.map(g => `<button type="button" class="pick" data-id="${g.id}" aria-pressed="false">${glyphs[g.id]}<span class="txt"><b>${g.name}</b><span data-tag>${g.tag}</span></span></button>`).join("");
+function refreshPicks(){ GAMES.forEach(g => { const b = LS.get("otc-best-" + g.id, 0), el = $(`.pick[data-id="${g.id}"] [data-tag]`); el.textContent = b ? "Your best: " + fmt(b) : g.tag; el.title = g.tag; }); }
+refreshPicks();
 $("#picker").addEventListener("click", e => { const b = e.target.closest(".pick"); if (b && (!current || b.dataset.id !== current.id || !session)) select(b.dataset.id, true); });
 
 function renderSideExtra(){ if (!current) return; if (session && current.refresh) current.refresh(); else $("#extra").innerHTML = current.extra(); }
@@ -750,7 +1073,7 @@ function renderSideExtra(){ if (!current) return; if (session && current.refresh
 function teardown(){
   if (session){ session.cleanup?.(); session.end(); session = null; }
   current && (current.refresh = null);
-  $("#pad").hidden = true; $("#pad").innerHTML = ""; $("#flip").hidden = true; $("#flip").innerHTML = ""; $("#ctl").hidden = true; cv.hidden = false;
+  $("#pad").hidden = true; $("#pad").innerHTML = ""; $("#flip").hidden = true; $("#flip").innerHTML = ""; $("#flip").className = "flip"; $("#ctl").hidden = true; cv.hidden = false;
 }
 
 function select(id, user){
@@ -761,13 +1084,14 @@ function select(id, user){
   document.querySelectorAll(".pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === current.id ? "true" : "false"));
   $("#gname").textContent = current.name; $("#introTitle").textContent = current.name;
   $("#how").innerHTML = current.how.map(h => `<li>${h}</li>`).join("");
+  $("#tips").innerHTML = TIPS[current.id].map(h => `<li>${h}</li>`).join("");
   $("#extra").innerHTML = current.extra();
   setScore(0, current.id === "strata" ? "Height" : "Score");
   const best = LS.get("otc-best-" + current.id, 0);
   $("#introText").textContent = current.intro + (best ? " Your best: " + fmt(best) + "." : "");
   $("#introHint").textContent = current.id === "stack" ? "Tip: a keyboard is easiest, but the buttons work well on a phone." : "";
   $("#startBtn").textContent = "Start";
-  if (current.id === "flip"){ $("#intro").hidden = true; idleDraw = null; play(); }
+  if (current.dom){ $("#intro").hidden = true; idleDraw = null; play(); if (!LS.get("otc-learned-" + current.id, 0)) Learn.open(current); }
   else {
     $("#intro").hidden = false;
     sizeCanvas(...current.canvas);
@@ -784,22 +1108,271 @@ function play(){
   if (current.canvas) sizeCanvas(...current.canvas);
   session = makeSession();
   const g = current;
-  if (g.id !== "flip"){ $("#ctl").hidden = false; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").setAttribute("aria-pressed", "false"); }
+  if (!g.dom){ $("#ctl").hidden = false; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").setAttribute("aria-pressed", "false"); }
   g.start(session, (score, meta) => finish(g, score, meta));
   // bring the playfield into view on small screens, and keep keys from scrolling the page
-  if (g.id !== "flip"){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
+  if (!g.dom){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
 }
-$("#startBtn").addEventListener("click", play);
+// the first time someone starts a game, show its tutorial first; they can skip straight to playing
+$("#startBtn").addEventListener("click", () => { if (current && !LS.get("otc-learned-" + current.id, 0) && $("#startBtn").textContent === "Start") Learn.open(current, play); else play(); });
 $("#pauseBtn").addEventListener("click", () => { if (session) session.pause(!session.paused); });
 $("#restartBtn").addEventListener("click", () => { if (current) play(); });
 window.addEventListener("keydown", e => {
-  if (typing(e) || $("#over").open || e.metaKey || e.ctrlKey || e.altKey) return;
-  if ((e.key === "p" || e.key === "P" || e.key === "Escape") && session && current.id !== "flip"){ e.preventDefault(); session.pause(e.key === "Escape" ? true : !session.paused); }
+  if (typing(e) || modal() || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.key === "p" || e.key === "P" || e.key === "Escape") && session && !current.dom){ e.preventDefault(); session.pause(e.key === "Escape" ? true : !session.paused); }
   else if ((e.key === "Enter" || e.key === " ") && !$("#intro").hidden && document.activeElement === document.body){ e.preventDefault(); play(); }
 });
 // Pause when the player looks away: another tab, another window, or the phone locks.
-document.addEventListener("visibilitychange", () => { if (document.hidden && session && current.id !== "flip") session.pause(true); });
-window.addEventListener("blur", () => { if (session && current.id !== "flip" && current.id !== "merge") session.pause(true); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && session && !current.dom) session.pause(true); });
+window.addEventListener("blur", () => { if (session && !current.dom && current.id !== "merge") session.pause(true); });
+
+/* ---------- tutorials: short animated lessons, then how to score more ---------- */
+function rmGrid(c, x0, y0, cs){ for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++){ c.fillStyle = T.surface; rr2(c, x0 + x*(cs+2), y0 + y*(cs+2), cs, cs, 4); c.fill(); } }
+function rmRect(c, x, y, w, h, th, v){ c.fillStyle = rmCol(th); rr2(c, x, y, w, h, 6); c.fill(); c.fillStyle = rmInk(th); c.font = "700 13px " + T.mono; c.textAlign = "left"; c.textBaseline = "top"; c.fillText(v, x + 5, y + 4); }
+function rmBlk(c, x0, y0, cs, x, y, w, h, th, v){ rmRect(c, x0 + x*(cs+2), y0 + y*(cs+2), w*(cs+2) - 2, h*(cs+2) - 2, th, v); }
+function rr2(c, x, y, w, h, r){ c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+function dBg(c, w, h){ c.fillStyle = T.sunk; c.fillRect(0, 0, w, h); }
+function dOrb(c, x, y, t, r){
+  c.fillStyle = orbColor(t); c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  c.fillStyle = orbInk(t); c.font = `700 ${Math.max(9, Math.round(r*0.62))}px ${T.mono}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(t+1, x, y + 1);
+}
+function dRing(c, x, y, r, a, col){ if (a <= 0) return; c.save(); c.globalAlpha = Math.min(1, a); c.strokeStyle = col || T.accent; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.restore(); }
+function dText(c, s, x, y, size, col, weight, a){ c.save(); c.globalAlpha = a == null ? 1 : Math.max(0, Math.min(1, a)); c.fillStyle = col || T.ink; c.font = (weight || "600") + " " + size + "px " + T.body; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(s, x, y); c.restore(); }
+function dSerif(c, s, x, y, size, a){ c.save(); c.globalAlpha = a == null ? 1 : Math.max(0, Math.min(1, a)); c.fillStyle = T.ink; c.font = "italic " + size + "px " + T.display; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(s, x, y); c.restore(); }
+function dTap(c, x, y, p){ if (p < 0 || p > 1) return; dRing(c, x, y, 6 + p*18, 1 - p, T.ink); c.fillStyle = T.ink; c.globalAlpha = 1 - p; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); c.globalAlpha = 1; }
+function dSlab(c, x, y, w, i, a){ c.globalAlpha = a == null ? 1 : a; c.fillStyle = strataColor(i); c.fillRect(x, y, w, 13); c.globalAlpha = 1; }
+function dCell(c, x, y, col, s, ghost){
+  if (ghost){ c.strokeStyle = stackColor(col); c.lineWidth = 1.5; c.globalAlpha = 0.65; rr2(c, x+2, y+2, s-4, s-4, 3); c.stroke(); c.globalAlpha = 1; return; }
+  c.fillStyle = stackColor(col); rr2(c, x+1, y+1, s-2, s-2, 3); c.fill();
+}
+function dBoard(c, x0, y0, cols, rows, s){ c.fillStyle = T.surface; c.fillRect(x0, y0, cols*s, rows*s); c.strokeStyle = T.line; c.lineWidth = 1; c.strokeRect(x0+.5, y0+.5, cols*s-1, rows*s-1); }
+function dGrid(c, b, x0, y0, cs, solved){
+  for (let i = 0; i < 25; i++){
+    const x = x0 + (i%5)*(cs+4), y = y0 + Math.floor(i/5)*(cs+4);
+    c.fillStyle = solved ? T.c1 : b[i] ? T.c2 : T.surface; rr2(c, x, y, cs, cs, 5); c.fill();
+    if (!solved && !b[i]){ c.strokeStyle = T.line; c.lineWidth = 1; c.stroke(); }
+  }
+}
+const plus = (b, i) => { const r = Math.floor(i/5), cc = i%5; [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => { const R2 = r+dr, C2 = cc+dc; if (R2 >= 0 && R2 < 5 && C2 >= 0 && C2 < 5) b[R2*5+C2] ^= 1; }); return b; };
+const cellXY = (i, x0, y0, cs) => [x0 + (i%5)*(cs+4) + cs/2, y0 + Math.floor(i/5)*(cs+4) + cs/2];
+// a few fixed drifting dots for the Bloom lessons
+const DEMO_DOTS = Array.from({length:16}, (_, i) => ({x:(i*67 + 31) % 300 + 10, y:(i*41 + 17) % 130 + 15, vx:((i*13) % 7 - 3)*9 || 14, vy:((i*7) % 5 - 2)*9 || -11, c:i % 10}));
+const bounce = (p, lo, hi) => { const span = hi - lo, m = ((p - lo) % (2*span) + 2*span) % (2*span); return lo + (m < span ? m : 2*span - m); };
+
+const LEARN = {
+  merge:[
+    {t:"Aim, then drop", d:"Move your pointer, or use the arrow keys, to aim. Tap, click, or press Space to drop the orb. You can drop again after half a second.",
+     demo(c, w, h, t){ dBg(c, w, h); const F = h - 10; c.fillStyle = T.surface; rr2(c, 40, 12, w-80, F-12, 10); c.fill();
+       dOrb(c, 82, F-20, 2, 20); dOrb(c, 244, F-25, 3, 25);
+       const p = t % 2.6, ax = 160 + 34*Math.sin(Math.min(p, 1.4)*2.6), r = 15;
+       if (p < 1.4){ c.save(); c.setLineDash([2, 5]); c.strokeStyle = T.muted; c.beginPath(); c.moveTo(ax, 30+r); c.lineTo(ax, F); c.stroke(); c.restore(); dOrb(c, ax, 30, 1, r); }
+       else { const q = p - 1.4; dOrb(c, ax, Math.min(F - r, 30 + 0.5*900*q*q), 1, r); dTap(c, ax, 30, q*2.2); } }},
+    {t:"Same size? They merge", d:"When two orbs of the same size touch, they merge into the next size up, marked by its number and color. One merge can set off another.",
+     demo(c, w, h, t){ dBg(c, w, h); const F = h - 10; c.fillStyle = T.surface; rr2(c, 30, 12, w-60, F-12, 10); c.fill();
+       const p = t % 2.8, r = 20, R2 = 25;
+       if (p < 1.2){ const e = ease(p/1.2); dOrb(c, 70 + (160-r-70)*e, F-r, 2, r); dOrb(c, 250 - (250-160-r)*e, F-r, 2, r); }
+       else { const q = p - 1.2; dOrb(c, 160, F-R2, 3, R2); dRing(c, 160, F-R2, R2 + q*34, 1 - q*1.2, orbColor(3)); dText(c, "+20", 160, F - 2*R2 - 12 - q*16, 16, T.ink, "700", 1.6 - q); } }},
+    {t:"Keep the pile below the line", d:"If any orb rests above the dashed line for 2 seconds, the run ends. The line turns red and a countdown appears, so you have time to fix it with a merge.",
+     demo(c, w, h, t){ dBg(c, w, h); const F = h - 8, LN = 46; c.fillStyle = T.surface; rr2(c, 40, 10, w-80, F-10, 10); c.fill();
+       const warn = (t % 2.4) < 2, k = warn ? 2 - (t % 2.4) : 0;
+       c.save(); c.setLineDash([6, 6]); c.strokeStyle = warn ? T.danger : T.line; c.lineWidth = 1.5; c.beginPath(); c.moveTo(46, LN); c.lineTo(w-46, LN); c.stroke(); c.restore();
+       [[72,126,4,24],[124,130,3,20],[178,126,4,24],[234,130,3,20],[262,108,1,13],[98,86,3,20],[150,84,4,24],[206,88,3,20],[128,42,2,16]].forEach(([x,y,tt,r]) => dOrb(c, x, y, tt, r));
+       if (warn) dText(c, "Too high: " + k.toFixed(1) + "s", 236, LN - 8, 12, T.danger, "700"); }},
+    {t:"Score higher", d:"A merge into size n scores n × (n + 1): size 4 is 20, size 10 is 110. Two 11s vanish for 2,000. Keep your biggest orb in a bottom corner and line the sizes up beside it from big to small, so each merge rolls into the next. Check the Next orb before you drop.",
+     demo(c, w, h, t){ dBg(c, w, h); const F = h - 8; c.fillStyle = T.surface; rr2(c, 10, 8, w-20, F-8, 10); c.fill();
+       const S = [[6,37],[5,31],[4,25],[3,21],[2,17],[1,13]]; let x = 14; const pos = S.map(([tt, r]) => { x += r; const p = [x, F - r, tt, r]; x += r; return p; });
+       pos.forEach(([px, py, tt, r]) => dOrb(c, px, py, tt, r));
+       const k = 5 - Math.floor((t*2.2) % 6), [px, py, , r] = pos[k]; dRing(c, px, py, r + 4, 1, T.ink);
+       dText(c, "biggest in the corner, then step down", 200, 30, 12, T.muted, "600"); }}
+  ],
+  strata:[
+    {t:"Time the drop", d:"A slab slides across the top of the tower. Tap, click, or press Space to drop it so it lands on the slab below.",
+     demo(c, w, h, t){ dBg(c, w, h); const base = h - 14; c.fillStyle = T.line; c.fillRect(0, base+13, w, 2);
+       for (let i = 0; i < 4; i++) dSlab(c, 100, base - i*14, 120, i);
+       const p = t % 2.4, top = base - 4*14;
+       if (p < 1.6) dSlab(c, 100 + 90*Math.sin(p/1.6*Math.PI*2), top, 120, 4);
+       else { dSlab(c, 100, top, 120, 4); dTap(c, 160, top + 6, (p-1.6)*2); dSerif(c, "Perfect", 160, 36, 24, 2.4 - p + 0.4); } }},
+    {t:"Overhang is cut off", d:"Whatever hangs past the slab below is trimmed away, so the next slab is narrower. Land close to the edge to keep your width.",
+     demo(c, w, h, t){ dBg(c, w, h); const base = h - 14; c.fillStyle = T.line; c.fillRect(0, base+13, w, 2);
+       for (let i = 0; i < 4; i++) dSlab(c, 100, base - i*14, 120, i);
+       const p = t % 2.6, top = base - 4*14;
+       if (p < 1){ dSlab(c, -120 + 250*ease(p), top, 120, 4); }
+       else { const q = p - 1; dSlab(c, 130, top, 90, 4); if (q < 1.2) dSlab(c, 220, top + 260*q*q, 30, 4, 1 - q/1.2); dText(c, "trimmed", 250, top - 6, 12, T.danger, "700", 1.2 - q); } }},
+    {t:"Perfect streaks win width back", d:"A drop within a hair of perfect keeps the full width. Three perfect drops in a row widen the slab again.",
+     demo(c, w, h, t){ dBg(c, w, h); const base = h - 14; c.fillStyle = T.line; c.fillRect(0, base+13, w, 2);
+       for (let i = 0; i < 3; i++) dSlab(c, 110, base - i*14, 100, i);
+       const p = t % 3.8, n = Math.min(3, Math.floor(p/0.9));
+       for (let k = 0; k < n; k++){ const grow = k === 2 ? 10 : 0; dSlab(c, 110 - grow/2, base - (3+k)*14, 100 + grow, 3+k); }
+       if (n > 0) dSerif(c, "Perfect ×" + n, 160, 34, 24);
+       if (n === 3) dText(c, "+10 width", 262, base - 5*14 + 10, 12, T.accent, "700"); }},
+    {t:"Score higher", d:"Each layer is a point. Watch the leading edge of the slab, not its middle, and tap a beat early: the slab speeds up as you climb. When the tower gets narrow, slow down and go for perfects to win width back.",
+     demo(c, w, h, t){ dBg(c, w, h); const off = (t*18) % 140, base = h + 40 + off; c.fillStyle = T.muted; c.font = "600 10px " + T.mono; c.textAlign = "left";
+       for (let i = 0; i < 26; i++){ const y = base - i*14; if (y < -14 || y > h) continue; const wv = Math.max(36, 150 - i*4); dSlab(c, 160 - wv/2 + ((i*7)%9 - 4), y, wv, i); if (i % 10 === 0 && i){ c.fillStyle = T.muted; c.fillRect(0, y, 10, 1); c.fillText(i, 14, y + 4); } } }}
+  ],
+  stack:[
+    {t:"Move, rotate, drop", d:"Arrow keys move and rotate. Down drops one row; Space drops all the way. The outline shows where the piece will land. On a phone, use the buttons under the board.",
+     demo(c, w, h, t){ dBg(c, w, h); const s = 12, x0 = 100, y0 = 8; dBoard(c, x0, y0, 10, 12, s);
+       [[0,11,1],[1,11,1],[2,11,0],[6,11,2],[7,11,2],[8,11,2],[9,11,0],[0,10,1],[8,10,2],[9,10,0]].forEach(([cx, cy, col]) => dCell(c, x0+cx*s, y0+cy*s, col, s));
+       const p = t % 3.2, st = p < 0.8 ? 0 : p < 1.6 ? 1 : p < 2.4 ? 2 : 3;
+       const shapes = [[[1,0],[0,1],[1,1],[2,1]], [[1,0],[1,1],[2,1],[1,2]]], sh = shapes[st === 0 ? 0 : 1], cx = [3,3,4,4][st];
+       const land = 9, cy = st === 3 ? land : 1 + st;
+       sh.forEach(([dx, dy]) => dCell(c, x0+(cx+dx)*s, y0+(land+dy)*s, 0, s, true));
+       sh.forEach(([dx, dy]) => dCell(c, x0+(cx+dx)*s, y0+(cy+dy)*s, 0, s));
+       dText(c, ["start", "rotate", "move", "drop"][st], 60, 80, 13, T.muted, "700"); }},
+    {t:"Fill a row to clear it", d:"Complete a row and it clears. Clearing more rows at once scores much more: four rows at once is worth eight times one.",
+     demo(c, w, h, t){ dBg(c, w, h); const s = 12, x0 = 100, y0 = 8; dBoard(c, x0, y0, 10, 12, s);
+       const p = t % 2.8, cleared = p > 1.7;
+       if (!cleared) for (let r = 10; r < 12; r++) for (let cc = 0; cc < 9; cc++) dCell(c, x0+cc*s, y0+r*s, (cc + r) % 3, s);
+       [[2,9,1],[3,9,2],[4,9,0]].forEach(([cx, cy, col]) => dCell(c, x0+cx*s, y0+(cleared ? cy + 2 : cy)*s, col, s));
+       if (p < 1.2){ const yy = Math.min(8, Math.floor(p/1.2*9)); for (let k = 0; k < 4; k++) dCell(c, x0+9*s, y0+(yy+k)*s, 1, s); }
+       else if (!cleared){ for (let k = 0; k < 4; k++) dCell(c, x0+9*s, y0+(8+k)*s, 1, s); c.fillStyle = T.surface; c.globalAlpha = (p - 1.2)*1.6; c.fillRect(x0, y0+10*s, 10*s, 2*s); c.globalAlpha = 1; }
+       else { for (let k = 0; k < 2; k++) dCell(c, x0+9*s, y0+(10+k)*s, 1, s); dSerif(c, "Two lines", 160, 30, 22, 2.8 - p); } }},
+    {t:"Pure lines score triple", d:"Pieces come in three colors. A row made entirely of one color is a pure line and scores three times as much.",
+     demo(c, w, h, t){ dBg(c, w, h); const s = 12, x0 = 100, y0 = 8; dBoard(c, x0, y0, 10, 12, s);
+       const p = t % 2.8, done = p > 1.5;
+       if (!done) for (let cc = 0; cc < 10; cc++) if (cc < 6 || cc > 8) dCell(c, x0+cc*s, y0+11*s, 2, s);
+       [[0,10,0],[1,10,1],[9,10,0]].forEach(([cx, cy, col]) => dCell(c, x0+cx*s, y0+(done ? cy+1 : cy)*s, col, s));
+       if (p < 1.1){ const yy = Math.min(11, Math.floor(p/1.1*12)); for (let k = 6; k < 9; k++) dCell(c, x0+k*s, y0+yy*s, 2, s); }
+       else if (!done){ for (let k = 6; k < 9; k++) dCell(c, x0+k*s, y0+11*s, 2, s); }
+       else dSerif(c, "Pure line ×3", 160, 30, 22, 2.8 - p);
+       [0,1,2].forEach(i => { c.fillStyle = stackColor(i); rr2(c, 252, 40 + i*22, 16, 16, 3); c.fill(); }); dText(c, "3 colors", 260, 116, 11, T.muted, "700"); }},
+    {t:"Score higher", d:"Rows score 100, 300, 500 or 800 times the level, and a pure line triples its share. Hard drops add 2 points a row. Check the colors in Next, use Hold to save a color for later, keep the stack flat, and leave one column open for the long piece.",
+     demo(c, w, h, t){ dBg(c, w, h); const s = 12, x0 = 70, y0 = 8; dBoard(c, x0, y0, 10, 12, s);
+       for (let r = 8; r < 12; r++) for (let cc = 0; cc < 9; cc++) dCell(c, x0+cc*s, y0+r*s, r < 10 ? 0 : r === 10 ? 1 : 2, s);
+       const k = Math.floor(t*1.4) % 4; c.strokeStyle = T.ink; c.lineWidth = 2; c.strokeRect(x0+9*s+1, y0+(8)*s+1, s-2, 4*s-2);
+       dText(c, "open column", x0+10*s+44, y0+10*s+4, 11, T.muted, "700");
+       c.fillStyle = T.surface; rr2(c, 214, 12, 84, 44, 8); c.fill(); dText(c, "HOLD", 256, 26, 10, T.muted, "700");
+       for (let i = 0; i < 4; i++) dCell(c, 232 + i*12, 34, 1, 12);
+       dText(c, ["build one color per row", "save a color with Hold", "keep it flat", "drop the long piece in"][k], 120, h - 2, 11, T.muted, "700"); }}
+  ],
+  flip:[
+    {t:"A tap flips a plus", d:"Tapping a tile flips it and the tiles directly above, below, left and right of it. On turns off; off turns on.",
+     demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = (w - (5*cs + 16))/2, y0 = 13, on = Math.floor(t/1.4) % 2 === 1;
+       const b = Array(25).fill(0); if (on) plus(b, 12); dGrid(c, b, x0, y0, cs);
+       const [tx, ty] = cellXY(12, x0, y0, cs); dTap(c, tx, ty, (t % 1.4)*1.8); }},
+    {t:"Goal: every tile off", d:"Each day's puzzle starts with some tiles on. Turn them all off to solve it. Everyone gets the same puzzle on the same day.",
+     demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = (w - (5*cs + 16))/2, y0 = 13, p = t % 4, st = p < 1.3 ? 0 : p < 2.6 ? 1 : 2;
+       const b = plus(plus(Array(25).fill(0), 6), 18); if (st >= 1) plus(b, 6); if (st >= 2) plus(b, 18);
+       dGrid(c, b, x0, y0, cs, st === 2);
+       if (st === 1){ const [tx, ty] = cellXY(6, x0, y0, cs); dTap(c, tx, ty, (p-1.3)*1.6); }
+       if (st === 2){ const [tx, ty] = cellXY(18, x0, y0, cs); dTap(c, tx, ty, (p-2.6)*1.6); } }},
+    {t:"Chase the lights down", d:"A reliable method: for each lit tile in a row, tap the tile just below it. Work down row by row and the lights gather at the bottom. Order never matters, and tapping a tile twice cancels out.",
+     demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = (w - (5*cs + 16))/2, y0 = 13, p = t % 4, st = p < 1.3 ? 0 : p < 2.6 ? 1 : 2;
+       const b = plus(plus(Array(25).fill(0), 5), 8); if (st >= 1) plus(b, 5); if (st >= 2) plus(b, 8);
+       dGrid(c, b, x0, y0, cs, st === 2);
+       if (st === 0){ [0, 3].forEach(i => { const [tx, ty] = cellXY(i, x0, y0, cs); dRing(c, tx, ty, 14, 0.9, T.ink); }); }
+       if (st === 1){ const [tx, ty] = cellXY(5, x0, y0, cs); dTap(c, tx, ty, (p-1.3)*1.6); }
+       if (st === 2){ const [tx, ty] = cellXY(8, x0, y0, cs); dTap(c, tx, ty, (p-2.6)*1.6); } }},
+    {t:"Score higher", d:"You start at 1,000 points. Each tap over par costs 60 and each second costs 2, down to a floor of 100. Par is how many taps built the puzzle, so a perfect solve exists. Plan before you tap: the clock only starts on your first tap.",
+     demo(c, w, h, t){ dBg(c, w, h); const taps = Math.floor((t % 6)*1.6), par = 7, secs = Math.floor((t % 6)*6), sc = Math.max(100, 1000 - Math.max(0, taps - par)*60 - secs*2);
+       c.fillStyle = T.ink; c.font = "700 46px " + T.mono; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(fmt(sc), w/2, 72);
+       dText(c, taps + " taps (par " + par + ") · " + secs + "s", w/2, 100, 13, T.muted, "600");
+       c.fillStyle = T.line; rr2(c, 40, 118, w-80, 10, 5); c.fill(); c.fillStyle = sc > 800 ? T.c1 : T.c2; rr2(c, 40, 118, (w-80)*sc/1000, 10, 5); c.fill(); }}
+  ],
+  roadmap:[
+    {t:"Pick a feature, then a spot", d:"Tap a feature in the backlog, then tap the board. Its top-left corner lands where you tap. The board is one sprint: 8 days across, 4 people down.",
+     demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = 64, y0 = 8; rmGrid(c, x0, y0, cs);
+       rmBlk(c, x0, y0, cs, 0, 0, 3, 1, 1, 6); rmBlk(c, x0, y0, cs, 0, 1, 1, 2, 2, 4);
+       const p = t % 2.8, e = ease((p - 0.5)/0.8), tx = x0 + 3*(cs+2), ty = y0 + 1*(cs+2), sx = 120, sy = 106;
+       if (p < 1.3){ const x = sx + (tx - sx)*e, y = sy + (ty - sy)*e; c.save(); if (p < 0.5){ c.strokeStyle = T.accent; c.lineWidth = 3; rr2(c, x-4, y-4, 2*cs+10, 2*cs+10, 8); c.stroke(); } rmRect(c, x, y, 2*cs+2, 2*cs+2, 0, 9); c.restore(); }
+       else { rmBlk(c, x0, y0, cs, 3, 1, 2, 2, 0, 9); dTap(c, tx + cs/2, ty + cs/2, (p - 1.3)*2); } }},
+    {t:"Make it fit", d:"Features can't overlap or hang off the board. A green outline means it fits; red means it doesn't. Rotate with R or the Rotate button to turn a long feature on its side.",
+     demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = 64, y0 = 8; rmGrid(c, x0, y0, cs);
+       rmBlk(c, x0, y0, cs, 0, 0, 4, 2, 2, 14); rmBlk(c, x0, y0, cs, 4, 0, 3, 1, 0, 7); rmBlk(c, x0, y0, cs, 0, 2, 2, 2, 1, 8);
+       const p = t % 3, rot = p > 1.5, gx = rot ? 7 : 5, gy = rot ? 0 : 3, gw = rot ? 1 : 4, gh = rot ? 4 : 1;
+       const bad = !rot; c.strokeStyle = bad ? T.danger : T.accent; c.lineWidth = 3; c.setLineDash([5, 4]);
+       rr2(c, x0 + gx*(cs+2), y0 + gy*(cs+2), Math.min(gw, 8 - gx)*(cs+2) - 2 + (bad ? 30 : 0), gh*(cs+2) - 2, 6); c.stroke(); c.setLineDash([]);
+       dText(c, bad ? "doesn't fit" : "rotated: fits", w/2, 146, 13, bad ? T.danger : T.accent, "700"); }},
+    {t:"Unshipped work loses value", d:"When you ship a sprint, anything left in the backlog loses 1 point: that's the cost of delay. New features join the backlog each sprint.",
+     demo(c, w, h, t){ dBg(c, w, h); const k = Math.floor(t/1.1) % 4, v = 10 - k;
+       rmRect(c, 110, 34, 100, 70, 1, v); dText(c, "Sprint " + (k + 1), 160, 128, 14, T.ink, "700");
+       if (k) dText(c, "was 10", 160, 146, 12, T.danger, "700"); }},
+    {t:"Score higher", d:"Each feature scores its points. Filling all 32 cells adds 15, and shipping at least one Growth, Quality and Platform feature adds 10. Compare points per cell, keep small features to plug gaps, and ship big-value work early.",
+     demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = 64, y0 = 8; rmGrid(c, x0, y0, cs);
+       [[0,0,4,2,2,15],[4,0,2,2,0,9],[6,0,2,1,1,4],[6,1,1,1,1,2],[7,1,1,1,0,3],[0,2,3,2,1,12],[3,2,4,1,0,10],[3,3,2,1,2,5],[5,3,2,1,1,4],[7,2,1,2,2,4]].forEach(a => rmBlk(c, x0, y0, cs, ...a));
+       const k = Math.floor(t/1.4) % 2; dText(c, k ? "+10 one of each theme" : "+15 every cell used", w/2, 146, 13, T.accent, "700"); }}
+  ],
+  bloom:[
+    {t:"One tap a round", d:"Dots drift around the field. Tap anywhere to open a bloom. You only get one tap each round, so pick your spot.",
+     demo(c, w, h, t){ dBg(c, w, h); c.fillStyle = T.surface; rr2(c, 6, 6, w-12, h-12, 10); c.fill(); const p = t % 3;
+       DEMO_DOTS.forEach(d => { c.fillStyle = orbColor(d.c); c.beginPath(); c.arc(bounce(d.x + d.vx*t, 14, w-14), bounce(d.y + d.vy*t, 14, h-14), 5, 0, 7); c.fill(); });
+       if (p > 1){ const r = 30*ease((p-1)/0.3); c.globalAlpha = 0.28; c.fillStyle = T.accent; c.beginPath(); c.arc(160, 80, r, 0, 7); c.fill(); c.globalAlpha = 1; dRing(c, 160, 80, r, 0.85, T.accent); dTap(c, 160, 80, (p-1)*2); } }},
+    {t:"Blooms set off blooms", d:"Any dot that touches an open bloom blooms too. A well-placed tap can chain right across the field.",
+     demo(c, w, h, t){ dBg(c, w, h); c.fillStyle = T.surface; rr2(c, 6, 6, w-12, h-12, 10); c.fill(); const p = t % 4;
+       const chain = [[50,80],[86,62],[122,84],[158,64],[194,90],[230,70],[266,92]];
+       chain.forEach(([x, y], i) => { const a = p - 0.45*i; if (a < 0){ c.fillStyle = orbColor(i+2); c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); return; }
+         const r = 26*ease(a/0.3); c.globalAlpha = 0.25; c.fillStyle = i ? orbColor(i+2) : T.accent; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.globalAlpha = 1; dRing(c, x, y, r, 0.85, i ? orbColor(i+2) : T.accent);
+         if (i) dText(c, "+" + 10*i, x, y - 30, 11, T.ink, "700", 1.5 - (a - 0.3)); });
+       if (p < 0.6) dTap(c, 50, 80, p*1.6); }},
+    {t:"Hit the target", d:"Each round shows a target, such as 12 of 18. Catch at least that many to clear it. Miss, and you lose one of three lives and try that round again.",
+     demo(c, w, h, t){ dBg(c, w, h); const need = 12, n = Math.min(15, Math.floor((t % 4)*5)); c.fillStyle = T.ink; c.font = "700 40px " + T.mono; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(n + " / " + need, w/2, 70);
+       c.fillStyle = T.line; rr2(c, 40, 88, w-80, 12, 6); c.fill(); c.fillStyle = n >= need ? T.accent : T.c2; rr2(c, 40, 88, Math.max(12, (w-80)*Math.min(1, n/need)), 12, 6); c.fill();
+       if (n >= need) dSerif(c, "Round cleared", w/2, 136, 24);
+       for (let i = 0; i < 3; i++){ c.fillStyle = T.danger; c.beginPath(); c.arc(w - 24 - i*16, 18, 5, 0, 7); c.fill(); } }},
+    {t:"Score higher", d:"A dot is worth 10 points times its place in the chain, so long chains pay far more than big first blooms. Clearing a round adds a bonus, plus 20 for every dot past the target. Tap where dots are about to bunch up, not where they are now.",
+     demo(c, w, h, t){ dBg(c, w, h); c.fillStyle = T.surface; rr2(c, 6, 6, w-12, h-12, 10); c.fill();
+       const pts = [[60,110],[100,86],[140,104],[180,80],[220,98],[260,72]];
+       pts.forEach(([x, y], i) => { c.globalAlpha = 0.22; c.fillStyle = i ? orbColor(i+3) : T.accent; c.beginPath(); c.arc(x, y, 24, 0, 7); c.fill(); c.globalAlpha = 1; if (i) dText(c, "+" + 10*i, x, y + 5, 13, T.ink, "700"); });
+       dText(c, "deeper in the chain = more points", w/2, 32, 12, T.muted, "700", 0.6 + 0.4*Math.sin(t*2)); }}
+  ]
+};
+
+const TIPS = {
+  merge:["Park your biggest orb in a bottom corner and keep it there.", "Line sizes up beside it from big to small, so merges roll into each other.", "Drop small orbs where they can reach their match, not on top of big ones.", "Glance at the Next orb before every drop.", "Points grow fast with size: a merge into size 10 is worth 110, into size 4 only 20."],
+  strata:["Watch the slab's leading edge, not its middle.", "Tap a beat early: the slab keeps moving while your finger lands.", "A miss of 4 pixels or less still counts as perfect.", "When the tower gets narrow, slow your rhythm and go for perfect streaks to win width back.", "The speed tops out around layer 45, so the rhythm settles after that."],
+  stack:["Clearing four rows at once scores 8× a single row.", "Build rows one color at a time for pure lines, which triple a row's score.", "Hold a piece to save its color for the row that needs it.", "Keep the stack flat and leave one column open for the long piece.", "Hard drop when you are sure: it adds 2 points a row."],
+  flip:["Order never matters, and tapping a tile twice cancels out.", "Chase the lights: tap below each lit tile, row by row, to push them to the bottom.", "Look for plus shapes in the starting pattern: each is one tap.", "The clock starts on your first tap, so plan first.", "Matching par keeps the full 1,000 before time; going under par earns nothing extra."],
+  roadmap:["Compare points per cell, not just points: a 9-point 2×2 beats a 10-point 4×2.", "Fill all 32 cells for +15: keep a few 1×1 and 2×1 features to plug gaps.", "Ship at least one Growth, Quality and Platform feature each sprint for +10.", "Unshipped features lose 1 point every sprint, so ship high-value work early.", "Rotate with R or the Rotate button: a 4×1 can run down one day instead of across."],
+  bloom:["A dot's points are 10 × its place in the chain, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
+};
+
+const lnCv = $("#lnCv"), lnCtx = lnCv.getContext("2d");
+const Learn = {
+  g:null, i:0, raf:0, t0:0, after:null,
+  steps(){ return LEARN[this.g.id]; },
+  open(g, after){
+    this.g = g; this.i = 0; this.after = after || null;
+    if (session && !session.over && session.pause) session.pause(true);
+    const dpr = Math.min(2, window.devicePixelRatio || 1); lnCv.width = 320*dpr; lnCv.height = 160*dpr; lnCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    $("#lnGame").textContent = g.name + " · tutorial";
+    this.render();
+    try { $("#learn").showModal(); } catch(e){ $("#learn").setAttribute("open", ""); }
+    $("#lnNext").focus();
+    LS.set("otc-learned-" + g.id, 1);
+    this.loop();
+  },
+  render(){
+    const st = this.steps(), s = st[this.i], last = this.i === st.length - 1;
+    $("#lnStep").textContent = "Step " + (this.i + 1) + " of " + st.length;
+    $("#lnTitle").textContent = s.t; $("#lnText").textContent = s.d;
+    lnCv.setAttribute("aria-label", "Animated example: " + s.t);
+    $("#lnBack").disabled = this.i === 0;
+    $("#lnNext").textContent = last ? (this.after ? "Play now" : "Done") : "Next";
+    $("#lnSkip").textContent = this.after ? "Skip to the game" : "Close";
+    $("#lnSkip").hidden = last;
+    $("#lnDots").innerHTML = st.map((_, k) => `<i class="${k === this.i ? "on" : ""}"></i>`).join("");
+    this.t0 = performance.now();
+  },
+  loop(){
+    cancelAnimationFrame(this.raf);
+    const tick = now => {
+      if (!$("#learn").open) return;
+      lnCtx.clearRect(0, 0, 320, 160);
+      this.steps()[this.i].demo(lnCtx, 320, 160, reduceMotion ? 1.3 : (now - this.t0)/1000);
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  },
+  go(d){ const j = this.i + d; if (j < 0) return; if (j >= this.steps().length){ this.close(true); return; } this.i = j; this.render(); },
+  close(play){ const a = play ? this.after : null; this.after = null; if ($("#learn").open) $("#learn").close(); cancelAnimationFrame(this.raf); if (a) a(); }
+};
+$("#lnNext").addEventListener("click", () => Learn.go(1));
+$("#lnBack").addEventListener("click", () => Learn.go(-1));
+$("#lnSkip").addEventListener("click", () => Learn.close(true));
+$("#learn").addEventListener("keydown", e => { if (e.key === "ArrowRight"){ e.preventDefault(); Learn.go(1); } else if (e.key === "ArrowLeft"){ e.preventDefault(); Learn.go(-1); } });
+$("#learn").addEventListener("close", () => { cancelAnimationFrame(Learn.raf); Learn.after = null; });
+$("#tutBtn").addEventListener("click", () => current && Learn.open(current));
+$("#introTut").addEventListener("click", () => current && Learn.open(current, play));
 
 /* ---------- game over, posting, share card ---------- */
 let pending = null;
@@ -807,12 +1380,12 @@ function finish(g, score, meta){
   if (current !== g) return;
   $("#ctl").hidden = true;
   const prevBest = LS.get("otc-best-" + g.id, 0), isBest = score > prevBest && !(meta && meta.practice);
-  if (isBest) LS.set("otc-best-" + g.id, score);
+  if (isBest){ LS.set("otc-best-" + g.id, score); refreshPicks(); }
   pending = {g, score, meta, posted:false};
   $("#ovGame").textContent = g.name;
   $("#ovTitle").textContent = g.id === "flip" ? (meta.practice ? "Solved (practice)" : "Solved") : isBest ? "New personal best" : "Run complete";
   $("#ovScore").textContent = fmt(score);
-  $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? "layers high · best " + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
+  $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? "layers high · best " + fmt(Math.max(prevBest, score)) : g.id === "roadmap" ? "Sprints " + meta.log.join(" · ") + " · best " + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
   $("#nick").value = LS.get("otc-nick", "");
   $("#nickErr").textContent = "";
   const canPost = !(g.id === "flip" && meta.practice) && score > 0;
@@ -820,7 +1393,7 @@ function finish(g, score, meta){
   drawCard();
   try { $("#over").showModal(); } catch(e){ $("#over").setAttribute("open", ""); }
   (canPost ? $("#nick") : $("#againBtn")).focus();
-  $("#intro").hidden = g.id === "flip"; $("#startBtn").textContent = "Play again";
+  $("#intro").hidden = !!g.dom; $("#startBtn").textContent = "Play again";
 }
 
 $("#nick").addEventListener("input", () => { $("#nickErr").textContent = ""; drawCard(); });
@@ -840,9 +1413,9 @@ function post(){
   $("#againBtn").focus();
 }
 $("#postBtn").addEventListener("click", post);
-$("#againBtn").addEventListener("click", () => { $("#over").close(); if (current.id === "flip") select("flip"); else play(); });
+$("#againBtn").addEventListener("click", () => { $("#over").close(); if (current.dom) select(current.id); else play(); });
 $("#closeBtn").addEventListener("click", () => $("#over").close());
-$("#over").addEventListener("close", () => { if (current && current.id !== "flip") $("#startBtn").focus(); });
+$("#over").addEventListener("close", () => { if (current && !current.dom) $("#startBtn").focus(); });
 
 function shareText(){
   if (!pending) return "";
@@ -851,6 +1424,7 @@ function shareText(){
     const row = Array.from({length:meta.moves}, (_, i) => i < meta.par ? "🟩" : "🟨").join("");
     return `Off the Clock · Daily Flip #${meta.num}\n${meta.moves} taps (par ${meta.par}) · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}\n${row}\nhttps://${SITE}#flip`;
   }
+  if (g.id === "roadmap") return `Off the Clock · Roadmap ${dayKey()}\n${fmt(score)} points · sprints ${meta.log.join(" / ")}\nhttps://${SITE}#roadmap`;
   const unit = g.id === "strata" ? " layers" : " points";
   return `I got ${fmt(score)}${unit} in ${g.name} on Off the Clock. Can you beat it?\nhttps://${SITE}#${g.id}`;
 }
@@ -866,7 +1440,7 @@ function drawCard(){
   x.font = "italic 60px " + T.display; x.fillStyle = T.accent;
   const nm = nameCheck($("#nick").value); x.fillText(nm.ok ? nm.name : "Anonymous", 80, 410);
   x.fillStyle = T.muted; x.font = "500 30px " + T.body;
-  const sub = g.id === "flip" ? `Puzzle #${meta.num} · ${meta.moves} taps, par ${meta.par}` : g.id === "strata" ? "layers high" : g.id === "stack" ? `${meta.lines || 0} lines cleared` : "points";
+  const sub = g.id === "flip" ? `Puzzle #${meta.num} · ${meta.moves} taps, par ${meta.par}` : g.id === "strata" ? "layers high" : g.id === "stack" ? `${meta.lines || 0} lines cleared` : g.id === "bloom" ? `reached round ${meta.round}` : g.id === "roadmap" ? `sprints: ${meta.log.join(" · ")}` : "points";
   x.fillText(sub + "  ·  " + new Date().toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}), 80, 460);
   x.fillStyle = T.ink; x.font = "600 30px " + T.body; x.fillText(SITE, 80, 560);
 }
