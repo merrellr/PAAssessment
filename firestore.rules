@@ -1094,7 +1094,7 @@ service cloud.firestore {
     }
     function gameName(n) { return n is string && n.size() >= 1 && n.size() <= 12 && n.matches('^[^<>&"\\x00-\\x1f]+$'); }
     function gameScore(g, s) { return s is int && s > 0 && s <= gameCap(g); }
-    function gameDiff(d) { return d.get('d', 'normal') in ['easy', 'normal', 'hard']; }
+    function gameDiff(d) { return d.get('d', 'normal') in ['easy', 'normal', 'hard'] && d.get('m', 'classic') in ['classic', 'donut']; }
     // A day key may only be yesterday, today or tomorrow (time zones), so old boards can't be filled in later.
     function gameNearToday(k) {
       let d = timestamp.date(int(k[0:4]), int(k[5:7]), int(k[8:10]));
@@ -1108,7 +1108,7 @@ service cloud.firestore {
     match /gameBoards/{board}/rows/{uid} {
       allow read: if true;
       allow create: if isSignedIn() && uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['g', 'p', 'k', 'uid', 'n', 's', 't', 'd'])
+        && request.resource.data.keys().hasOnly(['g', 'p', 'k', 'uid', 'n', 's', 't', 'd', 'm'])
         && request.resource.data.uid == uid
         && request.resource.data.g in gameIds()
         && board == request.resource.data.g + '_' + request.resource.data.p + '_' + request.resource.data.k
@@ -1119,7 +1119,7 @@ service cloud.firestore {
         && request.resource.data.t == request.time;
       // A row can only go up, or keep its score and change the name.
       allow update: if isSignedIn() && uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 's', 't', 'd'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 's', 't', 'd', 'm'])
         && gameScore(resource.data.g, request.resource.data.s)
         && request.resource.data.s >= resource.data.s
         && gameName(request.resource.data.n)
@@ -1134,7 +1134,7 @@ service cloud.firestore {
       match /runs/{runId} {
         allow read: if isSignedIn() && request.auth.uid == uid;
         allow create: if isSignedIn() && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['g', 's', 't', 'day', 'week', 'd'])
+          && request.resource.data.keys().hasOnly(['g', 's', 't', 'day', 'week', 'd', 'm'])
           && request.resource.data.g in gameIds()
           && request.resource.data.s is int && request.resource.data.s >= 0 && request.resource.data.s <= gameCap(request.resource.data.g)
           && request.resource.data.t is int && request.resource.data.day is string && request.resource.data.day.size() <= 10
