@@ -1257,6 +1257,8 @@ console.log('\n--- Off the Clock games (gameBoards, gamePlayers) ---');
   await deny('games: names longer than 12 characters are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 10, 'ThirteenChars')));
   await deny('games: names with markup are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 10, '<b>x</b>')));
   await deny('games: unknown difficulties are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 10, 'Alice', { d: 'god' })));
+  await allow('games: a Donut row is tagged with its map', () => setDoc(at(alice, 'bloom', 'w', '2026-W50', 'gAlice'), row('bloom', 'w', '2026-W50', 'gAlice', 40, 'Alice', { m: 'donut' })));
+  await deny('games: unknown maps are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 99, 'Alice', { m: 'moon' })));
   await deny('games: extra fields are refused', () => setDoc(at(alice, 'roadmap', 'a', 'all', 'gAlice'), row('roadmap', 'a', 'all', 'gAlice', 10, 'Alice', { admin: true })));
   await deny('games: the time must be the server\'s', () => setDoc(at(alice, 'roadmap', 'a', 'all', 'gAlice'), row('roadmap', 'a', 'all', 'gAlice', 10, 'Alice', { t: Timestamp.fromDate(new Date(0)) })));
 
