@@ -1274,6 +1274,69 @@ console.log('\n--- Off the Clock games (gameBoards, gamePlayers) ---');
   await deny('games: nobody else reads it', () => getDoc(doc(bob, 'gamePlayers/gAlice')));
 }
 
+console.log('\n--- Off the Clock game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests) ---');
+{
+  const idea = (over = {}) => Object.assign({ title: 'Pour', blurb: 'Sort the colors.', kind: 'game', status: 'backlog', order: 10, votes: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }, over);
+  await allow('ideas: the owner adds an idea', () => setDoc(doc(owner, 'gameIdeas/pour'), idea()));
+  await allow('ideas: and one that is coming soon', () => setDoc(doc(owner, 'gameIdeas/orbit'), idea({ title: 'Orbit', status: 'soon' })));
+  await allow('ideas: and one already released', () => setDoc(doc(owner, 'gameIdeas/done'), idea({ title: 'Done', status: 'released' })));
+  await deny('ideas: a player cannot add an idea', () => setDoc(doc(verified('p1'), 'gameIdeas/mine'), idea()));
+  await deny('ideas: the owner cannot start an idea with votes', () => setDoc(doc(owner, 'gameIdeas/stuffed'), idea({ votes: 50 })));
+  await deny('ideas: unknown statuses are refused', () => setDoc(doc(owner, 'gameIdeas/odd'), idea({ status: 'maybe' })));
+  await allow('ideas: anyone, even signed out, reads the list', () => getDocs(collection(anon, 'gameIdeas')));
+
+  const vote = (db, uid, id, over = {}, opts = {}) => {
+    const b = writeBatch(db);
+    b.set(doc(db, 'gameIdeaVotes/' + (opts.id || uid + '_' + id)), Object.assign({ uid, idea: id, t: serverTimestamp() }, over));
+    if (!opts.noCount) b.update(doc(db, 'gameIdeas/' + id), { votes: increment(opts.delta === undefined ? 1 : opts.delta) });
+    return b.commit();
+  };
+  const unvote = (db, uid, id, opts = {}) => {
+    const b = writeBatch(db);
+    b.delete(doc(db, 'gameIdeaVotes/' + uid + '_' + id));
+    if (!opts.noCount) b.update(doc(db, 'gameIdeas/' + id), { votes: increment(-1) });
+    return b.commit();
+  };
+  await allow('ideas: a verified player votes: their vote and +1, together', () => vote(verified('p1'), 'p1', 'pour'));
+  await allow('ideas: and for something coming soon', () => vote(verified('p1'), 'p1', 'orbit'));
+  await deny('ideas: not twice for the same idea', () => vote(verified('p1'), 'p1', 'pour'));
+  await deny('ideas: not for a released one', () => vote(verified('p1'), 'p1', 'done'));
+  await deny('ideas: a vote without the +1 is refused', () => vote(verified('p2'), 'p2', 'pour', {}, { noCount: true }));
+  await deny('ideas: a +1 without a vote is refused', () => updateDoc(doc(verified('p2'), 'gameIdeas/pour'), { votes: increment(1) }));
+  await deny('ideas: a +2 is refused', () => vote(verified('p2'), 'p2', 'pour', {}, { delta: 2 }));
+  await deny('ideas: an unverified account cannot vote', () => vote(unverified('p3'), 'p3', 'pour'));
+  await deny('ideas: a signed-out visitor cannot vote', () => vote(anon, 'anon', 'pour'));
+  await deny('ideas: nobody votes as somebody else', () => vote(verified('p2'), 'p2', 'pour', { uid: 'p9' }));
+  await deny('ideas: nor under somebody else\'s id', () => vote(verified('p2'), 'p2', 'pour', {}, { id: 'p9_pour' }));
+  await deny('ideas: extra fields on a vote are refused', () => vote(verified('p2'), 'p2', 'pour', { email: 'p2@x.com' }));
+  await deny('ideas: a voter cannot change the title along with the count', () => {
+    const db = verified('p2'), b = writeBatch(db);
+    b.set(doc(db, 'gameIdeaVotes/p2_pour'), { uid: 'p2', idea: 'pour', t: serverTimestamp() });
+    b.update(doc(db, 'gameIdeas/pour'), { votes: increment(1), title: 'Hacked' });
+    return b.commit();
+  });
+  await allow('ideas: a player reads their own votes', () => getDocs(query(collection(verified('p1'), 'gameIdeaVotes'), where('uid', '==', 'p1'))));
+  await deny('ideas: but not somebody else\'s', () => getDoc(doc(verified('p2'), 'gameIdeaVotes/p1_pour')));
+  await allow('ideas: a player takes a vote back: delete and -1, together', () => unvote(verified('p1'), 'p1', 'pour'));
+  await deny('ideas: a -1 without a vote to delete is refused', () => updateDoc(doc(verified('p1'), 'gameIdeas/pour'), { votes: increment(-1) }));
+  await allow('ideas: the owner moves an idea to coming soon', () => updateDoc(doc(owner, 'gameIdeas/pour'), { status: 'soon', updatedAt: serverTimestamp() }));
+
+  const req = (uid, over = {}) => Object.assign({ uid, n: 'Kiddo', text: 'A game with dragons', status: 'pending', t: serverTimestamp() }, over);
+  await allow('ideas: a verified player requests a game', () => setDoc(doc(verified('p1'), 'gameIdeaRequests/p1'), req('p1')));
+  await allow('ideas: and can send a new one in its place', () => setDoc(doc(verified('p1'), 'gameIdeaRequests/p1'), req('p1', { text: 'A racing game please' })));
+  await allow('ideas: and reads it back', () => getDoc(doc(verified('p1'), 'gameIdeaRequests/p1')));
+  await deny('ideas: a request must be at least 5 characters', () => setDoc(doc(verified('p2'), 'gameIdeaRequests/p2'), req('p2', { text: 'hi' })));
+  await deny('ideas: or under 300', () => setDoc(doc(verified('p2'), 'gameIdeaRequests/p2'), req('p2', { text: 'x'.repeat(301) })));
+  await deny('ideas: a player cannot mark their own request as added', () => setDoc(doc(verified('p2'), 'gameIdeaRequests/p2'), req('p2', { status: 'added' })));
+  await deny('ideas: nobody requests as somebody else', () => setDoc(doc(verified('p2'), 'gameIdeaRequests/p9'), req('p9')));
+  await deny('ideas: an unverified account cannot request', () => setDoc(doc(unverified('p3'), 'gameIdeaRequests/p3'), req('p3')));
+  await deny('ideas: players cannot read other requests', () => getDoc(doc(verified('p2'), 'gameIdeaRequests/p1')));
+  await deny('ideas: or list them', () => getDocs(collection(verified('p2'), 'gameIdeaRequests')));
+  await allow('ideas: the owner lists every request', () => getDocs(collection(owner, 'gameIdeaRequests')));
+  await allow('ideas: and marks one as added', () => updateDoc(doc(owner, 'gameIdeaRequests/p1'), { status: 'added' }));
+  await deny('ideas: but cannot change its words', () => updateDoc(doc(owner, 'gameIdeaRequests/p1'), { text: 'Something else' }));
+}
+
 console.log('\n==============================');
 console.log(passes + ' passed, ' + failures + ' failed');
 await env.cleanup();

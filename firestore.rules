@@ -47,6 +47,9 @@
 //                       can read the leaderboards; a signed-in player posts only
 //                       their own best, which can only go up, and alone reads and
 //                       writes their own game history and saved games.
+//                       Game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests): anyone
+//                       reads the ideas and their votes; a verified player votes
+//                       (one each) and sends one request; the owner runs the list.
 //   Everything else is denied by default.
 rules_version = '2';
 service cloud.firestore {
@@ -1148,6 +1151,75 @@ service cloud.firestore {
           && request.resource.data.g == g
           && request.resource.data.state is string && request.resource.data.state.size() < 200000;
       }
+    }
+
+    // Game ideas: "Coming soon" and the backlog players vote on, plus requests for new games.
+    // Same pattern as the tool roadmap: the count lives on the idea, and a player can only move it by
+    // exactly one, together with creating (or deleting) their own vote. No emails are stored, since many
+    // players are kids. Voting needs a verified account so one person is one voter.
+    function validGameIdea(d) {
+      return d.keys().hasOnly(['title', 'blurb', 'kind', 'status', 'order', 'votes', 'createdAt', 'updatedAt'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 60
+        && d.blurb is string && d.blurb.size() <= 200
+        && d.kind in ['game', 'feature']
+        && d.status in ['soon', 'backlog', 'released']
+        && d.order is int && d.order >= 0 && d.order <= 10000
+        && d.votes is int && d.votes >= 0
+        && d.updatedAt == request.time;
+    }
+    match /gameIdeas/{ideaId} {
+      allow get, list: if true;
+      allow create: if isPlatformOwner() && validGameIdea(request.resource.data)
+        && request.resource.data.votes == 0 && request.resource.data.createdAt == request.time;
+      allow update: if (isPlatformOwner() && validGameIdea(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt)
+        || (isSignedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+          && ((isVerifiedUser()
+              && request.resource.data.votes == resource.data.votes + 1
+              && resource.data.status in ['soon', 'backlog']
+              && !exists(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId))
+              && existsAfter(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId)))
+            || (request.resource.data.votes == resource.data.votes - 1
+              && request.resource.data.votes >= 0
+              && exists(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId))
+              && !existsAfter(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId)))));
+      allow delete: if isPlatformOwner();
+    }
+    match /gameIdeaVotes/{voteId} {
+      allow get, list: if isSignedIn() && (resource.data.uid == request.auth.uid || isPlatformOwner());
+      allow create: if isVerifiedUser()
+        && request.resource.data.keys().hasOnly(['uid', 'idea', 't'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.idea is string
+        && voteId == request.auth.uid + '_' + request.resource.data.idea
+        && request.resource.data.t == request.time
+        && get(/databases/$(database)/documents/gameIdeas/$(request.resource.data.idea)).data.status in ['soon', 'backlog']
+        && getAfter(/databases/$(database)/documents/gameIdeas/$(request.resource.data.idea)).data.votes
+            == get(/databases/$(database)/documents/gameIdeas/$(request.resource.data.idea)).data.votes + 1;
+      allow delete: if isSignedIn()
+        && resource.data.uid == request.auth.uid
+        && (!exists(/databases/$(database)/documents/gameIdeas/$(resource.data.idea))
+          || getAfter(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes
+              == get(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes - 1
+          || (get(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes == 0
+              && getAfter(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes == 0));
+    }
+    // One open request per player (the id is their uid); sending again replaces it. The owner reviews them.
+    match /gameIdeaRequests/{uid} {
+      allow get: if isSignedIn() && (uid == request.auth.uid || isPlatformOwner());
+      allow list: if isPlatformOwner();
+      allow create, update: if isVerifiedUser() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'n', 'text', 'status', 't'])
+        && request.resource.data.uid == uid
+        && gameName(request.resource.data.n)
+        && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 300
+        && request.resource.data.status == 'pending'
+        && request.resource.data.t == request.time;
+      allow update: if isPlatformOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['pending', 'added', 'declined'];
+      allow delete: if isPlatformOwner() || (isSignedIn() && uid == request.auth.uid);
     }
   }
 }
