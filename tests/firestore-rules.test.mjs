@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, getDocs, collection, query, where,
-  writeBatch, serverTimestamp, Timestamp, increment
+  writeBatch, serverTimestamp, Timestamp, increment, orderBy, limit
 } from 'firebase/firestore';
 
 const rulesPath = process.env.RULES_PATH || './firestore.rules';
@@ -1223,6 +1223,53 @@ console.log('\n--- team mode (teamSessions) ---');
   await deny('a member cannot delete the session', () => deleteDoc(doc(pri, S)));
   await allow('a member removes their own scores', () => deleteDoc(doc(pri, S + '/scores/pri')));
   await allow('the facilitator deletes the session', () => deleteDoc(doc(fac, S)));
+}
+
+console.log('\n--- Off the Clock games (gameBoards, gamePlayers) ---');
+{
+  const pad = (n) => String(n).padStart(2, '0');
+  const dk = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const today = dk(new Date()), lastMonth = dk(new Date(Date.now() - 40 * day));
+  const alice = asUser('gAlice', 'alice@x.com'), bob = asUser('gBob', 'bob@x.com');
+  const row = (g, p, k, uid, s, n = 'Alice', extra = {}) => Object.assign({ g, p, k, uid, n, s, t: serverTimestamp() }, extra);
+  const at = (db, g, p, k, uid) => doc(db, 'gameBoards/' + g + '_' + p + '_' + k + '/rows/' + uid);
+
+  await allow('games: a player posts their own score for today', () => setDoc(at(alice, 'merge', 'd', today, 'gAlice'), row('merge', 'd', today, 'gAlice', 500)));
+  await allow('games: and for this week and all time, with a difficulty', async () => {
+    await setDoc(at(alice, 'merge', 'w', '2026-W50', 'gAlice'), row('merge', 'w', '2026-W50', 'gAlice', 500, 'Alice', { d: 'hard' }));
+    await setDoc(at(alice, 'merge', 'a', 'all', 'gAlice'), row('merge', 'a', 'all', 'gAlice', 500));
+  });
+  await allow('games: anyone, even signed out, reads a board', () => getDocs(query(collection(anon, 'gameBoards/merge_d_' + today + '/rows'), orderBy('s', 'desc'), limit(10))));
+  await allow('games: a score can go up', () => setDoc(at(alice, 'merge', 'd', today, 'gAlice'), row('merge', 'd', today, 'gAlice', 900)));
+  await deny('games: a score cannot go down', () => setDoc(at(alice, 'merge', 'd', today, 'gAlice'), row('merge', 'd', today, 'gAlice', 100)));
+  await allow('games: the nickname can change while the score stays', () => updateDoc(at(alice, 'merge', 'd', today, 'gAlice'), { n: 'Ali', t: serverTimestamp() }));
+  await deny('games: nobody posts as someone else', () => setDoc(at(bob, 'merge', 'd', today, 'gAlice'), row('merge', 'd', today, 'gAlice', 99999)));
+  await deny('games: nobody overwrites someone else\'s row', () => updateDoc(at(bob, 'merge', 'd', today, 'gAlice'), { s: 1000, t: serverTimestamp() }));
+  await deny('games: nobody deletes someone else\'s row', () => deleteDoc(at(bob, 'merge', 'd', today, 'gAlice')));
+  await allow('games: a player removes their own row', () => deleteDoc(at(alice, 'merge', 'w', '2026-W50', 'gAlice')));
+  await deny('games: signed-out visitors cannot post', () => setDoc(at(anon, 'merge', 'd', today, 'x'), row('merge', 'd', today, 'x', 5)));
+  await deny('games: the board must match the row', () => setDoc(at(alice, 'merge', 'a', 'all', 'gAlice'), row('stack', 'a', 'all', 'gAlice', 5)));
+  await deny('games: unknown games are refused', () => setDoc(at(alice, 'chess', 'a', 'all', 'gAlice'), row('chess', 'a', 'all', 'gAlice', 5)));
+  await deny('games: impossible scores are refused', () => setDoc(at(alice, 'flip', 'a', 'all', 'gAlice'), row('flip', 'a', 'all', 'gAlice', 5000)));
+  await deny('games: fractional scores are refused', () => setDoc(at(alice, 'strata', 'a', 'all', 'gAlice'), row('strata', 'a', 'all', 'gAlice', 2.5)));
+  await deny('games: zero scores are refused', () => setDoc(at(alice, 'strata', 'a', 'all', 'gAlice'), row('strata', 'a', 'all', 'gAlice', 0)));
+  await deny('games: an old day\'s board cannot be filled in later', () => setDoc(at(alice, 'stack', 'd', lastMonth, 'gAlice'), row('stack', 'd', lastMonth, 'gAlice', 10)));
+  await deny('games: names longer than 12 characters are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 10, 'ThirteenChars')));
+  await deny('games: names with markup are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 10, '<b>x</b>')));
+  await deny('games: unknown difficulties are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 10, 'Alice', { d: 'god' })));
+  await deny('games: extra fields are refused', () => setDoc(at(alice, 'roadmap', 'a', 'all', 'gAlice'), row('roadmap', 'a', 'all', 'gAlice', 10, 'Alice', { admin: true })));
+  await deny('games: the time must be the server\'s', () => setDoc(at(alice, 'roadmap', 'a', 'all', 'gAlice'), row('roadmap', 'a', 'all', 'gAlice', 10, 'Alice', { t: Timestamp.fromDate(new Date(0)) })));
+
+  await allow('games: a player keeps their own history', () => setDoc(doc(alice, 'gamePlayers/gAlice/runs/r1'), { g: 'merge', s: 120, t: Date.now(), day: today, week: '2026-W50', d: 'easy' }));
+  await allow('games: and reads it back', () => getDoc(doc(alice, 'gamePlayers/gAlice/runs/r1')));
+  await deny('games: nobody else reads a player\'s history', () => getDoc(doc(bob, 'gamePlayers/gAlice/runs/r1')));
+  await deny('games: nobody writes into someone else\'s history', () => setDoc(doc(bob, 'gamePlayers/gAlice/runs/r2'), { g: 'merge', s: 1, t: 1, day: today, week: '2026-W50' }));
+  await allow('games: a player saves a game in progress', () => setDoc(doc(alice, 'gamePlayers/gAlice/saves/stack'), { g: 'stack', t: Date.now(), day: today, score: 300, state: '{}' }));
+  await deny('games: nobody else reads a saved game', () => getDoc(doc(bob, 'gamePlayers/gAlice/saves/stack')));
+  await deny('games: nobody else changes a saved game', () => setDoc(doc(bob, 'gamePlayers/gAlice/saves/stack'), { g: 'stack', t: 1, day: today, score: 1, state: '{}' }));
+  await deny('games: a saved game\'s id must be its game', () => setDoc(doc(alice, 'gamePlayers/gAlice/saves/merge'), { g: 'stack', t: 1, day: today, score: 1, state: '{}' }));
+  await allow('games: a player sets their nickname', () => setDoc(doc(alice, 'gamePlayers/gAlice'), { n: 'Ali', t: Date.now() }));
+  await deny('games: nobody else reads it', () => getDoc(doc(bob, 'gamePlayers/gAlice')));
 }
 
 console.log('\n==============================');
