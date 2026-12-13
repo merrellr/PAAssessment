@@ -1272,6 +1272,17 @@ console.log('\n--- Off the Clock games (gameBoards, gamePlayers) ---');
   await deny('games: a saved game\'s id must be its game', () => setDoc(doc(alice, 'gamePlayers/gAlice/saves/merge'), { g: 'stack', t: 1, day: today, score: 1, state: '{}' }));
   await allow('games: a player sets their nickname', () => setDoc(doc(alice, 'gamePlayers/gAlice'), { n: 'Ali', t: Date.now() }));
   await deny('games: nobody else reads it', () => getDoc(doc(bob, 'gamePlayers/gAlice')));
+  const snd = (over = {}) => Object.assign({ fx: true, music: 'theme', vol: 0.7, tips: true, t: Date.now() }, over);
+  await allow('games: a player saves their sound settings', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd()));
+  await allow('games: and changes them', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd({ fx: false, music: 'lofi', vol: 0, tips: false })));
+  await allow('games: and reads them on another device', () => getDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound')));
+  await deny('games: nobody else reads them', () => getDoc(doc(bob, 'gamePlayers/gAlice/prefs/sound')));
+  await deny('games: nobody else changes them', () => setDoc(doc(bob, 'gamePlayers/gAlice/prefs/sound'), snd()));
+  await deny('games: only the sound settings document', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/other'), snd()));
+  await deny('games: unknown music styles are refused', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd({ music: 'metal' })));
+  await deny('games: volume stays between 0 and 1', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd({ vol: 3 })));
+  await deny('games: extra fields are refused', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd({ admin: true })));
+  await deny('games: effects must be on or off', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd({ fx: 'yes' })));
 }
 
 console.log('\n--- Off the Clock game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests) ---');

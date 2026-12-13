@@ -46,7 +46,7 @@
 //   Off the Clock:      (gameBoards, gamePlayers) games.productadvisory.co. Anyone
 //                       can read the leaderboards; a signed-in player posts only
 //                       their own best, which can only go up, and alone reads and
-//                       writes their own game history and saved games.
+//                       writes their own game history, saved games and sound settings.
 //                       Game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests): anyone
 //                       reads the ideas and their votes; a verified player votes
 //                       (one each) and sends one request; the owner runs the list.
@@ -1150,6 +1150,16 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['g', 't', 'day', 'score', 'state'])
           && request.resource.data.g == g
           && request.resource.data.state is string && request.resource.data.state.size() < 200000;
+      }
+      // Their sound settings, so they follow them to every device: effects, music style, volume and live tips.
+      match /prefs/{p} {
+        allow read, delete: if isSignedIn() && request.auth.uid == uid;
+        allow create, update: if isSignedIn() && request.auth.uid == uid && p == 'sound'
+          && request.resource.data.keys().hasOnly(['fx', 'music', 'vol', 'tips', 't'])
+          && request.resource.data.fx is bool && request.resource.data.tips is bool
+          && request.resource.data.music in ['off', 'theme', 'arcade', 'dance', 'light', 'lofi']
+          && request.resource.data.vol is number && request.resource.data.vol >= 0 && request.resource.data.vol <= 1
+          && request.resource.data.t is int;
       }
     }
 
