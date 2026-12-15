@@ -119,7 +119,8 @@
   .profile-menu-wrap{ position:relative; }
   .profile-avatar-btn{ display:flex; align-items:center; gap:7px; padding: 7px 14px 7px 10px; border-radius:20px; background: var(--navy); color:var(--btn-ink); border:none; cursor:pointer; font-family:var(--display); font-weight:600; font-size:0.8125rem; }
   .profile-avatar-btn:hover{ background: var(--primary-strong); }
-  .profile-avatar-btn:hover{ background: var(--primary-strong); }
+  /* the profile photo account-menu.js puts on this button: a small circle, like the menu's own button */
+  .profile-avatar-btn .pa-avatar{ width:22px; height:22px; flex:none; border-radius:50%; object-fit:cover; display:block; margin:-3px 0; box-shadow:0 0 0 1.5px rgba(255,255,255,.85); }
   .profile-dropdown{ position:absolute; right:0; top:44px; width:250px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow: 0 8px 24px rgba(22,33,62,0.12); padding:14px; z-index:10; }
   .profile-dropdown-head{ display:flex; gap: 11px; align-items:flex-start; }
   .profile-dropdown-who{ min-width: 0; flex: 1; }
