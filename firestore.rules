@@ -47,6 +47,8 @@
 //                       can read the leaderboards; a signed-in player posts only
 //                       their own best, which can only go up, and alone reads and
 //                       writes their own game history, saved games and sound settings.
+//                       Live challenges (gamePresence, gameChallenges): anyone sees who is
+//                       online; a challenge and its live scores are read only by its two players.
 //                       Game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests): anyone
 //                       reads the ideas and their votes; a verified player votes
 //                       (one each) and sends one request; the owner runs the list.
@@ -1230,6 +1232,69 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in ['pending', 'added', 'declined'];
       allow delete: if isPlatformOwner() || (isSignedIn() && uid == request.auth.uid);
+    }
+    // Live challenges. Presence: who is online, their nickname, their level in each game and whether
+    // they are free. Anyone reads it (for the "players online" count); a player writes only their own.
+    function chalGames() { return ['merge', 'strata', 'stack', 'bloom']; }
+    function gameLv(v) { return v is int && v >= 1 && v <= 7; }
+    match /gamePresence/{uid} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n', 'st', 'ok', 'g', 'lv', 't'])
+        && gameName(request.resource.data.n)
+        && request.resource.data.st in ['idle', 'play', 'match']
+        && request.resource.data.ok is bool
+        && request.resource.data.g is string && request.resource.data.g.size() <= 10
+        && request.resource.data.lv is map && request.resource.data.lv.keys().hasOnly(chalGames())
+        && gameLv(request.resource.data.lv.get('merge', 1)) && gameLv(request.resource.data.lv.get('strata', 1))
+        && gameLv(request.resource.data.lv.get('stack', 1)) && gameLv(request.resource.data.lv.get('bloom', 1))
+        && request.resource.data.t == request.time;
+      allow delete: if isSignedIn() && uid == request.auth.uid;
+    }
+    // A challenge from one player to another; only the two of them read it. The sender opens it, and can
+    // withdraw it while it's open; the receiver accepts (within a minute) or declines; either ends it.
+    function chalSide(d) { return isSignedIn() && (d.from == request.auth.uid || d.to == request.auth.uid); }
+    function chalDoc(id) { return get(/databases/$(database)/documents/gameChallenges/$(id)).data; }
+    match /gameChallenges/{id} {
+      allow read: if isSignedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['from', 'fromN', 'to', 'g', 'fmt', 'd', 'lv', 'st', 't'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to.size() > 0 && request.resource.data.to.size() <= 128
+        && request.resource.data.to != request.auth.uid
+        && gameName(request.resource.data.fromN)
+        && request.resource.data.g in chalGames()
+        && request.resource.data.fmt in ['race', 'last', 'bo3']
+        && request.resource.data.d in ['easy', 'normal', 'hard']
+        && gameLv(request.resource.data.lv)
+        && request.resource.data.st == 'open'
+        && request.resource.data.t == request.time;
+      allow update: if isSignedIn()
+        && ((resource.data.to == request.auth.uid && resource.data.st == 'open'
+              && request.resource.data.st == 'accepted' && request.time < resource.data.t + duration.value(60, 's')
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'at'])
+              && request.resource.data.at == request.time)
+          || (resource.data.to == request.auth.uid && resource.data.st == 'open' && request.resource.data.st == 'declined'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']))
+          || (resource.data.from == request.auth.uid && resource.data.st == 'open' && request.resource.data.st == 'cancelled'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']))
+          || (chalSide(resource.data) && resource.data.st == 'accepted' && request.resource.data.st == 'done'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])));
+      // During the match each player posts their own live state: score, danger, attacks sent, round, result.
+      match /live/{p} {
+        allow read: if chalSide(chalDoc(id));
+        allow create, update: if isSignedIn() && p == request.auth.uid
+          && chalSide(chalDoc(id)) && chalDoc(id).st in ['accepted', 'done']
+          && request.resource.data.keys().hasOnly(['s', 'h', 'out', 'ot', 'atk', 'r', 'fin', 'left', 't'])
+          && request.resource.data.s is number && request.resource.data.s >= 0 && request.resource.data.s <= 100000000
+          && request.resource.data.h is number && request.resource.data.h >= 0 && request.resource.data.h <= 1
+          && request.resource.data.out is bool && request.resource.data.left is bool
+          && request.resource.data.ot is number && request.resource.data.ot >= 0 && request.resource.data.ot <= 86400
+          && request.resource.data.atk is int && request.resource.data.atk >= 0 && request.resource.data.atk <= 1000
+          && request.resource.data.r is int && request.resource.data.r >= 1 && request.resource.data.r <= 5
+          && request.resource.data.fin is int && request.resource.data.fin >= 0 && request.resource.data.fin <= 5
+          && request.resource.data.t == request.time;
+      }
     }
   }
 }
