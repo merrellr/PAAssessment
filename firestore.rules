@@ -49,6 +49,8 @@
 //                       writes their own game history, saved games and sound settings.
 //                       Live challenges (gamePresence, gameChallenges): anyone sees who is
 //                       online; a challenge and its live scores are read only by its two players.
+//                       Challenge ratings (gameRatings): anyone reads them; a player changes
+//                       only their own, once per finished match they were in. (NEW, publish again.)
 //                       Game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests): anyone
 //                       reads the ideas and their votes; a verified player votes
 //                       (one each) and sends one request; the owner runs the list.
@@ -1294,6 +1296,44 @@ service cloud.firestore {
           && request.resource.data.r is int && request.resource.data.r >= 1 && request.resource.data.r <= 5
           && request.resource.data.fin is int && request.resource.data.fin >= 0 && request.resource.data.fin <= 5
           && request.resource.data.t == request.time;
+      }
+    }
+    // Challenge ratings: one per game for each player, from live matches between players. Anyone reads
+    // them (for the rated board). A player changes only their own, once for each finished match they
+    // were in (a marker under m/ records it), by at most 32 points, in the direction of the result.
+    function rateOk(o, x) {
+      return x is map && x.keys().hasOnly(['r', 'w', 'l', 'd'])
+        && x.r is int && x.w is int && x.l is int && x.d is int && x.r >= 100 && x.r <= 4000
+        && ((x.w == o.w + 1 && x.l == o.l && x.d == o.d && x.r > o.r && x.r <= o.r + 32)
+          || (x.l == o.l + 1 && x.w == o.w && x.d == o.d && (x.r < o.r || o.r == 100) && x.r >= o.r - 32)
+          || (x.d == o.d + 1 && x.w == o.w && x.l == o.l && x.r >= o.r - 16 && x.r <= o.r + 16));
+    }
+    function rateStart() { return {'r': 1000, 'w': 0, 'l': 0, 'd': 0}; }
+    function rateChange(uid) {
+      let old = resource == null ? {} : resource.data;
+      let nw = request.resource.data;
+      let c = nw.c;
+      let ch = chalDoc(c);
+      return c is string && c.size() > 0 && c.size() <= 128
+        && ch.st == 'done' && (ch.from == uid || ch.to == uid)
+        && nw.diff(old).affectedKeys().hasOnly(['n', 'c', 't', ch.g])
+        && rateOk(old.get(ch.g, rateStart()), nw.get(ch.g, null))
+        && !exists(/databases/$(database)/documents/gameRatings/$(uid)/m/$(c))
+        && existsAfter(/databases/$(database)/documents/gameRatings/$(uid)/m/$(c));
+    }
+    match /gameRatings/{uid} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n', 'c', 't', 'merge', 'strata', 'stack', 'bloom'])
+        && gameName(request.resource.data.n)
+        && request.resource.data.t == request.time
+        && (rateChange(uid)
+          || (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 't'])));
+      match /m/{c} {
+        allow read: if isSignedIn() && uid == request.auth.uid;
+        allow create: if isSignedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time
+          && getAfter(/databases/$(database)/documents/gameRatings/$(uid)).data.c == c;
       }
     }
   }

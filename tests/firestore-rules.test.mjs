@@ -1327,6 +1327,43 @@ console.log('\n--- Off the Clock games (gameBoards, gamePlayers) ---');
   await setDoc(doc(alice, 'gameChallenges/c8'), ch());
   await allow('live: the receiver declines', () => updateDoc(doc(bob, 'gameChallenges/c8'), { st: 'declined' }));
   await deny('live: nobody deletes a challenge', () => deleteDoc(doc(alice, 'gameChallenges/c8')));
+
+  // challenge ratings: one change per finished match, own rating only
+  const rate = (db, uid, c, g, x, opts = {}) => {
+    const b = writeBatch(db);
+    b.set(doc(db, 'gameRatings/' + uid), Object.assign({ n: 'Ali', c, t: serverTimestamp(), [g]: x }, opts.over || {}), { merge: true });
+    if (!opts.noMark) b.set(doc(db, 'gameRatings/' + uid + '/m/' + (opts.mark || c)), { t: serverTimestamp() });
+    return b.commit();
+  };
+  await deny('rating: not for a match still open', () => rate(alice, 'gAlice', 'c8', 'merge', { r: 1016, w: 1, l: 0, d: 0 }));
+  await deny('rating: not for a match you were not in', () => rate(carl, 'gCarl', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }));
+  await deny('rating: not for a match that does not exist', () => rate(alice, 'gAlice', 'nope', 'merge', { r: 1016, w: 1, l: 0, d: 0 }));
+  await deny('rating: only the match\'s game', () => rate(alice, 'gAlice', 'c1', 'stack', { r: 1016, w: 1, l: 0, d: 0 }));
+  await deny('rating: a win moves it up by at most 32', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1100, w: 1, l: 0, d: 0 }));
+  await deny('rating: a win cannot move it down', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 990, w: 1, l: 0, d: 0 }));
+  await deny('rating: one result per match', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 1, d: 0 }));
+  await deny('rating: whole numbers only', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016.5, w: 1, l: 0, d: 0 }));
+  await deny('rating: the match marker is needed', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }, { noMark: true }));
+  await deny('rating: the marker must be for the same match', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }, { mark: 'c8' }));
+  await deny('rating: no extra fields', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }, { over: { admin: true } }));
+  await deny('rating: names follow the name rules', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }, { over: { n: 'x'.repeat(40) } }));
+  await deny('rating: nobody else changes yours', () => rate(bob, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }));
+  await allow('rating: the winner records a win', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }));
+  await deny('rating: not twice for the same match', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1032, w: 2, l: 0, d: 0 }));
+  await allow('rating: the loser records a loss', () => rate(bob, 'gBob', 'c1', 'merge', { r: 984, w: 0, l: 1, d: 0 }, { over: { n: 'Bo' } }));
+  await allow('rating: anyone, even signed out, reads the ratings', () => getDocs(query(collection(anon, 'gameRatings'), orderBy('merge.r', 'desc'), limit(10))));
+  await deny('rating: nobody else reads your match markers', () => getDoc(doc(bob, 'gameRatings/gAlice/m/c1')));
+  await deny('rating: a marker alone is refused', () => setDoc(doc(alice, 'gameRatings/gAlice/m/c9'), { t: serverTimestamp() }));
+  await allow('rating: a player renames', () => updateDoc(doc(alice, 'gameRatings/gAlice'), { n: 'Alison', t: serverTimestamp() }));
+  await deny('rating: a rename cannot touch the rating', () => updateDoc(doc(alice, 'gameRatings/gAlice'), { n: 'Ali', t: serverTimestamp(), merge: { r: 1300, w: 1, l: 0, d: 0 } }));
+  await setDoc(doc(bob, 'gameChallenges/c9'), ch({ from: 'gBob', fromN: 'Bo', to: 'gAlice' }));
+  await updateDoc(doc(alice, 'gameChallenges/c9'), { st: 'accepted', at: serverTimestamp() });
+  await updateDoc(doc(alice, 'gameChallenges/c9'), { st: 'done' });
+  await deny('rating: a loss cannot move it up', () => rate(alice, 'gAlice', 'c9', 'merge', { r: 1020, w: 1, l: 1, d: 0 }));
+  await deny('rating: a loss moves it down by at most 32', () => rate(alice, 'gAlice', 'c9', 'merge', { r: 950, w: 1, l: 1, d: 0 }));
+  await deny('rating: a draw moves it by at most 16', () => rate(alice, 'gAlice', 'c9', 'merge', { r: 1040, w: 1, l: 0, d: 1 }));
+  await allow('rating: the next match counts on top', () => rate(alice, 'gAlice', 'c9', 'merge', { r: 1000, w: 1, l: 1, d: 0 }));
+  await deny('rating: nobody deletes a rating', () => deleteDoc(doc(alice, 'gameRatings/gAlice')));
 }
 
 console.log('\n--- Off the Clock game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests) ---');
