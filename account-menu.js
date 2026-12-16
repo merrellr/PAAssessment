@@ -381,7 +381,7 @@ if (window.self === window.top) {
       try {
         await setDoc(doc(db, 'progress', user.uid), { agreedToTermsAt: new Date().toISOString() }, { merge: true });
         close();
-        try { if (window.gtag) window.gtag('event', 'terms_accept', { reason: updated ? 'updated' : 'existing_account' }); } catch (e) { /* no analytics */ }
+        try { if (window.PAAnalytics) window.PAAnalytics.event('terms_accept', { reason: updated ? 'updated' : 'existing_account' }); } catch (e) { /* no analytics */ }
       } catch (e) { yes.disabled = false; err.textContent = 'That didn\'t save. Please check your connection and try again.'; }
     });
     no.addEventListener('click', () => { signOut(auth).finally(close); });   // each page shows its own signed-out view
