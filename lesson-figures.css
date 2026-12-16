@@ -87,7 +87,8 @@
 .pf-quad { background: var(--tint); border-radius: 12px; padding: 14px; }
 .pf-quad b { color: var(--c); display: block; }
 .pf-pts { position: absolute; inset: 0; pointer-events: none; }
-.pf-pt { position: absolute; transform: translate(-6px, 6px); display: flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; color: var(--pf-ink); white-space: nowrap; }
+/* a label wraps rather than running past the right edge (its max-width is the room to its right, set per point) */
+.pf-pt { position: absolute; transform: translate(-6px, 6px); display: flex; align-items: center; gap: 6px; font-size: .78rem; line-height: 1.2; font-weight: 600; color: var(--pf-ink); }
 .pf-pt i { width: 12px; height: 12px; border-radius: 50%; background: var(--pf-navy); border: 2px solid var(--pf-bg); flex: 0 0 auto; }
 
 /* bars */

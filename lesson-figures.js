@@ -146,7 +146,7 @@
   T.quadrant = (f) => {
     const q = f.quads, pos = ['tl', 'tr', 'bl', 'br'];
     const quads = q.map((x, i) => '<div class="pf-quad pf-q-' + pos[i] + ' ' + tone(x.tone, i) + '"><b>' + esc(x.label) + '</b>' + (has(x.text) ? '<small>' + esc(x.text) + '</small>' : '') + '</div>').join('');
-    const pts = (f.points || []).map(p => '<span class="pf-pt" style="left:' + (p.x * 100).toFixed(1) + '%;bottom:' + (p.y * 100).toFixed(1) + '%"><i></i>' + esc(p.label) + '</span>').join('');
+    const pts = (f.points || []).map(p => '<span class="pf-pt" style="left:' + (p.x * 100).toFixed(1) + '%;bottom:' + (p.y * 100).toFixed(1) + '%;max-width:calc(' + (100 - p.x * 100).toFixed(1) + '% - 4px)"><i></i>' + esc(p.label) + '</span>').join('');
     return frame(f, '<div class="pf-quadwrap"><span class="pf-axis-y">' + esc(f.y) + ' →</span><div class="pf-quadbox">' + quads + '<div class="pf-pts">' + pts + '</div></div><span class="pf-axis-x">' + esc(f.x) + ' →</span></div>');
   };
 
