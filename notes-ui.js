@@ -37,7 +37,7 @@
     return n;
   }
   function debounce(fn, ms) { var t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
-  function track(name, extra) { try { if (window.gtag) window.gtag("event", name, Object.assign({ kind: "lesson" }, extra || {})); } catch (e) { /* no analytics */ } }
+  function track(name, extra) { try { if (window.PAAnalytics) window.PAAnalytics.event(name, Object.assign({ kind: "lesson" }, extra || {})); } catch (e) { /* no analytics */ } }  // GA and PostHog (analytics.js)
 
   function attach(o) {
     var root = o.root, PAGE = o.page, TITLE = String(o.title || "").slice(0, 200), KIND = o.kind || "lesson", store = o.store;

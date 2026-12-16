@@ -390,7 +390,8 @@ function el(tag, attrs, ...kids){
   kids.forEach(c => { if (c !== null && c !== undefined && c !== false) node.append(c.nodeType ? c : document.createTextNode(String(c))); });
   return node;
 }
-const track = (name, tool) => { try { if (window.gtag) window.gtag('event', name, { tool }); } catch (e) { /* no analytics */ } };
+// Google Analytics and PostHog, through analytics.js (same consent rules); tool ids only.
+const track = (name, tool) => { try { if (window.PAAnalytics) window.PAAnalytics.event(name, { tool: tool || '' }); } catch (e) { /* no analytics */ } };
 
 // Each tool's mark
 const ICONS = {
