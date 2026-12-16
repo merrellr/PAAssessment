@@ -614,6 +614,7 @@
   // The Compass button: bottom right, on every page with this header (Notes, where a page has it, sits above it).
   function compassButton() {
     if (document.getElementById("paCompassFab") || !document.getElementById("paNav")) return;
+    if (/\/coach(\.html)?$/.test(location.pathname)) return;   // the Coach page is Compass already, and the button would sit on its send button
     var b = document.createElement("button");
     b.type = "button"; b.id = "paCompassFab"; b.className = "pa-compass-fab"; b.setAttribute("data-pa", "compass");
     b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "paCompass");
