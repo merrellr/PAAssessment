@@ -1077,6 +1077,7 @@ $('authSubmit').addEventListener('click', async () => {
       await updateProfile(cred.user, { displayName: name });
       sendEmailVerification(cred.user).catch(() => {});
       await setDoc(doc(db, 'progress', cred.user.uid), { courses: {}, agreedToTermsAt: new Date().toISOString() }, { merge: true });
+      try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'email', from: 'my_tools' }); } catch (e) { /* no analytics */ }
       track('tool_save_signup', pending ? pending.tool : '');
     } else {
       await withTwoStep(auth, () => signInWithEmailAndPassword(auth, email, password));
@@ -1093,6 +1094,7 @@ $('googleBtn').addEventListener('click', async () => {
     const result = await withTwoStep(auth, () => signInWithPopup(auth, new GoogleAuthProvider()));
     if (getAdditionalUserInfo(result)?.isNewUser){
       await setDoc(doc(db, 'progress', result.user.uid), { agreedToTermsAt: new Date().toISOString() }, { merge: true });
+      try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'google', from: 'my_tools' }); } catch (e) { /* no analytics */ }
       track('tool_save_signup', pending ? pending.tool : '');
     }
   } catch (err){
