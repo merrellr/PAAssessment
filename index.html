@@ -682,6 +682,7 @@ window.handleCreateAccountFromResults = async function(){
       courses: {},
       agreedToTermsAt: new Date().toISOString()
     }, { merge: true });
+    try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'email', from: 'skill_check' }); } catch (e) { /* no analytics */ }
     await window.saveAssessmentResult(window.__assessmentResultObj || null);
     // Now that we have name + email + scores, write the full row to the
     // Google Sheet too (kept for the sales report and per-question stats).

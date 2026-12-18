@@ -141,6 +141,7 @@ console.log('--- the notice is wired into the pages ---');
   globalThis.__paStarted = saved.started; globalThis.gtag = saved.gtag;
   const page = (f) => fs.readFileSync(path.join(root, f), 'utf8');
   t('the assessment, a vote and a tool request each send their event', /PAAnalytics\.event\('assessment_complete'/.test(page('index.html')) && /PAAnalytics\.event\('tool_vote'/.test(page('tool-requests.html')) && /PAAnalytics\.event\('tool_request'\)/.test(page('tool-requests.html')));
+  t('every way of creating an account sends sign_up (email and Google), with no personal details', ['lms-dashboard.html', 'my-tools.html', 'tool-requests.html'].every((f) => /event\('sign_up', \{ method: 'email', from: '[a-z_]+' \}\)/.test(page(f)) && /event\('sign_up', \{ method: 'google', from: '[a-z_]+' \}\)/.test(page(f))) && /event\('sign_up', \{ method: 'email', from: 'skill_check' \}\)/.test(page('index.html')));
 }
 
 console.log('--- PostHog ---');
