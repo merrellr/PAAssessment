@@ -18,10 +18,10 @@
     --bg: #F5F8FB; --surface: #FFFFFF; --ink: #16213E; --ink-soft: #4B5768; --line: #E3E9F0;
     --warn: #C0622A; --ok: #2E8B57;
     /* one colour per tool: the icon, the card's edge and its tile */
-    --t-scorecard: #1A4584; --t-ai: #7051c9; --t-bbp: #0f7468; --t-impact: #a3570c; --t-ready: #2e7d32;
+    --t-scorecard: #1A4584; --t-ai: #7051c9; --t-bbp: #0f7468; --t-impact: #a3570c; --t-ready: #2e7d32; --t-templates: #a3306f;
   }
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; } }
-  :root[data-theme="dark"]{ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; --t-templates: #f08cc4; } }
+  :root[data-theme="dark"]{ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; --t-templates: #f08cc4; }
   *{ box-sizing: border-box; }
   body{ margin:0; background: var(--bg); font-family:var(--sans); color: var(--ink); }
   .wrap{ max-width: 1180px; margin: 0 auto; padding: 24px 16px 56px; }
@@ -58,7 +58,7 @@
 
   /* the tool's mark: an icon on a tile in the tool's colour */
   [data-tool="scorecard"]{ --tc: var(--t-scorecard); } [data-tool="ai"]{ --tc: var(--t-ai); }
-  [data-tool="bbp"]{ --tc: var(--t-bbp); } [data-tool="impact"]{ --tc: var(--t-impact); } [data-tool="ready"]{ --tc: var(--t-ready); }
+  [data-tool="bbp"]{ --tc: var(--t-bbp); } [data-tool="impact"]{ --tc: var(--t-impact); } [data-tool="ready"]{ --tc: var(--t-ready); } [data-tool="templates"]{ --tc: var(--t-templates); }
   .mark{ flex: none; display:grid; place-items:center; width: 40px; height: 40px; border-radius: 11px; color: var(--tc); background: color-mix(in srgb, var(--tc) 13%, transparent); }
   .mark.sm{ width: 28px; height: 28px; border-radius: 8px; }
   .mark svg{ width: 22px; height: 22px; }
@@ -219,8 +219,8 @@
       <div>
         <span class="eyebrow">Product Advisory Learning</span>
         <h1 id="hubTitle">My Toolkits</h1>
-        <p>Prioritize features, choose AI pilots, check your AI readiness, decide build, buy or partner, and score your roadmap. Your work saves to your account as you go, ready to pick up, copy or share.</p>
-        <button type="button" class="guide-btn" data-tour="my-toolkits" data-guide="{&quot;title&quot;:&quot;My Toolkits&quot;,&quot;steps&quot;:[{&quot;s&quot;:&quot;#hubTitle&quot;,&quot;t&quot;:&quot;My Toolkits&quot;,&quot;p&quot;:&quot;The free Product Advisory tools, with your work saved to your account.&quot;},{&quot;s&quot;:&quot;#startGrid&quot;,&quot;t&quot;:&quot;Start a tool&quot;,&quot;p&quot;:&quot;Prioritize features, choose AI pilots, check AI readiness, decide build, buy or partner, or score your roadmap.&quot;},{&quot;s&quot;:&quot;#toolbar&quot;,&quot;t&quot;:&quot;Find your work&quot;,&quot;p&quot;:&quot;Search, filter by tool, and sort what you&#x27;ve saved.&quot;},{&quot;s&quot;:&quot;#savedList&quot;,&quot;t&quot;:&quot;Your saved work&quot;,&quot;p&quot;:&quot;Open to keep going. The menu on each lets you copy, share, or score a scorecard as a team.&quot;},{&quot;s&quot;:&quot;#moreTools&quot;,&quot;t&quot;:&quot;Want another toolkit?&quot;,&quot;p&quot;:&quot;Ask for the tool you need, or vote on what we build next.&quot;}]}"><span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.75v13" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>Take the quick tour</b><small>5 steps · about a minute</small></span></button>
+        <p>Prioritize features, choose AI pilots, check your AI readiness, decide build, buy or partner, score your roadmap, and fill in the playbook templates. Your work saves to your account as you go, ready to pick up, copy or share.</p>
+        <button type="button" class="guide-btn" data-tour="my-toolkits" data-guide="{&quot;title&quot;:&quot;My Toolkits&quot;,&quot;steps&quot;:[{&quot;s&quot;:&quot;#hubTitle&quot;,&quot;t&quot;:&quot;My Toolkits&quot;,&quot;p&quot;:&quot;The free Product Advisory tools, with your work saved to your account.&quot;},{&quot;s&quot;:&quot;#startGrid&quot;,&quot;t&quot;:&quot;Start a tool&quot;,&quot;p&quot;:&quot;Prioritize features, choose AI pilots, check AI readiness, decide build, buy or partner, score your roadmap, or fill in a playbook template.&quot;},{&quot;s&quot;:&quot;#toolbar&quot;,&quot;t&quot;:&quot;Find your work&quot;,&quot;p&quot;:&quot;Search, filter by tool, and sort what you&#x27;ve saved.&quot;},{&quot;s&quot;:&quot;#savedList&quot;,&quot;t&quot;:&quot;Your saved work&quot;,&quot;p&quot;:&quot;Open to keep going. The menu on each lets you copy, share, or score a scorecard as a team.&quot;},{&quot;s&quot;:&quot;#moreTools&quot;,&quot;t&quot;:&quot;Want another toolkit?&quot;,&quot;p&quot;:&quot;Ask for the tool you need, or vote on what we build next.&quot;}]}"><span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.75v13" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>Take the quick tour</b><small>5 steps · about a minute</small></span></button>
       </div>
       <div class="hub-side">
         <details class="more-tools" id="moreTools">
@@ -399,7 +399,8 @@ const ICONS = {
   ai: '<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>',
   bbp: '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-4 4.6-9.8 7.4"/>',
   impact: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
-  ready: '<path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4.5 18.5h3M11 7h9M11 13h9M11 19h6"/>'
+  ready: '<path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4.5 18.5h3M11 7h9M11 13h9M11 19h6"/>',
+  templates: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'
 };
 const mark = (tool, cls) => el('span', { class: 'mark' + (cls ? ' ' + cls : ''), 'data-tool': tool, 'aria-hidden': 'true',
   html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[tool] || '') + '</svg>' });
@@ -469,7 +470,7 @@ Object.keys(C.TOOLS).forEach(k => {
     el('p', {}, t.blurb),
     el('div', { class: 'start-go' },
       el('a', { class: 'new', href: newHref(k), onclick: linkTo(newHref(k)), 'aria-label': 'Start a new ' + t.noun }, 'Start new →'),
-      el('a', { class: 'ex', href: newHref(k, true), onclick: linkTo(newHref(k, true)), 'aria-label': 'Try the ' + t.noun + ' example' }, 'Try the example'))));
+      t.example === false ? null : el('a', { class: 'ex', href: newHref(k, true), onclick: linkTo(newHref(k, true)), 'aria-label': 'Try the ' + t.noun + ' example' }, 'Try the example'))));
 });
 
 /* ---------------------------------------------------------------- loading */

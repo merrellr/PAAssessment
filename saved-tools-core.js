@@ -20,7 +20,10 @@
     impact: { name: 'Organizational Impact Score', short: 'Impact score', url: WWW + 'impact-score', prefix: 's', core: 'impact-core.js', global: 'ImpactCore',
       blurb: 'Score initiatives against weighted KPIs and get a suggested action for each.', noun: 'impact score' },
     ready: { name: 'AI Readiness Checklist', short: 'AI readiness', url: WWW + 'ai-readiness', prefix: 'r', core: 'ai-readiness-core.js', global: 'AIReadinessCore',
-      blurb: 'Check whether your team, data, tools and guardrails are ready for AI, and get your next three moves.', noun: 'AI readiness check' }
+      blurb: 'Check whether your team, data, tools and guardrails are ready for AI, and get your next three moves.', noun: 'AI readiness check' },
+    // one saved copy is one template; no example to try (a new one starts with a choice of the ten)
+    templates: { name: 'Playbook Templates', short: 'Playbook template', url: WWW + 'playbook-templates', prefix: 't', core: 'playbook-templates-core.js', global: 'PlaybookTemplatesCore',
+      blurb: 'Fill in the ten templates from The Product Manager\'s Playbook: problem statement, strategy, brief, roadmap, business case and more.', noun: 'playbook template', example: false }
   };
   const CORE_BASE = WWW + 'assets/js/';
   const MAX_DATA = 20000;
