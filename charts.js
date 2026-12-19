@@ -31,6 +31,15 @@
     return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
   }
 
+  // A round top for the axis and its gridline step: steps of 1, 2 or 5 (x 10, 100 ...) and three to six gridlines, so
+  // each label is a round number on its line, and a small count is not drawn against an axis twice its size.
+  function scale(v, integer) {
+    v = v > 0 ? v : (integer ? 4 : 1);
+    for (let p = Math.pow(10, Math.floor(Math.log10(v)) - 1); ; p *= 10) {
+      for (const m of [1, 2, 5]) { const st = m * p; if ((!integer || st >= 1) && Math.ceil(v / st) <= 6) return { max: Math.max(Math.ceil(v / st), integer ? 3 : 1) * st, step: st }; }
+    }
+  }
+
   /* opts: { labels: [text per point], series: [{ name, color, values: [number] }], title, height, integer }
      integer: true keeps the axis to whole numbers (for counts of people or requests). */
   function line(container, opts) {
@@ -38,22 +47,23 @@
     const W = 640, H = opts.height || 220, L = 38, R = 12, T = 12, B = 30;
     const n = opts.labels.length;
     const all = [].concat.apply([], opts.series.map(x => x.values));
-    let max = niceMax(Math.max.apply(null, all.concat([0])));
-    if (opts.integer) max = Math.max(4, Math.ceil(max / 4) * 4);   // counts of people: four gridlines, whole numbers only
+    const sc = scale(Math.max.apply(null, all.concat([0])), opts.integer), max = sc.max;   // integer: whole-number gridlines (counts of people)
     const total = opts.series.map(x => x.name + ': ' + x.values.reduce((a, b) => a + b, 0));
     const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': (opts.title || 'Line chart') + '. Totals - ' + total.join(', ') + '.', class: 'chart-svg', preserveAspectRatio: 'xMidYMid meet' });
     svg.appendChild(s('title', {}, opts.title || 'Line chart'));
 
-    const x = (i) => L + (n <= 1 ? 0 : (i / (n - 1)) * (W - L - R));
+    const x = (i) => L + (n <= 1 ? (W - L - R) / 2 : (i / (n - 1)) * (W - L - R));   // a single point sits in the middle
     const y = (v) => T + (1 - v / max) * (H - T - B);
-    for (let g = 0; g <= 4; g++) {
-      const v = (max / 4) * g;
+    for (let g = 0; g * sc.step <= max + 1e-9; g++) {
+      const v = sc.step * g;
       svg.appendChild(s('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'chart-grid' }));
-      svg.appendChild(s('text', { x: L - 6, y: y(v) + 4, class: 'chart-axis', 'text-anchor': 'end' }, String(Math.round(v * 10) / 10)));
+      svg.appendChild(s('text', { x: L - 6, y: y(v) + 4, class: 'chart-axis', 'text-anchor': 'end' }, String(Math.round(v * 100) / 100)));
     }
     const every = Math.max(1, Math.ceil(n / 6));
     opts.labels.forEach((lab, i) => {
-      if (i % every === 0 || i === n - 1) svg.appendChild(s('text', { x: x(i), y: H - 8, class: 'chart-axis', 'text-anchor': i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle' }, lab));
+      // every few labels, and the last one; a label too close to the last is dropped so the two do not overlap
+      const show = n === 1 || i === n - 1 || (i % every === 0 && n - 1 - i >= every * 0.6);
+      if (show) svg.appendChild(s('text', { x: x(i), y: H - 8, class: 'chart-axis', 'text-anchor': n === 1 ? 'middle' : i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle' }, lab));
     });
     opts.series.forEach(se => {
       const pts = se.values.map((v, i) => x(i) + ',' + y(v)).join(' ');
@@ -93,10 +103,10 @@
         h('div', { class: 'funnel-label', text: st.label }),
         h('div', { class: 'funnel-track', role: 'img', 'aria-label': st.label + ': ' + st.count }, h('span', { class: 'funnel-fill', style: 'width:' + Math.max(st.count > 0 ? 2 : 0, (st.count / max) * 100) + '%;' })),
         h('div', { class: 'funnel-count', text: String(st.count) }),
-        h('div', { class: 'funnel-conv' + (i === worst ? ' bad' : ''), text: st.conv === null ? '' : st.conv + '% carried on' }));
+        h('div', { class: 'funnel-conv' + (i === worst ? ' bad' : ''), text: st.conv === null ? '' : (st.conv === 0 && st.count > 0 ? 'under 1%' : st.conv + '%') + ' carried on' }));   // 1 of 252 is not 0%
       container.appendChild(row);
     });
   }
 
-  root.Charts = { line: line, bars: bars, funnel: funnel, niceMax: niceMax };
+  root.Charts = { line: line, bars: bars, funnel: funnel, niceMax: niceMax, scale: scale };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
