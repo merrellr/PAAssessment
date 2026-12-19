@@ -51,7 +51,7 @@
       o: ['Nothing: most of the company agrees', 'Customer-facing teams (Sales and Support) find it least clear: give them an update in their terms', 'Ask Engineering to explain the roadmap to everyone', 'Stop sharing the roadmap'],
       a: 1, x: 'The people who talk to customers understand the roadmap least. A short update framed around what customers will notice usually closes that gap.' },
     { id: 'chart:aiIndividual:1', d: 'aiIndividual', tier: 'novice', c: 'aiIndividual-novice', l: 3, t: 'data',
-      chart: { type: 'bar', title: 'Your weekly status report, before and after AI drafting', unit: '', labels: ['Minutes to write', 'Corrections from reviewers'], series: [{ name: 'Before', values: [90, 1] }, { name: 'With AI', values: [35, 4] }] },
+      chart: { type: 'bar', title: 'Your weekly status report, before and after AI drafting', unit: '', labels: ['Before', 'With AI'], series: [{ name: 'Minutes to write', values: [90, 35] }, { name: 'Corrections from reviewers', values: [1, 4] }] },
       q: 'AI drafting saves almost an hour a week. What else does the chart show?',
       o: ['Nothing else: it is a clear win', 'Quality slipped: corrections went from 1 to 4, so check the draft properly before sending', 'AI should not be used for reports', 'Reviewers are being too picky'],
       a: 1, x: 'The time saved is real, but so is the rise in corrections. Keep the speed and add a careful review of facts and tone before you send it.' },
@@ -64,51 +64,73 @@
 
   // ---------------------------------------------------------------- drawing
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function nice(max) { var p = Math.pow(10, Math.floor(Math.log10(max || 1))), m = max / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
-  // A chart as SVG: grouped bars, or lines. Two series on very different scales (a line chart of counts and a %) get
-  // their own scale each, so both are readable.
-  function svg(ch) {
-    var W = 560, H = 260, L = 44, R = ch.type === 'line' && ch.series.length > 1 ? 44 : 16, T = 16, B = 46, w = W - L - R, h = H - T - B;
-    var n = ch.labels.length, out = [];
-    var dual = ch.type === 'line' && ch.series.length === 2 && Math.max.apply(null, ch.series[0].values) > 3 * Math.max.apply(null, ch.series[1].values);
-    var maxOf = function (vals) { return nice(Math.max.apply(null, vals) * 1.1); };
-    var all = ch.series.reduce(function (a, s) { return a.concat(s.values); }, []);
-    var M = [dual ? maxOf(ch.series[0].values) : maxOf(all), dual ? maxOf(ch.series[1].values) : maxOf(all)];
-    var y = function (v, k) { return T + h - (v / M[k || 0]) * h; };
-    for (var g = 0; g <= 4; g++) {
-      var gy = T + h - g * h / 4;
-      out.push('<line class="cg" x1="' + L + '" x2="' + (L + w) + '" y1="' + gy + '" y2="' + gy + '"/>');
-      out.push('<text class="ct" x="' + (L - 6) + '" y="' + (gy + 4) + '" text-anchor="end">' + Math.round(M[0] * g / 4) + '</text>');
-      if (dual) out.push('<text class="ct" x="' + (L + w + 6) + '" y="' + (gy + 4) + '">' + Math.round(M[1] * g / 4) + '</text>');
+  // A round top for the axis and its gridline step: steps of 1, 2 or 5 (x 10, 100 ...), three to six gridlines, so every
+  // label is a whole number that sits exactly on its line (no "13" or "38" for 12.5 and 37.5).
+  function scale(max) {
+    max = max > 0 ? max : 1;
+    for (var p = Math.pow(10, Math.floor(Math.log10(max)) - 1); ; p *= 10) {
+      for (var j = 0; j < 3; j++) { var st = [1, 2, 5][j] * p; if (st >= 1 && Math.ceil(max / st) <= 6) return { max: Math.ceil(max / st) * st, step: st }; }
+    }
+  }
+  // An axis label that would run into its neighbour goes on two lines (about 6px a character at 11px).
+  function label(lab, x, y, room) {
+    var t = String(lab), words = t.split(' ');
+    if (t.length * 6 <= room || words.length < 2) return '<text class="ct cx" x="' + x + '" y="' + y + '" text-anchor="middle">' + esc(t) + '</text>';
+    var best = 1, diff = Infinity;
+    for (var k = 1; k < words.length; k++) { var d = Math.abs(words.slice(0, k).join(' ').length - words.slice(k).join(' ').length); if (d < diff) { diff = d; best = k; } }
+    return '<text class="ct cx" x="' + x + '" y="' + y + '" text-anchor="middle"><tspan x="' + x + '">' + esc(words.slice(0, best).join(' ')) + '</tspan><tspan x="' + x + '" dy="13">' + esc(words.slice(best).join(' ')) + '</tspan></text>';
+  }
+  function maxOf(vals) { return Math.max.apply(null, vals.concat([0])); }
+  // One plot: grid, axis, labels and the marks of the given series (ks: each series' colour number).
+  function plot(ch, series, ks, L, W, T, h, title) {
+    var out = [], w = W, n = ch.labels.length, sc = scale(maxOf([].concat.apply([], series.map(function (s) { return s.values; }))));
+    var y = function (v) { return T + h - (v / sc.max) * h; };
+    if (title) out.push('<text class="ch-pt" x="' + L + '" y="' + (T - 24) + '">' + esc(title) + '</text>');
+    for (var v = 0; v <= sc.max + 1e-9; v += sc.step) {
+      out.push('<line class="cg" x1="' + L + '" x2="' + (L + w) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>');
+      out.push('<text class="ct" x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (Math.round(v * 100) / 100) + '</text>');
     }
     var step = w / n;
-    ch.labels.forEach(function (lab, i) {
-      out.push('<text class="ct cx" x="' + (L + step * i + step / 2) + '" y="' + (T + h + 18) + '" text-anchor="middle">' + esc(lab) + '</text>');
-    });
+    ch.labels.forEach(function (lab, i) { out.push(label(lab, L + step * i + step / 2, T + h + 18, step - 6)); });
     if (ch.type === 'bar') {
-      var gw = step * 0.72, bw = gw / ch.series.length;
-      ch.series.forEach(function (s, k) {
+      var gw = step * 0.72, bw = gw / series.length;
+      series.forEach(function (s, k) {
         s.values.forEach(function (v, i) {
           var x = L + step * i + (step - gw) / 2 + bw * k, top = y(v);
-          out.push('<rect class="cs' + k + '" x="' + (x + 1) + '" y="' + top + '" width="' + (bw - 2) + '" height="' + (T + h - top) + '" rx="3"/>');
+          out.push('<rect class="cs' + ks[k] + '" x="' + (x + 1) + '" y="' + top + '" width="' + (bw - 2) + '" height="' + (T + h - top) + '" rx="3"/>');
           out.push('<text class="cv" x="' + (x + bw / 2) + '" y="' + (top - 4) + '" text-anchor="middle">' + v + '</text>');
         });
       });
     } else {
-      ch.series.forEach(function (s, k) {
-        var kk = dual ? k : 0;
-        var pts = s.values.map(function (v, i) { return (L + step * i + step / 2) + ',' + y(v, kk); }).join(' ');
-        out.push('<polyline class="cl' + k + '" points="' + pts + '"/>');
-        s.values.forEach(function (v, i) { out.push('<circle class="cs' + k + '" cx="' + (L + step * i + step / 2) + '" cy="' + y(v, kk) + '" r="3.5"/>'); });
+      series.forEach(function (s, k) {
+        var pts = s.values.map(function (v, i) { return (L + step * i + step / 2) + ',' + y(v); }).join(' ');
+        out.push('<polyline class="cl' + ks[k] + '" points="' + pts + '"/>');
+        s.values.forEach(function (v, i) { out.push('<circle class="cs' + ks[k] + '" cx="' + (L + step * i + step / 2) + '" cy="' + y(v) + '" r="3.5"/>'); });
       });
     }
-    var legend = ch.series.length > 1 ? '<div class="ch-legend">' + ch.series.map(function (s, k) { return '<span><i class="cs' + k + '"></i>' + esc(s.name) + (dual ? (k ? ' (right scale)' : ' (left scale)') : '') + '</span>'; }).join('') + '</div>' : '';
+    return out.join('');
+  }
+  // A chart as SVG: grouped bars, or lines. Series measured on very different scales (votes and revenue, a count and a
+  // percentage) are drawn side by side, one panel each with its own axis, so neither is squashed flat and no two-axis
+  // crossing suggests a link that is not in the data.
+  function svg(ch) {
+    var W = 560, H = 260, B = 46, n = ch.series.length;
+    var maxes = ch.series.map(function (s) { return maxOf(s.values); });
+    var split = n > 1 && Math.max.apply(null, maxes) > 3 * Math.max(1e-9, Math.min.apply(null, maxes));
+    var body;
+    if (split) {
+      var T = 44, gap = 24, pw = (W - gap * (n - 1)) / n;
+      body = ch.series.map(function (s, k) { return plot(ch, [s], [k], k * (pw + gap) + 36, pw - 40, T, H - T - B, s.name); }).join('');
+    } else {
+      body = plot(ch, ch.series, ch.series.map(function (s, k) { return k; }), 44, W - 44 - 16, 16, H - 16 - B);
+    }
+    var legend = n > 1 && !split ? '<div class="ch-legend">' + ch.series.map(function (s, k) { return '<span><i class="cs' + k + '"></i>' + esc(s.name) + '</span>'; }).join('') + '</div>' : '';
     var table = '<details class="ch-data"><summary>See the numbers</summary><table><thead><tr><th scope="col"></th>' + ch.series.map(function (s) { return '<th scope="col">' + esc(s.name) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       ch.labels.map(function (lab, i) { return '<tr><th scope="row">' + esc(lab) + '</th>' + ch.series.map(function (s) { return '<td>' + s.values[i] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></details>';
-    return '<figure class="ch"><figcaption>' + esc(ch.title) + (ch.unit && ch.unit !== '%' && ch.unit !== 'score' ? '' : '') + '</figcaption>' +
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(ch.title) + '. The numbers are in the table below.">' + out.join('') + '</svg>' + legend + table +
+    return '<figure class="ch"><figcaption>' + esc(ch.title) + '</figcaption>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(ch.title) + '. The numbers are in the table below.">' + body + '</svg>' + legend + table +
       '<p class="ch-note">Fictional data, for practice.</p></figure>';
   }
 
-  root.CoachCharts = { questions: Q, svg: svg };
+  root.CoachCharts = { questions: Q, svg: svg, scale: scale };
 })(typeof window !== 'undefined' ? window : globalThis);

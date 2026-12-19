@@ -393,6 +393,7 @@ body.pa-demo .pa-notes-fab, body.pa-demo #homeNotes { display: none !important; 
 .ch .cg { stroke: var(--pa-line); stroke-width: 1; }
 .ch .ct { font-size: 11px; fill: var(--pa-muted); font-family: inherit; }
 .ch .cv { font-size: 11px; font-weight: 700; fill: var(--pa-ink); font-family: inherit; }
+.ch .ch-pt { font-size: 12px; font-weight: 700; fill: var(--pa-ink); font-family: inherit; }
 .ch .cs0 { fill: var(--pa-primary); } .ch .cs1 { fill: var(--pa-cyan, #35c2e8); }
 .ch .cl0, .ch .cl1 { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .ch .cl0 { stroke: var(--pa-primary); } .ch .cl1 { stroke: var(--pa-cyan, #35c2e8); }

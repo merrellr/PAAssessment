@@ -211,7 +211,7 @@
   T.columns = (f) => {
     const max = f.max || Math.max.apply(null, f.values.map(v => v.value));
     const body = (has(f.caption) ? '<span class="pf-label pf-cols-cap">' + esc(f.caption) + '</span>' : '') + '<div class="pf-columns ' + tone(f.tone || 'teal') + '">' + f.values.map((v, i) =>
-      '<div class="pf-colbar"><span class="pf-colbar-v">' + esc(has(v.display) ? v.display : v.value) + '</span><span class="pf-colbar-fill" style="height:' + Math.max(3, 100 * v.value / max).toFixed(1) + '%;opacity:' + (0.45 + 0.55 * (i + 1) / f.values.length).toFixed(2) + '"></span><span class="pf-colbar-l">' + esc(v.label) + '</span></div>').join('') + '</div>';
+      '<div class="pf-colbar"><span class="pf-colbar-p"><span class="pf-colbar-fill" style="height:' + Math.max(3, 100 * v.value / max).toFixed(1) + '%;--o:' + (0.45 + 0.55 * (i + 1) / f.values.length).toFixed(2) + '"><span class="pf-colbar-v">' + esc(has(v.display) ? v.display : v.value) + '</span></span></span><span class="pf-colbar-l">' + esc(v.label) + '</span></div>').join('') + '</div>';
     return f.inner ? '<div class="pf-cols-wrap">' + body + '</div>' : frame(f, body);
   };
 
@@ -253,7 +253,7 @@
         '<span class="pf-seg pf-seg-' + g.kind + ' ' + tone(KIND[g.kind] || 'sand') + '" style="flex:' + g.len + '" title="' + esc(g.label || kinds[g.kind] || '') + '"><i>' + esc(g.label || '') + '</i></span>').join('') + '</div>' +
         (has(r.result) ? '<p class="pf-result' + (r.mark ? ' pf-marks pf-mark-' + r.mark : '') + '">' + (r.mark ? MARK[r.mark] : '') + esc(r.result) + '</p>' : '') + '<span hidden>' + total + '</span></div>';
     }).join('');
-    const key = Object.keys(kinds).length ? '<ul class="pf-key">' + Object.keys(kinds).map(k => '<li class="' + tone(KIND[k] || 'sand') + ' pf-key-seg"><i></i>' + esc(kinds[k]) + '</li>').join('') + '</ul>' : '';
+    const key = Object.keys(kinds).length ? '<ul class="pf-key">' + Object.keys(kinds).map(k => '<li class="' + tone(KIND[k] || 'sand') + ' pf-key-seg pf-key-' + k + '"><i></i>' + esc(kinds[k]) + '</li>').join('') + '</ul>' : '';
     return frame(f, '<div class="pf-track">' + rows + (has(f.x) ? '<span class="pf-taxis">' + esc(f.x) + '</span>' : '') + '</div>' + key);
   };
 

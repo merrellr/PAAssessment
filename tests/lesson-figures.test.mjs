@@ -79,5 +79,10 @@ for (const [cid, c] of Object.entries(sandbox.window.CONTENT_OVERRIDES)) for (co
 }
 t('every lesson figure is placed, known, titled and renders (' + figs + ' figures)', problems.length === 0 && figs >= 60, problems.slice(0, 6).join('; '));
 
+const cols = F.html({ type: 'columns', values: [{ label: 'A', value: 50 }, { label: 'B', value: 100 }] });
+t('column bars are sized inside their own plot area (not a box that also holds the labels), so tall bars are not squashed level', (cols.match(/<span class="pf-colbar-p"><span class="pf-colbar-fill" style="height:(50|100)\.0%/g) || []).length === 2);
+const trk = F.html({ type: 'track', kinds: { build: 'Building', test: 'Testing' }, rows: [{ label: 'R', segments: [{ len: 2, kind: 'build' }, { len: 1, kind: 'test' }] }] });
+t('a track key names each kind, so its swatch can look like that kind of segment', trk.includes('pf-key-seg pf-key-build') && trk.includes('pf-key-seg pf-key-test'));
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exit(1);
