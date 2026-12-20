@@ -21,6 +21,10 @@ async function blockTests(){
   const lesson = Number(new URLSearchParams(location.search).get('lesson'));
   const types = all('#lessonBody [data-block]').map(b => b.dataset.block);
   const rail = $('lessonRail');
+  if (/^discovery-/.test(new URLSearchParams(location.search).get('course') || '')) {
+    const tl = all('.rail-tpl a', rail).map(a => a.getAttribute('href'));
+    t('Put it to work: the discovery templates, opening in My Toolkits', tl.join() === '/my-tools?new=templates&pick=problem-statement,/my-tools?new=templates&pick=pilot-agreement', tl.join());
+  }
   t('the course outline lists every lesson, with this one marked', all('.rail-list a', rail).length === 5 && rail.querySelector('[aria-current="page"]').getAttribute('href').endsWith('&lesson=' + lesson));
   if (lesson === 2){
     // the quick check: a wrong pick gets a red cross, the right answer a green tick
