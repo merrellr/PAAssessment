@@ -420,13 +420,14 @@ let view = { tool: 'all', q: '', sort: 'newest' };
 // my-tools                         the hub
 // my-tools?open=<id>               a saved piece of work, in the workspace
 // my-tools?new=<tool>[&start=example]   a new piece of work (saved on its first change)
+// my-tools?new=templates&pick=<id>      a new Playbook Template, opened on that template (from a lesson)
 // my-tools?view=<id>               an older link: the same as open
 function route(){
   const q = new URLSearchParams(location.search);
   const open = q.get('open') || q.get('view');
   if (open && /^[A-Za-z0-9]{1,40}$/.test(open)) return { open, notes: q.get('notes') === '1' };
   const nw = q.get('new');
-  if (nw && C.TOOLS[nw]) return { tool: nw, example: q.get('start') === 'example' };
+  if (nw && C.TOOLS[nw]) return { tool: nw, example: q.get('start') === 'example', pick: nw === 'templates' && C.isTemplate(q.get('pick')) ? q.get('pick') : '' };
   return {};
 }
 function navigate(search, replace){
@@ -732,7 +733,7 @@ function openWorkspace(r){
     }
   }
   const tool = d ? d.tool : r.tool;
-  const key = d ? 'open:' + d.id : 'new:' + tool + (r.example ? ':ex' : '');
+  const key = d ? 'open:' + d.id : 'new:' + tool + (r.example ? ':ex' : '') + (r.pick ? ':' + r.pick : '');
   if (ws && ws.key === key) return true;   // already open
   ws = { key, tool, id: d ? d.id : '', title: d ? d.title : '', summary: d ? d.summary : '', data: d ? d.data : '',
     updatedAt: d ? d.updatedAt : null, dirty: false, saving: false, savedAt: d ? editedAt(d) : 0, ready: false };
@@ -750,7 +751,7 @@ function openWorkspace(r){
   // the tool, from its page on www, inside this one
   if (frame) frame.remove();
   $('wsLoading').hidden = false;
-  frame = el('iframe', { title: t.name, src: C.embedUrl(tool, ws.data, { example: r.example, base: TOOL_BASE || undefined }), allow: 'clipboard-write' });
+  frame = el('iframe', { title: t.name, src: C.embedUrl(tool, ws.data, { example: r.example, pick: r.pick, base: TOOL_BASE || undefined }), allow: 'clipboard-write' });
   $('wsFrame').append(frame);
   // a hint, once per person, the first time
   let seen = false; try { seen = localStorage.getItem('pa_ws_tip') === '1'; } catch (e) { /* storage off */ }

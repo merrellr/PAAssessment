@@ -66,6 +66,14 @@
   .rail-recap summary{ cursor:pointer; padding: 4px 0; font-size: 0.8125rem; font-weight: 700; color: var(--navy); }
   .rail-recap ul{ margin: 8px 0 0; padding-left: 18px; font-size: 0.8125rem; color: var(--ink-soft); line-height: 1.5; }
   .rail-recap li{ margin-bottom: 6px; }
+  /* the Playbook Templates that put this course's area to work (saved-tools-core.js) */
+  .rail-tpl{ margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .rail-tpl-h{ margin: 0 0 2px; font-size: 0.8125rem; font-weight: 700; color: var(--navy); }
+  .rail-tpl p{ margin: 0 0 6px; font-size: 0.75rem; color: var(--ink-soft); line-height: 1.45; }
+  .rail-tpl ul{ list-style: none; margin: 0; padding: 0; }
+  .rail-tpl a{ display: flex; gap: 8px; align-items: center; padding: 5px 0; font-size: 0.8125rem; font-weight: 600; color: var(--navy); text-decoration: none; }
+  .rail-tpl a:hover, .rail-tpl a:focus-visible{ text-decoration: underline; }
+  .rail-tpl a svg{ flex: none; color: var(--cyan); }
   .listen{ display:none; align-items:center; gap: 12px; margin: -4px 0 18px; padding: 10px 14px; border: 1px solid var(--pa-line); border-radius: 14px; background: var(--pa-band); }
   .listen.ready.open{ display:flex; }
   .listen.open.playing{ position: sticky; top: 76px; z-index: 5; box-shadow: 0 10px 24px rgba(18,48,94,.12); }
@@ -219,6 +227,7 @@
 <script src="demo.js"></script>
 <script src="lesson-figures.js"></script>
 <script src="notes-core.js"></script>
+<script src="saved-tools-core.js"></script>
 <script src="notes-ui.js"></script>
 </head>
 <body>
@@ -742,6 +751,10 @@ function renderRail(lesson, complete){
       '<span class="rail-n" aria-hidden="true">' + (isDone ? '✓' : l.id) + '</span><span>' + escapeText(lessonName(l)) + '<small>' + lessonMinutes(l) + ' min' + (isDone ? ' · done' : '') + '</small></span></a></li>';
   }).join('');
   const recap = (course.recap || []).length ? '<details class="rail-recap"><summary>Key takeaways</summary><ul>' + course.recap.map(r => '<li>' + escapeText(r) + '</li>').join('') + '</ul></details>' : '';
+  const tpls = window.SavedToolsCore ? SavedToolsCore.templateLinks(courseId) : [];
+  const doc = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+  const toWork = tpls.length ? '<div class="rail-tpl"><p class="rail-tpl-h">Put it to work</p><p>Fill in a template from <i>The Product Manager\'s Playbook</i>. It saves to My Toolkits.</p><ul>' +
+    tpls.map(x => '<li><a href="' + x.href + '" data-tpl="' + x.id + '">' + doc + '<span>' + escapeText(x.title) + ' template</span></a></li>').join('') + '</ul></div>' : '';
   const chev = (d) => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6') + '"/></svg>';
   const mini = '<div class="rail-mini">' +
     '<button type="button" class="rail-toggle" data-rail="open" aria-expanded="false" aria-controls="lessonRail" aria-label="Show the course outline" title="Show the course outline">' + chev(1) + '</button>' +
@@ -756,7 +769,7 @@ function renderRail(lesson, complete){
     '<button type="button" class="rail-toggle" data-rail="close" aria-expanded="true" aria-controls="lessonRail" aria-label="Hide the course outline" title="Hide the course outline">' + chev(-1) + '</button></div>' +
     '<div class="rail-progress"><svg class="rail-ring" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle class="track" cx="21" cy="21" r="17" fill="none" stroke-width="4"/><circle class="fill" cx="21" cy="21" r="17" fill="none" stroke-width="4" stroke-linecap="round" transform="rotate(-90 21 21)" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(2) + '"/></svg>' +
     '<span><b>' + done + ' of ' + course.lessons.length + ' lessons</b>' + (done === course.lessons.length ? 'Course complete' : 'done') + '</span></div>' +
-    '<ol class="rail-list">' + items + '</ol>' + recap + '<div class="rail-tour" id="railTour"></div><div class="rail-notes" id="railNotes"></div></div>';
+    '<ol class="rail-list">' + items + '</ol>' + recap + toWork + '<div class="rail-tour" id="railTour"></div><div class="rail-notes" id="railNotes"></div></div>';
   placeTour();
 }
 // "How lessons work" sits in the course outline when it's open on a wide screen, otherwise beside "Back to My Learning".
