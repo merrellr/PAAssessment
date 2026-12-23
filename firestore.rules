@@ -54,6 +54,11 @@
 //                       Game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests): anyone
 //                       reads the ideas and their votes; a verified player votes
 //                       (one each) and sends one request; the owner runs the list.
+//   BuildNest:          (buildnest* collections, NEW, publish again) the kids' maker
+//                       studio at buildnest.productadvisory.co shares this project:
+//                       families, kids joining by invite code, and AI credits that
+//                       only the platform owner grants. Tested in
+//                       tests/buildnest-rules.test.mjs.
 //   Everything else is denied by default.
 rules_version = '2';
 service cloud.firestore {
@@ -1335,6 +1340,110 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time
           && getAfter(/databases/$(database)/documents/gameRatings/$(uid)).data.c == c;
       }
+    }
+
+    // ============================================================ BuildNest (buildnest.productadvisory.co)
+    // A kids' maker studio that shares this project. Separate collections, all named buildnest*.
+    //   Grown-up:  signs in with a verified email (Google or email link) and creates ONE family, whose id
+    //              is their own uid. They name it, turn the AI helper on or off, make invite codes, see the
+    //              family's nicknames and remove kids.
+    //   Kid:       joins on their own device with an invite code and a nickname. The app signs kids in
+    //              anonymously, so BuildNest never holds a kid's email or real name.
+    //   AI credits (buildnestAiAccess/{familyId}): written ONLY by the platform owner, by hand, for families
+    //              who paid for more than the free AI designs a day. The BuildNest AI Apps Script reads it
+    //              with the person's own token and keeps the usage counts itself.
+    function bnMemberPath(uid) {
+      return /databases/$(database)/documents/buildnestMembers/$(uid);
+    }
+    function bnMe() {
+      return get(bnMemberPath(request.auth.uid)).data;
+    }
+    function bnIsMember() {
+      return isSignedIn() && exists(bnMemberPath(request.auth.uid));
+    }
+    function bnInFamily(fid) {
+      return bnIsMember() && bnMe().familyId == fid;
+    }
+    function bnIsParentOf(fid) {
+      return bnInFamily(fid) && bnMe().role == 'parent';
+    }
+    function bnGrownUp() {
+      return isVerifiedUser() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function bnNickname(n) {
+      return n is string && n.size() >= 1 && n.size() <= 20;
+    }
+
+    match /buildnestFamilies/{fid} {
+      allow get: if bnInFamily(fid) || isPlatformOwner();
+      allow list: if isPlatformOwner();
+      allow create: if bnGrownUp() && fid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'ownerUid', 'aiEnabled', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40
+        && request.resource.data.aiEnabled is bool
+        && request.resource.data.createdAt == request.time;
+      allow update: if bnIsParentOf(fid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'aiEnabled'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40
+        && request.resource.data.aiEnabled is bool;
+      allow delete: if isSignedIn() && fid == request.auth.uid;
+    }
+
+    match /buildnestMembers/{uid} {
+      allow get: if isSignedIn() && (uid == request.auth.uid || bnIsParentOf(resource.data.familyId) || isPlatformOwner());
+      // The family list: nicknames of everyone in your own family.
+      allow list: if bnIsMember() && resource.data.familyId == bnMe().familyId;
+      // A grown-up joins the family they are creating in the same batch.
+      allow create: if bnGrownUp() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['familyId', 'role', 'nickname', 'joinedAt'])
+        && request.resource.data.role == 'parent'
+        && request.resource.data.familyId == request.auth.uid
+        && bnNickname(request.resource.data.nickname)
+        && request.resource.data.joinedAt == request.time
+        && getAfter(/databases/$(database)/documents/buildnestFamilies/$(request.auth.uid)).data.ownerUid == request.auth.uid;
+      // A kid joins with a live invite code for that family.
+      allow create: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['familyId', 'role', 'nickname', 'inviteCode', 'joinedAt'])
+        && request.resource.data.role == 'kid'
+        && bnNickname(request.resource.data.nickname)
+        && request.resource.data.joinedAt == request.time
+        && request.resource.data.inviteCode is string
+        && exists(/databases/$(database)/documents/buildnestInvites/$(request.resource.data.inviteCode))
+        && get(/databases/$(database)/documents/buildnestInvites/$(request.resource.data.inviteCode)).data.familyId == request.resource.data.familyId
+        && get(/databases/$(database)/documents/buildnestInvites/$(request.resource.data.inviteCode)).data.expiresAt > request.time;
+      allow update: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname'])
+        && bnNickname(request.resource.data.nickname);
+      // Leave a family yourself, or a grown-up removes a kid from theirs.
+      allow delete: if isSignedIn() && (uid == request.auth.uid
+        || (resource.data.role == 'kid' && bnIsParentOf(resource.data.familyId)));
+    }
+
+    // Invite codes: 6 letters and digits (no 0, 1, I or O), good for at most 8 days.
+    match /buildnestInvites/{code} {
+      allow get: if isSignedIn();
+      allow list: if bnIsParentOf(resource.data.familyId);
+      allow create: if code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && bnIsParentOf(request.resource.data.familyId)
+        && request.resource.data.keys().hasOnly(['familyId', 'createdBy', 'createdAt', 'expiresAt'])
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(8, 'd');
+      allow delete: if bnIsParentOf(resource.data.familyId);
+    }
+
+    match /buildnestAiAccess/{fid} {
+      allow get: if bnInFamily(fid) || isPlatformOwner();
+      allow list: if isPlatformOwner();
+      allow create, update: if isPlatformOwner()
+        && request.resource.data.keys().hasOnly(['credits', 'note', 'grantedAt'])
+        && request.resource.data.credits is int && request.resource.data.credits >= 0 && request.resource.data.credits <= 100000
+        && request.resource.data.get('note', '') is string && request.resource.data.get('note', '').size() <= 200
+        && request.resource.data.grantedAt == request.time;
+      allow delete: if isPlatformOwner();
     }
   }
 }

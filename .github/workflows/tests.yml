@@ -45,6 +45,8 @@ jobs:
         run: npm install --no-save --no-audit --no-fund firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
       - name: Run tests/firestore-rules.test.mjs
         run: npx firebase emulators:exec --only firestore --project demo-pa "node tests/firestore-rules.test.mjs"
+      - name: Run tests/buildnest-rules.test.mjs
+        run: npx firebase emulators:exec --only firestore --project demo-pa "node tests/buildnest-rules.test.mjs"
 
   ui:
     name: UI tests (every page, headless Chromium)
