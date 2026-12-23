@@ -22,7 +22,9 @@ jobs:
         run: |
           status=0
           for f in tests/*.test.mjs; do
-            [ "$f" = "tests/firestore-rules.test.mjs" ] && continue   # needs the emulator: its own job below
+            case "$f" in   # these need the Firestore emulator: they run in the rules job below
+              tests/firestore-rules.test.mjs|tests/buildnest-rules.test.mjs) continue ;;
+            esac
             echo "::group::$f"
             node --experimental-default-type=module "$f" || status=1
             echo "::endgroup::"
