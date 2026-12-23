@@ -44,16 +44,47 @@
   .grid-2{ display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 16px; }
   .grid-3{ display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 16px; }
 
-  button.btn{ font-family:var(--display); font-weight:600; font-size: 0.875rem; border-radius: 8px; padding: 10px 18px; border: none; cursor:pointer; }
-  button.btn.btn-primary{ background: linear-gradient(90deg, var(--navy) 0%, var(--primary-strong) 100%); color:var(--btn-ink); }
-  button.btn.btn-primary:hover{ opacity:0.92; }
+  a.btn{ display:inline-block; text-decoration:none; line-height:1.3; }
+  button.btn, a.btn{ font-family:var(--display); font-weight:600; font-size: 0.875rem; border-radius: 8px; padding: 10px 18px; border: none; cursor:pointer; }
+  button.btn.btn-primary, a.btn.btn-primary{ background: linear-gradient(90deg, var(--navy) 0%, var(--primary-strong) 100%); color:var(--btn-ink); }
+  button.btn.btn-primary:hover, a.btn.btn-primary:hover{ opacity:0.92; }
   button.btn.btn-ghost{ background:none; color: var(--ink-soft); border: 1px solid var(--line); }
   button.btn.btn-ghost:hover{ border-color: var(--cyan); }
-  button.btn.btn-small{ padding: 6px 12px; font-size: 0.7812rem; }
+  button.btn.btn-small, a.btn.btn-small{ padding: 6px 12px; font-size: 0.7812rem; }
+  /* Slack card */
+  .status-line{ font-size: 0.875rem; min-height: 1.2em; margin: 10px 0 0; color: var(--ink-soft); }
+  .status-line.err{ color: var(--warn); }
+  .card > .status-line:empty{ min-height:0; margin:0; }
+  .slack-row{ display:flex; flex-wrap:wrap; align-items:flex-end; gap: 8px 12px; margin: 10px 0 14px; }
+  .slack-row .flabel{ display:block; width:100%; font-weight:700; font-size: 0.875rem; color: var(--ink); }
+  .slack-row select{ font: inherit; font-size: 0.9375rem; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); min-width: 240px; max-width: 100%; }
+  .slack-opts{ border: 0; padding: 0; margin: 0 0 14px; }
+  .slack-opts legend{ font-weight:700; font-size: 0.875rem; color: var(--ink); margin-bottom: 6px; padding: 0; }
+  .slack-opt{ display:flex; gap: 10px; align-items:flex-start; padding: 8px 0; font-size: 0.9062rem; line-height: 1.45; cursor: pointer; }
+  .slack-opt input{ margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--navy); }
+  .slack-opt .hint{ display:inline; }
   button.btn.btn-danger{ background:none; color: var(--warn); border: 1px solid var(--warn); }
   button.btn:disabled{ opacity:0.55; cursor: default; }
   button.btn:focus-visible, .text-input:focus-visible{ outline: 2px solid var(--cyan); outline-offset: 2px; }
   .btn-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  /* "Jump to" bar: the page is long, so its sections are one click away (built by the script at the end) */
+  .jump{ position:sticky; z-index:20; display:flex; gap:6px; overflow-x:auto; padding:8px 10px; margin:-8px 0 18px; background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:999px; scrollbar-width:none; }
+  .jump::-webkit-scrollbar{ display:none; }
+  /* first run: three steps for a new company admin */
+  .setup-steps{ list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; counter-reset:st; }
+  .setup-steps li{ counter-increment:st; border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:6px; }
+  .setup-steps li::before{ content:counter(st); display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--navy); color:var(--btn-ink); font-weight:800; font-size:.8125rem; }
+  .setup-steps li.done::before{ content:"✓"; background:var(--ok-bg); color:var(--ok); }
+  .setup-steps b{ font-size:.9375rem; color:var(--ink); }
+  .setup-steps p{ margin:0; font-size:.8125rem; color:var(--gray); flex:1; }
+  .setup-steps .btn, .setup-steps a.btn{ align-self:flex-start; }
+  @media (max-width:760px){ .setup-steps{ grid-template-columns:1fr; } }
+  .jump a{ flex:none; padding:5px 12px; border-radius:999px; font-family:var(--display); font-weight:600; font-size:.78rem; color:var(--ink-soft); text-decoration:none; white-space:nowrap; }
+  .jump a:hover, .jump a:focus-visible{ background:var(--surface); color:var(--navy); }
+  .jump a[aria-current="true"]{ background:var(--navy); color:var(--btn-ink); }
+  [id$="Card"]{ scroll-margin-top:130px; }
+  /* row buttons stay on one line on wider screens (admin-tables.css lays rows out as cards on phones) */
+  @media (min-width: 900px){ table.data td:last-child > .btn-row{ flex-wrap:nowrap; gap:8px; } }
 
   .pill{ display:inline-block; font-size: 0.7188rem; font-weight:600; padding: 2px 9px; border-radius: 20px; background:var(--tint); color: var(--navy); white-space: nowrap; }
   .pill.archived, .pill.expired{ background:var(--warn-bg); color: var(--warn); }
@@ -92,7 +123,8 @@
   .chips{ display:flex; gap:6px; flex-wrap:wrap; }
 
   /* roll-up */
-  .tiles{ display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .tiles{ display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  @media (max-width: 640px){ .tiles{ grid-template-columns: 1fr 1fr; gap: 10px; } .tile{ padding: 12px 14px; } .tile .num{ font-size: 1.5rem; } }
   .tile{ border:1px solid var(--line); border-radius: 12px; padding: 14px 16px; background:var(--bg); }
   .tile .num{ font-family:var(--display); font-weight:700; font-size: 1.75rem; color: var(--navy-deep); line-height:1.1; font-variant-numeric: tabular-nums; }
   .tile .lbl{ font-size: 0.75rem; color: var(--ink-soft); margin-top: 4px; line-height: 1.35; }
@@ -104,12 +136,43 @@
   .legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
   .hm-layout{ display:flex; flex-wrap:wrap; gap: 18px; align-items:flex-start; margin-top: 12px; }
   .hm-main{ flex: 999 1 560px; min-width: 0; }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+  .st-modes{ border:0; margin:0; padding:0; display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+  .st-mode{ display:flex; gap: 10px; align-items:flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .st-mode:has(input:checked){ border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy) inset; }
+  .st-mode input{ margin-top: 3px; }
+  .st-mode small{ display:block; color: var(--ink-soft); font-size: .8rem; line-height: 1.4; margin-top: 2px; }
+  .st-teams{ margin-top: 16px; }
+  .st-teams h3{ font-size: .95rem; margin: 0 0 8px; }
+  .st-team{ border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .st-team-h{ display:flex; gap: 10px; align-items:center; margin-bottom: 8px; }
+  .st-name{ flex: 1 1 auto; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; font: inherit; background: var(--surface); color: var(--ink); }
+  .st-cols{ display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .st-cols fieldset{ border: 0; margin: 0; padding: 0; min-width: 0; }
+  .st-cols legend{ font-size: .78rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; }
+  .st-cols label{ display:flex; gap: 6px; align-items:center; font-size: .85rem; padding: 2px 0; overflow-wrap:anywhere; }
+  .st-foot{ display:flex; flex-wrap:wrap; gap: 10px; align-items:center; margin-top: 14px; }
+  .linkbtn{ background:none; border:0; padding:0; color: var(--warn, #c0622a); font: 700 .8rem inherit; cursor:pointer; text-decoration: underline; white-space: nowrap; }
+  .st-reqs{ margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .st-reqs h3{ font-size: .95rem; margin: 0 0 8px; }
+  .st-req-list{ list-style:none; margin: 0; padding: 0; display:grid; gap: 8px; }
+  .st-req-list li{ display:flex; flex-wrap:wrap; justify-content:space-between; gap: 8px 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: .88rem; }
+  .st-req-list li > div:first-child{ flex: 1 1 260px; min-width: 0; }
+  .st-req-do{ display:flex; gap: 8px; align-items:center; }
+  .st-map{ display:flex; flex-wrap:wrap; gap: 14px 20px; align-items:flex-start; margin: 10px 0; }
+  .st-map > div{ flex: 1 1 240px; min-width: 0; }
+  .st-map .ws-map{ flex: none; }
+  .st-people{ list-style:none; margin: 10px 0 0; padding: 0; display:grid; gap: 6px; }
+  .st-people li{ display:flex; gap: 10px; align-items:center; font-size: .88rem; }
+  .st-people li .hint{ margin: 0; }
+  .st-chip{ display:grid; place-items:center; width: 1.8em; height: 1.8em; border-radius: 50%; color: #fff; font-weight: 800; font-size: .8rem; flex: none; }
   .hm-side{ flex: 1 1 240px; min-width: 0; display:flex; flex-direction:column; gap: 12px; }
   .hm-wrap{ overflow-x:auto; }
   .hm{ border-collapse: separate; border-spacing: 3px; width: 100%; min-width: 640px; font-size: 0.8125rem; }
   .hm th{ font-weight: 700; color: var(--ink-soft); }
   .hm th.hm-person{ text-align:left; padding: 4px 6px; white-space: nowrap; color: var(--ink); }
   .hm th.hm-person span{ display:block; font-weight: 400; font-size: 0.6875rem; color: var(--gray); }
+  .hm th.hm-person small.hm-older{ display:block; font-weight: 400; font-size: 0.6875rem; color: var(--gray); }
   .hm thead button{ width:100%; min-height: 40px; padding: 4px; border: 0; border-radius: 8px; background: transparent; font: 700 0.75rem var(--sans); color: var(--ink); cursor: pointer; }
   .hm thead button[aria-pressed="true"]{ background: var(--tint); color: var(--navy); }
   .hm thead button small{ display:block; font-weight: 400; font-size: 0.625rem; color: var(--gray); }
@@ -129,7 +192,7 @@
   .hm-call p{ margin: 0 0 8px; font-size: 0.8125rem; color: var(--ink-soft); line-height: 1.5; }
   .seg-toggle{ display:inline-flex; gap: 3px; background: var(--bg); border-radius: 20px; padding: 3px; }
   .seg-toggle button{ min-height: 36px; padding: 0 14px; border: 0; border-radius: 17px; background: transparent; font: 700 0.75rem var(--sans); color: var(--ink-soft); cursor: pointer; }
-  .seg-toggle button[aria-pressed="true"]{ background: var(--navy); color: #ffffff; }
+  .seg-toggle button[aria-pressed="true"]{ background: var(--navy); color: var(--btn-ink); }
   .assign-item{ border-top: 1px solid var(--line); padding: 14px 0 4px; }
   .assign-item:first-child{ border-top: 0; padding-top: 4px; }
   .assign-head{ display:flex; flex-wrap:wrap; align-items:center; gap: 8px 10px; margin-bottom: 8px; }
@@ -145,6 +208,7 @@
   .barrow .fill{ display:block; height:100%; background: var(--navy); border-radius: 5px; }
   .barrow.low .fill{ background: var(--warn); }
   .barrow.high .fill{ background: var(--ok); }
+  @media (max-width: 640px){ #focusSummary .barrow{ grid-template-columns: 1fr 44px; row-gap: 4px; } #focusSummary .barrow > div:first-child{ grid-column: 1 / -1; } }
   .barrow .val{ text-align:right; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
   .barrow .tag{ display:block; font-size: 0.6875rem; color: var(--gray); }
   .meter{ width: 120px; height: 7px; border-radius: 4px; background:var(--line); overflow:hidden; margin-bottom: 4px; }
@@ -166,7 +230,7 @@
   .report-headline{ font-size: 0.9375rem; font-weight: 500; color: var(--ink); line-height: 1.5; margin: 0 0 4px; }
   .report-sub{ font-size: 0.7812rem; color: var(--gray); margin: 0 0 8px; line-height: 1.5; }
   details.more{ margin-top: 18px; }
-  details.more summary{ cursor:pointer; font-family:var(--display); font-weight:600; font-size: 0.8125rem; color: var(--navy); }
+  details.more summary{ cursor:pointer; padding: 4px 0; font-family:var(--display); font-weight:600; font-size: 0.8125rem; color: var(--navy); }
   .insights{ margin-top: 8px; }
   @media print{
     body{ background:var(--surface); }
@@ -191,6 +255,8 @@
   .sh-hm .hm-person{ min-width: 220px; }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
+<link rel="stylesheet" href="admin-tables.css">
+<script src="admin-tables.js" defer></script>
 
 <link rel="stylesheet" href="focus-board.css">
 <link rel="stylesheet" href="charts.css">
@@ -203,7 +269,11 @@
 <script src="roles-core.js"></script>
 <script src="competencies-core.js"></script>
 <script src="shape-core.js"></script>
+<script src="styles-core.js"></script>
+<script src="styles-org-core.js"></script>
+<script src="styles-ui.js"></script>
 <script src="shape-ui.js"></script>
+<script src="guides-core.js"></script>
 <link rel="stylesheet" href="coach.css">
 </head>
 <body>
@@ -244,7 +314,7 @@
           <div class="pa-seats" id="orgSeats" aria-label="Seats"></div>
         </div>
         <div class="btn-row">
-          <a id="ownerBackLink" href="/owner" class="back-link" style="display:none; margin:0;">← Owner console</a>
+          <a id="ownerBackLink" href="/owner" class="back-link" style="display:none; margin:0;">← Super Admin</a>
           <button class="btn btn-ghost btn-small" id="refreshBtn" type="button">Refresh</button>
         </div>
       </div>
@@ -260,6 +330,18 @@
         </div>
       </details>
     </div>
+
+    <div class="card" id="setupCard" hidden>
+      <h2>Set up your company in three steps</h2>
+      <div class="hint" style="margin:4px 0 0;">The report, team skills and focus progress fill in as people join and take the skill check.</div>
+      <ol class="setup-steps">
+        <li id="setupInvite"><b>Invite your team</b><p>Add people by email. Each gets their own link to join.</p><button class="btn btn-primary btn-small" id="setupInviteBtn" type="button">Add people</button></li>
+        <li id="setupFocus"><b>Choose what matters most</b><p>Put the skill areas in priority order. It shapes what each person is recommended next.</p><a class="btn btn-ghost btn-small" href="#focusCard">Set your focus</a></li>
+        <li id="setupCheck"><b>Take the skill check yourself</b><p>About 4 minutes. You'll see what your team sees, and get your own plan.</p><a class="btn btn-ghost btn-small" href="/">Take the skill check</a></li>
+      </ol>
+    </div>
+
+    <nav class="jump" id="jumpNav" aria-label="Sections on this page" hidden></nav>
 
     <div class="card" id="reportCard">
       <div class="section-head">
@@ -311,103 +393,7 @@
       <div class="split" id="rollupCharts"></div>
     </div>
 
-    <div class="card" id="focusCard">
-      <div class="section-head">
-        <div>
-          <h2>Our focus</h2>
-          <div class="hint" style="margin:4px 0 0;" id="focusHint"></div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-ghost btn-small" id="focusEditBtn" type="button">Edit priorities</button>
-        </div>
-      </div>
-      <div id="focusSummary"></div>
-
-      <div id="focusEditor" style="display:none; margin-top:18px;">
-        <h3 style="margin-top:0;">Priority order</h3>
-        <div class="hint">Drag skill areas into <strong>Priority order</strong>, most important at the top, or use the arrow and + buttons. When two areas are equally good next steps for someone, the higher-ranked one is recommended first. It never hides a person's other gaps.</div>
-        <div class="focus-board">
-          <div class="focus-col">
-            <div class="focus-col-title">Priority order</div>
-            <ul class="focus-list" id="focusRanked"></ul>
-          </div>
-          <div class="focus-col">
-            <div class="focus-col-title">Not a priority</div>
-            <ul class="focus-list" id="focusBucket"></ul>
-          </div>
-        </div>
-        <div class="field-error" id="focusError"></div>
-        <div class="btn-row">
-          <button class="btn btn-primary btn-small" id="focusSaveBtn" type="button">Save priorities</button>
-          <button class="btn btn-ghost btn-small" id="focusResetBtn" type="button">Reset to default order</button>
-          <button class="btn btn-ghost btn-small" id="focusCancelBtn" type="button">Cancel</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" id="skillsGridCard">
-      <div class="section-head">
-        <div>
-          <h2>Team skills</h2>
-          <div class="hint" style="margin:4px 0 0;" id="skillsGridHint">Each person's latest score in each skill area (0 to 100). Click an area to sort by it, lowest first.</div>
-        </div>
-        <div class="seg-toggle" role="group" aria-label="Show">
-          <button type="button" id="gridByPerson" aria-pressed="true">By person</button>
-          <button type="button" id="gridTeamOnly" aria-pressed="false">Team only</button>
-        </div>
-      </div>
-      <div class="hm-layout">
-        <div class="hm-main" id="skillsGrid"></div>
-        <div class="hm-side" id="skillsCallouts"></div>
-      </div>
-    </div>
-
-    <div class="card" id="shapeTeamCard">
-      <div class="section-head">
-        <div>
-          <h2>Skills shape against roles</h2>
-          <div class="hint" style="margin:4px 0 0;">Assign each person a role in the team list below. Their skills shape (28 competencies, from the skill check, practice and lessons) then shows against it here, the next time they open My Learning. They're told their manager can see it.</div>
-        </div>
-      </div>
-      <div id="shapeTeam"></div>
-    </div>
-
-    <div class="card" id="assignCard">
-      <div class="section-head">
-        <div>
-          <h2>Team assignments</h2>
-          <div class="hint" style="margin:4px 0 0;">Ask everyone to finish a course, by a date if you like. It shows at the top of each person's dashboard, and here you can see who has finished.</div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary btn-small" id="assignAddBtn" type="button">+ Assign a course</button>
-        </div>
-      </div>
-      <div id="assignForm" style="display:none; margin-bottom:16px;">
-        <h3 style="margin-top:0;">New assignment</h3>
-        <div class="grid-3">
-          <div>
-            <label class="field-label" for="assignCourse">Course</label>
-            <select class="text-input" id="assignCourse"></select>
-          </div>
-          <div>
-            <label class="field-label" for="assignDue">Due date (optional)</label>
-            <input class="text-input" type="date" id="assignDue">
-          </div>
-          <div>
-            <label class="field-label" for="assignNote">Note to the team (optional)</label>
-            <input class="text-input" type="text" id="assignNote" maxlength="200" autocomplete="off" placeholder="Why it matters, or when you'll discuss it">
-          </div>
-        </div>
-        <div class="field-error" id="assignError"></div>
-        <div class="btn-row">
-          <button class="btn btn-primary btn-small" id="assignSaveBtn" type="button">Assign to everyone</button>
-          <button class="btn btn-ghost btn-small" id="assignCancelBtn" type="button">Cancel</button>
-        </div>
-      </div>
-      <div id="assignList"></div>
-    </div>
-
-    <div class="card">
+    <div class="card" id="peopleCard">
       <div class="section-head">
         <div>
           <h2>People</h2>
@@ -520,6 +506,147 @@
       <div class="table-wrap" id="inviteWrap"></div>
     </div>
 
+    <div class="card" id="assignCard">
+      <div class="section-head">
+        <div>
+          <h2>Team assignments</h2>
+          <div class="hint" style="margin:4px 0 0;">Ask everyone to finish a course or a company guide, by a date if you like. It shows at the top of each person's dashboard, and here you can see who has finished.</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" id="assignAddBtn" type="button">+ Assign a course</button>
+        </div>
+      </div>
+      <div id="assignForm" style="display:none; margin-bottom:16px;">
+        <h3 style="margin-top:0;">New assignment</h3>
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="assignCourse">What to assign</label>
+            <select class="text-input" id="assignCourse"></select>
+          </div>
+          <div>
+            <label class="field-label" for="assignDue">Due date (optional)</label>
+            <input class="text-input" type="date" id="assignDue">
+          </div>
+          <div>
+            <label class="field-label" for="assignNote">Note to the team (optional)</label>
+            <input class="text-input" type="text" id="assignNote" maxlength="200" autocomplete="off" placeholder="Why it matters, or when you'll discuss it">
+          </div>
+        </div>
+        <div class="field-error" id="assignError"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" id="assignSaveBtn" type="button">Assign to everyone</button>
+          <button class="btn btn-ghost btn-small" id="assignCancelBtn" type="button">Cancel</button>
+        </div>
+      </div>
+      <div id="assignList"></div>
+    </div>
+
+    <div class="card" id="skillsGridCard">
+      <div class="section-head">
+        <div>
+          <h2>Team skills</h2>
+          <div class="hint" style="margin:4px 0 0;" id="skillsGridHint">Each person's latest score in each skill area (0 to 100). Click an area to sort by it, lowest first.</div>
+        </div>
+        <div class="seg-toggle" role="group" aria-label="Show">
+          <button type="button" id="gridByPerson" aria-pressed="true">By person</button>
+          <button type="button" id="gridTeamOnly" aria-pressed="false">Team only</button>
+        </div>
+      </div>
+      <div class="hm-layout">
+        <div class="hm-main" id="skillsGrid"></div>
+        <div class="hm-side" id="skillsCallouts"></div>
+      </div>
+    </div>
+
+    <div class="card" id="focusCard">
+      <div class="section-head">
+        <div>
+          <h2>Our focus</h2>
+          <div class="hint" style="margin:4px 0 0;" id="focusHint"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-small" id="focusEditBtn" type="button">Edit priorities</button>
+        </div>
+      </div>
+      <div id="focusSummary"></div>
+
+      <div id="focusEditor" style="display:none; margin-top:18px;">
+        <h3 style="margin-top:0;">Priority order</h3>
+        <div class="hint">Drag skill areas into <strong>Priority order</strong>, most important at the top, or use the arrow and + buttons. When two areas are equally good next steps for someone, the higher-ranked one is recommended first. It never hides a person's other gaps.</div>
+        <div class="focus-board">
+          <div class="focus-col">
+            <div class="focus-col-title">Priority order</div>
+            <ul class="focus-list" id="focusRanked"></ul>
+          </div>
+          <div class="focus-col">
+            <div class="focus-col-title">Not a priority</div>
+            <ul class="focus-list" id="focusBucket"></ul>
+          </div>
+        </div>
+        <div class="field-error" id="focusError"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" id="focusSaveBtn" type="button">Save priorities</button>
+          <button class="btn btn-ghost btn-small" id="focusResetBtn" type="button">Reset to default order</button>
+          <button class="btn btn-ghost btn-small" id="focusCancelBtn" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="stylesCard">
+      <div class="section-head">
+        <div>
+          <h2>DISC Work Styles: who can see them</h2>
+          <div class="hint" style="margin:4px 0 0;">Each person can take the free DISC Work Styles check. Choose how their results are shared in your company. Only names and scores are ever shared, never answers.</div>
+        </div>
+      </div>
+      <div id="stylesBody"></div>
+    </div>
+
+    <div class="card" id="shapeTeamCard">
+      <div class="section-head">
+        <div>
+          <h2>Skills shape against roles</h2>
+          <div class="hint" style="margin:4px 0 0;">Assign each person a role in the People list above. Their skills shape (28 competencies, from the skill check, practice and lessons) then shows against it here, the next time they open My Learning. They're told their manager can see it.</div>
+        </div>
+      </div>
+      <div id="shapeTeam"></div>
+    </div>
+
+    <div class="card" id="guidesCard" style="display:none;">
+      <div class="section-head">
+        <div>
+          <h2>Company guides</h2>
+          <div class="hint" style="margin:4px 0 0;" id="guidesHint">Step by step guides for your own tools and processes. Guide Admins build them on the guide site; your people follow them in Learning, and you see who has finished each one. Only completion is recorded, never what anyone typed.</div>
+        </div>
+      </div>
+      <div id="guidesOff" style="display:none;">
+        <p class="empty" style="margin-bottom:12px;">Guides isn't switched on for your company yet. Ask us and we'll set it up with you.</p>
+        <a class="btn btn-primary btn-small" id="guidesRequest" href="/request-info?src=guides&amp;who=org">Request Guides</a>
+      </div>
+      <div id="guidesOn" style="display:none;">
+        <h3 style="margin:0 0 6px;">Guide Admins</h3>
+        <p class="hint" style="margin:0 0 10px;">They build and publish your company's guides. Choose them from your people.</p>
+        <ul class="assign-behind" id="guideAdminList"></ul>
+        <div class="btn-row" style="margin:8px 0 18px; align-items:center;">
+          <select class="text-input" id="guideAdminPick" aria-label="Choose a person to make a Guide Admin" style="max-width:280px;"></select>
+          <button class="btn btn-ghost btn-small" id="guideAdminAdd" type="button">Make Guide Admin</button>
+        </div>
+        <h3 style="margin:0 0 6px;">Published guides</h3>
+        <div id="guidesList"></div>
+      </div>
+    </div>
+
+    <div class="card" id="slackCard">
+      <div class="section-head">
+        <div>
+          <h2>Slack</h2>
+          <div class="hint" style="margin:4px 0 0;">Connect your company's Slack and people get a direct message when they finish a course, get their skill check results, or have an assigned course coming due. Your team channel can get celebrations, assignment status and a Monday summary. Free, and each person can choose what they get.</div>
+        </div>
+      </div>
+      <div id="slackBody"></div>
+      <p class="status-line" id="slackStatus" role="status" aria-live="polite"></p>
+    </div>
+
     <div class="card" id="formerCard" style="display:none;">
       <div class="section-head">
         <div>
@@ -608,6 +735,7 @@ const RESULTS_LOG_URL = "https://script.google.com/macros/s/AKfycbyMQnshyho2q3ig
 
 let currentUser = null;
 let viewerIsOwner = false;
+let viewerIsAdminHere = false;   // an active admin of the company on this page (not just the owner looking at it)
 let orgId = null;
 let org = null;
 let data = { memberships: [], invites: [], shares: {}, sharesError: false, audit: [], auditError: false, snapshots: [], snapshotsError: false };
@@ -652,7 +780,7 @@ onAuthStateChanged(auth, async (user) => {
   } else if (isAdmin){
     orgId = membership.orgId;
   } else if (viewerIsOwner){
-    noAccess('Choose a company', 'Open a company from the owner console, then use its "Team dashboard" button.', 'Go to the owner console →', '/owner');
+    noAccess('Choose a company', 'Open a company in Super Admin, then use its "Team dashboard" button.', 'Go to Super Admin →', '/owner');
     return;
   } else {
     noAccess('This page is for company admins',
@@ -662,12 +790,17 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
+  viewerIsAdminHere = isAdmin && membership.orgId === orgId;
   $('ownerBackLink').style.display = viewerIsOwner ? 'inline-block' : 'none';
   $('ownerBanner').style.display = (viewerIsOwner && !(isAdmin && membership.orgId === orgId)) ? 'block' : 'none';
   const ok = await loadAll();
   if (!ok) return;
   showOnly('page');
   renderAll();
+  if (new URLSearchParams(location.search).get('slack') === 'connected' && data.slack.s && data.slack.s.teamId){
+    slackSay('Slack is connected. Choose a team channel below, or leave it on direct messages only, then save.');
+    $('slackCard').scrollIntoView({ block: 'start' });
+  }
   syncFocusCopy();
   loadPlatform();
   maybeSnapshot();
@@ -683,7 +816,7 @@ async function loadAll(){
       getDocs(query(collection(db, 'invites'), where('orgId', '==', id)))
     ]);
     if (!orgSnap.exists()){
-      noAccess('Company not found', 'That company could not be found.', viewerIsOwner ? 'Go to the owner console →' : undefined, viewerIsOwner ? '/owner' : undefined);
+      noAccess('Company not found', 'That company could not be found.', viewerIsOwner ? 'Go to Super Admin →' : undefined, viewerIsOwner ? '/owner' : undefined);
       return false;
     }
     org = Object.assign({ id: id }, orgSnap.data(), { createdAtMs: msOf(orgSnap.data().createdAt), updatedAtMs: msOf(orgSnap.data().updatedAt) });
@@ -716,12 +849,58 @@ async function loadAll(){
     console.error('Could not read the assigned roles:', err);
     data.rolesError = true;
   }
+  // DISC Work Styles sharing (orgStyleSettings), the paid team views (orgFeatures.styles) and how many have shared
+  data.styles = { settings: { mode: 'none', teams: {} }, teamView: false, shared: 0, grants: [], requests: [], error: false };
+  try {
+    const [stSnap, fSnap] = await Promise.all([getDoc(doc(db, 'orgStyleSettings', id)), getDoc(doc(db, 'orgFeatures', id)).catch(() => null)]);
+    data.styles.settings = window.StylesOrgCore.clean(stSnap.exists() ? stSnap.data() : { mode: 'none' });
+    data.styles.teamView = !!(fSnap && fSnap.exists() && fSnap.data().styles === true);
+    if (data.styles.settings.mode !== 'none') data.styles.shared = (await getDocs(collection(db, 'orgStyles', id, 'people')).catch(() => ({ docs: [] }))).docs.length;
+    const [gSnap, rSnap] = await Promise.all([getDocs(collection(db, 'orgStyleGrants', id, 'items')).catch(() => ({ docs: [] })), getDocs(collection(db, 'orgStyleRequests', id, 'items')).catch(() => ({ docs: [] }))]);
+    data.styles.grants = gSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    data.styles.requests = rSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  } catch (err){
+    console.error('Could not read the work styles settings:', err);
+    data.styles.error = true;
+  }
+  // Slack (orgSlack): the connection, the channel and what is on. The token itself never leaves the server.
+  data.slack = { s: null, error: false };
+  try {
+    const sl = await getDoc(doc(db, 'orgSlack', id));
+    data.slack.s = sl.exists() ? sl.data() : null;
+  } catch (err){
+    console.error('Could not read the Slack settings:', err);
+    data.slack.error = true;
+  }
+  // Company guides (orgGuides, published) and who has finished each one (orgGuideProgress), read separately too.
+  data.guides = { on: false, admins: {}, list: [], progress: {}, error: false };
+  try {
+    const f = await getDoc(doc(db, 'orgFeatures', id));
+    data.guides.on = !!(f.exists() && f.data().guides === true);
+  } catch (err){
+    console.error('Could not read whether Guides is on:', err);
+  }
+  if (data.guides.on) try {
+    const aSnap = await getDocs(query(collection(db, 'guideAdmins'), where('orgId', '==', id)));
+    aSnap.docs.forEach(d => { data.guides.admins[d.id] = d.data(); });
+    const [gSnap, pSnap] = await Promise.all([
+      getDocs(query(collection(db, 'orgGuides', id, 'guides'), where('status', '==', 'published'))),
+      getDocs(collection(db, 'orgGuideProgress', id, 'people'))
+    ]);
+    data.guides.list = gSnap.docs.map(d => window.GuidesCore.parse(d.id, d.data())).filter(Boolean).sort((a, b) => a.title.localeCompare(b.title));
+    pSnap.docs.forEach(d => { data.guides.progress[d.id] = d.data(); });
+  } catch (err){
+    console.error('Could not read the company guides:', err);
+    data.guides.error = true;
+  }
   // The team's assignments, read separately too.
   data.assignments = [];
+  data.guideAssignments = [];   // assigned company guides, kept in the same list (guides-core.js)
   data.assignError = false;
   try {
     const asSnap = await getDoc(doc(db, 'orgAssignments', id));
     data.assignments = A.normalize(asSnap.exists() ? asSnap.data().items : [], C.LESSON_COUNTS);
+    data.guideAssignments = window.GuidesCore.assignedGuides(asSnap.exists() ? asSnap.data().items : []);
   } catch (err){
     console.error('Could not read the team assignments:', err);
     data.assignError = true;
@@ -770,7 +949,10 @@ function renderAll(){
   renderRollup();
   renderFocus();
   renderAssignments();
+  renderGuides();
   renderShapeTeam();
+  renderStyles();
+  renderSlack();
   renderTeam();
   renderInvites();
   renderFormer();
@@ -797,6 +979,9 @@ function renderHeader(){
     : plural(active, 'active person', 'active people') + pendingText;
 
   renderSeatCounts($('orgSeats'), C.seatCounts(org, active, pending));
+  // first run: a new company (just the admin, nobody invited yet) gets three setup steps at the top
+  $('setupCard').hidden = isArchived() || active > 1 || pending > 0;
+  $('setupFocus').classList.toggle('done', !!(org.focusAreas && org.focusAreas.length));
 
   const focus = el('div', { class: 'chips' });
   if (org.focusAreas && org.focusAreas.length){
@@ -844,7 +1029,7 @@ function renderRollup(){
     return;
   }
   tiles.appendChild(tile(r.people, 'People'));
-  tiles.appendChild(tile(r.assessed, 'Took the assessment' + (r.notAssessed ? ' (' + r.notAssessed + ' have not)' : '')));
+  tiles.appendChild(tile(r.assessed, 'Took the assessment' + (r.notAssessed ? ' (' + r.notAssessed + (r.notAssessed === 1 ? ' has not)' : ' have not)') : '')));
   tiles.appendChild(tile(r.learning, 'Learning now'));
   tiles.appendChild(tile(r.finished, 'Finished their plan'));
   tiles.appendChild(tile(r.inactive, 'Quiet for 30+ days', r.inactive > 0));
@@ -879,6 +1064,7 @@ function renderRollup(){
           el('span', { class: 'fill', style: 'width:' + (d.avg || 0) + '%;' })),
         el('div', { class: 'val', text: d.avg === null ? '—' : d.avg + '%' })));
     });
+    if (r.earlierSet) areas.appendChild(el('p', { class: 'hint', style: 'margin-top:10px;', text: plural(r.earlierSet, 'person', 'people') + ' took an earlier question set, so the averages leave them out until they retake it.' }));
   }
   charts.appendChild(areas);
 }
@@ -1084,6 +1270,7 @@ function localToday(){ const d = new Date(); return new Date(d.getTime() - d.get
 function renderAssignments(){
   if (typeof gridView !== 'undefined') renderSkillsGrid();   // the gap's "Already assigned" follows the list
   $('assignAddBtn').style.display = isArchived() ? 'none' : 'inline-block';
+  $('assignAddBtn').textContent = guidesToAssign().length ? '+ Assign a course or guide' : '+ Assign a course';
   const box = $('assignList');
   box.innerHTML = '';
   if (data.assignError){
@@ -1091,8 +1278,8 @@ function renderAssignments(){
     $('assignAddBtn').style.display = 'none';
     return;
   }
-  if (!data.assignments.length){
-    box.appendChild(el('p', { class: 'empty', text: "Nothing assigned yet. Assign a course and it shows at the top of everyone's dashboard." }));
+  if (!data.assignments.length && !data.guideAssignments.length){
+    box.appendChild(el('p', { class: 'empty', text: "Nothing assigned yet. Assign a course" + (guidesToAssign().length ? ' or a company guide' : '') + " and it shows at the top of everyone's dashboard." }));
     return;
   }
   const today = localToday();
@@ -1123,12 +1310,121 @@ function renderAssignments(){
     }
     box.appendChild(wrap);
   });
+  renderGuideAssignments(box, today);
+}
+
+// Assigned company guides: who has finished each one (orgGuideProgress), like the courses above.
+function guidesToAssign(){ const g = data.guides || {}; return g.on && !g.error ? g.list : []; }
+function renderGuideAssignments(box, today){
+  const G = window.GuidesCore, g = data.guides || { progress: {} };
+  const people = activeRows().map(r => ({ uid: r.id, name: r.name, email: r.email }));
+  A.sorted(data.guideAssignments).forEach(item => {
+    const p = G.guideTeamProgress(item, people, g.progress || {}, today);
+    const live = guidesToAssign().find(x => x.id === item.guide);
+    const dueClass = p.people && p.finished === p.people ? 'due-done' : p.overdue ? 'due-overdue' : p.soon ? 'due-soon' : '';
+    const remove = isArchived() ? null : el('button', { class: 'btn btn-ghost btn-small', type: 'button', text: 'Remove' });
+    if (remove) remove.addEventListener('click', () => removeAssignment(item, remove));
+    const wrap = el('div', { class: 'assign-item', 'data-guide-assignment': item.guide },
+      el('div', { class: 'assign-head' },
+        el('strong', { text: (live ? live.title : item.title) }),
+        el('span', { class: 'pill', text: 'Guide' }),
+        el('span', { class: 'pill ' + dueClass, text: p.dueLabel }),
+        remove),
+      item.note ? el('p', { class: 'assign-note', text: item.note }) : null,
+      el('div', { class: 'barrow ' + (p.pct >= 75 ? 'high' : '') },
+        el('div', { text: 'Finished' }),
+        el('div', { class: 'track', role: 'img', 'aria-label': p.finished + ' of ' + p.people + ' people have finished' },
+          el('span', { class: 'fill', style: 'width:' + p.pct + '%;' })),
+        el('div', { class: 'val', text: p.finished + '/' + p.people })),
+      el('div', { class: 'cell-sub', text: !live ? 'This guide is no longer published, so people can\'t see it. Remove it, or publish it again.'
+        : p.people ? (live.steps.length + ' steps') + (item.assignedAt ? ' · assigned ' + A.prettyDay(item.assignedAt) : '') : 'Nobody has joined yet.' }));
+    if (p.behind.length){
+      const list = el('ul', { class: 'assign-behind' });
+      p.behind.forEach(n => list.appendChild(el('li', { text: n })));
+      wrap.appendChild(el('details', { class: 'more', style: 'margin-top:8px;' }, el('summary', { text: "Who hasn't finished (" + p.behind.length + ')' }), list));
+    }
+    box.appendChild(wrap);
+  });
+}
+
+// Company guides: off (a Request Guides button), or on: the company's Guide Admins, and per published guide who has finished it
+function renderGuides(){
+  const g = data.guides || { on: false, admins: {}, list: [], progress: {}, error: false };
+  $('guidesCard').style.display = 'block';
+  $('guidesOff').style.display = g.on ? 'none' : 'block';
+  $('guidesOn').style.display = g.on ? 'block' : 'none';
+  if (!g.on) return;
+  const people = activeRows().map(r => ({ uid: r.id, name: r.name || r.email || 'Someone', email: r.email || '' }));
+  const ro = isArchived();
+  const list = $('guideAdminList');
+  list.innerHTML = '';
+  const admins = people.filter(p => g.admins[p.uid]);
+  if (!admins.length) list.appendChild(el('li', { text: 'Nobody yet.' }));
+  admins.forEach(p => {
+    const rm = ro ? null : el('button', { class: 'btn btn-ghost btn-small', type: 'button', text: 'Remove', 'data-remove-ga': p.uid, style: 'margin-left:8px;' });
+    if (rm) rm.addEventListener('click', () => setCompanyGuideAdmin(p, false, rm));
+    list.appendChild(el('li', {}, el('span', { text: p.name + (p.email && p.email !== p.name ? ' (' + p.email + ')' : '') }), rm));
+  });
+  const pick = $('guideAdminPick');
+  pick.innerHTML = '';
+  const others = people.filter(p => !g.admins[p.uid]);
+  pick.appendChild(el('option', { value: '', text: others.length ? 'Choose a person' : 'Everyone is already a Guide Admin' }));
+  others.forEach(p => pick.appendChild(el('option', { value: p.uid, text: p.name + (p.email && p.email !== p.name ? ' (' + p.email + ')' : '') })));
+  pick.disabled = ro || !others.length; $('guideAdminAdd').disabled = ro || !others.length;
+  $('guideAdminAdd').onclick = () => { const p = others.find(x => x.uid === pick.value); if (p) setCompanyGuideAdmin(p, true, $('guideAdminAdd')); };
+
+  const box = $('guidesList');
+  box.innerHTML = '';
+  if (g.error){
+    box.appendChild(el('p', { class: 'empty', text: "Couldn't load the company guides. The latest security rules may not be published yet." }));
+    return;
+  }
+  if (!g.list.length){
+    box.appendChild(el('p', { class: 'empty', text: 'Nothing published yet. When a Guide Admin publishes a guide, your people see it under Company guides in Learning.' }));
+    return;
+  }
+  window.GuidesCore.whoFinished(g.list, people, g.progress).forEach(row => {
+    const wrap = el('div', { class: 'assign-item' },
+      el('div', { class: 'assign-head' },
+        el('strong', { text: row.title }),
+        el('span', { class: 'pill' + (people.length && row.todo.length === 0 ? ' due-done' : ''), text: plural(row.steps, 'step', 'steps') })),
+      el('div', { class: 'barrow ' + (row.pct >= 75 ? 'high' : '') },
+        el('div', { text: 'Finished' }),
+        el('div', { class: 'track', role: 'img', 'aria-label': row.done.length + ' of ' + people.length + ' people have finished' },
+          el('span', { class: 'fill', style: 'width:' + row.pct + '%;' })),
+        el('div', { class: 'val', text: row.done.length + '/' + people.length })));
+    if (row.todo.length){
+      const todo = el('ul', { class: 'assign-behind' });
+      row.todo.forEach(n => todo.appendChild(el('li', { text: n })));
+      wrap.appendChild(el('details', { class: 'more', style: 'margin-top:8px;' }, el('summary', { text: "Who hasn't finished (" + row.todo.length + ')' }), todo));
+    }
+    box.appendChild(wrap);
+  });
+}
+
+// Makes one of the company's people a Guide Admin, or stops it (guideAdmins/{uid}); logged in the activity
+async function setCompanyGuideAdmin(p, on, btn){
+  if (!on && !window.confirm('Stop ' + p.name + ' being a Guide Admin? Guides they shared stay with the company.')) return;
+  if (btn) btn.disabled = true;
+  try {
+    if (on) await setDoc(doc(db, 'guideAdmins', p.uid), { orgId: org.id, orgName: String(org.name || '').slice(0, 100), email: String(p.email || '').slice(0, 254),
+      name: String(p.name || '').slice(0, 100), grantedAt: serverTimestamp(), grantedBy: currentUser.uid });
+    else await deleteDoc(doc(db, 'guideAdmins', p.uid));
+    if (on) data.guides.admins[p.uid] = { orgId: org.id }; else delete data.guides.admins[p.uid];
+    logAudit(on ? 'guideadmin.added' : 'guideadmin.removed', p.email || '', '');
+    $('notice').textContent = (p.name + (on ? ' is now a Guide Admin. They see Guide Studio in their menu.' : ' is no longer a Guide Admin.'));
+  } catch (err){
+    console.error('Could not change Guide Admin:', err);
+    $('notice').textContent = "Couldn't change Guide Admin. Please try again.";
+  }
+  if (btn) btn.disabled = false;
+  renderGuides();
 }
 
 function fillAssignCourses(){
   const sel = $('assignCourse');
   sel.innerHTML = '';
-  sel.appendChild(el('option', { value: '', text: 'Choose a course' }));
+  sel.appendChild(el('option', { value: '', text: guidesToAssign().length ? 'Choose a course or a guide' : 'Choose a course' }));
   const taken = {};
   data.assignments.forEach(x => { taken[x.course] = true; });
   C.DOMAINS.forEach(d => {
@@ -1142,6 +1438,19 @@ function fillAssignCourses(){
     });
     sel.appendChild(g);
   });
+  // Published company guides, when Guides is on (guides-core.js)
+  const guides = guidesToAssign();
+  if (guides.length){
+    const taken2 = {};
+    data.guideAssignments.forEach(x => { taken2[x.guide] = true; });
+    const g = el('optgroup', { label: 'Company guides' });
+    guides.forEach(x => {
+      const o = el('option', { value: 'guide:' + x.id, text: x.title + ' (guide, ' + x.steps.length + ' steps)' + (taken2[x.id] ? ' · already assigned' : '') });
+      if (taken2[x.id]) o.disabled = true;
+      g.appendChild(o);
+    });
+    sel.appendChild(g);
+  }
 }
 
 function openAssignForm(preset){
@@ -1190,7 +1499,7 @@ function renderSkillsGrid(){
     table.appendChild(el('thead', null, head));
     const body = el('tbody');
     g.people.forEach(p => {
-      const tr = el('tr', null, el('th', { scope: 'row', class: 'hm-person', text: p.name }));
+      const tr = el('tr', null, el('th', { scope: 'row', class: 'hm-person' }, p.name, p.earlierSet ? el('small', { class: 'hm-older', text: ' earlier question set' }) : null));
       p.scores.forEach(v => tr.appendChild(cell(v)));
       tr.appendChild(el('td', { class: 'hm-plain', text: p.overall === null || p.overall === undefined ? '—' : String(p.overall) }));
       body.appendChild(tr);
@@ -1238,14 +1547,20 @@ $('assignCancelBtn').addEventListener('click', () => {
 });
 $('assignSaveBtn').addEventListener('click', async () => {
   const course = $('assignCourse').value, due = $('assignDue').value, note = $('assignNote').value;
-  const r = A.add(data.assignments, { course: course, due: due, note: note }, C.LESSON_COUNTS, localToday(), A.newId());
+  const G = window.GuidesCore, isGuide = course.indexOf('guide:') === 0;
+  const total = data.assignments.length + data.guideAssignments.length;
+  const r = isGuide ? G.assignGuide(data.assignments, data.guideAssignments, { guide: course.slice(6), due: due, note: note }, guidesToAssign(), localToday(), A.newId())
+    : total >= A.MAX ? { error: 'You can have up to ' + A.MAX + ' assignments at a time. Remove a finished one first.' }
+    : A.add(data.assignments, { course: course, due: due, note: note }, C.LESSON_COUNTS, localToday(), A.newId());
   if (r.error){ $('assignError').textContent = r.error; return; }
   $('assignSaveBtn').disabled = true;
   $('assignError').textContent = '';
   try {
-    await setDoc(doc(db, 'orgAssignments', org.id), { items: r.items, updatedAt: serverTimestamp() });
-    data.assignments = r.items;
-    logAudit('assignment.added', '', C.prettyCourseId(course) + (due ? ', due ' + due : ''));
+    const courses = isGuide ? data.assignments : r.items, guides = isGuide ? r.guides : data.guideAssignments;
+    await setDoc(doc(db, 'orgAssignments', org.id), { items: G.withGuides(courses, guides), updatedAt: serverTimestamp() });
+    data.assignments = courses; data.guideAssignments = guides;
+    const label = isGuide ? 'Guide: ' + guides[guides.length - 1].title : C.prettyCourseId(course);
+    logAudit('assignment.added', '', label + (due ? ', due ' + due : ''));
     $('assignForm').style.display = 'none';
     renderAssignments();
     $('notice').textContent = 'Assigned. It now shows at the top of everyone\'s dashboard.';
@@ -1258,13 +1573,16 @@ $('assignSaveBtn').addEventListener('click', async () => {
 });
 
 async function removeAssignment(item, button){
-  if (!window.confirm('Remove "' + C.prettyCourseId(item.course) + '" from the team\'s assignments? Nobody loses their progress; it just stops showing as assigned.')) return;
+  const G = window.GuidesCore, isGuide = item.kind === 'guide';
+  const label = isGuide ? 'Guide: ' + item.title : C.prettyCourseId(item.course);
+  if (!window.confirm('Remove "' + (isGuide ? item.title : label) + '" from the team\'s assignments? Nobody loses their progress; it just stops showing as assigned.')) return;
   button.disabled = true;
-  const next = A.remove(data.assignments, item.id, C.LESSON_COUNTS);
+  const courses = isGuide ? data.assignments : A.remove(data.assignments, item.id, C.LESSON_COUNTS);
+  const guides = isGuide ? G.unassignGuide(data.guideAssignments, item.id) : data.guideAssignments;
   try {
-    await setDoc(doc(db, 'orgAssignments', org.id), { items: next, updatedAt: serverTimestamp() });
-    data.assignments = next;
-    logAudit('assignment.removed', '', C.prettyCourseId(item.course));
+    await setDoc(doc(db, 'orgAssignments', org.id), { items: G.withGuides(courses, guides), updatedAt: serverTimestamp() });
+    data.assignments = courses; data.guideAssignments = guides;
+    logAudit('assignment.removed', '', label);
     renderAssignments();
     $('notice').textContent = 'Assignment removed.';
   } catch (err){
@@ -1344,8 +1662,8 @@ function statusPills(r){
 }
 
 function nameCell(r){
-  const label = r.name || r.email || '—';
-  const sub = r.name && r.email ? r.email : (r.removedIdentity ? (r.status === 'active' ? 'Name and email removed (account deleted). Remove them to free the seat.' : 'Name and email removed (account deleted)') : '');
+  const label = r.name || r.email || (r.removedIdentity ? 'Account deleted' : '—');
+  const sub = r.name && r.email ? r.email : (r.removedIdentity ? (r.status === 'active' ? 'Name and email removed. Remove them to free the seat.' : 'Name and email removed.') : '');
   return el('td', null,
     el('div', { class: 'cell-name' }, label, r.role === 'admin' ? el('span', { class: 'role-tag', text: 'Admin' }) : null),
     sub ? el('div', { class: 'cell-sub', text: sub }) : null);
@@ -1454,6 +1772,137 @@ function shapeDetail(r){
   return box;
 }
 // The team: competencies (rows) × people with a shape (columns), coloured against each person's role.
+/* ---------------------------------------------------------------- DISC Work Styles sharing (W2) */
+let styleDraft = null;
+const escS = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function renderStyles(){
+  const box = $('stylesBody'); if (!box) return;
+  const O = window.StylesOrgCore;
+  if (!O){ box.innerHTML = '<p class="empty">Work styles could not be loaded.</p>'; return; }
+  if (data.styles.error){ box.innerHTML = '<p class="empty">We couldn\'t load the work styles settings. The latest security rules may not be published yet.</p>'; return; }
+  const canEdit = !viewerIsOwner || isAdminHere();
+  if (!styleDraft) styleDraft = JSON.parse(JSON.stringify(data.styles.settings));
+  const people = activeRows(), tids = Object.keys(styleDraft.teams);
+  const name = (r) => r.name || r.email || 'Someone';
+  box.innerHTML =
+    '<fieldset class="st-modes"><legend class="sr-only">How work styles are shared</legend>' + O.ORDER.map(m =>
+      '<label class="st-mode"><input type="radio" name="stMode" value="' + m + '"' + (styleDraft.mode === m ? ' checked' : '') + (canEdit ? '' : ' disabled') + '><span><b>' + escS(O.MODES[m].label) + '</b><small>' + escS(O.MODES[m].about) + '</small></span></label>').join('') + '</fieldset>' +
+    (styleDraft.mode === 'team' ? '<div class="st-teams"><h3>Teams</h3>' + (tids.length ? tids.map(id => {
+      const t = styleDraft.teams[id];
+      return '<div class="st-team" data-team="' + id + '"><div class="st-team-h"><label class="sr-only" for="stName-' + id + '">Team name</label><input id="stName-' + id + '" class="st-name" data-tname="' + id + '" maxlength="' + O.MAX_NAME + '" value="' + escS(t.name) + '" placeholder="Team name"' + (canEdit ? '' : ' disabled') + '>' +
+        (canEdit ? '<button type="button" class="linkbtn" data-tdel="' + id + '">Remove team</button>' : '') + '</div>' +
+        '<div class="st-cols"><fieldset><legend>People in it</legend>' + (people.length ? people.map(r => '<label><input type="checkbox" data-tmem="' + id + '" value="' + escS(r.id) + '"' + (t.members.indexOf(r.id) > -1 ? ' checked' : '') + (canEdit ? '' : ' disabled') + '> ' + escS(name(r)) + '</label>').join('') : '<small>No one has joined yet.</small>') + '</fieldset>' +
+        '<fieldset><legend>Can also see these teams</legend>' + (tids.length > 1 ? tids.filter(x => x !== id).map(x => '<label><input type="checkbox" data-tsee="' + id + '" value="' + x + '"' + (t.sees.indexOf(x) > -1 ? ' checked' : '') + (canEdit ? '' : ' disabled') + '> <span data-tseelabel="' + x + '">' + escS(styleDraft.teams[x].name || 'Unnamed team') + '</span></label>').join('') : '<small>Add another team to choose.</small>') + '</fieldset></div></div>';
+    }).join('') : '<p class="empty" style="margin:0 0 8px;">No teams yet. Add one, then tick who is in it.</p>') +
+      (canEdit && tids.length < O.MAX_TEAMS ? '<button type="button" class="btn btn-ghost btn-small" id="stAddTeam">+ Add a team</button>' : '') + '<p class="hint" style="margin:8px 0 0;">Everyone sees their own team. Admins always see everyone (except in "Not shared"). People in no team are seen only by admins.</p></div>' : '') +
+    '<div class="st-foot">' + (canEdit ? '<button type="button" class="btn btn-primary btn-small" id="stSave">Save sharing settings</button>' : '<span class="hint">Only this company\'s admins can change these.</span>') +
+      '<span class="hint" id="stMsg" role="status"></span></div>' +
+    '<p class="hint" style="margin:12px 0 0;">' + (data.styles.settings.mode === 'none' ? 'Nothing is shared right now.' : data.styles.shared + ' ' + (data.styles.shared === 1 ? 'person has' : 'people have') + ' a work style shared with the company.') + ' ' +
+      (data.styles.teamView ? 'The team view is on: people see the styles they\'re allowed to on their DISC Work Styles page.' : 'Seeing teammates\' styles (the team view) is a paid add-on: <a href="/request-info">ask us about it</a>. Until then, only you as admins can see shared styles here.') + '</p>' +
+    (data.styles.settings.mode !== 'none' && data.styles.shared ? '<button type="button" class="btn btn-ghost btn-small" id="stShowPeople" style="margin-top:8px;">Show shared work styles</button><div id="stPeople"></div>' : '') +
+    styleRequestsHtml(canEdit);
+  box.querySelectorAll('input[name=stMode]').forEach(x => x.addEventListener('change', () => { styleDraft.mode = x.value; renderStyles(); }));
+  box.querySelectorAll('[data-tname]').forEach(x => x.addEventListener('input', () => {
+    styleDraft.teams[x.dataset.tname].name = x.value;
+    box.querySelectorAll('[data-tseelabel="' + x.dataset.tname + '"]').forEach(l => { l.textContent = x.value.trim() || 'Unnamed team'; });
+  }));
+  box.querySelectorAll('[data-tmem]').forEach(x => x.addEventListener('change', () => { const m = styleDraft.teams[x.dataset.tmem].members; const i = m.indexOf(x.value); if (x.checked && i < 0) m.push(x.value); if (!x.checked && i > -1) m.splice(i, 1); }));
+  box.querySelectorAll('[data-tsee]').forEach(x => x.addEventListener('change', () => { const m = styleDraft.teams[x.dataset.tsee].sees; const i = m.indexOf(x.value); if (x.checked && i < 0) m.push(x.value); if (!x.checked && i > -1) m.splice(i, 1); }));
+  box.querySelectorAll('[data-tdel]').forEach(x => x.addEventListener('click', () => { const id = x.dataset.tdel; delete styleDraft.teams[id]; Object.keys(styleDraft.teams).forEach(k => { styleDraft.teams[k].sees = styleDraft.teams[k].sees.filter(y => y !== id); }); renderStyles(); }));
+  if ($('stAddTeam')) $('stAddTeam').addEventListener('click', () => { const id = O.newTeamId(); styleDraft.teams[id] = { name: '', members: [], sees: [] }; renderStyles(); const n = $('stName-' + id); if (n) n.focus(); });
+  if ($('stSave')) $('stSave').addEventListener('click', saveStyles);
+  if ($('stShowPeople')) $('stShowPeople').addEventListener('click', showStylePeople);
+  box.querySelectorAll('[data-rq]').forEach(b => b.addEventListener('click', () => decideStyleRequest(b.dataset.rq, b.dataset.do)));
+  box.querySelectorAll('[data-ungrant]').forEach(b => b.addEventListener('click', () => removeStyleGrant(b.dataset.ungrant)));
+}
+// Access requests (W3): approve (a grant, added to the person's view list) or decline; granted access can be removed
+function styleRequestsHtml(canEdit){
+  const pend = data.styles.requests.filter(r => r.status === 'pending'), grants = data.styles.grants;
+  if (!pend.length && !grants.length) return '';
+  const when = (t) => t && t.toDate ? t.toDate().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+  return '<div class="st-reqs"><h3>Requests to see work styles</h3>' +
+    (pend.length ? '<ul class="st-req-list">' + pend.map(r => '<li><div><b>' + escS(r.requesterName || 'Someone') + '</b> asks to see <b>' + escS(r.kind === 'team' ? 'the ' + r.targetName + ' team' : r.targetName) + '</b>' + (when(r.createdAt) ? ' <span class="hint">' + when(r.createdAt) + '</span>' : '') +
+      '<div class="hint">“' + escS(r.reason) + '”</div></div>' + (canEdit ? '<div class="st-req-do"><button type="button" class="btn btn-primary btn-small" data-rq="' + escS(r.id) + '" data-do="approve">Approve</button><button type="button" class="btn btn-ghost btn-small" data-rq="' + escS(r.id) + '" data-do="decline">Decline</button></div>' : '') + '</li>').join('') + '</ul>'
+      : '<p class="hint">No requests waiting.</p>') +
+    (grants.length ? '<h3 style="margin-top:12px;">Access given on request</h3><ul class="st-req-list">' + grants.map(g => '<li><div><b>' + escS(g.viewerName || 'Someone') + '</b> can see <b>' + escS(g.targetName) + '</b> (' + g.subjects.length + (g.subjects.length === 1 ? ' person' : ' people') + ')' + (when(g.at) ? ' <span class="hint">since ' + when(g.at) + '</span>' : '') + '<div class="hint">“' + escS(g.reason) + '”</div></div>' +
+      (canEdit ? '<div class="st-req-do"><button type="button" class="linkbtn" data-ungrant="' + escS(g.id) + '">Remove access</button></div>' : '') + '</li>').join('') + '</ul>' : '') +
+    '<p class="hint" style="margin:8px 0 0;">The people shared on request are told on their DISC Work Styles page, with the reason.</p></div>';
+}
+// a person's view list in team mode: their teams, plus what they were given on request
+async function writeViewList(uid){
+  const O = window.StylesOrgCore, list = O.viewers(data.styles.settings, data.styles.grants)[uid] || [];
+  await setDoc(doc(db, 'orgStyleViews', orgId, 'viewers', uid), { uids: list, updatedAt: serverTimestamp() });
+}
+async function decideStyleRequest(id, what){
+  const O = window.StylesOrgCore, r = data.styles.requests.find(x => x.id === id); if (!r) return;
+  try {
+    if (what === 'approve'){
+      const subjects = O.subjectsFor(data.styles.settings, r, r.requester);
+      const g = { viewer: r.requester, viewerName: String(r.requesterName || '').slice(0, 80), subjects, targetName: String(r.targetName || '').slice(0, 80), reason: String(r.reason || '').slice(0, 500), approvedBy: auth.currentUser.uid, at: serverTimestamp() };
+      await setDoc(doc(db, 'orgStyleGrants', orgId, 'items', id), g);
+      data.styles.grants.push(Object.assign({ id }, g, { at: null }));
+      await writeViewList(r.requester);
+    }
+    await updateDoc(doc(db, 'orgStyleRequests', orgId, 'items', id), { status: what === 'approve' ? 'approved' : 'declined', decidedBy: auth.currentUser.uid, decidedAt: serverTimestamp() });
+    r.status = what === 'approve' ? 'approved' : 'declined';
+    styleDraft = null; renderStyles();
+    $('stMsg').textContent = what === 'approve' ? 'Approved. They can see it the next time they open DISC Work Styles.' : 'Declined.';
+  } catch (err){
+    console.error('Could not decide the request:', err);
+    $('stMsg').textContent = "Couldn't save that. The latest security rules may not be published yet.";
+  }
+}
+async function removeStyleGrant(id){
+  const g = data.styles.grants.find(x => x.id === id); if (!g) return;
+  try {
+    await deleteDoc(doc(db, 'orgStyleGrants', orgId, 'items', id));
+    data.styles.grants = data.styles.grants.filter(x => x.id !== id);
+    await writeViewList(g.viewer);
+    styleDraft = null; renderStyles();
+    $('stMsg').textContent = 'Access removed.';
+  } catch (err){ $('stMsg').textContent = "Couldn't remove it. Please try again."; }
+}
+function isAdminHere(){ return !!(data.memberships || []).find(m => auth.currentUser && m.id === auth.currentUser.uid && m.role === 'admin' && m.status === 'active'); }
+async function saveStyles(){
+  const O = window.StylesOrgCore, btn = $('stSave');
+  const active = activeRows().map(r => r.id), clean = O.clean(styleDraft, active);
+  if (clean.mode === 'team' && Object.keys(styleDraft.teams).some(id => !String(styleDraft.teams[id].name || '').trim())){ $('stMsg').textContent = 'Give every team a name first.'; return; }
+  btn.disabled = true; $('stMsg').textContent = 'Saving…';
+  try {
+    const names = {}; activeRows().forEach(r => { if (Object.keys(clean.teams).some(id => clean.teams[id].members.indexOf(r.id) > -1)) names[r.id] = String(r.name || r.email || 'Someone').slice(0, 80); });
+    clean.names = names;
+    await setDoc(doc(db, 'orgStyleSettings', orgId), { mode: clean.mode, teams: clean.teams, names, updatedBy: auth.currentUser.uid, updatedAt: serverTimestamp() });
+    // team mode: who may see whom, written out per person (the security rules read these)
+    if (clean.mode === 'team'){
+      const v = O.viewers(clean, data.styles.grants);
+      for (let i = 0; i < active.length; i += 400){
+        const b = writeBatch(db);
+        active.slice(i, i + 400).forEach(uid => b.set(doc(db, 'orgStyleViews', orgId, 'viewers', uid), { uids: v[uid] || [], updatedAt: serverTimestamp() }));
+        await b.commit();
+      }
+    }
+    data.styles.settings = clean; styleDraft = null;
+    renderStyles();
+    $('stMsg').textContent = 'Saved. People see the change the next time they open DISC Work Styles or My Learning.';
+  } catch (err){
+    console.error('Could not save the work styles settings:', err);
+    btn.disabled = false;
+    $('stMsg').textContent = err && err.code === 'permission-denied' ? "Couldn't save: the latest security rules may not be published yet." : "Couldn't save. Please try again.";
+  }
+}
+async function showStylePeople(){
+  const K = window.StylesCore, box = $('stPeople');
+  box.innerHTML = '<p class="hint">Loading…</p>';
+  try {
+    const snap = await getDocs(collection(db, 'orgStyles', orgId, 'people'));
+    const rows = snap.docs.map(d => d.data()).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    const bal = K.balance(rows);
+    box.innerHTML = '<div class="st-map">' + (window.StylesUI ? window.StylesUI.map(null, { size: 320, people: rows }) : '') + '<div><b>The balance of ' + bal.n + (bal.n === 1 ? ' person' : ' people') + '</b><p class="hint" style="margin:4px 0 8px;">' + K.KEYS.map(k => K.STYLES[k].name + ' ' + bal.counts[k]).join(' · ') + '</p>' +
+      (bal.top ? '<p class="hint">Most lean ' + escS(K.STYLES[bal.top].name) + ': ' + escS(K.STYLES[bal.top].watch) + '</p>' : '') + bal.missing.map(k => '<p class="hint">No one leans ' + escS(K.STYLES[k].name) + ': ' + escS(K.MISSING[k]) + '</p>').join('') + '</div></div>' +
+      '<ul class="st-people">' + rows.map(p => { const st = K.STYLES[p.primary] || K.STYLES.d; return '<li><span class="st-chip" style="background:' + st.color + '">' + st.letter + '</span><b>' + escS(p.name || 'Someone') + '</b><span class="hint">' + escS(K.label(p)) + '</span></li>'; }).join('') + '</ul>';
+  } catch (err){ box.innerHTML = '<p class="hint">Couldn\'t load them.</p>'; }
+}
+
 function renderShapeTeam(){
   const box = $('shapeTeam');
   if (!box) return;
@@ -1462,7 +1911,7 @@ function renderShapeTeam(){
   const people = activeRows().map(r => ({ r, sh: personShape(r) })).filter(x => x.sh);
   const assignedN = activeRows().filter(r => data.roles[r.id]).length;
   if (!people.length){
-    box.appendChild(el('p', { class: 'empty', text: assignedN ? plural(assignedN, 'person has', 'people have') + ' a role. Their shapes show here after they next open My Learning.' : 'No roles assigned yet. Pick a role for each person in the team list below.' }));
+    box.appendChild(el('p', { class: 'empty', text: assignedN ? plural(assignedN, 'person has', 'people have') + ' a role. Their shapes show here after they next open My Learning.' : 'No roles assigned yet. Pick a role for each person in the People list above.' }));
     return;
   }
   const K = window.CompetencyCore, AREA = {}; C.DOMAINS.forEach(d => { AREA[d[0]] = d[1]; });
@@ -1790,6 +2239,98 @@ function renderNewLinks(){
   })));
 }
 
+/* ------------------------------------------------------------ Slack */
+// Connecting goes through the script (it holds the app's keys and the workspace's token); the channel and the on/off
+// choices are saved straight to orgSlack, where only this company's admins may change them.
+let slackChannels = null;
+const SLACK_ERRORS = { not_set_up: "Slack isn't switched on for Product Advisory yet. Please try again later.", not_admin: 'Only this company\'s admins can do that.',
+  not_connected: 'Slack is not connected.', no_channel: 'Choose a channel first.', slack_channel_not_found: 'That channel is gone. Choose another.', slack_not_in_channel: 'Invite @Product Advisory Learning to that channel, then try again.' };
+function slackSay(text, err){ const s = $('slackStatus'); s.textContent = text || ''; s.className = 'status-line' + (err ? ' err' : ''); }
+function renderSlack(){
+  const box = $('slackBody'); if (!box) return;
+  box.textContent = '';
+  if (data.slack.error){ box.append(el('p', { class: 'hint', text: "Slack settings couldn't load. The latest security rules may not be published yet." })); return; }
+  const isMine = viewerIsAdminHere;
+  const raw = data.slack.s;
+  if (!raw || !raw.teamId){
+    box.append(el('p', { class: 'empty', style: 'margin-top:0;', text: 'Not connected.' }));
+    if (!isMine){ box.append(el('p', { class: 'hint', text: "Only the company's own admins can connect Slack." })); return; }
+    box.append(el('div', { class: 'btn-row' }, el('button', { class: 'btn btn-primary', type: 'button', id: 'slackConnectBtn', onclick: slackConnect }, 'Add to Slack')));
+    box.append(el('p', { class: 'hint', text: "You'll go to Slack to approve it, then come back here. Slack may ask a workspace admin to approve the app first." }));
+    return;
+  }
+  const ev = Object.assign({ celebrate: true, status: true, digest: true }, raw.events || {});
+  box.append(el('p', null, 'Connected to ', el('b', { text: raw.teamName || 'your Slack' }), '.'));
+  const chWrap = el('div', { class: 'slack-row' });
+  const label = el('label', { for: 'slackChannel', class: 'flabel', text: 'Team channel' });
+  const sel = el('select', { id: 'slackChannel' });
+  sel.append(el('option', { value: '', text: 'No channel (direct messages only)' }));
+  const list = slackChannels || (raw.channelId ? [{ id: raw.channelId, name: raw.channelName || raw.channelId }] : []);
+  list.forEach(c => sel.append(el('option', { value: c.id, text: '#' + c.name })));
+  sel.value = raw.channelId || '';
+  chWrap.append(label, sel);
+  if (!slackChannels && isMine) chWrap.append(el('button', { class: 'btn btn-ghost btn-small', type: 'button', id: 'slackLoadChannels', onclick: slackLoadChannels }, 'Show all channels'));
+  box.append(chWrap);
+  const chk = (id, on, text, hint) => el('label', { class: 'slack-opt' }, Object.assign(el('input', { type: 'checkbox', id: id }), { checked: on }), el('span', null, el('b', { text: text }), hint ? el('span', { class: 'hint', text: ' ' + hint }) : null));
+  box.append(el('fieldset', { class: 'slack-opts' }, el('legend', { text: 'What Slack gets' }),
+    chk('slackDms', raw.dms !== false, 'Direct messages to each person', 'Finished courses, skill check results, assignments and due dates. Each person can turn theirs down or off.'),
+    chk('slackCelebrate', ev.celebrate, 'Celebrate finished courses in the channel', 'Only for people who share their progress with the company.'),
+    chk('slackStatusEv', ev.status, 'Assignment status in the channel', '"5 of 8 have finished", three days before an assignment is due.'),
+    chk('slackDigest', ev.digest, 'A Monday summary in the channel', "The week's numbers from your report.")));
+  if (!isMine){ box.querySelectorAll('input, select').forEach(x => { x.disabled = true; }); box.append(el('p', { class: 'hint', text: "Only the company's own admins can change these." })); return; }
+  box.append(el('div', { class: 'btn-row' },
+    el('button', { class: 'btn btn-primary btn-small', type: 'button', id: 'slackSave', onclick: slackSave }, 'Save'),
+    el('button', { class: 'btn btn-ghost btn-small', type: 'button', id: 'slackTest', onclick: slackTest }, 'Send a test to the channel'),
+    el('button', { class: 'btn btn-ghost btn-small', type: 'button', id: 'slackDisconnect', onclick: slackDisconnect }, 'Disconnect')));
+  box.append(el('p', { class: 'hint', text: 'Messages go out between 8am and 6pm, at most twice a day per person (four if there is assignment news), and at most 8 channel posts a day.' }));
+}
+async function slackCall(action, extra){
+  try { return await callBackend(Object.assign({ action: action, idToken: await currentUser.getIdToken(), org: orgId }, extra || {})); } catch (e){ return null; }
+}
+async function slackConnect(){
+  slackSay('Opening Slack…');
+  const r = await slackCall('slackStart', { kind: 'org' });
+  if (r && r.ok && /^https:\/\/slack\.com\//.test(r.url)){ location.href = r.url; return; }
+  slackSay((r && SLACK_ERRORS[r.error]) || "We couldn't reach Slack. Please try again.", true);
+}
+async function slackLoadChannels(){
+  slackSay('Loading channels…');
+  const r = await slackCall('slackChannels');
+  if (!r || !r.ok){ slackSay((r && SLACK_ERRORS[r.error]) || "We couldn't load your channels. Please try again.", true); return; }
+  slackChannels = r.channels || [];
+  const keep = $('slackChannel') ? $('slackChannel').value : '';
+  renderSlack();
+  if (keep) $('slackChannel').value = keep;
+  slackSay(slackChannels.length + ' channels. Choose one and save.');
+}
+async function slackSave(){
+  const sel = $('slackChannel'), id = sel.value, opt = sel.options[sel.selectedIndex];
+  const next = { channelId: id, channelName: id ? opt.textContent.replace(/^#/, '') : '', dms: $('slackDms').checked,
+    events: { celebrate: $('slackCelebrate').checked, status: $('slackStatusEv').checked, digest: $('slackDigest').checked } };
+  slackSay('Saving…');
+  try {
+    await updateDoc(doc(db, 'orgSlack', orgId), next);
+    Object.assign(data.slack.s, next);
+    renderSlack();
+    slackSay('Saved.' + (id ? ' Public channels work straight away; for a private one, invite @Product Advisory Learning to it.' : ''));
+  } catch (err){
+    console.error('Could not save the Slack settings:', err);
+    slackSay("That didn't save. Please try again.", true);
+  }
+}
+async function slackTest(){
+  slackSay('Sending…');
+  const r = await slackCall('slackTest', { kind: 'org' });
+  slackSay(r && r.ok ? 'Sent. Check the channel in Slack.' : ((r && SLACK_ERRORS[r.error]) || "That didn't send. Save a channel, then try again."), !(r && r.ok));
+}
+async function slackDisconnect(){
+  if (!confirm('Disconnect Slack? Nobody in your company will get Slack messages until you connect it again.')) return;
+  slackSay('Disconnecting…');
+  const r = await slackCall('slackDisconnect', { kind: 'org' });
+  if (r && r.ok){ data.slack.s = null; slackChannels = null; renderSlack(); slackSay('Disconnected. You can also remove the app in Slack, under Apps.'); return; }
+  slackSay((r && SLACK_ERRORS[r.error]) || "That didn't work. Please try again.", true);
+}
+
 /* ------------------------------------------------------------ invite emails */
 // Asks the Apps Script backend to email one invite. The backend re-reads the
 // invite as the signed-in person and only sends invites that person created.
@@ -2007,6 +2548,7 @@ $('usersFile').addEventListener('change', async () => {
   $('usersText').value = await f.text();
   previewUsers();
 });
+$('setupInviteBtn').addEventListener('click', () => { $('inviteCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('addUsersBtn').click(); });
 $('addUsersBtn').addEventListener('click', () => {
   $('adminForm').style.display = 'none';
   $('usersForm').style.display = 'block';
@@ -2048,5 +2590,47 @@ $('usersCreateBtn').addEventListener('click', async () => {
 });
 </script>
 <script type="module" src="account-menu.js"></script>
+<script>
+/* "Jump to" bar for the company page: one link per section that is showing, the current one highlighted. */
+(function(){
+  var SECTIONS = [['reportCard','Report'],['rollupCard','Team'],['focusCard','Focus'],['skillsGridCard','Skills'],['peopleCard','People'],
+    ['inviteCard','Add people'],['assignCard','Assignments'],['guidesCard','Guides'],['shapeTeamCard','Roles'],['stylesCard','Work styles'],
+    ['slackCard','Slack'],['formerCard','Former members'],['activityCard','Activity']];
+  var nav = document.getElementById('jumpNav'), page = document.getElementById('page');
+  if (!nav || !page) return;
+  var shown = function (el) { return el && el.style.display !== 'none' && !el.hidden && el.offsetParent !== null; };
+  var key = '';
+  function build(){
+    if (!shown(page)) return;
+    var list = SECTIONS.filter(function (x) { return shown(document.getElementById(x[0])); });
+    list.sort(function (a, b) { return document.getElementById(a[0]).compareDocumentPosition(document.getElementById(b[0])) & 2 ? 1 : -1; });
+    var k = list.map(function (x) { return x[0]; }).join();
+    if (k === key) return;
+    key = k;
+    nav.innerHTML = list.map(function (x) { return '<a href="#' + x[0] + '" data-jump="' + x[0] + '">' + x[1] + '</a>'; }).join('');
+    nav.hidden = list.length < 4;
+    var head = document.querySelector('.pa-nav');
+    nav.style.top = ((head ? head.offsetHeight : 64) + 8) + 'px';
+  }
+  nav.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-jump]'); if (!a) return;
+    e.preventDefault();
+    var t = document.getElementById(a.dataset.jump); if (!t) return;
+    t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    var h = t.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  });
+  function mark(){
+    var links = nav.querySelectorAll('a[data-jump]'), cur = null;
+    var best = -Infinity;
+    Array.prototype.forEach.call(links, function (a) { var t = document.getElementById(a.dataset.jump), y = t ? t.getBoundingClientRect().top : Infinity; if (y < 180 && y > best) { best = y; cur = a; } });
+    Array.prototype.forEach.call(links, function (a) { a.setAttribute('aria-current', a === cur ? 'true' : 'false'); });
+    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 40;
+  }
+  var tick = false;
+  addEventListener('scroll', function () { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; mark(); }); }, { passive: true });
+  new MutationObserver(function () { build(); }).observe(page, { attributes: true, subtree: true, attributeFilter: ['style', 'hidden'] });
+  build();
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DISC Work Styles — Product Advisory Learning</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<script src="analytics.js"></script>
+<style>
+  *{ box-sizing: border-box; }
+  body{ margin:0; background: var(--pa-bg); font-family: var(--pa-sans); color: var(--pa-ink); }
+  .wrap{ max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
+  [hidden]{ display:none !important; }
+  h1{ font-family: var(--pa-display); color: var(--pa-navy-deep); margin: 2px 0 4px; font-size: clamp(1.4rem, 3vw, 1.9rem); }
+  .back{ display:block; width:fit-content; margin-bottom: 14px; color: var(--pa-muted); font-size: .8125rem; text-decoration:none; }
+  .back:hover{ color: var(--pa-navy); }
+  .pr-layout{ display:grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items:start; margin-top: 18px; }
+  .pr-side{ display:flex; flex-direction:column; gap: 16px; position: sticky; top: 84px; }
+  .card{ background: var(--pa-card); border: 1px solid var(--pa-line); border-radius: 16px; padding: 18px 20px; }
+  .card h2{ font-size: 1rem; margin: 0 0 10px; }
+  .pr-goal{ display:flex; flex-wrap: wrap; align-items:center; justify-content:space-between; gap: 12px; padding: 12px 18px; border-radius: 14px; border: 1px solid var(--pa-line); background: var(--pa-card); }
+  .pr-goal b{ font-weight: 800; }
+  .pr-pips{ display:flex; align-items:center; gap: 6px; color: var(--pa-muted); font-size: .8125rem; }
+  .pr-pips span{ white-space: nowrap; }
+  .pr-pips i{ width: 26px; height: 6px; border-radius: 3px; background: var(--pa-line); }
+  .pr-pips i.on{ background: var(--pa-primary); }
+  .pr-pips i.ok{ background: var(--pa-ok, #2e8b57); } .pr-pips i.miss{ background: var(--pa-warn, #c0622a); }
+  .pr-say{ display:flex; gap: 12px; align-items:flex-start; margin: 18px 0; font-size: 1rem; line-height: 1.6; }
+  .pr-say .ico{ flex:none; display:grid; place-items:center; width: 34px; height: 34px; border-radius: 50%; background: var(--pa-primary); color: var(--pa-btn-ink); }
+  .pr-say .ico svg{ width: 17px; height: 17px; fill:none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pr-say .ico.ico-compass{ background: var(--pa-cdisc); color: var(--pa-cdisc-ink); box-shadow: inset 0 0 0 1px var(--pa-cdisc-line); }
+  .pr-say .ico.ico-compass svg{ width: 24px; height: 24px; }
+  .pr-say p{ margin: 4px 0 0; }
+  .pr-q{ padding: 22px 24px; }
+  .pr-tags{ display:flex; flex-wrap:wrap; gap: 6px; margin-bottom: 12px; }
+  .pr-tags span{ padding: 3px 10px; border-radius: 12px; background: var(--pa-tint); color: var(--pa-navy); font-size: .75rem; font-weight: 700; }
+  .pr-question{ font-size: 1.125rem; line-height: 1.55; margin: 0 0 18px; color: var(--pa-ink); }
+  .pr-opts{ display:flex; flex-direction:column; gap: 10px; }
+  .pr-opt{ display:flex; gap: 12px; align-items:flex-start; width:100%; padding: 14px 16px; border: 1.5px solid var(--pa-line); border-radius: 12px; background: var(--pa-bg); color: var(--pa-ink); font: inherit; font-size: .9688rem; line-height: 1.5; text-align:left; cursor:pointer; }
+  .pr-opt:hover:not(:disabled){ border-color: var(--pa-primary); }
+  .pr-opt[aria-pressed="true"]{ border-color: var(--pa-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pa-primary) 25%, transparent); }
+  .pr-opt .k{ flex:none; font-weight: 800; color: var(--pa-muted); }
+  .pr-opt.right{ border-color: var(--pa-ok, #2e8b57); background: var(--pa-ok-bg, #eef9f1); }
+  .pr-opt.wrong{ border-color: var(--pa-warn, #c0622a); background: var(--pa-warn-bg, #fdf1ea); }
+  .pr-opt:disabled{ cursor: default; }
+  .pr-foot{ display:flex; justify-content:flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .pr-why{ margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--pa-band); border: 1px solid var(--pa-line); }
+  .pr-why .verdict{ font-weight: 800; }
+  .pr-why .verdict.ok{ color: var(--pa-ok-ink, #1f6b47); } .pr-why .verdict.bad{ color: var(--pa-warn, #c0622a); }
+  .pr-why p{ margin: 6px 0 0; line-height: 1.6; }
+  .pr-why a{ color: var(--pa-primary); font-weight: 700; }
+  .pr-offer{ margin-top: 14px; padding: 14px 16px; border-radius: 12px; border: 1.5px dashed var(--pa-primary); }
+  .pr-offer p{ margin: 0 0 10px; }
+  .pr-offer .row{ display:flex; flex-wrap:wrap; gap: 8px; }
+  .pr-adapt{ list-style:none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--pa-line); font-size: .8438rem; }
+  .pr-adapt li{ margin: 0 0 8px; }
+  .pr-area-row{ display:flex; justify-content:space-between; align-items:center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--pa-line); font-size: .8438rem; }
+  .pr-area-row.cur{ font-weight: 800; }
+  a.pr-area-row{ color: var(--pa-ink); text-decoration: none; border-radius: 6px; margin: 0 -6px; padding: 7px 6px; }
+  a.pr-area-row:hover{ background: var(--pa-tint); }
+  a.pr-area-row:hover > span:first-child{ color: var(--pa-primary); }
+  a.pr-area-row:focus-visible{ outline: 3px solid var(--pa-cyan); outline-offset: 1px; }
+  .pr-area-hint{ margin: 0 0 6px; font-size: .75rem; color: var(--pa-muted); }
+  .pr-done h2{ font-size: 1.25rem; }
+  .pr-done .big{ font-family: var(--pa-display); font-size: 2.2rem; color: var(--pa-navy-deep); margin: 4px 0; }
+  @media (max-width: 900px){ .pr-layout{ grid-template-columns: 1fr; } .pr-side{ position: static; order: 2; } }
+  .ck-intro ul{ margin: 8px 0 14px; padding-left: 20px; line-height: 1.6; }
+  .ck-bar{ height: 6px; border-radius: 3px; background: var(--pa-line); overflow: hidden; margin: 6px 0 14px; }
+  .ck-bar i{ display:block; height: 100%; background: var(--pa-primary); transition: width .3s; }
+  .ck-meta{ display:flex; justify-content:space-between; gap: 10px; font-size: .8125rem; color: var(--pa-muted); }
+  .ck-areas{ list-style:none; margin: 10px 0 16px; padding: 0; }
+  .ck-areas li{ display:flex; justify-content:space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--pa-line); font-size: .875rem; }
+  .ck-go{ display:flex; flex-wrap: wrap; gap: 8px; }
+  .ws-intro ul{ margin: 8px 0 14px; padding-left: 20px; line-height: 1.6; }
+  .ws-fine{ font-size: .8rem; color: var(--pa-muted); margin: 10px 0 0; }
+  .ws-step{ font-size: .8125rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--pa-cyan-ink, var(--pa-primary)); margin: 14px 0 6px; }
+  .ws-opt[aria-pressed="true"].most{ border-color: var(--pa-ok, #2e8b57); background: var(--pa-ok-bg); }
+  .ws-opt.most-was{ opacity: .7; }
+  .ws-opt[aria-pressed="true"].least{ border-color: var(--pa-warn, #c0622a); background: var(--pa-warn-bg); }
+  .ws-tag{ margin-left: auto; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+  .ws-res-top{ display:grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: center; }
+  @media (max-width: 720px){ .ws-res-top{ grid-template-columns: minmax(0, 1fr); } }
+  .ws-big{ font: 800 clamp(1.4rem, 3.4vw, 2rem) var(--pa-display); color: var(--pa-navy-deep); margin: 2px 0 6px; line-height: 1.15; }
+  .ws-sec{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  @media (max-width: 640px){ .ws-sec{ grid-template-columns: minmax(0, 1fr); } }
+  .ws-sec div{ border: 1px solid var(--pa-line); border-radius: 12px; padding: 12px 14px; font-size: .9rem; line-height: 1.55; }
+  .ws-sec h3{ font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; color: var(--pa-muted); margin: 0 0 6px; }
+  .ws-work{ margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .ws-work li{ font-size: .9rem; line-height: 1.5; } .ws-work b{ color: var(--pa-navy-deep); }
+  .linklike{ background:none; border:0; padding:0; color: var(--pa-navy); font: inherit; font-weight: 700; cursor:pointer; text-decoration: underline; }
+  .ws-share{ border: 1px solid var(--pa-note-line, var(--pa-line)); background: var(--pa-note-bg, var(--pa-tint)); color: var(--pa-note-ink, var(--pa-ink)); border-radius: 12px; padding: 12px 14px; font-size: .88rem; line-height: 1.5; margin: 12px 0 0; }
+  .ws-share label{ display:flex; gap: 8px; align-items:flex-start; font-weight: 700; margin-top: 8px; cursor: pointer; }
+  .ws-share input{ margin-top: 3px; }
+  .ws-people{ list-style:none; margin: 8px 0 0; padding: 0; display:grid; gap: 6px; }
+  .ws-people li{ display:grid; grid-template-columns: 2.2em minmax(0, 1fr) minmax(0, 9em); gap: 10px; align-items:center; padding: 8px 10px; border: 1px solid var(--pa-line); border-radius: 10px; font-size: .875rem; }
+  .ws-chip{ display:grid; place-items:center; width: 2em; height: 2em; border-radius: 50%; color: #fff; font: 800 .85rem var(--pa-display); }
+  .ws-people .nm{ font-weight: 700; overflow-wrap:anywhere; } .ws-people .nm small{ display:block; font-weight: 400; color: var(--pa-muted); }
+  .ws-mini{ display:flex; gap: 3px; align-items:flex-end; height: 22px; }
+  .ws-mini i{ flex: 1; border-radius: 2px 2px 0 0; min-height: 2px; }
+  .ws-h2{ font-size: 1.05rem; margin: 22px 0 6px; }
+  .ws-h3{ font-size: .95rem; margin: 0 0 6px; color: var(--pa-navy-deep); }
+  .ws-team{ display:grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 20px; align-items:start; }
+  @media (max-width: 720px){ .ws-team{ grid-template-columns: minmax(0, 1fr); } }
+  .ws-counts{ display:flex; flex-wrap:wrap; gap: 8px 16px; margin: 0 0 8px; font-weight: 700; }
+  .ws-counts span{ display:inline-flex; align-items:center; gap: 6px; }
+  .ws-chip.sm{ width: 1.6em; height: 1.6em; font-size: .75rem; font-style: normal; }
+  .ws-people li{ display:block; padding: 0; }
+  .ws-person{ display:grid; grid-template-columns: 2.2em minmax(0, 1fr) minmax(0, 9em); gap: 10px; align-items:center; width: 100%; padding: 8px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 10px; }
+  .ws-person:hover{ background: var(--pa-tint); }
+  .ws-person:focus-visible{ outline: 3px solid var(--pa-cyan); outline-offset: -2px; }
+  .ws-pair{ padding: 4px 14px 12px 52px; font-size: .88rem; line-height: 1.55; }
+  .ws-pair h4{ margin: 0 0 4px; font-size: .9rem; }
+  .ws-pair p{ margin: 0 0 6px; }
+  .ws-req{ margin-top: 18px; border: 1px solid var(--pa-line); border-radius: 12px; padding: 10px 14px; }
+  .ws-req summary{ cursor:pointer; font-weight: 700; font-size: .9rem; }
+  .ws-req-f{ display:grid; gap: 6px; margin-top: 8px; }
+  .ws-req-f label{ font-weight: 700; font-size: .8125rem; }
+  .ws-req-f select, .ws-req-f textarea{ width: 100%; padding: 8px 10px; border: 1.5px solid var(--pa-line); border-radius: 10px; background: var(--pa-card); color: var(--pa-ink); font: .9rem var(--pa-sans); }
+  .ws-reqs{ margin: 10px 0 0; padding-left: 18px; font-size: .86rem; line-height: 1.6; }
+  .ws-st{ font-size: .75rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--pa-tint); }
+  .ws-st-approved{ background: var(--pa-ok-bg); } .ws-st-declined{ background: var(--pa-warn-bg); }
+  .ws-go{ display:flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+<link rel="stylesheet" href="coach.css">
+<script src="styles-core.js"></script>
+<script src="styles-ui.js"></script>
+<script src="styles-org-core.js"></script>
+<script src="demo.js"></script>
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<div class="wrap" style="max-width: 900px;">
+  <a class="back" href="/my-learning#readiness">← Back to My Learning</a>
+  <span class="eyebrow">Toolkit</span>
+  <h1>DISC Work Styles</h1>
+  <section class="card ws-intro" id="wsIntro" hidden>
+    <p>How do you like to work: fast or measured, focused on the task or on the people? This short check places you on those two lines and shows your style, with a report on working at your best and working well with others.</p>
+    <ul>
+      <li><b><span id="wsCount">24</span> work situations</b>, about <span id="wsMin">8</span> minutes. For each, pick the response <b>most</b> like you, then the one <b>least</b> like you.</li>
+      <li>There are no right answers. Go with your first instinct about how you usually work, not how you’d like to.</li>
+      <li>You can stop at any time and pick up where you left off.</li>
+    </ul>
+    <p class="ws-share" id="wsNotice" hidden></p>
+    <div class="ws-go"><button type="button" class="cc-btn" id="wsStart">Start →</button></div>
+    <p class="ws-fine">Based on William Moulton Marston’s DISC model (1928). The situations, scoring and report are Product Advisory’s own. It describes how you prefer to work, not how good you are at anything, and isn’t for hiring or selection.</p>
+  </section>
+  <section class="card pr-q" id="wsCard" hidden aria-live="polite">
+    <div class="ck-meta"><span id="wsWhere"></span><button type="button" class="linklike" id="wsBack" hidden>← Back</button></div>
+    <div class="ck-bar" aria-hidden="true"><i id="wsBar" style="width:0%"></i></div>
+    <p class="pr-question" id="wsQuestion" tabindex="-1"></p>
+    <p class="ws-step" id="wsStep"></p>
+    <div class="pr-opts" id="wsOpts" role="group" aria-labelledby="wsStep"></div>
+  </section>
+  <section class="card" id="wsResult" hidden aria-live="polite"></section>
+  <div class="site-foot" style="margin-top:28px; padding:20px 0; border-top:1px solid var(--pa-line); text-align:center; font-size:0.75rem; color:var(--pa-muted);">
+    © <span id="footerYear"></span> Product Advisory, LLC. All rights reserved. &nbsp;·&nbsp;
+    <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">Privacy Policy</a> &nbsp;·&nbsp;
+    <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="color:inherit; text-decoration:underline;">Terms of Use</a>
+  </div>
+</div>
+<script>document.getElementById("footerYear").textContent = new Date().getFullYear();</script>
+<script type="module">
+/* DISC Work Styles (styles-core.js, styles-ui.js). Answers are kept as they go on progress.workStyleDraft, so a person
+   can stop and pick up later; the finished result is progress.workStyle. Both are the person's own: nothing here is
+   shared with a company (that comes with the company sharing settings). */
+const firebaseConfig = {
+  apiKey: "AIzaSyAcECtS5c6WeOhKlwRK-LYFE47npbuq_eU",
+  authDomain: "auth.productadvisory.co",
+  projectId: "product-advisory-lms",
+  storageBucket: "product-advisory-lms.firebasestorage.app",
+  messagingSenderId: "1081134406437",
+  appId: "1:1081134406437:web:72e28604d093219e7698cc"
+};
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, setDoc as fsSetDoc, deleteDoc, deleteField, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { styleContext, syncOrgStyle, visibleStyles } from "./org-share.js";
+const setDoc = (...a) => window.__paDemo ? Promise.resolve() : fsSetDoc(...a);
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const K = window.StylesCore, UI = window.StylesUI, Q = K.QUESTIONS;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const event = (name, props) => { try { if (window.PAAnalytics) window.PAAnalytics.event(name, props || {}); } catch (e) {} };
+let user = null, answers = {}, i = 0, most = '', ctx = null, optIn = false;
+const O = window.StylesOrgCore;
+
+const saveDraft = () => setDoc(doc(db, 'progress', user.uid), { workStyleDraft: { answers, i, at: new Date().toISOString() } }, { merge: true }).catch(() => {});
+function ask(){
+  const q = Q[i]; if (!q) { finish(); return; }
+  most = '';
+  $('wsWhere').textContent = (i + 1) + ' of ' + Q.length;
+  $('wsBar').style.width = Math.round(i / Q.length * 100) + '%';
+  $('wsBack').hidden = i === 0 && !most;
+  $('wsQuestion').textContent = q.q;
+  drawOpts();
+  $('wsCard').hidden = false;
+}
+function drawOpts(){
+  const q = Q[i];
+  $('wsStep').textContent = most ? 'And which is least like you?' : 'Which is most like you?';
+  $('wsOpts').innerHTML = q.o.map(o => {
+    const isMost = o.k === most;
+    return '<button type="button" class="pr-opt ws-opt' + (isMost ? ' most-was' : '') + '" data-k="' + o.k + '" aria-pressed="' + (isMost ? 'true' : 'false') + '"' + (isMost ? ' disabled' : '') + '><span>' + esc(o.t) + '</span>' + (isMost ? '<span class="ws-tag">Most like me</span>' : '') + '</button>';
+  }).join('');
+}
+$('wsOpts').addEventListener('click', (e) => {
+  const b = e.target.closest('.ws-opt'); if (!b || b.disabled) return;
+  const k = b.dataset.k, q = Q[i];
+  if (!most) { most = k; $('wsBack').hidden = false; drawOpts(); const first = $('wsOpts').querySelector('.ws-opt:not([disabled])'); if (first) first.focus(); return; }
+  answers[q.id] = { most, least: k }; most = ''; i++;
+  saveDraft();
+  if (i >= Q.length) finish(); else { ask(); $('wsQuestion').focus(); }
+});
+$('wsBack').addEventListener('click', () => {
+  if (most) { most = ''; drawOpts(); $('wsBack').hidden = i === 0; return; }
+  if (i > 0) { i--; delete answers[Q[i].id]; ask(); }
+});
+async function finish(){
+  const saved = K.toSave(answers);
+  $('wsCard').hidden = true; $('wsIntro').hidden = true;
+  await setDoc(doc(db, 'progress', user.uid), { workStyle: saved, workStyleDraft: deleteField() }, { merge: true }).catch(() => {});
+  event('workstyle_done', { style: saved.primary, blend: saved.secondary ? 1 : 0 });
+  if (ctx && !window.__paDemo) await syncOrgStyle(db, user, ctx, saved, optIn);
+  showResult(saved);
+}
+function showResult(r){
+  const res = K.score(r.answers || {}), st = K.STYLES[res.primary], blend = K.blendText(res);
+  const sec = res.secondary ? K.STYLES[res.secondary] : null;
+  $('wsResult').innerHTML = '<div class="ws-res-top"><div>' + UI.map(res, { size: 320 }) + '</div><div><span class="eyebrow">Your work style</span>' +
+    '<p class="ws-big">' + esc(K.label(res)) + '</p><p style="margin:0 0 6px;">' + esc(st.short) + (sec ? ', with ' + esc(sec.short.toLowerCase()) : '') + '. ' + esc(st.pace === 'fast' ? 'A faster pace' : 'A measured pace') + ', ' + esc(st.focus === 'tasks' ? 'focused on the task.' : 'focused on people.') + '</p>' +
+    (blend ? '<p class="cc-muted" style="margin:0 0 12px;">' + esc(blend) + '</p>' : '') + UI.bars(res.scores) + '</div></div>' +
+    '<div class="ws-sec"><div><h3>At your best</h3>' + esc(st.best) + '</div><div><h3>What drains you</h3>' + esc(st.drains) + '</div>' +
+    '<div><h3>How others can work with you</h3>' + esc(st.withYou) + '</div><div><h3>Watch out for</h3>' + esc(st.watch) + '</div></div>' +
+    '<h2 style="font-size:1.05rem;margin:22px 0 4px;">In product work</h2><ul class="ws-work">' + st.work.map(w => '<li><b>' + esc(w[0]) + ':</b> ' + esc(w[1]) + '</li>').join('') + '</ul>' +
+    '<h2 style="font-size:1.05rem;margin:22px 0 4px;">Working with the other styles</h2><ul class="ws-work">' + K.KEYS.filter(k => k !== res.primary).map(k => '<li><b>' + esc(K.STYLES[k].name) + ':</b> ' + esc(K.STYLES[k].withYou) + ' <span class="cc-muted">Together: ' + esc(K.TOGETHER[K.pairKey(res.primary, k)]) + '</span></li>').join('') + '</ul>' +
+    '<div class="ws-go"><a class="cc-btn" href="/my-learning#readiness">Back to My Learning</a><button type="button" class="cc-btn ghost" id="wsAgain">Take it again</button></div>' +
+    '<div id="wsSharing"></div><div id="wsTeam"></div>' +
+    '<p class="ws-fine">Taken ' + esc(new Date(r.at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })) + '. ' + (ctx && O.shouldShare(ctx.settings.mode, optIn) ? 'Your name and scores are shared as described above; your answers never are.' : 'Your result is private to you.') + ' Based on Marston’s DISC model; it describes preferences, not ability, and isn’t for hiring or selection.</p>';
+  $('wsResult').hidden = false;
+  myRes = res; drawSharing(r); drawTeam();
+  $('wsAgain').addEventListener('click', () => { answers = {}; i = 0; most = ''; $('wsResult').hidden = true; ask(); event('workstyle_retake'); });
+}
+/* ---------- sharing with the company (W2) ---------- */
+function drawSharing(r){
+  const box = $('wsSharing'); if (!box) return;
+  if (!ctx) { box.innerHTML = ''; return; }
+  const mode = ctx.settings.mode;
+  box.innerHTML = '<div class="ws-share"><b>' + esc(O.MODES[mode].label) + ' at ' + esc(ctx.orgName) + '.</b> ' + esc(O.audience(ctx.settings, user.uid, ctx.orgName)) +
+    (mode === 'optional' ? '<label><input type="checkbox" id="wsOptIn"' + (optIn ? ' checked' : '') + '> Share my work style with ' + esc(ctx.orgName) + '</label>' : '') + '</div>';
+  if ($('wsOptIn')) $('wsOptIn').addEventListener('change', async (e) => {
+    optIn = e.target.checked;
+    await setDoc(doc(db, 'progress', user.uid), { workStyleShare: optIn }, { merge: true }).catch(() => {});
+    if (!window.__paDemo) await syncOrgStyle(db, user, ctx, r, optIn);
+    event('workstyle_share', { on: optIn });
+    drawTeam();
+  });
+}
+let teamPeople = [], myRes = null;
+async function drawTeam(){
+  const box = $('wsTeam'); if (!box) return;
+  if (!ctx || ctx.settings.mode === 'none') { box.innerHTML = ''; return; }
+  if (!ctx.teamView) { box.innerHTML = '<h2 class="ws-h2">Your team’s work styles</h2><p class="cc-muted" style="font-size:.88rem;margin:0;">Seeing your teammates’ work styles, the team map and the guide to working with each person are a paid add-on for company accounts. ' + (ctx.isAdmin ? '' : 'Your company admin can ') + '<a href="/request-info">ask us about it</a>.</p>'; return; }
+  box.innerHTML = '<h2 class="ws-h2">Your team’s work styles</h2><p class="cc-muted" style="font-size:.85rem;margin:0;">Loading…</p>';
+  teamPeople = await visibleStyles(db, user, ctx);
+  const mine = myRes && myRes.primary ? [{ primary: myRes.primary }] : [];
+  const bal = K.balance(mine.concat(teamPeople)), n = bal.n;
+  const balLines = (bal.top ? '<li><b>Most of the group leans ' + esc(K.STYLES[bal.top].name) + '.</b> ' + esc(K.STYLES[bal.top].watch) + '</li>' : '') +
+    bal.missing.map(k => '<li><b>No one leans ' + esc(K.STYLES[k].name) + '.</b> ' + esc(K.MISSING[k]) + '</li>').join('');
+  box.innerHTML = '<h2 class="ws-h2">Your team’s work styles</h2>' + (teamPeople.length ? '<div class="ws-team"><div>' + UI.map(myRes, { size: 320, people: teamPeople }) +
+      '<p class="ws-fine" style="margin-top:6px;">Your dot in colour; the people you can see in grey. Hover or tap a dot for a name.</p></div>' +
+      '<div><h3 class="ws-h3">The balance of ' + n + (n === 1 ? ' person' : ' people') + ' (you included)</h3><p class="ws-counts">' + K.KEYS.map(k => '<span><i class="ws-chip sm" style="background:' + K.STYLES[k].color + '">' + K.STYLES[k].letter + '</i>' + bal.counts[k] + '</span>').join('') + '</p>' +
+      (balLines ? '<ul class="ws-work">' + balLines + '</ul>' : '<p class="cc-muted" style="font-size:.88rem;">A good spread: every style is here.</p>') + '</div></div>' +
+      '<h3 class="ws-h3" style="margin-top:18px;">Working with each person</h3><p class="cc-muted" style="font-size:.85rem;margin:0 0 6px;">Open someone for how to work with them, and what to watch out for together.</p>' +
+      '<ul class="ws-people">' + teamPeople.map((p, ix) => {
+        const st = K.STYLES[p.primary] || K.STYLES.d;
+        return '<li><button type="button" class="ws-person" data-p="' + ix + '" aria-expanded="false"><span class="ws-chip" style="background:' + st.color + '" aria-hidden="true">' + st.letter + '</span><span class="nm">' + esc(p.name || 'A teammate') + '<small>' + esc(K.label(p)) + '</small></span>' +
+          '<span class="ws-mini" role="img" aria-label="' + esc(K.KEYS.map(k => K.STYLES[k].name + ' ' + (p.scores ? p.scores[k] : 0)).join(', ')) + '">' + K.KEYS.map(k => '<i style="background:' + K.STYLES[k].color + ';height:' + Math.max(2, (p.scores ? p.scores[k] : 0) * 0.22) + 'px"></i>').join('') + '</span></button><div class="ws-pair" hidden></div></li>';
+      }).join('') + '</ul>'
+    : '<p class="cc-muted" style="font-size:.88rem;margin:0;">No one you can see has shared a work style yet.</p>') + '<div id="wsAskAccess"></div><div id="wsToldMe"></div>';
+  drawRequests(); drawTold();
+}
+// "Working with ...": their style, how to work with them, what to watch for together
+function pairHtml(p){
+  const them = K.STYLES[p.primary] || K.STYLES.d, me = myRes && myRes.primary ? myRes.primary : '';
+  const first = String(p.name || 'them').split(' ')[0];
+  const together = me && me !== p.primary ? K.TOGETHER[K.pairKey(me, p.primary)] : me ? 'You share a main style, so you will often agree on pace and focus. Watch for the blind spot you share: ' + them.watch.charAt(0).toLowerCase() + them.watch.slice(1) : '';
+  return '<h4>Working with ' + esc(first) + '</h4><p><b>How to work with ' + esc(first) + ':</b> ' + esc(them.withYou) + '</p>' +
+    '<p><b>' + esc(first) + ' at their best:</b> ' + esc(them.best) + '</p>' +
+    (together ? '<p><b>You and ' + esc(first) + ' together:</b> ' + esc(together) + '</p>' : '') +
+    '<p><b>What drains ' + esc(first) + ':</b> ' + esc(them.drains) + '</p>';
+}
+$('wsResult').addEventListener('click', (e) => {
+  const b = e.target.closest('.ws-person'); if (!b) return;
+  const panel = b.nextElementSibling, open = b.getAttribute('aria-expanded') !== 'true';
+  if (open) panel.innerHTML = pairHtml(teamPeople[+b.dataset.p]);
+  panel.hidden = !open; b.setAttribute('aria-expanded', String(open));
+  if (open) event('workstyle_pair', { theirs: teamPeople[+b.dataset.p].primary, mine: myRes && myRes.primary });
+});
+// Ask to see more (team mode): a person or a team, with a reason; an admin decides
+async function drawRequests(){
+  const box = $('wsAskAccess'); if (!box || !ctx || ctx.settings.mode !== 'team' || ctx.isAdmin) return;
+  const opts = O.requestable(ctx.settings, user.uid, teamPeople.map(p => p.uid));
+  let mine = [];
+  try { mine = (await getDocs(query(collection(db, 'orgStyleRequests', ctx.orgId, 'items'), where('requester', '==', user.uid)))).docs.map(d => Object.assign({ id: d.id }, d.data())); } catch (e) { mine = []; }
+  const pending = mine.filter(r => r.status === 'pending');
+  const sel = opts.teams.map(t => '<option value="team:' + esc(t.id) + '">Team: ' + esc(t.name) + '</option>').join('') + opts.people.map(p => '<option value="person:' + esc(p.id) + '">' + esc(p.name) + '</option>').join('');
+  box.innerHTML = '<details class="ws-req"' + (pending.length ? ' open' : '') + '><summary>Need to see someone else’s work style?</summary>' +
+    (sel ? '<form id="wsReqForm" class="ws-req-f"><p class="cc-muted" style="font-size:.85rem;margin:0;">Ask your company admin. Say why; they’ll approve or decline, and the people shared will be told.</p>' +
+      '<label for="wsReqWho">Who</label><select id="wsReqWho">' + sel + '</select>' +
+      '<label for="wsReqWhy">Why you need it</label><textarea id="wsReqWhy" rows="3" maxlength="' + O.REASON_MAX + '" placeholder="e.g. We start a joint project with Engineering next week."></textarea>' +
+      '<div class="ws-go" style="margin-top:8px;"><button type="submit" class="cc-btn sm" id="wsReqGo">Send the request</button><span id="wsReqMsg" class="cc-muted" role="status" style="font-size:.85rem;"></span></div></form>'
+      : '<p class="cc-muted" style="font-size:.85rem;">You can already see everyone who is in a team.</p>') +
+    (mine.length ? '<ul class="ws-reqs">' + mine.sort((a, b) => (b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0) - (a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0)).map(r =>
+      '<li><b>' + esc(r.kind === 'team' ? 'Team: ' + r.targetName : r.targetName) + '</b> <span class="ws-st ws-st-' + esc(r.status) + '">' + esc({ pending: 'Waiting for an admin', approved: 'Approved', declined: 'Declined' }[r.status] || r.status) + '</span>' +
+      (r.status === 'pending' ? ' <button type="button" class="linklike" data-withdraw="' + esc(r.id) + '">Withdraw</button>' : '') + '</li>').join('') + '</ul>' : '') + '</details>';
+  const f = $('wsReqForm');
+  if (f) f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const [kind, id] = $('wsReqWho').value.split(':');
+    const label = $('wsReqWho').selectedOptions[0].textContent.replace(/^Team: /, '');
+    const r = O.cleanRequest({ kind, targetId: id, targetName: label, reason: $('wsReqWhy').value }), p = O.requestProblems(r);
+    if (p.length) { $('wsReqMsg').textContent = p.join(' '); return; }
+    $('wsReqGo').disabled = true;
+    try {
+      const rid = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+      await setDoc(doc(db, 'orgStyleRequests', ctx.orgId, 'items', rid), Object.assign({ requester: user.uid, requesterName: String(user.displayName || (user.email || '').split('@')[0]).slice(0, 80), status: 'pending', createdAt: serverTimestamp() }, r));
+      event('workstyle_request', { kind });
+      drawRequests();
+    } catch (err) { $('wsReqGo').disabled = false; $('wsReqMsg').textContent = 'Couldn’t send it. Please try again.'; }
+  });
+  box.querySelectorAll('[data-withdraw]').forEach(b => b.addEventListener('click', async () => {
+    try { await deleteDoc(doc(db, 'orgStyleRequests', ctx.orgId, 'items', b.dataset.withdraw)); drawRequests(); } catch (e) { /* stays listed */ }
+  }));
+}
+// The people whose style was shared on request are told
+async function drawTold(){
+  const box = $('wsToldMe'); if (!box || !ctx) return;
+  let g = [];
+  try { g = (await getDocs(query(collection(db, 'orgStyleGrants', ctx.orgId, 'items'), where('subjects', 'array-contains', user.uid)))).docs.map(d => d.data()); } catch (e) { g = []; }
+  box.innerHTML = g.length ? '<div class="ws-share"><b>Your work style was shared on request.</b><ul class="ws-reqs">' + g.map(x => '<li>With <b>' + esc(x.viewerName || 'a colleague') + '</b>' +
+    (x.at && x.at.toDate ? ' on ' + esc(x.at.toDate().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })) : '') + ', approved by an admin. Their reason: “' + esc(x.reason) + '”</li>').join('') + '</ul></div>' : '';
+}
+$('wsStart').addEventListener('click', () => { $('wsIntro').hidden = true; ask(); $('wsQuestion').focus(); event('workstyle_start', { resume: i > 0 }); });
+
+onAuthStateChanged(auth, async (u) => {
+  if (!u){ location.href = '/lms-dashboard'; return; }
+  user = u;
+  if (new URLSearchParams(location.search).get('demo') === '1' && window.DemoCore) window.__paDemo = true;
+  let progress = {};
+  if (!window.__paDemo) { try { const s = await getDoc(doc(db, 'progress', u.uid)); progress = s.exists() ? s.data() : {}; } catch (e) { progress = {}; } }
+  $('wsCount').textContent = Q.length; $('wsMin').textContent = K.MINUTES;
+  optIn = progress.workStyleShare === true;
+  if (!window.__paDemo) ctx = await styleContext(db, u);
+  if (ctx && ctx.settings.mode !== 'none') { $('wsNotice').textContent = O.audience(ctx.settings, u.uid, ctx.orgName) + (ctx.settings.mode === 'optional' ? ' You can decide after you finish.' : ''); $('wsNotice').hidden = false; }
+  if (ctx && progress.workStyle && progress.workStyle.complete) syncOrgStyle(db, u, ctx, progress.workStyle, optIn).catch(() => {});
+  const d = progress.workStyleDraft;
+  if (d && d.answers && typeof d.i === 'number' && d.i > 0 && d.i < Q.length) { answers = d.answers; i = d.i; $('wsStart').textContent = 'Pick up at ' + (i + 1) + ' of ' + Q.length + ' →'; }
+  if (progress.workStyle && progress.workStyle.complete && !(d && d.i > 0)) showResult(progress.workStyle);
+  else $('wsIntro').hidden = false;
+});
+</script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>

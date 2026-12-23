@@ -43,6 +43,17 @@
 //                       reader makes on www's articles and book, in lessons, and
 //                       on their saved toolkit work. Only that reader reads or
 //                       writes them. (Lessons and toolkits: NEW, publish again.)
+//   Off the Clock:      (gameBoards, gamePlayers) games.productadvisory.co. Anyone
+//                       can read the leaderboards; a signed-in player posts only
+//                       their own best, which can only go up, and alone reads and
+//                       writes their own game history, saved games and sound settings.
+//                       Live challenges (gamePresence, gameChallenges): anyone sees who is
+//                       online; a challenge and its live scores are read only by its two players.
+//                       Challenge ratings (gameRatings): anyone reads them; a player changes
+//                       only their own, once per finished match they were in. (NEW, publish again.)
+//                       Game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests): anyone
+//                       reads the ideas and their votes; a verified player votes
+//                       (one each) and sends one request; the owner runs the list.
 //   BuildNest:          (buildnest* collections, NEW, publish again) the kids' maker
 //                       studio at buildnest.productadvisory.co shares this project:
 //                       families, kids joining by invite code, and AI credits that
@@ -343,6 +354,205 @@ service cloud.firestore {
       allow delete: if isPlatformOwner() || isActiveAdminOf(orgId);
     }
 
+    // ------------------------------------------------ Team Knowledge Workspace
+    // workspaces/{orgId}: the company's settings for it (how account value is
+    // entered, its product areas), set by its admins. workspaces/{orgId}/items:
+    // its goals, releases, features, ideas and customer accounts (workspace-core.js).
+    // Only the company's active members read or change it (not even the platform
+    // owner: it is the company's own product data). Anyone in the company adds and
+    // edits items; whoever added an item, or an admin, deletes it. Writes need the
+    // company to be active. The 500-item cap is kept by the page.
+    function wsOrgActive(orgId) {
+      return get(/databases/$(database)/documents/orgs/$(orgId)).data.status == 'active';
+    }
+    function validWsItem(d) {
+      return d.keys().hasOnly(['type', 'title', 'note', 'area', 'status', 'date', 'links', 'band', 'value', 'tier', 'votes',
+                               'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'updatedByName'])
+        && d.get('updatedByName', '') is string && d.get('updatedByName', '').size() <= 80
+        && d.keys().hasAll(['type', 'title', 'links', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+        && d.type in ['goal', 'release', 'feature', 'idea', 'account']
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 120
+        && d.get('note', '') is string && d.get('note', '').size() <= 2000
+        && d.get('area', '') is string && d.get('area', '').size() <= 40
+        && d.get('status', '') in ['', 'on_track', 'at_risk', 'done', 'planned', 'in_progress', 'shipped', 'parked', 'new', 'considering', 'declined']
+        && d.get('date', '') is string && (d.get('date', '') == '' || d.get('date', '').matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && d.links is list && d.links.size() <= 40
+        && d.get('band', '') in ['', 'b1', 'b2', 'b3', 'b4']
+        && (d.get('value', null) == null || (d.get('value', null) is number && d.get('value', null) >= 0 && d.get('value', null) <= 10000000000))
+        && d.get('tier', 0) is int && d.get('tier', 0) >= 0 && d.get('tier', 0) <= 3
+        && d.get('votes', 0) is int && d.get('votes', 0) >= 0 && d.get('votes', 0) <= 100000
+        && d.updatedBy == request.auth.uid
+        && d.updatedAt == request.time;
+    }
+    match /workspaces/{orgId} {
+      allow get: if isActiveMemberOf(orgId);
+      allow create, update: if isActiveAdminOf(orgId) && wsOrgActive(orgId)
+        && request.resource.data.keys().hasOnly(['valueMode', 'areas', 'updatedBy', 'updatedAt'])
+        && request.resource.data.valueMode in ['bands', 'either', 'exact']
+        && request.resource.data.areas is list && request.resource.data.areas.size() <= 20
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    match /workspaces/{orgId}/items/{itemId} {
+      allow get, list: if isActiveMemberOf(orgId);
+      allow create: if isActiveMemberOf(orgId) && wsOrgActive(orgId)
+        && itemId.matches('^[A-Za-z0-9]{6,32}$')
+        && validWsItem(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if isActiveMemberOf(orgId) && wsOrgActive(orgId)
+        && validWsItem(request.resource.data)
+        && request.resource.data.type == resource.data.type
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isActiveMemberOf(orgId)
+        && (resource.data.createdBy == request.auth.uid || isActiveAdminOf(orgId));
+    }
+
+    // workspaces/{orgId}/notes: the team's notes (a discussion, meeting notes, a decision, with where it came
+    // from) and short updates, each linked to the items it is about. Members read them and add their own; only
+    // the author edits one; the author or an admin deletes it.
+    function validWsNote(d) {
+      return d.keys().hasOnly(['kind', 'title', 'body', 'links', 'source', 'authorId', 'authorName', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['kind', 'body', 'links', 'authorId', 'createdAt', 'updatedAt'])
+        && d.kind in ['note', 'update']
+        && d.get('title', '') is string && d.get('title', '').size() <= 120
+        && (d.kind == 'update' || d.get('title', '').size() >= 1)
+        && d.body is string && d.body.size() >= 1 && d.body.size() <= (d.kind == 'update' ? 600 : 4000)
+        && d.links is list && d.links.size() <= 20
+        && d.get('source', '') is string && d.get('source', '').size() <= 200
+        && d.get('authorName', '') is string && d.get('authorName', '').size() <= 80
+        && d.updatedAt == request.time;
+    }
+    match /workspaces/{orgId}/notes/{noteId} {
+      allow get, list: if isActiveMemberOf(orgId);
+      allow create: if isActiveMemberOf(orgId) && wsOrgActive(orgId)
+        && noteId.matches('^[A-Za-z0-9]{6,32}$')
+        && validWsNote(request.resource.data)
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if isActiveMemberOf(orgId) && wsOrgActive(orgId)
+        && resource.data.authorId == request.auth.uid
+        && validWsNote(request.resource.data)
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.kind == resource.data.kind
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isActiveMemberOf(orgId)
+        && (resource.data.authorId == request.auth.uid || isActiveAdminOf(orgId));
+    }
+
+    // orgFeatures/{orgId}: paid extras the platform owner switches on for a company (wsAsk: Ask in the Team
+    // Knowledge Workspace). Its members read it, so the page knows; only the owner changes it. Apps Script reads
+    // it with the asking member's own sign-in before answering.
+    match /orgFeatures/{orgId} {
+      allow get: if isPlatformOwner() || isActiveMemberOf(orgId);
+      allow create, update: if isPlatformOwner()
+        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'updatedAt'])
+        && request.resource.data.get('wsAsk', false) is bool
+        && request.resource.data.get('styles', false) is bool
+        && request.resource.data.get('guides', false) is bool
+        && request.resource.data.get('cv', false) is bool
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------ DISC Work Styles, shared
+    // orgStyleSettings/{orgId}: how the company shares work styles (styles-org-core.js): mode none, optional, team
+    // or all, and its teams. Admins set it; members read it, so they are told before they start.
+    // orgStyles/{orgId}/people/{uid}: a person's style (name and scores, never answers), written by them while
+    // the mode allows sharing. Who reads it depends on the mode: themselves always; admins unless "none";
+    // everyone in the company in "optional" (only those who chose to share have one) and "all"; in "team", the
+    // people listed for them in orgStyleViews/{orgId}/viewers/{readerUid}, which admins write from the teams.
+    function styleMode(orgId) {
+      return exists(/databases/$(database)/documents/orgStyleSettings/$(orgId))
+        ? get(/databases/$(database)/documents/orgStyleSettings/$(orgId)).data.mode : 'none';
+    }
+    function maySeeStyleInTeam(orgId, uid) {
+      return exists(/databases/$(database)/documents/orgStyleViews/$(orgId)/viewers/$(request.auth.uid))
+        && uid in get(/databases/$(database)/documents/orgStyleViews/$(orgId)/viewers/$(request.auth.uid)).data.uids;
+    }
+    function validStyleShare(d) {
+      return d.keys().hasOnly(['name', 'scores', 'primary', 'secondary', 'at'])
+        && d.name is string && d.name.size() <= 80
+        && d.scores is map && d.scores.keys().hasOnly(['d', 'i', 's', 'c']) && d.scores.keys().hasAll(['d', 'i', 's', 'c'])
+        && d.scores.d is int && d.scores.d >= 0 && d.scores.d <= 100 && d.scores.i is int && d.scores.i >= 0 && d.scores.i <= 100
+        && d.scores.s is int && d.scores.s >= 0 && d.scores.s <= 100 && d.scores.c is int && d.scores.c >= 0 && d.scores.c <= 100
+        && d.primary in ['d', 'i', 's', 'c'] && d.secondary in ['', 'd', 'i', 's', 'c']
+        && d.at == request.time;
+    }
+    match /orgStyleSettings/{orgId} {
+      allow get: if isActiveMemberOf(orgId) || isPlatformOwner();
+      allow create, update: if isActiveAdminOf(orgId) && wsOrgActive(orgId)
+        && request.resource.data.keys().hasOnly(['mode', 'teams', 'names', 'updatedBy', 'updatedAt'])
+        && request.resource.data.mode in ['none', 'optional', 'team', 'all']
+        && request.resource.data.get('names', {}) is map && request.resource.data.get('names', {}).size() <= 2000
+        && request.resource.data.teams is map && request.resource.data.teams.size() <= 30
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    match /orgStyles/{orgId}/people/{uid} {
+      allow get: if isActiveMemberOf(orgId) && (
+        request.auth.uid == uid
+        || (isActiveAdminOf(orgId) && styleMode(orgId) != 'none')
+        || styleMode(orgId) in ['optional', 'all']
+        || (styleMode(orgId) == 'team' && maySeeStyleInTeam(orgId, uid)));
+      allow list: if isActiveMemberOf(orgId) && (styleMode(orgId) in ['optional', 'all'] || (isActiveAdminOf(orgId) && styleMode(orgId) != 'none'));
+      allow create, update: if request.auth.uid == uid && isActiveMemberOf(orgId) && wsOrgActive(orgId)
+        && styleMode(orgId) != 'none'
+        && validStyleShare(request.resource.data);
+      allow delete: if (request.auth.uid == uid && styleMode(orgId) in ['none', 'optional'])
+        || isActiveAdminOf(orgId);
+    }
+    match /orgStyleViews/{orgId}/viewers/{uid} {
+      allow get: if (request.auth.uid == uid && isActiveMemberOf(orgId)) || isActiveAdminOf(orgId);
+      allow list: if isActiveAdminOf(orgId);
+      allow create, update: if isActiveAdminOf(orgId)
+        && request.resource.data.keys().hasOnly(['uids', 'updatedAt'])
+        && request.resource.data.uids is list && request.resource.data.uids.size() <= 2000
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isActiveAdminOf(orgId);
+    }
+
+    // DISC Work Styles access requests (W3): a member asks to see one person or a team, with a reason. Only
+    // they and admins read it; only an admin decides. An approval is a grant (below), which admins add to the
+    // person's view list. The people it covers can read the grant, so they are told.
+    match /orgStyleRequests/{orgId}/items/{reqId} {
+      allow get, list: if isActiveAdminOf(orgId) || (isActiveMemberOf(orgId) && resource.data.requester == request.auth.uid);
+      allow create: if isActiveMemberOf(orgId) && wsOrgActive(orgId)
+        && reqId.matches('^[A-Za-z0-9]{6,32}$')
+        && request.resource.data.keys().hasOnly(['requester', 'requesterName', 'kind', 'targetId', 'targetName', 'reason', 'status', 'createdAt'])
+        && request.resource.data.requester == request.auth.uid
+        && request.resource.data.requesterName is string && request.resource.data.requesterName.size() <= 80
+        && request.resource.data.kind in ['person', 'team']
+        && request.resource.data.targetId is string && request.resource.data.targetId.size() >= 1 && request.resource.data.targetId.size() <= 128
+        && request.resource.data.targetName is string && request.resource.data.targetName.size() <= 80
+        && request.resource.data.reason is string && request.resource.data.reason.size() >= 10 && request.resource.data.reason.size() <= 500
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if isActiveAdminOf(orgId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedBy', 'decidedAt'])
+        && request.resource.data.status in ['approved', 'declined']
+        && request.resource.data.decidedBy == request.auth.uid
+        && request.resource.data.decidedAt == request.time;
+      allow delete: if isActiveAdminOf(orgId) || (isActiveMemberOf(orgId) && resource.data.requester == request.auth.uid);
+    }
+    match /orgStyleGrants/{orgId}/items/{grantId} {
+      allow get, list: if isActiveAdminOf(orgId)
+        || (isActiveMemberOf(orgId) && (resource.data.viewer == request.auth.uid || request.auth.uid in resource.data.subjects));
+      allow create: if isActiveAdminOf(orgId)
+        && request.resource.data.keys().hasOnly(['viewer', 'viewerName', 'subjects', 'targetName', 'reason', 'approvedBy', 'at'])
+        && request.resource.data.viewer is string && request.resource.data.viewerName is string && request.resource.data.viewerName.size() <= 80
+        && request.resource.data.subjects is list && request.resource.data.subjects.size() <= 500
+        && request.resource.data.targetName is string && request.resource.data.targetName.size() <= 80
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 500
+        && request.resource.data.approvedBy == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow update: if false;
+      allow delete: if isActiveAdminOf(orgId);
+    }
+
     match /orgAssignments/{orgId} {
       allow get: if isPlatformOwner() || isActiveAdminOf(orgId) || isActiveMemberOf(orgId);
 
@@ -370,7 +580,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['action', 'actorUid', 'actorEmail', 'targetEmail', 'detail', 'at'])
         && request.resource.data.action in ['company.created', 'company.edited', 'company.archived', 'company.restored',
             'invite.created', 'invite.revoked', 'invite.renewed', 'member.removed', 'focus.changed',
-            'assignment.added', 'assignment.removed']
+            'assignment.added', 'assignment.removed', 'guideadmin.added', 'guideadmin.removed']
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.actorEmail == request.auth.token.email.lower()
         && request.resource.data.get('targetEmail', '') is string && request.resource.data.get('targetEmail', '').size() <= 254
@@ -588,7 +798,7 @@ service cloud.firestore {
     function validSavedTool(d) {
       return d.keys().hasOnly(['uid', 'tool', 'title', 'summary', 'data', 'createdAt', 'updatedAt'])
         && d.uid == request.auth.uid
-        && d.tool in ['scorecard', 'ai', 'bbp', 'impact', 'ready']
+        && d.tool in ['scorecard', 'ai', 'bbp', 'impact', 'ready', 'templates']
         && d.title is string && d.title.size() <= 100
         && d.summary is string && d.summary.size() <= 200
         && d.data is string && d.data.size() >= 1 && d.data.size() <= 20000 && d.data.matches('^[A-Za-z0-9_-]+$')
@@ -734,6 +944,139 @@ service cloud.firestore {
         && request.resource.data.grantedAt == request.time;
       allow delete: if isPlatformOwner();
     }
+    // ------------------------------------------------------------ Guide Admins (guide.productadvisory.co)
+    // People the owner lets build guides for their company, from the owner console. A person can read their own
+    // (Learning shows them Guide Studio; the guide site lets them author); only the owner lists or changes them.
+    // Company admins choose their own Guide Admins once the owner has switched Guides on for the company
+    // (orgFeatures.guides), and only from the company's active people. They see and remove only their company's.
+    function guidesOn(orgId) {
+      return exists(/databases/$(database)/documents/orgFeatures/$(orgId))
+        && get(/databases/$(database)/documents/orgFeatures/$(orgId)).data.get('guides', false) == true;
+    }
+    function isActiveMemberUidOf(uid, orgId) {
+      return exists(/databases/$(database)/documents/memberships/$(uid))
+        && get(/databases/$(database)/documents/memberships/$(uid)).data.orgId == orgId
+        && get(/databases/$(database)/documents/memberships/$(uid)).data.status == 'active';
+    }
+    match /guideAdmins/{uid} {
+      allow get: if isSignedIn() && (uid == request.auth.uid || isPlatformOwner() || isActiveAdminOf(resource.data.orgId));
+      allow list: if isPlatformOwner() || (isSignedIn() && isActiveAdminOf(resource.data.orgId));
+      allow create, update: if (isPlatformOwner()
+          || (isActiveAdminOf(request.resource.data.orgId) && guidesOn(request.resource.data.orgId)
+              && isActiveMemberUidOf(uid, request.resource.data.orgId)
+              && (resource == null || resource.data.orgId == request.resource.data.orgId)))
+        && request.resource.data.keys().hasOnly(['orgId', 'orgName', 'email', 'name', 'grantedAt', 'grantedBy'])
+        && request.resource.data.orgId is string && request.resource.data.orgId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && request.resource.data.orgName is string && request.resource.data.orgName.size() <= 100
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.grantedBy == request.auth.uid
+        && request.resource.data.grantedAt == request.time;
+      allow delete: if isPlatformOwner() || (isSignedIn() && isActiveAdminOf(resource.data.orgId));
+    }
+
+    // ------------------------------------------------------------ Company guides (guide.productadvisory.co)
+    // A company's shared guides: its Guide Admins (who must still be active members) and the owner read and edit
+    // them; members read only guides marked published (Learning's Guides section). The guide itself is one JSON
+    // string; each step's screenshot is its own small document (already scrubbed in the browser, then compressed).
+    // "version" goes up by exactly one on every save, so two Guide Admins can't silently overwrite each other.
+    function isGuideAdminOf(orgId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/guideAdmins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/guideAdmins/$(request.auth.uid)).data.orgId == orgId
+        && isActiveMemberOf(orgId)
+        && guidesOn(orgId);
+    }
+    function canEditGuidesOf(orgId) {
+      return (isPlatformOwner() || isGuideAdminOf(orgId))
+        && get(/databases/$(database)/documents/orgs/$(orgId)).data.status == 'active';
+    }
+    function validCompanyGuide(d) {
+      return d.keys().hasOnly(['doc', 'title', 'description', 'steps', 'status', 'createdBy', 'createdByName',
+          'updatedBy', 'updatedByName', 'updatedAt', 'version'])
+        && d.doc is string && d.doc.size() > 0 && d.doc.size() <= 300000
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+        && d.description is string && d.description.size() <= 300
+        && d.steps is int && d.steps >= 0 && d.steps <= 200
+        && d.status in ['shared', 'published']
+        && d.createdBy is string && d.createdBy.size() <= 128
+        && d.createdByName is string && d.createdByName.size() <= 100
+        && d.updatedBy == request.auth.uid
+        && d.updatedByName is string && d.updatedByName.size() <= 100
+        && d.updatedAt == request.time
+        && d.version is int;
+    }
+    match /orgGuides/{orgId}/guides/{guideId} {
+      allow read: if isPlatformOwner() || isGuideAdminOf(orgId)
+        || (isActiveMemberOf(orgId) && guidesOn(orgId) && resource.data.status == 'published');
+      allow create: if canEditGuidesOf(orgId)
+        && guideId.matches('^[A-Za-z0-9_-]{4,64}$')
+        && validCompanyGuide(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.version == 1;
+      allow update: if canEditGuidesOf(orgId)
+        && validCompanyGuide(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdByName == resource.data.createdByName
+        && request.resource.data.version == resource.data.version + 1;
+      allow delete: if isPlatformOwner() || isGuideAdminOf(orgId);
+
+      match /shots/{shotId} {
+        allow read: if isPlatformOwner() || isGuideAdminOf(orgId)
+          || (isActiveMemberOf(orgId)
+            && get(/databases/$(database)/documents/orgGuides/$(orgId)/guides/$(guideId)).data.status == 'published');
+        allow create, update: if canEditGuidesOf(orgId)
+          && shotId.matches('^[A-Za-z0-9_-]{4,80}$')
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 950000
+          && request.resource.data.data.matches('^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$');
+        allow delete: if isPlatformOwner() || isGuideAdminOf(orgId);
+      }
+    }
+
+    // orgGuideProgress/{orgId}/people/{uid}: which published company guides a member has finished (Learning's
+    // Guides page). Each person writes only their own, while an active member; the company's admins, its Guide
+    // Admins and the owner read them (the company dashboard shows who has finished each guide).
+    match /orgGuideProgress/{orgId}/people/{uid} {
+      allow read: if isSignedIn() && (uid == request.auth.uid || isPlatformOwner() || isActiveAdminOf(orgId) || isGuideAdminOf(orgId));
+      allow create, update: if isSignedIn() && uid == request.auth.uid && isActiveMemberOf(orgId) && guidesOn(orgId)
+        && request.resource.data.keys().hasOnly(['name', 'guides', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.guides is map && request.resource.data.guides.size() <= 300
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isSignedIn() && uid == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------ Slack (Code.gs section 21)
+    // orgSlack/{orgId}: a company's Slack connection. The script writes the connection (workspace name and id,
+    // who connected it, when); the bot token itself lives only in the script's properties, never here. The company's
+    // admins choose the channel and what is sent; its members can see that Slack is connected and its name.
+    // Connecting and disconnecting go through the script, so the browser can't create or delete it.
+    match /orgSlack/{orgId} {
+      allow get: if isPlatformOwner() || isActiveAdminOf(orgId) || isActiveMemberOf(orgId);
+      allow create, delete: if false;
+      allow update: if isActiveAdminOf(orgId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['channelId', 'channelName', 'dms', 'events'])
+        && request.resource.data.channelId is string && request.resource.data.channelId.matches('^([A-Z0-9]{6,20})?$')
+        && request.resource.data.channelName is string && request.resource.data.channelName.size() <= 80
+        && request.resource.data.dms is bool
+        && request.resource.data.events is map
+        && request.resource.data.events.keys().hasOnly(['celebrate', 'status', 'digest'])
+        && request.resource.data.events.get('celebrate', true) is bool
+        && request.resource.data.events.get('status', true) is bool
+        && request.resource.data.events.get('digest', true) is bool;
+    }
+    // slackUsers/{uid}: a learner's own Slack connection (workspace name, their Slack id). Written by the script.
+    match /slackUsers/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    // slackState/{id}: what the hourly Slack run last saw for each person and company. Script only.
+    match /slackState/{id} {
+      allow read, write: if false;
+    }
+
     // "Request access" on the coach's upgrade card: one request per person, read and cleared by the owner.
     function validCoachRequest(d) {
       return d.keys().hasOnly(['uid', 'email', 'name', 'note', 'createdAt'])
@@ -748,6 +1091,255 @@ service cloud.firestore {
       allow list: if isPlatformOwner();
       allow create, update: if isVerifiedUser() && uid == request.auth.uid && validCoachRequest(request.resource.data);
       allow delete: if isPlatformOwner() || (isSignedIn() && uid == request.auth.uid);
+    }
+
+    // ----------------------------------------------------------- Off the Clock games
+    // games.productadvisory.co. Signed-in players post their best scores to shared
+    // leaderboards that anyone can read, and keep their own history and saved games.
+    // Leaderboards: gameBoards/{game}_{d|w|a}_{period key}/rows/{uid}, one row per player.
+    // Each player's own data: gamePlayers/{uid} (nickname), /runs/{id}, /saves/{game}.
+    function gameIds() { return ['merge', 'strata', 'stack', 'bloom', 'roadmap', 'flip']; }
+    // Generous ceilings per game, to keep out obviously fake scores.
+    function gameCap(g) {
+      return g == 'merge' ? 10000000 : g == 'strata' ? 200000 : g == 'stack' ? 40000000
+           : g == 'bloom' ? 10000000 : 1000;   // roadmap and flip top out under 1,000
+    }
+    function gameName(n) { return n is string && n.size() >= 1 && n.size() <= 12 && n.matches('^[^<>&"\\x00-\\x1f]+$'); }
+    function gameScore(g, s) { return s is int && s > 0 && s <= gameCap(g); }
+    function gameDiff(d) { return d.get('d', 'normal') in ['easy', 'normal', 'hard'] && d.get('m', 'classic') in ['classic', 'donut']; }
+    // A day key may only be yesterday, today or tomorrow (time zones), so old boards can't be filled in later.
+    function gameNearToday(k) {
+      let d = timestamp.date(int(k[0:4]), int(k[5:7]), int(k[8:10]));
+      return d > request.time - duration.value(2, 'd') && d < request.time + duration.value(1, 'd');
+    }
+    function gamePeriod(p, k) {
+      return (p == 'a' && k == 'all')
+          || (p == 'w' && k is string && k.matches('^20[0-9]{2}-W[0-5][0-9]$'))
+          || (p == 'd' && k is string && k.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$') && gameNearToday(k));
+    }
+    match /gameBoards/{board}/rows/{uid} {
+      allow read: if true;
+      allow create: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['g', 'p', 'k', 'uid', 'n', 's', 't', 'd', 'm'])
+        && request.resource.data.uid == uid
+        && request.resource.data.g in gameIds()
+        && board == request.resource.data.g + '_' + request.resource.data.p + '_' + request.resource.data.k
+        && gamePeriod(request.resource.data.p, request.resource.data.k)
+        && gameScore(request.resource.data.g, request.resource.data.s)
+        && gameName(request.resource.data.n)
+        && gameDiff(request.resource.data)
+        && request.resource.data.t == request.time;
+      // A row can only go up, or keep its score and change the name.
+      allow update: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 's', 't', 'd', 'm'])
+        && gameScore(resource.data.g, request.resource.data.s)
+        && request.resource.data.s >= resource.data.s
+        && gameName(request.resource.data.n)
+        && gameDiff(request.resource.data)
+        && request.resource.data.t == request.time;
+      allow delete: if isSignedIn() && uid == request.auth.uid;
+    }
+    match /gamePlayers/{uid} {
+      allow read, delete: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 't']) && gameName(request.resource.data.n);
+      match /runs/{runId} {
+        allow read: if isSignedIn() && request.auth.uid == uid;
+        allow create: if isSignedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['g', 's', 't', 'day', 'week', 'd', 'm'])
+          && request.resource.data.g in gameIds()
+          && request.resource.data.s is int && request.resource.data.s >= 0 && request.resource.data.s <= gameCap(request.resource.data.g)
+          && request.resource.data.t is int && request.resource.data.day is string && request.resource.data.day.size() <= 10
+          && request.resource.data.week is string && request.resource.data.week.size() <= 8
+          && gameDiff(request.resource.data);
+      }
+      match /saves/{g} {
+        allow read, delete: if isSignedIn() && request.auth.uid == uid;
+        allow create, update: if isSignedIn() && request.auth.uid == uid && g in gameIds()
+          && request.resource.data.keys().hasOnly(['g', 't', 'day', 'score', 'state'])
+          && request.resource.data.g == g
+          && request.resource.data.state is string && request.resource.data.state.size() < 200000;
+      }
+      // Their sound settings, so they follow them to every device: effects, music style, volume and live tips.
+      match /prefs/{p} {
+        allow read, delete: if isSignedIn() && request.auth.uid == uid;
+        allow create, update: if isSignedIn() && request.auth.uid == uid && p == 'sound'
+          && request.resource.data.keys().hasOnly(['fx', 'music', 'vol', 'tips', 't'])
+          && request.resource.data.fx is bool && request.resource.data.tips is bool
+          && request.resource.data.music in ['off', 'theme', 'arcade', 'dance', 'light', 'lofi']
+          && request.resource.data.vol is number && request.resource.data.vol >= 0 && request.resource.data.vol <= 1
+          && request.resource.data.t is int;
+      }
+    }
+
+    // Game ideas: "Coming soon" and the backlog players vote on, plus requests for new games.
+    // Same pattern as the tool roadmap: the count lives on the idea, and a player can only move it by
+    // exactly one, together with creating (or deleting) their own vote. No emails are stored, since many
+    // players are kids. Voting needs a verified account so one person is one voter.
+    function validGameIdea(d) {
+      return d.keys().hasOnly(['title', 'blurb', 'kind', 'status', 'order', 'votes', 'createdAt', 'updatedAt'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 60
+        && d.blurb is string && d.blurb.size() <= 200
+        && d.kind in ['game', 'feature']
+        && d.status in ['soon', 'backlog', 'released']
+        && d.order is int && d.order >= 0 && d.order <= 10000
+        && d.votes is int && d.votes >= 0
+        && d.updatedAt == request.time;
+    }
+    match /gameIdeas/{ideaId} {
+      allow get, list: if true;
+      allow create: if isPlatformOwner() && validGameIdea(request.resource.data)
+        && request.resource.data.votes == 0 && request.resource.data.createdAt == request.time;
+      allow update: if (isPlatformOwner() && validGameIdea(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt)
+        || (isSignedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+          && ((isVerifiedUser()
+              && request.resource.data.votes == resource.data.votes + 1
+              && resource.data.status in ['soon', 'backlog']
+              && !exists(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId))
+              && existsAfter(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId)))
+            || (request.resource.data.votes == resource.data.votes - 1
+              && request.resource.data.votes >= 0
+              && exists(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId))
+              && !existsAfter(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId)))));
+      allow delete: if isPlatformOwner();
+    }
+    match /gameIdeaVotes/{voteId} {
+      allow get, list: if isSignedIn() && (resource.data.uid == request.auth.uid || isPlatformOwner());
+      allow create: if isVerifiedUser()
+        && request.resource.data.keys().hasOnly(['uid', 'idea', 't'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.idea is string
+        && voteId == request.auth.uid + '_' + request.resource.data.idea
+        && request.resource.data.t == request.time
+        && get(/databases/$(database)/documents/gameIdeas/$(request.resource.data.idea)).data.status in ['soon', 'backlog']
+        && getAfter(/databases/$(database)/documents/gameIdeas/$(request.resource.data.idea)).data.votes
+            == get(/databases/$(database)/documents/gameIdeas/$(request.resource.data.idea)).data.votes + 1;
+      allow delete: if isSignedIn()
+        && resource.data.uid == request.auth.uid
+        && (!exists(/databases/$(database)/documents/gameIdeas/$(resource.data.idea))
+          || getAfter(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes
+              == get(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes - 1
+          || (get(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes == 0
+              && getAfter(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes == 0));
+    }
+    // One open request per player (the id is their uid); sending again replaces it. The owner reviews them.
+    match /gameIdeaRequests/{uid} {
+      allow get: if isSignedIn() && (uid == request.auth.uid || isPlatformOwner());
+      allow list: if isPlatformOwner();
+      allow create, update: if isVerifiedUser() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'n', 'text', 'status', 't'])
+        && request.resource.data.uid == uid
+        && gameName(request.resource.data.n)
+        && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 300
+        && request.resource.data.status == 'pending'
+        && request.resource.data.t == request.time;
+      allow update: if isPlatformOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['pending', 'added', 'declined'];
+      allow delete: if isPlatformOwner() || (isSignedIn() && uid == request.auth.uid);
+    }
+    // Live challenges. Presence: who is online, their nickname, their level in each game and whether
+    // they are free. Anyone reads it (for the "players online" count); a player writes only their own.
+    function chalGames() { return ['merge', 'strata', 'stack', 'bloom']; }
+    function gameLv(v) { return v is int && v >= 1 && v <= 7; }
+    match /gamePresence/{uid} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n', 'st', 'ok', 'g', 'lv', 't'])
+        && gameName(request.resource.data.n)
+        && request.resource.data.st in ['idle', 'play', 'match']
+        && request.resource.data.ok is bool
+        && request.resource.data.g is string && request.resource.data.g.size() <= 10
+        && request.resource.data.lv is map && request.resource.data.lv.keys().hasOnly(chalGames())
+        && gameLv(request.resource.data.lv.get('merge', 1)) && gameLv(request.resource.data.lv.get('strata', 1))
+        && gameLv(request.resource.data.lv.get('stack', 1)) && gameLv(request.resource.data.lv.get('bloom', 1))
+        && request.resource.data.t == request.time;
+      allow delete: if isSignedIn() && uid == request.auth.uid;
+    }
+    // A challenge from one player to another; only the two of them read it. The sender opens it, and can
+    // withdraw it while it's open; the receiver accepts (within a minute) or declines; either ends it.
+    function chalSide(d) { return isSignedIn() && (d.from == request.auth.uid || d.to == request.auth.uid); }
+    function chalDoc(id) { return get(/databases/$(database)/documents/gameChallenges/$(id)).data; }
+    match /gameChallenges/{id} {
+      allow read: if isSignedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['from', 'fromN', 'to', 'g', 'fmt', 'd', 'lv', 'st', 't'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to.size() > 0 && request.resource.data.to.size() <= 128
+        && request.resource.data.to != request.auth.uid
+        && gameName(request.resource.data.fromN)
+        && request.resource.data.g in chalGames()
+        && request.resource.data.fmt in ['race', 'last', 'bo3']
+        && request.resource.data.d in ['easy', 'normal', 'hard']
+        && gameLv(request.resource.data.lv)
+        && request.resource.data.st == 'open'
+        && request.resource.data.t == request.time;
+      allow update: if isSignedIn()
+        && ((resource.data.to == request.auth.uid && resource.data.st == 'open'
+              && request.resource.data.st == 'accepted' && request.time < resource.data.t + duration.value(60, 's')
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'at'])
+              && request.resource.data.at == request.time)
+          || (resource.data.to == request.auth.uid && resource.data.st == 'open' && request.resource.data.st == 'declined'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']))
+          || (resource.data.from == request.auth.uid && resource.data.st == 'open' && request.resource.data.st == 'cancelled'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']))
+          || (chalSide(resource.data) && resource.data.st == 'accepted' && request.resource.data.st == 'done'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])));
+      // During the match each player posts their own live state: score, danger, attacks sent, round, result.
+      match /live/{p} {
+        allow read: if chalSide(chalDoc(id));
+        allow create, update: if isSignedIn() && p == request.auth.uid
+          && chalSide(chalDoc(id)) && chalDoc(id).st in ['accepted', 'done']
+          && request.resource.data.keys().hasOnly(['s', 'h', 'out', 'ot', 'atk', 'r', 'fin', 'left', 't'])
+          && request.resource.data.s is number && request.resource.data.s >= 0 && request.resource.data.s <= 100000000
+          && request.resource.data.h is number && request.resource.data.h >= 0 && request.resource.data.h <= 1
+          && request.resource.data.out is bool && request.resource.data.left is bool
+          && request.resource.data.ot is number && request.resource.data.ot >= 0 && request.resource.data.ot <= 86400
+          && request.resource.data.atk is int && request.resource.data.atk >= 0 && request.resource.data.atk <= 1000
+          && request.resource.data.r is int && request.resource.data.r >= 1 && request.resource.data.r <= 5
+          && request.resource.data.fin is int && request.resource.data.fin >= 0 && request.resource.data.fin <= 5
+          && request.resource.data.t == request.time;
+      }
+    }
+    // Challenge ratings: one per game for each player, from live matches between players. Anyone reads
+    // them (for the rated board). A player changes only their own, once for each finished match they
+    // were in (a marker under m/ records it), by at most 32 points, in the direction of the result.
+    function rateOk(o, x) {
+      return x is map && x.keys().hasOnly(['r', 'w', 'l', 'd'])
+        && x.r is int && x.w is int && x.l is int && x.d is int && x.r >= 100 && x.r <= 4000
+        && ((x.w == o.w + 1 && x.l == o.l && x.d == o.d && x.r > o.r && x.r <= o.r + 32)
+          || (x.l == o.l + 1 && x.w == o.w && x.d == o.d && (x.r < o.r || o.r == 100) && x.r >= o.r - 32)
+          || (x.d == o.d + 1 && x.w == o.w && x.l == o.l && x.r >= o.r - 16 && x.r <= o.r + 16));
+    }
+    function rateStart() { return {'r': 1000, 'w': 0, 'l': 0, 'd': 0}; }
+    function rateChange(uid) {
+      let old = resource == null ? {} : resource.data;
+      let nw = request.resource.data;
+      let c = nw.c;
+      let ch = chalDoc(c);
+      return c is string && c.size() > 0 && c.size() <= 128
+        && ch.st == 'done' && (ch.from == uid || ch.to == uid)
+        && nw.diff(old).affectedKeys().hasOnly(['n', 'c', 't', ch.g])
+        && rateOk(old.get(ch.g, rateStart()), nw.get(ch.g, null))
+        && !exists(/databases/$(database)/documents/gameRatings/$(uid)/m/$(c))
+        && existsAfter(/databases/$(database)/documents/gameRatings/$(uid)/m/$(c));
+    }
+    match /gameRatings/{uid} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n', 'c', 't', 'merge', 'strata', 'stack', 'bloom'])
+        && gameName(request.resource.data.n)
+        && request.resource.data.t == request.time
+        && (rateChange(uid)
+          || (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 't'])));
+      match /m/{c} {
+        allow read: if isSignedIn() && uid == request.auth.uid;
+        allow create: if isSignedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time
+          && getAfter(/databases/$(database)/documents/gameRatings/$(uid)).data.c == c;
+      }
     }
 
     // ============================================================ BuildNest (buildnest.productadvisory.co)

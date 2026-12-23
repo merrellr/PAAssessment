@@ -9,7 +9,7 @@
 
   // The page talks to the script with a <script> tag (JSONP). A small stand-in for emailPrefsEndpoint_ answers here.
   window.__calls = [];
-  const saved = { checkin: scn === 'monthly' ? 'monthly' : 'weekly', orgReport: 'weekly' };
+  const saved = { checkin: scn === 'monthly' ? 'monthly' : 'weekly', orgReport: 'weekly', slack: 'all', slackNudge: 'weekly' };
   const admin = scn === 'admin' || scn === 'adminoff';
   const desc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
   Object.defineProperty(HTMLScriptElement.prototype, 'src', { configurable: true, get: function(){ return desc.get.call(this); }, set: function(v){
@@ -25,7 +25,7 @@
         if (scn === 'savefail' && q.freq === 'daily') return cb({ ok: false, error: 'server_error' });
         saved[q.kind] = q.freq;
       }
-      cb({ ok: true, checkin: saved.checkin, orgReport: saved.orgReport, admin: admin, orgName: admin ? 'TestCo' : '' });
+      cb({ ok: true, checkin: saved.checkin, orgReport: saved.orgReport, admin: admin, orgName: admin ? 'TestCo' : '', slackOn: scn === 'slack', slack: saved.slack, slackNudge: saved.slackNudge });
     }, 20);
   } });
 })();

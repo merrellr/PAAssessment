@@ -42,7 +42,11 @@
      domains:  [[key, label], ...] in display order
      nowMs:    the current time */
   function growth(attempts, domains, nowMs) {
-    const full = (attempts || []).filter(a => a && a.categoryPct && Object.keys(a.categoryPct).length);
+    // Growth compares like with like: only attempts at the latest attempt's question set
+    // (questionSetVersion; none means "v1"). Earlier sets still show in the history on the profile.
+    const ver = (a) => (a && a.questionSetVersion) || 'v1';
+    const lastV = (attempts || []).length ? ver(attempts[attempts.length - 1]) : null;
+    const full = (attempts || []).filter(a => a && ver(a) === lastV && a.categoryPct && Object.keys(a.categoryPct).length);
     const latestAny = (attempts || []).length ? attempts[attempts.length - 1] : null;
     const sinceDays = latestAny && time(latestAny.submittedAt) ? Math.floor((nowMs - time(latestAny.submittedAt)) / 86400000) : null;
     const retake = { due: sinceDays !== null && sinceDays >= RETAKE_DAYS, daysSince: sinceDays, inDays: sinceDays === null ? null : Math.max(0, RETAKE_DAYS - sinceDays) };

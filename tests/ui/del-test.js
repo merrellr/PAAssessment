@@ -325,6 +325,34 @@ async function targetsTests(store){
   t('with no role, every area can take a personal target or none', body.querySelectorAll('.rt-pick option[value="0"]').length === 7 && /Pick a role/.test(body.querySelector('.rt-sum').textContent));
 }
 
+// Slack on My Profile: the company's Slack with the person's own choices, their own Slack, or Connect Slack
+async function slackTests(store){
+  const checked = (kind) => (document.querySelector('.seg[data-slack="' + kind + '"] [aria-checked="true"]') || {}).dataset || {};
+  const body = () => $('slackBody').textContent.replace(/\s+/g, ' ');
+  if (window.__scn === 'slack'){
+    t('the company sends Slack messages through its workspace, named', /Acme sends Slack messages through its workspace, Acme Slack/.test(body()), body());
+    t('their saved choice shows: important only, weekly nudges', !$('slackPrefs').hidden && checked('slack').v === 'important' && checked('slackNudge').v === 'weekly' && /Only courses your company assigns/.test($('slackHint').textContent));
+    document.querySelector('.seg[data-slack="slack"] [data-v="all"]').click(); await sleep(200);
+    t('choosing saves straight away to their own record, keeping the email settings', store['progress/uDel'].notify.slack === 'all' && store['progress/uDel'].notify.checkin === 'weekly' && /Saved/.test($('slackOk').textContent));
+    document.querySelector('.seg[data-slack="slackNudge"] [data-v="off"]').click(); await sleep(200);
+    t('nudges can be turned off', store['progress/uDel'].notify.slackNudge === 'off');
+    t('no Connect button when the company has Slack', !$('slackConnectBtn'));
+  } else if (window.__scn === 'slackme'){
+    t('their own Slack: connected, with the workspace named', /Connected to Del Workspace/.test(body()) && !$('slackPrefs').hidden && checked('slack').v === 'all');
+    $('slackTestBtn').click(); await sleep(150);
+    t('Send me a test asks the script for their own Slack', (window.__slackAsk || []).some(q => q.action === 'slackTest' && q.kind === 'me' && q.idToken) && /Sent/.test($('slackOk').textContent));
+    window.confirm = () => true;
+    delete store['slackUsers/uDel'];
+    $('slackOffBtn').click(); await sleep(300);
+    t('Disconnect asks the script, then offers Connect Slack', (window.__slackAsk || []).some(q => q.action === 'slackDisconnect' && q.kind === 'me') && !!$('slackConnectBtn') && $('slackPrefs').hidden);
+  } else {
+    t('not connected: Connect Slack, and the choices are hidden', !!$('slackConnectBtn') && $('slackPrefs').hidden && /Not connected/.test(body()));
+    $('slackConnectBtn').click(); await sleep(150);
+    t('if Slack is not switched on yet, it says so and stays on the page', /isn't switched on/.test($('slackError').textContent) && /\/del-test/.test(location.pathname));
+  }
+  t('Slack is listed under On this page', !!document.querySelector('#profileNav a[href="#notifications"]'));
+}
+
 (async function(){
   try {
     await sleep(1500);
@@ -336,6 +364,7 @@ async function targetsTests(store){
     else if (/^signin/.test(window.__scn)) await signinTests(store);
     else if (/^merge/.test(window.__scn)) await mergeTests(store);
     else if (/^twostep/.test(window.__scn)) await twoStepTests(store);
+    else if (/^slack/.test(window.__scn)) await slackTests(store);
     else {
       $('deleteConfirmText').value = 'DELETE';
       $('deletePassword').value = 'secret';

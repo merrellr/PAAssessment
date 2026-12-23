@@ -38,14 +38,22 @@ Copy-Item "$repo\notes-ui.js" $site
 Copy-Item "$repo\notes-ui.css" $site
 Copy-Item "$repo\compass-core.js" $site
 Copy-Item "$repo\compass-ui.js" $site
+Copy-Item "$repo\guides-core.js" $site
 Copy-Item "$repo\compass.css" $site
 Copy-Item "$repo\learning-home-core.js" $site
 Copy-Item "$repo\coach-core.js" $site
 Copy-Item "$repo\coach-bank.js" $site
 Copy-Item "$repo\coach-charts.js" $site
+Copy-Item "$repo\competency-check.js" $site
+Copy-Item "$repo\workspace-core.js" $site
+Copy-Item "$repo\styles-core.js" $site
+Copy-Item "$repo\styles-ui.js" $site
+Copy-Item "$repo\styles-org-core.js" $site
 Copy-Item "$repo\competencies-core.js" $site
 Copy-Item "$repo\shape-core.js" $site
 Copy-Item "$repo\shape-ui.js" $site
+Copy-Item "$repo\cv-core.js" $site
+Copy-Item "$repo\cv-ui.js" $site
 Copy-Item "$repo\coach-ui.js" $site
 Copy-Item "$repo\coach.css" $site
 Copy-Item "$repo\plan-core.js" $site
@@ -64,6 +72,7 @@ Copy-Item "$repo\notify-core.js" $site
 Copy-Item "$repo\badges-core.js" $site
 Copy-Item "$repo\merge-core.js" $site
 Copy-Item "$repo\assessment-history.js" $site
+Copy-Item "$repo\skill-check.js" $site
 Copy-Item "$repo\badges-ui.js" $site
 Copy-Item "$repo\badges.css" $site
 Copy-Item "$repo\roles-core.js" $site
@@ -78,6 +87,8 @@ Copy-Item "$repo\analytics.js" $site
 Copy-Item "$repo\pa-prefs.js" $site
 Copy-Item "$repo\pa-shell.js" $site
 Copy-Item "$repo\pa-theme.css" $site
+Copy-Item "$repo\admin-tables.css" $site
+Copy-Item "$repo\admin-tables.js" $site
 Copy-Item "$repo\search-index.js" $site
 Copy-Item "$repo\pa-icons.js" $site
 Copy-Item "$repo\vendor" "$site\vendor" -Recurse
@@ -103,18 +114,24 @@ function Build-Page($page, $out, $seedScript, $testScript) {
   [System.IO.File]::WriteAllText("$site\$out", $html)
 }
 Build-Page 'owner.html' 'owner-test.html' $null 'owner-test.js'
+Build-Page 'guide-studio.html' 'studio-test.html' 'studio-seed.js' 'studio-test.js'
+Build-Page 'guides.html' 'guides-test.html' 'guides-seed.js' 'guides-test.js'
 Build-Page 'join.html' 'join-test.html' 'join-seed.js' 'join-test.js'
 Build-Page 'lms-dashboard.html' 'dash-test.html' 'dash-seed.js' 'dash-test.js'
 Build-Page 'lms-dashboard.html' 'twostep-test.html' 'twostep-seed.js' 'twostep-test.js'
 Build-Page 'profile.html' 'del-test.html' 'del-seed.js' 'del-test.js'
 Build-Page 'lesson.html' 'les-test.html' 'les-seed.js' 'les-test.js'
 Build-Page 'practice.html' 'practice-test.html' 'practice-seed.js' 'practice-test.js'
+Build-Page 'check.html' 'check-test.html' 'check-seed.js' 'check-test.js'
+Build-Page 'workspace.html' 'ws-test.html' 'ws-seed.js' 'ws-test.js'
+Build-Page 'work-styles.html' 'styles-test.html' 'styles-seed.js' 'styles-test.js'
 Build-Page 'coach.html' 'coach-test.html' 'coach-seed.js' 'coach-test.js'
 Build-Page 'team-session.html' 'team-test.html' 'team-seed.js' 'team-test.js'
 Build-Page 'company.html' 'company-test.html' 'company-seed.js' 'company-test.js'
 Build-Page 'tool-requests.html' 'tool-requests-test.html' 'tool-seed.js' 'tool-test.js'
 Build-Page 'my-tools.html' 'mytools-test.html' 'mytools-seed.js' 'mytools-test.js'
 Build-Page 'owner-tools.html' 'owner-tools-test.html' 'owner-tools-seed.js' 'owner-tools-test.js'
+Build-Page 'owner-coach.html' 'owner-coach-test.html' 'owner-coach-seed.js' 'owner-coach-test.js'
 Build-Page 'request-info.html' 'request-info-test.html' 'lead-seed.js' 'lead-test.js'
 Build-Page 'reports.html' 'reports-test.html' 'reports-seed.js' 'reports-test.js'
 Build-Page 'owner-pilot.html' 'pilot-test.html' 'pilot-seed.js' 'pilot-test.js'
@@ -175,18 +192,22 @@ $base = "http://127.0.0.1:$Port"
 $results = @()
 try {
   $results += Run-Page 'owner console' "$base/owner-test.html" 300000
+  foreach ($s in 'admin', 'off', 'owner', 'member', 'signedout') { $results += Run-Page "guide studio: $s" "$base/studio-test.html?scn=$s" 25000 }
+  foreach ($s in 'member', 'empty', 'off', 'nocompany', 'removed', 'signedout') { $results += Run-Page "company guides: $s" "$base/guides-test.html?scn=$s" 25000 }
+  $results += Run-Page "company guides: deeplink" "$base/guides-test.html?scn=deeplink&g=g2" 25000
+  $results += Run-Page "company guides: hidden" "$base/guides-test.html?scn=hidden&g=g3" 25000
   foreach ($s in 'ready', 'admin', 'nophone', 'rejoin', 'denied', 'flaky', 'sharefail', 'signedout', 'notfound', 'expired', 'revoked', 'used', 'elsewhere', 'herealready', 'joinedbefore') {
     $results += Run-Page "join page: $s" "$base/join-test.html?scn=$s&token=$tok" 20000
   }
   $results += Run-Page 'join page: badtoken' "$base/join-test.html?scn=badtoken&token=abc" 20000
-  foreach ($s in 'member', 'focus', 'focusdefault', 'admin', 'plain', 'removed', 'owner', 'threelessons', 'allfive', 'recentdone', 'removedold', 'profilecard', 'assigned', 'growth', 'tourstaken', 'activity', 'plan', 'library', 'assignedrole') { $results += Run-Page "dashboard: $s" "$base/dash-test.html?scn=$s" 25000 }
+  foreach ($s in 'member', 'focus', 'focusdefault', 'admin', 'plain', 'removed', 'owner', 'threelessons', 'allfive', 'recentdone', 'removedold', 'profilecard', 'assigned', 'growth', 'tourstaken', 'activity', 'plan', 'library', 'assignedrole', 'skilladvice', 'assignedguide', 'cv', 'cvlocked') { $results += Run-Page "dashboard: $s" "$base/dash-test.html?scn=$s" 25000 }
   $results += Run-Page "dashboard: demo mode (owner)" "$base/dash-test.html?scn=demo&demo=1" 25000
   $results += Run-Page "dashboard: live demo for any learner" "$base/dash-test.html?scn=demolearner&demo=1&src=site-services" 25000
   $results += Run-Page 'dashboard: tourlink' "$base/dash-test.html?scn=tourlink&tour=1" 25000
   foreach ($s in 'signin', 'nudge', 'owner', 'on', 'unverified', 'google', 'googleowner', 'ownernever', 'turnedoff', 'firstlogin', 'profilefirst', 'secondlogin', 'paused') { $results += Run-Page "two-step on the dashboard: $s" "$base/twostep-test.html?scn=$s" 25000 }
   foreach ($s in 'member', 'nonmember', 'blocked', 'votefail') { $results += Run-Page "delete account: $s" "$base/del-test.html?scn=$s" 25000 }
   $results += Run-Page 'profile photo' "$base/del-test.html?scn=photo" 25000
-  foreach ($s in 'goals', 'goalsadmin', 'badges', 'targets', 'signin', 'signingoogle', 'signinbrand', 'signinlink', 'mergekeep', 'mergeother', 'twostep', 'twostepauto', 'twostepunverified', 'twostepadmin', 'twostepgoogle', 'twostepgoogleblocked', 'twostepgooglenone', 'twostepcode', 'twosteppaused', 'twosteppausedon') { $results += Run-Page "profile goals: $s" "$base/del-test.html?scn=$s" 25000 }
+  foreach ($s in 'goals', 'goalsadmin', 'badges', 'targets', 'signin', 'signingoogle', 'signinbrand', 'signinlink', 'mergekeep', 'mergeother', 'twostep', 'twostepauto', 'twostepunverified', 'twostepadmin', 'twostepgoogle', 'twostepgoogleblocked', 'twostepgooglenone', 'twostepcode', 'twosteppaused', 'twosteppausedon', 'slack', 'slackme', 'slacknone') { $results += Run-Page "profile goals: $s" "$base/del-test.html?scn=$s" 25000 }
   foreach ($s in 'member', 'plain') { $results += Run-Page "last lesson: $s" "$base/les-test.html?scn=$s&course=discovery-novice&lesson=5" 30000 }
   foreach ($s in '1', '2', '3', '4', '5') { $results += Run-Page "lesson blocks: lesson $s" "$base/les-test.html?scn=blocks&course=discovery-novice&lesson=$s" 30000 }
   $results += Run-Page "team mode: create" "$base/team-test.html?scn=create&from=sc1" 25000
@@ -197,6 +218,13 @@ try {
   $results += Run-Page "practice: an area asked for" "$base/practice-test.html?scn=area&area=prioritization&n=3" 30000
   $results += Run-Page "practice: the coach picks" "$base/practice-test.html?scn=coached" 30000
   $results += Run-Page "practice: charts, how sure, explain it back" "$base/practice-test.html?scn=charts&area=prioritization&n=3" 30000
+  $results += Run-Page "competency check: a fresh start" "$base/check-test.html?scn=fresh" 30000
+  $results += Run-Page "competency check: picking up and finishing" "$base/check-test.html?scn=resume" 30000
+  $results += Run-Page "team workspace: a member" "$base/ws-test.html?scn=member" 30000
+  $results += Run-Page "team workspace: an admin" "$base/ws-test.html?scn=admin" 30000
+  $results += Run-Page "team workspace: no company (the sample)" "$base/ws-test.html?scn=solo" 30000
+  $results += Run-Page "team workspace: Ask switched on" "$base/ws-test.html?scn=ask" 30000
+  foreach ($s in 'fresh', 'resume', 'done', 'team', 'optional', 'unpaid') { $results += Run-Page "work styles: $s" "$base/styles-test.html?scn=$s" 30000 }
   $results += Run-Page "lesson audio: a narrated lesson" "$base/les-test.html?scn=listen&course=discovery-novice&lesson=2" 30000
   $results += Run-Page "lesson audio: opened from the Library" "$base/les-test.html?scn=listenopen&course=discovery-novice&lesson=2&listen=1" 30000
   $results += Run-Page "lesson audio: a lesson with no audio yet" "$base/les-test.html?scn=noaudio&course=discovery-novice&lesson=4" 30000
@@ -204,7 +232,7 @@ try {
   $results += Run-Page "lesson figures: a value-vs-effort matrix and a scoring equation" "$base/les-test.html?scn=figs&course=prioritization-novice&lesson=2" 30000
   $results += Run-Page "lesson figures: a workflow drawn as a chain, lined up with the text" "$base/les-test.html?scn=figs&course=discovery-experienced&lesson=1" 30000
   $results += Run-Page "lesson figures: think first, then reveal the after" "$base/les-test.html?scn=figs&course=aiIndividual-moderate&lesson=2" 30000
-  foreach ($s in 'admin', 'empty', 'archived', 'nocopy', 'auditdenied', 'owner', 'ownernoorg', 'plain', 'member', 'removedadmin', 'denied', 'sharesdenied', 'signedout', 'history', 'snapshotsdenied', 'snapfail', 'noplatform', 'smallplatform', 'assign', 'assigndenied', 'skills', 'shapes') {
+  foreach ($s in 'admin', 'empty', 'archived', 'nocopy', 'auditdenied', 'owner', 'ownernoorg', 'plain', 'member', 'removedadmin', 'denied', 'sharesdenied', 'signedout', 'history', 'snapshotsdenied', 'snapfail', 'noplatform', 'smallplatform', 'assign', 'assigndenied', 'guides', 'guidesdenied', 'skills', 'shapes', 'styles', 'slack') {
     $org = if ($s -eq 'owner') { '&org=orgA' } else { '' }
     $results += Run-Page "company dashboard: $s" "$base/company-test.html?scn=$s$org" 40000
   }
@@ -215,11 +243,12 @@ try {
   foreach ($s in 'handoff', 'update', 'list', 'empty', 'bad', 'open', 'new', 'legacy', 'filter', 'signedout') { $results += Run-Page "my saved tools: $s" "$base/mytools-test.html?scn=$s" 25000 }
   foreach ($s in 'signedin', 'signedout', 'limit') { $results += Run-Page "feedback form: $s" "$base/feedback-test.html?scn=$s" 20000 }
   $results += Run-Page 'feedback form: about' "$base/feedback-test.html?scn=about&about=idea" 20000
-  foreach ($s in 'plain', 'monthly', 'savefail', 'badlink', 'down') { $results += Run-Page "email settings: $s" "$base/es-test.html?scn=$s&u=uLearn&k=goodsig" 20000 }
+  foreach ($s in 'plain', 'monthly', 'savefail', 'badlink', 'down', 'slack') { $results += Run-Page "email settings: $s" "$base/es-test.html?scn=$s&u=uLearn&k=goodsig" 20000 }
   $results += Run-Page 'email settings: nolink' "$base/es-test.html?scn=nolink" 20000
   $results += Run-Page 'email settings: off' "$base/es-test.html?scn=off&u=uLearn&k=goodsig&off=checkin" 20000
   $results += Run-Page 'email settings: adminoff' "$base/es-test.html?scn=adminoff&u=uLearn&k=goodsig&off=orgReport" 20000
   $results += Run-Page 'email settings: notadminoff' "$base/es-test.html?scn=notadminoff&u=uLearn&k=goodsig&off=orgReport" 20000
+  $results += Run-Page 'compass pro access' "$base/owner-coach-test.html" 20000
   foreach ($s in 'main', 'empty', 'notowner', 'signedout', 'launch') {
     $results += Run-Page "tool roadmap admin: $s" "$base/owner-tools-test.html?scn=$s" 40000
   }
@@ -231,7 +260,7 @@ try {
   foreach ($s in 'main', 'notowner', 'signedout', 'oldscript', 'unreachable', 'serverrefuses') {
     $results += Run-Page "reports: $s" "$base/reports-test.html?scn=$s" 60000
   }
-  foreach ($s in 'high', 'low', 'retake') {
+  foreach ($s in 'high', 'low', 'retake', 'followups', 'notsure', 'edit', 'signedin') {
     $results += Run-Page "assessment: $s" "$base/index-test.html?scn=$s" 60000
   }
   foreach ($s in 'main', 'fresh', 'customer', 'saverefused', 'snapfail', 'deniedpilot', 'notowner', 'signedout') {

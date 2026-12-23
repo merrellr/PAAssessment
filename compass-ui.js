@@ -23,7 +23,7 @@
     return { msgs: [], open: false, full: false, left: null };
   }
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: state.msgs.slice(-30), open: state.open, full: state.full, left: state.left })); } catch (e) { /* storage off */ } }
-  function track(name, extra) { try { if (window.gtag) window.gtag('event', name, extra || {}); } catch (e) { /* no analytics */ } }
+  function track(name, extra) { try { if (window.PAAnalytics) window.PAAnalytics.event(name, extra || {}); } catch (e) { /* no analytics */ } }  // GA and PostHog (analytics.js)
 
   function pageInfo() {
     try { var p = typeof window.PACompassPage === 'function' ? window.PACompassPage() : null; if (p && (p.x || p.pin)) return { k: C.SEES[p.k] ? p.k : 'page', t: String(p.t || ''), x: String(p.x || ''), pin: String(p.pin || '') }; } catch (e) { /* no page info */ }

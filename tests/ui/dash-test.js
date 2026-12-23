@@ -83,9 +83,63 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         t('Continue opens the next lesson not done', go && /Continue/.test(go.textContent) && /course=discovery-novice&lesson=3/.test(go.getAttribute('href')), go && go.getAttribute('href'));
         t('a course with no lessons done says Start', /Start/.test(home.querySelectorAll('.assign-row a')[1].textContent));
       }
+      if (window.__scn === 'cvlocked'){
+        window.showView('learning'); window.setLearnTab('readiness'); await sleep(300);
+        const cp = document.getElementById('cvPanel');
+        t('CV: without access it is still shown, with an example and how to get it' + '', cp.querySelector('.cv-locked') && /Add your CV or LinkedIn profile/.test(cp.textContent) && cp.querySelectorAll('.cv-example li q').length === 2 && document.getElementById('cvGet').getAttribute('href') === '/request-info?topic=cv' && !document.getElementById('cvFile'), cp.textContent.slice(0, 120));
+      }
+      if (window.__scn === 'cv'){
+        window.showView('learning'); window.setLearnTab('readiness'); await sleep(300);
+        const cp = document.getElementById('cvPanel');
+        t('CV: with access, a file or pasted text, LinkedIn steps, a consent tick and sharing on by default', document.getElementById('cvFile') && document.getElementById('cvText') && /Save to PDF/.test(cp.textContent) && !document.getElementById('cvConsent').checked && document.getElementById('cvShare').checked && /3 of 3 reads left/.test(cp.textContent), cp.textContent.slice(0, 160));
+        document.getElementById('cvText').value = 'Sam Example\nSenior Product Manager at a fictional company. Contact sam@example.com or +1 (555) 010-0199.\n' +
+          'Led quarterly roadmap planning tied to company OKRs for a team of nine engineers. Ran customer interviews every quarter and turned them into themes the team used. Wrote launch plans with marketing and support.';
+        document.getElementById('cvRead').click(); await sleep(60);
+        t('CV: nothing is sent until the consent box is ticked', window.__cvPosts.filter(b => b.op === 'analyze').length === 0 && /Tick the box/.test(document.getElementById('cvMsg').textContent));
+        document.getElementById('cvConsent').checked = true; document.getElementById('cvRead').click();
+        let rec = null; for (let i = 0; i < 40 && !rec; i++){ await sleep(100); rec = (store['progress/uDash'] || {}).cvEvidence; }
+        const sent = window.__cvPosts.find(b => b.op === 'analyze') || {};
+        t('CV: the text sent has the name, email and phone taken out', sent.text && !/Sam Example|sam@example|555/.test(sent.text) && /Led quarterly roadmap/.test(sent.text) && sent.idToken === 'tok', (sent.text || '').slice(0, 120));
+        t('CV: kept are the levels, quotes that are really in the CV, a summary and the share choice (no text)', rec && rec.levels['s.roadmap'] === 3 && rec.levels['d.research'] === 2 && rec.quotes['s.roadmap'] && !rec.quotes['d.research'] && rec.share === true && !('text' in rec) && Object.keys(rec).sort().join() === 'at,levels,quotes,share,source,summary', JSON.stringify(rec || {}).slice(0, 200));
+        await sleep(200);
+        t('CV: the result shows each competency with its quote', /From your CV/.test(cp.textContent) && cp.querySelectorAll('.cv-list li').length === 2 && /Led quarterly roadmap planning/.test(cp.querySelector('.cv-list q').textContent));
+        const sp = document.getElementById('shapePanel');
+        t('CV: My shape counts it and says so', /\(and your CV\)/.test(sp.textContent) && sp.querySelectorAll('.sh-cvm').length === 2);
+        document.getElementById('cvShare').click(); await sleep(150);
+        t('CV: sharing can be turned off', store['progress/uDash'].cvEvidence.share === false && /Only you can see it/.test(document.getElementById('cvMsg').textContent));
+        const oc = window.confirm; window.confirm = () => true; document.getElementById('cvDelete').click(); window.confirm = oc; await sleep(200);
+        t('CV: delete removes it, and the shape goes back', !('cvEvidence' in store['progress/uDash']) && document.getElementById('cvFile') && !/\(and your CV\)/.test(document.getElementById('shapePanel').textContent));
+      }
+      if (window.__scn === 'assignedguide'){
+        for (let i = 0; i < 100 && home.hidden; i++) await sleep(30);
+        const rows = Array.prototype.slice.call(home.querySelectorAll('.assign-row'));
+        const txt = (r) => r.textContent.replace(/\s+/g, ' ').trim();
+        t('assigned company guides sit with the assigned course, finished ones last', rows.length === 3 && /Strateg/i.test(txt(rows[0])) && /Submit an expense/.test(txt(rows[1])) && /Book leave/.test(txt(rows[2])), rows.map(txt).join(' | '));
+        t('a guide that is no longer published is left out', !/Old process/.test(home.textContent));
+        t('a guide to do opens on the Guides page', /Start/.test(rows[1].querySelector('a').textContent) && rows[1].querySelector('a').getAttribute('href') === '/guides?g=gExp' && /Company guide/.test(txt(rows[1])));
+        t('a finished guide says so, and can be gone through again', /Finished/.test(txt(rows[2])) && /Go through again/.test(rows[2].querySelector('a').textContent));
+        t('the note is text, never markup; and it counts what is left', /Before <i>payday<\/i>/.test(home.textContent) && !home.querySelector('.assign-note i') && /2 to go/.test(home.textContent));
+        t('the next best step on Home is still a lesson', /Lesson \d+ of \d+/.test(document.getElementById('homeResume').textContent), document.getElementById('homeResume').textContent.slice(0, 120));
+      }
       if (window.__scn === 'member' || window.__scn === 'removed' || window.__scn === 'plain'){
         await sleep(100);
         t('with nothing assigned, or no active company, there is no assignments card', home.hidden && learn.hidden);
+      }
+    }
+    {
+      // From your skill check: first step, watch-outs and the 90-day plan (skill-check.js)
+      const sa = document.getElementById('skillAdvice');
+      const txt = sa ? sa.textContent.replace(/\s+/g, ' ') : '';
+      if (window.__scn === 'skilladvice'){
+        t('Home shows the first step this week from the skill check', !sa.hidden && /From your skill check/.test(txt) && sa.querySelector('.sa-first').textContent === window.SkillCheck.FIRST_STEPS.prioritization, txt.slice(0, 160));
+        t('with the watch-outs, using the follow-up reply', /Strategy without the "no"/.test(txt) && /You said: "Leadership overrides it"/.test(txt) && sa.querySelectorAll('.sa-watch li').length <= 3);
+        const det = sa.querySelector('details.sa-plan');
+        t('and the 90-day plan, folded', !!det && !det.open && det.querySelectorAll('dt').length === 3 && /30 days/.test(det.textContent));
+        t('it links to all results', sa.querySelector('.hc-all').getAttribute('href') === '/profile#assessments');
+        t('nothing private is shown on Home', !/Under 50|They fit well|Product manager/.test(txt));
+      }
+      if (window.__scn === 'plain'){
+        t('a result from the earlier question set: an invitation to retake instead', !sa.hidden && /The skill check has new questions/.test(txt) && !sa.querySelector('.sa-first') && sa.querySelector('a.btn').href === document.getElementById('takeAssessmentLink').href, txt.slice(0, 160));
       }
     }
     {
@@ -93,7 +147,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       if (window.__scn === 'growth'){
         const rows = Array.prototype.map.call(gp.querySelectorAll('.growth-row'), r => r.textContent.replace(/\s+/g, ' ').trim());
         t('with two assessments, My growth compares them, on Then vs now by default', !gp.hidden && /My growth/.test(gp.textContent) && /Overall 38 → 55/.test(gp.textContent) && gp.querySelector('[data-gview="then"]').getAttribute('aria-pressed') === 'true', gp.textContent.slice(0, 200));
-        t('one row per skill area, the biggest gain first, with a fall shown honestly', rows.length === 7 && /Customer & Market Discovery\+25/.test(rows[0]) && /Stakeholder.*-3$/.test(rows[6]), rows.join(' | '));
+        t('one row per skill area, the biggest gain first, with a fall shown honestly', rows.length === 7 && /Customer & Market Discovery\+25 pts/.test(rows[0]) && /Stakeholder.*-3 pts$/.test(rows[6]), rows.join(' | '));
         t('it names the biggest jump and the remaining gap', /Your biggest jump:.*Customer & Market Discovery \(\+25\)/.test(gp.textContent) && /Still your gap:.*AI Fluency — Organizational, at 35/.test(gp.textContent));
         gp.querySelector('[data-gview="trend"]').click(); await sleep(50);
         t('Over time shows a small line per area', gp.querySelectorAll('.growth-spark polyline').length === 7 && document.getElementById('growthPanel').querySelector('[data-gview="trend"]').getAttribute('aria-pressed') === 'true');
@@ -108,7 +162,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         t('it opens on step 1 with the welcome, highlighting the greeting', !!pop() && /1 of 9/.test(pop().querySelector('.g-c').textContent) && /Welcome to Product Advisory Learning/.test(pop().textContent) && !!document.querySelector('.guide-hole') && document.activeElement === pop().querySelector('.g-n'));
         const seen = [pop().querySelector('h2').textContent];
         for (let k = 0; k < 12 && pop(); k++) { pop().querySelector('.g-n').click(); await sleep(40); if (pop()) seen.push(pop().querySelector('h2').textContent); }
-        t('Next walks the steps (skipping any not on the page) and Done closes it', !pop() && !document.querySelector('.guide-hole, .guide-shield') && seen.indexOf('Your next best step') > -1 && seen.indexOf('My growth') > -1 && seen[seen.length - 1] === 'Your profile', seen.join(' > '));
+        t('Next walks the steps (skipping any not on the page) and Done closes it', !pop() && !document.querySelector('.guide-hole, .guide-shield') && seen.indexOf('Up next') > -1 && seen.indexOf('My growth') > -1 && seen[seen.length - 1] === 'Your profile', seen.join(' > '));
         const help = document.querySelector('[data-help-anchor]');
         await sleep(400);
         t('once taken, the button leaves the page; focus goes to Help, with a note that the tour lives there now', !shown(gb) && !shown(gb.parentNode) && document.activeElement === help && /again any time from Help/.test((document.querySelector('.guide-tip') || {}).textContent || ''), [shown(gb), document.activeElement && document.activeElement.outerHTML.slice(0, 60), !!document.querySelector('.guide-tip')].join(' | '));
@@ -130,7 +184,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         t('and Help marks this page\'s tour New too', !document.querySelector('.pa-help-new').hidden && /what\u2019s new/.test(document.querySelector('.pa-help-tour small').textContent));
         document.querySelector('.pa-help-back [data-pa="close"]').click(); await sleep(30);
         gb.click(); await sleep(80);
-        t('it walks just the new step, as "What\'s new"', !!pop() && /What's new · 1 of 1/.test(pop().querySelector('.g-c').textContent) && pop().querySelector('h2').textContent === 'Your next best step', pop() && pop().textContent);
+        t('it walks just the new step, as "What\'s new"', !!pop() && /What's new · 1 of 1/.test(pop().querySelector('.g-c').textContent) && pop().querySelector('h2').textContent === 'Up next', pop() && pop().textContent);
         pop().querySelector('.g-n').click(); await sleep(300);
         t('then it leaves again, saved as version 2', !pop() && !shown(gb) && /learning@2/.test(localStorage.getItem('pa-tours-taken')) && JSON.stringify(store['progress/uDash'].toursTaken) === '["learning@2"]', localStorage.getItem('pa-tours-taken'));
         window.scrollTo(0, 0);
@@ -194,8 +248,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       const q = checks.find(c => c.question === shownQ);
       const opts = Array.prototype.slice.call(document.querySelectorAll('#spacedReviewCheckContainer .check-option'));
       t('every answer option is shown', !!q && opts.length === q.options.length);
+      t('the answers are a labelled group of cards, and "Revisit this course" waits until they answer', document.querySelector('#spacedReviewCheckContainer [role=group][aria-label=Answers]') && document.getElementById('spacedReviewLink').hidden);
       if (q && opts.length){
         opts[q.correct].click(); await sleep(60);
+        t('once answered, the link back to the course is offered', !document.getElementById('spacedReviewLink').hidden);
         t('choosing the right answer marks it correct and explains why', opts[q.correct].classList.contains('correct') && /Correct\./.test(document.querySelector('#spacedReviewCheckContainer .check-feedback').textContent));
         t('the right answer shows a green tick, in the answer and in the feedback', !!opts[q.correct].querySelector('.check-mark svg') && !!document.querySelector('#spacedReviewCheckContainer .check-verdict.ok .check-mark') && /correct answer/.test(opts[q.correct].textContent));
         const more = document.getElementById('refresherMore');
@@ -266,12 +322,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       t('a read pick, a listen pick (from the audio index) and a toolkit', /Lesson/.test(lp.querySelectorAll('.lb-pk')[0].textContent) && /Listen/.test(lp.querySelectorAll('.lb-pk')[1].textContent) && /listen=1/.test(lp.querySelectorAll('.lb-pick')[1].getAttribute('href')) && lp.querySelectorAll('.lb-pick')[2].getAttribute('href') === '/my-tools');
       t('an Ask Compass box with examples', lp.querySelector('form[data-coach-ask] input') && lp.querySelectorAll('.cc-try-q').length === 3);
       const det = lp.querySelector('.lb-browse');
-      t('Browse everything starts closed, with the counts', !det.open && /lessons · 3 to listen to · \d+ articles · 5 toolkits/.test(det.querySelector('summary').textContent), det.querySelector('summary').textContent);
+      t('Browse everything starts closed, with the counts', !det.open && /lessons · 3 to listen to · \d+ articles · 6 toolkits/.test(det.querySelector('summary').textContent), det.querySelector('summary').textContent);
       det.querySelector('summary').click(); await sleep(60);
       const count = () => +((lp.querySelector('.lb-count').textContent.match(/\d+/) || [0])[0]);
       t('opened: the first 40 of everything, and a Show more', det.open && lp.querySelectorAll('.lb-row').length === 40 && lp.querySelector('[data-lib-more]') && count() > 150, count());
       lp.querySelector('[data-lib-kind="tool"]').click(); await sleep(30);
-      t('Toolkits only: the five toolkits, the chip pressed', lp.querySelectorAll('.lb-row').length === 5 && lp.querySelector('[data-lib-kind="tool"]').getAttribute('aria-pressed') === 'true');
+      t('Toolkits only: the six toolkits, the chip pressed', lp.querySelectorAll('.lb-row').length === 6 && lp.querySelector('[data-lib-kind="tool"]').getAttribute('aria-pressed') === 'true');
       lp.querySelector('[data-lib-kind="all"]').click(); await sleep(30);
       const sel = document.getElementById('lbArea'); sel.value = 'prioritization'; sel.dispatchEvent(new Event('change')); await sleep(30);
       t('a skill area: its lessons, practice and its toolkit', [...lp.querySelectorAll('.lb-row')].every(r => /Prioritization|Scorecard/.test(r.textContent)) && /Feature Prioritization Scorecard/.test(lp.textContent));
@@ -309,6 +365,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       t('My gaps: the observed pattern column', /Observed pattern/.test(gp.textContent));
       const sp = document.getElementById('shapePanel');
       t('My shape: the chart, and with no role yet, an invitation to pick one', sp.querySelector('svg.sh-svg') && /Pick a role/.test(sp.textContent) && sp.querySelectorAll('.sh-all tbody tr').length === 28);
+      const wsc = document.getElementById('stylePanel');
+      t('My Learning: the DISC Work Styles card next to My shape, inviting the check', wsc && /How do you like to work\?/.test(wsc.textContent) && wsc.querySelector('svg.ws-map') && document.getElementById('wsCardGo').getAttribute('href') === '/work-styles' && /Take the check/.test(document.getElementById('wsCardGo').textContent));
+      const ck = document.getElementById('shCheck');
+      t('My shape: the competency check is offered, by how much rests on little evidence', ck && ck.getAttribute('href') === '/check' && (/Take the competency check \(10 min\)/.test(ck.textContent) ? /\d+ of 28<\/b> rest on little or no evidence/.test(sp.innerHTML) : /again/.test(ck.textContent)), ck && ck.textContent);
       const sel = document.getElementById('shRole'); sel.value = 'pm'; sel.dispatchEvent(new Event('change')); await sleep(150);
       t('choosing a role saves it as the role target (the same as Profile) and shows the gaps to it', (store['progress/uDash'].targets || {}).roleId === 'pm' && /Top gaps to Product Manager|at or above Product Manager/.test(document.getElementById('shapePanel').textContent), JSON.stringify(store['progress/uDash'].targets || {}));
       t('Home: My skills shape in the readiness card', /My skills shape/.test((document.getElementById('homeShapeLine') || {}).textContent || ''));
@@ -334,13 +394,27 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     if (!/^demo/.test(window.__scn)) t('"Your next best step": the course in progress, with the next lesson to open', /Your next best step/.test(resumeCard.textContent) && resumeCard.classList.contains('wide') && /Customer & Market Discovery/.test(resumeCard.textContent) && (window.__scn === 'threelessons' ? /3 of 5 lessons done/.test(resumeCard.textContent) && goA && /course=discovery-moderate&lesson=4/.test(goA.getAttribute('href')) && /lesson 4/.test(goA.textContent)
       : /2 of 5 lessons done/.test(resumeCard.textContent) && goA && /course=discovery-novice&lesson=3/.test(goA.getAttribute('href')) && /lesson 3/.test(goA.textContent)), resumeCard.textContent + ' ' + (goA && goA.getAttribute('href')));
     const side = resumeCard.querySelector('.step-side');
-    t('with a course in progress, "After that" still shows what comes next, and says why', !!side && /After that/.test(side.textContent) && (window.__scn === 'assigned' ? /Product Strategy/.test(side.textContent) && /company asked/.test(side.textContent) : /lesson 1/.test(side.textContent) && /assessment/.test(side.textContent)), side && side.textContent);
+    t('with a course in progress, "After that" still shows what comes next, and says why', !!side && /After that/.test(side.textContent) && ((window.__scn === 'assigned' || window.__scn === 'assignedguide') ? /Product Strategy/.test(side.textContent) && /company asked/.test(side.textContent) : /lesson 1/.test(side.textContent) && /assessment/.test(side.textContent)), side && side.textContent);
     t('the separate "Up next" card makes way for the wide card', nextCard.hidden);
+    // the dashboard review: one "Up next" card, a slim top card, badges below the work
+    if (!/^demo/.test(window.__scn)) {
+      const ch = document.getElementById('coachHome');
+      await (async () => { const s0 = Date.now(); while (Date.now() - s0 < 4000 && (ch.hidden || !/Up next/.test(ch.textContent))) await sleep(40); })();
+      const chGo = ch.querySelector('.cc-home-go a.cc-btn');
+      t('one "Up next" card leads with momentum and the lesson to do now', !ch.hidden && /^Up next/.test(ch.querySelector('.eyebrow').textContent) && /% through|Start /.test(ch.querySelector('.cc-momentum').textContent) && chGo && /\/lesson\?course=/.test(chGo.getAttribute('href')), ch.textContent.slice(0, 240));
+      t('it replaces "Your next best step", so the page says what to do next once', resumeCard.hidden && nextCard.hidden);
+      t('the gap diagnosis is not repeated in it (that lives in My growth)', !/lowest area|most room to grow/.test(ch.textContent));
+      t('Ask Compass stays attached to it', !!ch.querySelector('form.cc-ask-home'));
+      const hero = document.getElementById('heroBand'), vis = (el) => !!el && getComputedStyle(el).display !== 'none' && !el.hidden;
+      t('the top card keeps three metrics: level and score, plan progress, active learning time', vis(hero) && hero.querySelectorAll('.hero-stat').length >= 2 && /active learning time/.test(hero.textContent) && !vis(document.getElementById('growthCard')) && !vis(hero.querySelector('.hero-hist')));
+      t('one assessments link, and no Retake competing in the top card', /Assessments →/.test(hero.textContent) && !/View details/.test(hero.textContent) && ![...hero.querySelectorAll('a')].some(x => /^Retake$/.test(x.textContent.trim()) && vis(x)));
+      t('badges sit below the coursework, with toolkits and notes', document.getElementById('badgeTile').closest('.home-side') !== null && !document.querySelector('.home-top #badgeTile'));
+    }
     if (window.__scn === 'assigned') t('a company course due tomorrow is the next best step, ahead of the plan', /company assigned it/.test(resumeCard.textContent) && /due tomorrow/.test(resumeCard.textContent));
     if (window.__scn === 'member'){
       await (async () => { const s0 = Date.now(); while (Date.now() - s0 < 3000 && !toolsCard.querySelector('.home-saved')) await sleep(30); })();
       const links = Array.prototype.map.call(toolsCard.querySelectorAll('.home-saved a'), a => a.getAttribute('href'));
-      t('their newest saved tools, opening in Learning, never someone else\'s', links.join() === '/my-tools?open=t2,/my-tools?open=t1' && /Untitled build, buy, or partner/.test(toolsCard.textContent) && !/Not mine/.test(toolsCard.textContent) && /All your work \(2\)/.test(toolsCard.textContent), links.join() + ' ' + toolsCard.textContent);
+      t('their newest saved tools, opening in Learning, never someone else\'s', links.join() === '/my-tools?open=t1,/my-tools?open=t2' && /Untitled build, buy, or partner\s*Draft/.test(toolsCard.textContent) && !/Not mine/.test(toolsCard.textContent) && /View all \(2\)/.test(toolsCard.textContent), links.join() + ' ' + toolsCard.textContent);
       t('the header links to My toolkit', !!document.querySelector('.pa-links a[href="/my-tools"]'));
     } else if (window.__scn === 'plain'){
       t('nothing saved: it opens My Toolkit, in Learning (never the public site)', /Open My Toolkit/.test(toolsCard.textContent) && !!toolsCard.querySelector('a[href="/my-tools"]') && !toolsCard.querySelector('a[href*="productadvisory.co"]'), toolsCard.textContent);

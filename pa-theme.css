@@ -15,7 +15,7 @@
   --pa-primary-strong: #12305e;
   --pa-btn-ink: #ffffff;
   --pa-cyan: #35c2e8;
-  --pa-cyan-ink: #0b7ea6;
+  --pa-cyan-ink: #086f93;
   --pa-bg: #ffffff;
   --pa-band: #f2f4f7;
   --pa-tint: #e9f0fa;
@@ -23,7 +23,7 @@
   --pa-card: #ffffff;
   --pa-ink: #1e2633;
   --pa-ink-2: #485365;
-  --pa-muted: #6b7686;
+  --pa-muted: #5d6878;
   --pa-line: #dde3ea;
   --pa-on-dark: #ffffff;
   --pa-on-dark-2: #cfdcf0;
@@ -49,9 +49,9 @@
   :root:not([data-theme="light"]) {
     --pa-navy: #f3f6fa;
     --pa-navy-deep: #ffffff;
-    --pa-primary: #3b74e0;
-    --pa-primary-strong: #2f64cc;
-    --pa-btn-ink: #ffffff;
+    --pa-primary: #6a9cf2;
+    --pa-primary-strong: #8db3f6;
+    --pa-btn-ink: #0e1117;
     --pa-cyan: #4cc9ee;
     --pa-cyan-ink: #6ad3f2;
     --pa-bg: #0e1117;
@@ -71,9 +71,9 @@
 :root[data-theme="dark"] {
   --pa-navy: #f3f6fa;
   --pa-navy-deep: #ffffff;
-  --pa-primary: #3b74e0;
-  --pa-primary-strong: #2f64cc;
-  --pa-btn-ink: #ffffff;
+  --pa-primary: #6a9cf2;
+  --pa-primary-strong: #8db3f6;
+  --pa-btn-ink: #0e1117;
   --pa-cyan: #4cc9ee;
   --pa-cyan-ink: #6ad3f2;
   --pa-bg: #0e1117;
@@ -117,7 +117,7 @@
   --pa-primary-strong: #000000;
   --pa-btn-ink: #ffffff;
   --pa-cyan: #0b7a64;
-  --pa-cyan-ink: #0b7a64;
+  --pa-cyan-ink: #096a57;
   --pa-bg: #f6f3ed;
   --pa-band: #ede8df;
   --pa-tint: #efe9df;
@@ -125,7 +125,7 @@
   --pa-card: #fffdf9;
   --pa-ink: #1a1c21;
   --pa-ink-2: #3f444d;
-  --pa-muted: #6d727b;
+  --pa-muted: #5d6169;
   --pa-line: #ddd5c8;
   --pa-cta: linear-gradient(120deg, #1a1c21 0%, #2e3238 100%);
   --pa-shadow: 0 1px 2px rgba(26, 28, 33, .05), 0 8px 24px rgba(26, 28, 33, .06);
@@ -189,7 +189,7 @@
   --pa-card: #ffffff;
   --pa-ink: #0f1b33;
   --pa-ink-2: #36435c;
-  --pa-muted: #66718a;
+  --pa-muted: #59637a;
   --pa-line: #d7dce5;
   --pa-cta: linear-gradient(120deg, #0f1b33 0%, #1c2c4f 100%);
   --pa-shadow: 0 1px 0 rgba(15, 27, 51, .05);
@@ -247,7 +247,7 @@
   --pa-primary-strong: #000000;
   --pa-btn-ink: #ffffff;
   --pa-cyan: #0a7d3b;
-  --pa-cyan-ink: #0a7d3b;
+  --pa-cyan-ink: #086d33;
   --pa-bg: #f6f7f5;
   --pa-band: #eceeea;
   --pa-tint: #e9eee8;
@@ -255,7 +255,7 @@
   --pa-card: #ffffff;
   --pa-ink: #111511;
   --pa-ink-2: #384038;
-  --pa-muted: #687168;
+  --pa-muted: #5a625a;
   --pa-line: #d9ddd6;
   --pa-cta: linear-gradient(120deg, #111511 0%, #1f2a21 100%);
   --pa-shadow: none;
@@ -308,7 +308,7 @@
 }
 :root[data-accent="cyan"] {
   --pa-cyan: #35c2e8;
-  --pa-cyan-ink: #0b7ea6;
+  --pa-cyan-ink: #086f93;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-accent="cyan"]:not([data-theme="light"]) {
@@ -322,7 +322,7 @@
 }
 :root[data-accent="green"] {
   --pa-cyan: #0b7a64;
-  --pa-cyan-ink: #0b7a64;
+  --pa-cyan-ink: #096a57;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-accent="green"]:not([data-theme="light"]) {
@@ -483,13 +483,13 @@
    ================================================================ */
 
 /* status colours the app uses (feedback, notices), light and dark */
-:root { --pa-ok: #2e8b57; --pa-ok-bg: #eef9f1; --pa-ok-ink: #1f6b47; --pa-warn: #c0622a; --pa-warn-bg: #fdf1ea;
+:root { --pa-ok: #24774a; --pa-ok-bg: #eef9f1; --pa-ok-ink: #1f6b47; --pa-warn: #ab5320; --pa-good: #166534; --pa-warn-bg: #fdf1ea;
   --pa-note-bg: #fff9e6; --pa-note-line: #e8d9a6; --pa-note-ink: #6e5410; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --pa-ok: #4cc38a; --pa-ok-bg: #12291d; --pa-ok-ink: #8fdcb1; --pa-warn: #f08a5d; --pa-warn-bg: #2d1a12;
+  :root:not([data-theme="light"]) { --pa-ok: #4cc38a; --pa-ok-bg: #12291d; --pa-ok-ink: #8fdcb1; --pa-warn: #f08a5d; --pa-good: #4cc38a; --pa-warn-bg: #2d1a12;
     --pa-note-bg: #2a2412; --pa-note-line: #4a3f1c; --pa-note-ink: #e9cf8a; }
 }
-:root[data-theme="dark"] { --pa-ok: #4cc38a; --pa-ok-bg: #12291d; --pa-ok-ink: #8fdcb1; --pa-warn: #f08a5d; --pa-warn-bg: #2d1a12;
+:root[data-theme="dark"] { --pa-ok: #4cc38a; --pa-ok-bg: #12291d; --pa-ok-ink: #8fdcb1; --pa-warn: #f08a5d; --pa-good: #4cc38a; --pa-warn-bg: #2d1a12;
   --pa-note-bg: #2a2412; --pa-note-line: #4a3f1c; --pa-note-ink: #e9cf8a; }
 
 /* the darkest chart colours (Advanced, Stakeholder, AI · Org) need a lighter shade on a dark page */
@@ -691,6 +691,8 @@ html.pa-signed-out .pa-links a[data-signed-in] { display: none !important; }
 .pa-compass-fab:focus-visible { outline: 3px solid var(--pa-cyan); outline-offset: 3px; }
 html.cp-open .pa-compass-fab { display: none; }   /* the panel is open */
 @media (max-width: 760px) { .pa-compass-fab { right: 12px; bottom: 12px; width: 52px; height: 52px; } }
+/* phones: room at the end of the page so the Compass (and Notes) buttons never cover the last lines */
+@media (max-width: 760px) { html.has-compass body { padding-bottom: 76px; } }
 @media print { .pa-compass-fab { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pa-compass-fab:hover { transform: none; } }
 /* Notes (lessons) lives on the left: notes-ui.css */

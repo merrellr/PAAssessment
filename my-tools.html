@@ -18,10 +18,10 @@
     --bg: #F5F8FB; --surface: #FFFFFF; --ink: #16213E; --ink-soft: #4B5768; --line: #E3E9F0;
     --warn: #C0622A; --ok: #2E8B57;
     /* one colour per tool: the icon, the card's edge and its tile */
-    --t-scorecard: #1A4584; --t-ai: #7051c9; --t-bbp: #12867a; --t-impact: #c26a12; --t-ready: #2e7d32;
+    --t-scorecard: #1A4584; --t-ai: #7051c9; --t-bbp: #0f7468; --t-impact: #a3570c; --t-ready: #2e7d32; --t-templates: #a3306f;
   }
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; } }
-  :root[data-theme="dark"]{ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; --t-templates: #f08cc4; } }
+  :root[data-theme="dark"]{ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; --t-templates: #f08cc4; }
   *{ box-sizing: border-box; }
   body{ margin:0; background: var(--bg); font-family:var(--sans); color: var(--ink); }
   .wrap{ max-width: 1180px; margin: 0 auto; padding: 24px 16px 56px; }
@@ -33,7 +33,7 @@
   p{ line-height:1.55; color: var(--ink-soft); font-size: 0.875rem; margin: 0 0 10px; }
   a{ color: var(--navy); }
   .small{ font-size: 0.7812rem; color: var(--gray); }
-  .linklike{ background:none; border:none; padding:0; font:inherit; color: var(--navy); text-decoration: underline; cursor:pointer; }
+  .linklike{ background:none; border:none; padding:4px 2px; margin:-4px -2px; font:inherit; color: var(--navy); text-decoration: underline; cursor:pointer; }
   .notice:empty, #errorLine:empty{ display:none; }
   .notice{ font-size: 0.8438rem; color: var(--ok); background: var(--ok-bg, #e9f6ee); border-radius: 10px; padding: 9px 14px; margin: 0 0 16px; }
   .field-error{ font-size: 0.7812rem; color: var(--warn); margin: -4px 0 12px 2px; min-height: 1px; }
@@ -58,7 +58,7 @@
 
   /* the tool's mark: an icon on a tile in the tool's colour */
   [data-tool="scorecard"]{ --tc: var(--t-scorecard); } [data-tool="ai"]{ --tc: var(--t-ai); }
-  [data-tool="bbp"]{ --tc: var(--t-bbp); } [data-tool="impact"]{ --tc: var(--t-impact); } [data-tool="ready"]{ --tc: var(--t-ready); }
+  [data-tool="bbp"]{ --tc: var(--t-bbp); } [data-tool="impact"]{ --tc: var(--t-impact); } [data-tool="ready"]{ --tc: var(--t-ready); } [data-tool="templates"]{ --tc: var(--t-templates); }
   .mark{ flex: none; display:grid; place-items:center; width: 40px; height: 40px; border-radius: 11px; color: var(--tc); background: color-mix(in srgb, var(--tc) 13%, transparent); }
   .mark.sm{ width: 28px; height: 28px; border-radius: 8px; }
   .mark svg{ width: 22px; height: 22px; }
@@ -77,6 +77,11 @@
   @media (max-width: 560px){ .start-grid{ grid-template-columns: 1fr; } }
   .start{ position:relative; background: var(--surface); border:1px solid var(--line); border-radius: 14px; padding: 16px; display:flex; flex-direction:column; gap: 8px; transition: border-color .15s, box-shadow .15s, transform .15s; }
   .start:hover{ border-color: var(--tc); box-shadow: 0 10px 24px rgba(22,33,62,0.08); transform: translateY(-1px); }
+  #teamBand{ margin-bottom: 14px; }
+  .team-band{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap: 12px 20px; background: var(--surface); border:1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: -14px 0 30px; }
+  .team-band > div{ flex: 1 1 320px; min-width: 0; }
+  .team-band h3{ font-family:var(--display); font-size: 0.9688rem; color: var(--navy-deep); margin: 0 0 4px; }
+  .team-band p{ font-size: 0.8125rem; margin: 0; }
   .start h3{ font-family:var(--display); font-size: 0.9688rem; color: var(--navy-deep); margin: 2px 0 0; line-height: 1.3; }
   .start p{ font-size: 0.8125rem; margin: 0; flex: 1; }
   .start-go{ display:flex; flex-wrap:wrap; gap: 6px 14px; align-items:center; margin-top: 4px; }
@@ -214,8 +219,8 @@
       <div>
         <span class="eyebrow">Product Advisory Learning</span>
         <h1 id="hubTitle">My Toolkits</h1>
-        <p>Prioritize features, choose AI pilots, check your AI readiness, decide build, buy or partner, and score your roadmap. Your work saves to your account as you go, ready to pick up, copy or share.</p>
-        <button type="button" class="guide-btn" data-tour="my-toolkits" data-guide="{&quot;title&quot;:&quot;My Toolkits&quot;,&quot;steps&quot;:[{&quot;s&quot;:&quot;#hubTitle&quot;,&quot;t&quot;:&quot;My Toolkits&quot;,&quot;p&quot;:&quot;The free Product Advisory tools, with your work saved to your account.&quot;},{&quot;s&quot;:&quot;#startGrid&quot;,&quot;t&quot;:&quot;Start a tool&quot;,&quot;p&quot;:&quot;Prioritize features, choose AI pilots, check AI readiness, decide build, buy or partner, or score your roadmap.&quot;},{&quot;s&quot;:&quot;#toolbar&quot;,&quot;t&quot;:&quot;Find your work&quot;,&quot;p&quot;:&quot;Search, filter by tool, and sort what you&#x27;ve saved.&quot;},{&quot;s&quot;:&quot;#savedList&quot;,&quot;t&quot;:&quot;Your saved work&quot;,&quot;p&quot;:&quot;Open to keep going. The menu on each lets you copy, share, or score a scorecard as a team.&quot;},{&quot;s&quot;:&quot;#moreTools&quot;,&quot;t&quot;:&quot;Want another toolkit?&quot;,&quot;p&quot;:&quot;Ask for the tool you need, or vote on what we build next.&quot;}]}"><span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.75v13" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>Take the quick tour</b><small>5 steps · about a minute</small></span></button>
+        <p>Prioritize features, choose AI pilots, check your AI readiness, decide build, buy or partner, score your roadmap, and fill in the playbook templates. Your work saves to your account as you go, ready to pick up, copy or share.</p>
+        <button type="button" class="guide-btn" data-tour="my-toolkits" data-guide="{&quot;title&quot;:&quot;My Toolkits&quot;,&quot;steps&quot;:[{&quot;s&quot;:&quot;#hubTitle&quot;,&quot;t&quot;:&quot;My Toolkits&quot;,&quot;p&quot;:&quot;The free Product Advisory tools, with your work saved to your account.&quot;},{&quot;s&quot;:&quot;#startGrid&quot;,&quot;t&quot;:&quot;Start a tool&quot;,&quot;p&quot;:&quot;Prioritize features, choose AI pilots, check AI readiness, decide build, buy or partner, score your roadmap, or fill in a playbook template.&quot;},{&quot;s&quot;:&quot;#toolbar&quot;,&quot;t&quot;:&quot;Find your work&quot;,&quot;p&quot;:&quot;Search, filter by tool, and sort what you&#x27;ve saved.&quot;},{&quot;s&quot;:&quot;#savedList&quot;,&quot;t&quot;:&quot;Your saved work&quot;,&quot;p&quot;:&quot;Open to keep going. The menu on each lets you copy, share, or score a scorecard as a team.&quot;},{&quot;s&quot;:&quot;#moreTools&quot;,&quot;t&quot;:&quot;Want another toolkit?&quot;,&quot;p&quot;:&quot;Ask for the tool you need, or vote on what we build next.&quot;}]}"><span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.75v13" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>Take the quick tour</b><small>5 steps · about a minute</small></span></button>
       </div>
       <div class="hub-side">
         <details class="more-tools" id="moreTools">
@@ -239,6 +244,14 @@
 
     <div class="section-title"><h2 id="startTitle">Start something new</h2></div>
     <div class="start-grid" id="startGrid" aria-labelledby="startTitle"></div>
+    <div class="team-band" id="teamBand">
+      <div><h3>Team Knowledge Workspace</h3><p>Your company’s goals, releases, features, ideas and customer accounts in one shared, connected place. Add them by hand or import a CSV.</p></div>
+      <a class="btn btn-primary" href="/workspace">Open the workspace →</a>
+    </div>
+    <div class="team-band" id="stylesBand">
+      <div><h3>DISC Work Styles</h3><p>How you like to work: your pace, your focus and what you need from others, with a report on working well together. Free, about 8 minutes.</p></div>
+      <a class="btn btn-primary" href="/work-styles">Find your work style →</a>
+    </div>
 
     <div class="layout" id="layout">
       <section aria-labelledby="listTitle" id="listSection">
@@ -377,7 +390,8 @@ function el(tag, attrs, ...kids){
   kids.forEach(c => { if (c !== null && c !== undefined && c !== false) node.append(c.nodeType ? c : document.createTextNode(String(c))); });
   return node;
 }
-const track = (name, tool) => { try { if (window.gtag) window.gtag('event', name, { tool }); } catch (e) { /* no analytics */ } };
+// Google Analytics and PostHog, through analytics.js (same consent rules); tool ids only.
+const track = (name, tool) => { try { if (window.PAAnalytics) window.PAAnalytics.event(name, { tool: tool || '' }); } catch (e) { /* no analytics */ } };
 
 // Each tool's mark
 const ICONS = {
@@ -385,7 +399,8 @@ const ICONS = {
   ai: '<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>',
   bbp: '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-4 4.6-9.8 7.4"/>',
   impact: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
-  ready: '<path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4.5 18.5h3M11 7h9M11 13h9M11 19h6"/>'
+  ready: '<path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4.5 18.5h3M11 7h9M11 13h9M11 19h6"/>',
+  templates: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'
 };
 const mark = (tool, cls) => el('span', { class: 'mark' + (cls ? ' ' + cls : ''), 'data-tool': tool, 'aria-hidden': 'true',
   html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[tool] || '') + '</svg>' });
@@ -405,13 +420,14 @@ let view = { tool: 'all', q: '', sort: 'newest' };
 // my-tools                         the hub
 // my-tools?open=<id>               a saved piece of work, in the workspace
 // my-tools?new=<tool>[&start=example]   a new piece of work (saved on its first change)
+// my-tools?new=templates&pick=<id>      a new Playbook Template, opened on that template (from a lesson)
 // my-tools?view=<id>               an older link: the same as open
 function route(){
   const q = new URLSearchParams(location.search);
   const open = q.get('open') || q.get('view');
   if (open && /^[A-Za-z0-9]{1,40}$/.test(open)) return { open, notes: q.get('notes') === '1' };
   const nw = q.get('new');
-  if (nw && C.TOOLS[nw]) return { tool: nw, example: q.get('start') === 'example' };
+  if (nw && C.TOOLS[nw]) return { tool: nw, example: q.get('start') === 'example', pick: nw === 'templates' && C.isTemplate(q.get('pick')) ? q.get('pick') : '' };
   return {};
 }
 function navigate(search, replace){
@@ -455,7 +471,7 @@ Object.keys(C.TOOLS).forEach(k => {
     el('p', {}, t.blurb),
     el('div', { class: 'start-go' },
       el('a', { class: 'new', href: newHref(k), onclick: linkTo(newHref(k)), 'aria-label': 'Start a new ' + t.noun }, 'Start new →'),
-      el('a', { class: 'ex', href: newHref(k, true), onclick: linkTo(newHref(k, true)), 'aria-label': 'Try the ' + t.noun + ' example' }, 'Try the example'))));
+      t.example === false ? null : el('a', { class: 'ex', href: newHref(k, true), onclick: linkTo(newHref(k, true)), 'aria-label': 'Try the ' + t.noun + ' example' }, 'Try the example'))));
 });
 
 /* ---------------------------------------------------------------- loading */
@@ -717,7 +733,7 @@ function openWorkspace(r){
     }
   }
   const tool = d ? d.tool : r.tool;
-  const key = d ? 'open:' + d.id : 'new:' + tool + (r.example ? ':ex' : '');
+  const key = d ? 'open:' + d.id : 'new:' + tool + (r.example ? ':ex' : '') + (r.pick ? ':' + r.pick : '');
   if (ws && ws.key === key) return true;   // already open
   ws = { key, tool, id: d ? d.id : '', title: d ? d.title : '', summary: d ? d.summary : '', data: d ? d.data : '',
     updatedAt: d ? d.updatedAt : null, dirty: false, saving: false, savedAt: d ? editedAt(d) : 0, ready: false };
@@ -735,7 +751,7 @@ function openWorkspace(r){
   // the tool, from its page on www, inside this one
   if (frame) frame.remove();
   $('wsLoading').hidden = false;
-  frame = el('iframe', { title: t.name, src: C.embedUrl(tool, ws.data, { example: r.example, base: TOOL_BASE || undefined }), allow: 'clipboard-write' });
+  frame = el('iframe', { title: t.name, src: C.embedUrl(tool, ws.data, { example: r.example, pick: r.pick, base: TOOL_BASE || undefined }), allow: 'clipboard-write' });
   $('wsFrame').append(frame);
   // a hint, once per person, the first time
   let seen = false; try { seen = localStorage.getItem('pa_ws_tip') === '1'; } catch (e) { /* storage off */ }
@@ -1063,6 +1079,7 @@ $('authSubmit').addEventListener('click', async () => {
       await updateProfile(cred.user, { displayName: name });
       sendEmailVerification(cred.user).catch(() => {});
       await setDoc(doc(db, 'progress', cred.user.uid), { courses: {}, agreedToTermsAt: new Date().toISOString() }, { merge: true });
+      try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'email', from: 'my_tools' }); } catch (e) { /* no analytics */ }
       track('tool_save_signup', pending ? pending.tool : '');
     } else {
       await withTwoStep(auth, () => signInWithEmailAndPassword(auth, email, password));
@@ -1079,6 +1096,7 @@ $('googleBtn').addEventListener('click', async () => {
     const result = await withTwoStep(auth, () => signInWithPopup(auth, new GoogleAuthProvider()));
     if (getAdditionalUserInfo(result)?.isNewUser){
       await setDoc(doc(db, 'progress', result.user.uid), { agreedToTermsAt: new Date().toISOString() }, { merge: true });
+      try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'google', from: 'my_tools' }); } catch (e) { /* no analytics */ }
       track('tool_save_signup', pending ? pending.tool : '');
     }
   } catch (err){

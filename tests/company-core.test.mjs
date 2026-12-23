@@ -243,5 +243,22 @@ console.log('--- the team skills grid (heat map) ---');
   t('an empty team: no gap, no strength', C.skillGrid([], -1).gap === null && C.skillGrid([], -1).overallAvg === null);
 }
 
+
+console.log('--- question sets ---');
+{
+  const cat = (v) => ({ discovery: v, strategy: v, prioritization: v, execution: v, stakeholder: v, aiIndividual: v, aiOrg: v });
+  const share = (v, ver) => ({ assessment: Object.assign({ overallPct: v, categoryPct: cat(v), tier: 'T', answers: [] }, ver ? { questionSetVersion: ver } : {}), courses: {} });
+  const ms = [{ id: 'a', role: 'member', status: 'active', displayName: 'Old Set', email: 'a@x.co', joinedAtMs: 0 },
+    { id: 'b', role: 'member', status: 'active', displayName: 'New Set', email: 'b@x.co', joinedAtMs: 0 }];
+  const rows = C.buildTeamRows(ms, { a: share(20), b: share(80, '2026-12') }, Date.parse('2026-12-07T00:00:00Z'));
+  t('each person\'s latest question set is known', rows[0].progress.questionSet === 'v1' && rows[1].progress.questionSet === '2026-12');
+  const r = C.rollup(rows);
+  t('team averages use the newest question set only', r.questionSet === '2026-12' && r.avgOverall === 80 && r.domains[0].avg === 80 && r.earlierSet === 1 && r.assessed === 2, JSON.stringify([r.avgOverall, r.earlierSet]));
+  const g = C.skillGrid(rows, -1);
+  t('the skills grid still lists everyone, marking the earlier set', g.people.length === 2 && g.people.find(p => p.name === 'Old Set').earlierSet && !g.people.find(p => p.name === 'New Set').earlierSet);
+  t('and its averages leave the earlier set out', g.areas[0].avg === 80 && g.overallAvg === 80 && g.earlierSet === 1);
+  t('one question set: nobody is left out', C.rollup(C.buildTeamRows(ms, { a: share(20), b: share(80) }, 0)).avgOverall === 50);
+  t('the team CSV says which question set', /Overall %,Question set/.test(C.buildTeamCsv(rows).split('\r\n')[0]) && /,2026-12,/.test(C.buildTeamCsv(rows)));
+}
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

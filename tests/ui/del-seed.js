@@ -40,6 +40,7 @@
     if (String(v).indexOf('script.google.com') === -1) { desc.set.call(this, v); return; }
     var q = Object.fromEntries(new URL(v).searchParams); window.__calls.push(q.action + '@' + window.__writeLog.length);
     setTimeout(function(){ var cb = window[q.callback]; if (!cb) return; if (q.action === 'signinLink') { window.__brandAsk = q; cb(scn !== 'signinbrand' ? null : q.email === 'busy@x.com' ? { ok: false, error: 'rate' } : { ok: true, sent: true }); return; }
+      if (/^slack/.test(q.action)) { window.__slackAsk = (window.__slackAsk || []).concat([q]); cb(q.action === 'slackStart' ? { ok: false, error: 'not_set_up' } : { ok: true }); return; }
       cb(q.action === 'deleteAccount' ? { ok: true } : (q.action === 'companyMatch' ? { ok: true, match: q.idToken ? '<img src=x onerror="window.__pwned=1">Acme' : null } : null)); }, 10);
   } });
   window.__seed = function(store, Timestamp){
@@ -70,7 +71,11 @@
       v.targets = { roleId: 'pm', personal: {} };
       v.goals = { weeklyLessons: 2, focus: [] };
     }
-    if (scn !== 'nonmember' && scn !== 'mergeother'){
+    // Slack: the company's (slack), their own (slackme), or none (slacknone)
+    if (scn === 'slack') store['orgSlack/orgA'] = { teamId: 'T1', teamName: 'Acme Slack', dms: true, events: {} };
+    if (scn === 'slackme') store['slackUsers/uDel'] = { teamId: 'T2', teamName: 'Del Workspace', slackUserId: 'U0DEL' };
+    if (scn === 'slack') store['progress/uDel'].notify = { checkin: 'weekly', slack: 'important' };
+    if (scn !== 'nonmember' && scn !== 'mergeother' && scn !== 'slackme' && scn !== 'slacknone'){
       store['memberships/uDel'] = { orgId: 'orgA', orgName: 'Acme', role: scn === 'goalsadmin' || scn === 'twostepadmin' ? 'admin' : 'member', status: 'active', inviteToken: 't', joinedAt: ts, endedAt: null, email: 'del@acme.com', displayName: 'Del User', phone: '555-0100' };
       var sh = function(){ return { identity: { name: 'Del User', email: 'del@acme.com' }, assessment: { tier: 'Lots of Experience', overallPct: 80 }, courses: {}, lastActiveAt: null, updatedAt: ts }; };
       store['orgs/orgA/members/uDel'] = sh();

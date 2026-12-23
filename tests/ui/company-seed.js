@@ -109,6 +109,13 @@
       store['orgs/orgA/snapshots/' + day10] = { day: day10, at: T(10), people: 5, assessed: 4, learning: 1, finished: 0, inactive: 0, avgOverall: 44, avgPlan: 6, lessons: 12, areas: { discovery: 45 } };
     }
     // skills shapes (C4): Ben has a role and a shared shape; Dee has a role but hasn't opened My Learning since
+    if (scn === 'slack') store['orgSlack/orgA'] = { teamId: 'T1', teamName: 'Acme Slack', connectedBy: 'uAdmin', connectedAt: '2026-11-28T00:00:00Z', channelId: 'C0LEARN01', channelName: 'learning', dms: true, events: { celebrate: true, status: true, digest: true } };
+    if (scn === 'styles') {   // DISC Work Styles: one person has shared, under "shared by choice"
+      store['orgStyleSettings/orgA'] = { mode: 'optional', teams: {}, updatedBy: 'uAdmin', updatedAt: T(3) };
+      store['orgStyles/orgA/people/uBen'] = { name: 'Ben B', scores: { d: 20, i: 30, s: 90, c: 60 }, primary: 's', secondary: '', at: T(2) };
+      store['orgStyleRequests/orgA/items/reqCy0001'] = { requester: 'uCy', requesterName: 'Cy C', kind: 'person', targetId: 'uBen', targetName: 'Ben B', reason: 'We run the Q3 launch together', status: 'pending', createdAt: T(1) };
+      store['orgStyleGrants/orgA/items/grantDee1'] = { viewer: 'uDee', viewerName: 'Dee D', subjects: ['uEli'], targetName: 'Eli E', reason: 'Mentoring', approvedBy: 'uAdmin', at: T(5) };
+    }
     if (scn === 'shapes') {
       store['orgRoles/orgA/people/uBen'] = { roleId: 'spm', assignedAt: T(3), assignedBy: 'uAdmin' };
       store['orgRoles/orgA/people/uDee'] = { roleId: 'pm', assignedAt: T(1), assignedBy: 'uAdmin' };
@@ -127,6 +134,20 @@
       { id: 'a1discovery', course: 'discovery-novice', due: agoDay(3), note: 'Before Q1 planning', assignedAt: agoDay(10) },
       { id: 'a2junk', course: 'nope-course', due: 'soon' }], updatedAt: T(10) };
     if (scn === 'assigndenied') window.__failGet = /^orgAssignments\//;
+    // company guides: one published (Ben and Cy have finished it), one only shared with Guide Admins
+    if (scn === 'guides' || scn === 'guidesdenied') store['orgFeatures/orgA'] = { guides: true };
+    if (scn === 'guides'){
+      store['guideAdmins/uCy'] = { orgId: 'orgA', orgName: 'Acme Health', email: 'cy@acme.com', name: 'Cy C', grantedBy: 'owner1' };
+      const gd = (title) => JSON.stringify({ title: title, steps: [{ order: 1, title: 'Click New', action: 'click' }, { order: 2, title: 'Type it', action: 'input', syntheticSampleValue: 'Example' }] });
+      store['orgGuides/orgA/guides/g1'] = { status: 'published', title: 'Submit an expense', doc: gd('Submit an expense'), version: 2 };
+      store['orgGuides/orgA/guides/g2'] = { status: 'shared', title: 'Draft guide', doc: gd('Draft guide'), version: 1 };
+      store['orgGuideProgress/orgA/people/uBen'] = { name: 'Ben B', guides: { g1: { doneAt: ago(1) } } };
+      store['orgGuideProgress/orgA/people/uCy'] = { name: 'Cy C', guides: { g1: { doneAt: ago(2) } } };
+      store['orgGuideProgress/orgA/people/uOld'] = { name: 'Old Timer', guides: { g1: { doneAt: ago(30) } } };
+      // an assigned course already there, so adding a guide must keep it
+      store['orgAssignments/orgA'] = { items: [{ id: 'a1discovery', course: 'discovery-novice', due: '', note: '', assignedAt: agoDay(5) }], updatedAt: T(10) };
+    }
+    if (scn === 'guidesdenied') window.__failList = /^orgGuides\//;
     if (scn === 'denied') window.__failList = /^memberships$/;
     if (scn === 'sharesdenied') window.__failList = /^orgs\/orgA\/members$/;
   };

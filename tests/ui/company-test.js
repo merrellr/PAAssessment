@@ -65,6 +65,10 @@ window.__scriptHook = (v) => {
         else if (aiMode === 'down') cb(null);
         else cb({ ok: false, error: aiMode });
       }
+      else if (p.action === 'slackStart') cb({ ok: true, url: 'https://slack.com/oauth/v2/authorize?client_id=1&state=s' });
+      else if (p.action === 'slackChannels') cb({ ok: true, channels: [{ id: 'C0GENERAL', name: 'general' }, { id: 'C0LEARN01', name: 'learning' }] });
+      else if (p.action === 'slackTest') cb({ ok: true });
+      else if (p.action === 'slackDisconnect') cb({ ok: true });
       else if (backendMode === 'ok') cb({ ok: true, to: 'x', remainingToday: 70 });
       else if (backendMode === 'notyours') cb({ ok: false, error: 'not_your_invite' });
       else cb(null);
@@ -114,8 +118,9 @@ async function readBlob(d){ return await d.blob.text(); }
     } else if (scn === 'empty'){
       t('the page opens for an admin', shown() === 'page', shown());
       t('only the admin is in the company', rowsIn('teamWrap').length === 1);
+      t('a new company shows the three setup steps, and Add people opens the add form', !$('setupCard').hidden && $('setupCard').querySelectorAll('.setup-steps li').length === 3 && ($('setupInviteBtn').click(), true) && vis('usersForm') && ($('usersCancelBtn').click(), true), txt('setupCard').slice(0, 80));
       t('they have not shared anything yet and the page says so', /Nothing shared yet/.test(textOf(rowsIn('teamWrap')[0])), textOf(rowsIn('teamWrap')[0]));
-      t('roll-up counts one person who has not taken the assessment', tileNum('People') === '1' && /1 have not/.test($('tiles').textContent), $('tiles').textContent);
+      t('roll-up counts one person who has not taken the assessment', tileNum('People') === '1' && /1 has not/.test($('tiles').textContent), $('tiles').textContent);
       t('charts say there are no assessments yet instead of drawing empty bars', /No assessments yet/.test($('rollupCharts').textContent) && !$('rollupCharts').querySelector('.stackbar'));
       t('no former members card', !vis('formerCard'));
       t('with nobody assessed, the focus card shows no percentage yet and says why', /Progress on our focus: —/.test(txt('focusSummary')) && /once people have taken the assessment/.test(txt('focusSummary')), txt('focusSummary'));
@@ -150,8 +155,15 @@ async function readBlob(d){ return await d.blob.text(); }
       annRemove.click(); await sleep(150);
       t('the owner can end a company admin\'s membership', window.__store['memberships/uAdmin'].status === 'removed' && !rowFor('teamWrap', 'Ann Admin') && /Ann Admin/.test($('formerWrap').textContent), window.__store['memberships/uAdmin'].status);
     } else if (scn === 'admin') {
+      t('a company with people already in it has no setup steps', $('setupCard').hidden);
+      t('Slack: not connected, with Add to Slack for the admin', /Not connected/.test(txt('slackBody')) && !!$('slackConnectBtn'));
       /* ---------------- a normal company admin ---------------- */
       t('the page opens for the admin', shown() === 'page', shown());
+      { const jn = $('jumpNav'), links = jn ? Array.prototype.map.call(jn.querySelectorAll('a'), x => x.textContent) : [];
+        t('a Jump to bar lists the sections showing, in page order, People near the top', jn && !jn.hidden && links[0] === 'Report' && links.slice(0, 4).join() === 'Report,Team,People,Add people' && links[links.length - 1] === 'Activity', links.join());
+        const tb = document.querySelector('#teamWrap table.data');
+        t('the People table is labelled for phones (each cell has its column name)', tb && tb.classList.contains('stackable') && tb.querySelector('tbody td:nth-child(2)').getAttribute('data-label') === 'Role', tb && tb.className); }
+      t('Guides not switched on: the card offers Request Guides, and nothing else', vis('guidesCard') && vis('guidesOff') && !vis('guidesOn') && /request-info\?src=guides/.test($('guidesRequest').getAttribute('href')));
       t('no owner banner for a real admin', !vis('ownerBanner') && $('ownerBackLink').style.display === 'none');
       t('company name and plan', txt('orgName') === 'Acme Health' && /10 seats/.test(txt('orgPills')), txt('orgPills'));
       t('seat use counts every active person including admins, and waiting invitations', /6 of 10 seats in use, 2 invitations waiting/.test(txt('orgSummary')), txt('orgSummary'));
@@ -163,7 +175,7 @@ async function readBlob(d){ return await d.blob.text(); }
       const hist = rowsIn('activityWrap');
       t('Recent activity starts with the saved history, newest first, in plain sentences', hist.length === 3 && /focus priorities: 1\. AI Fluency — Organizational/.test(textOf(hist[0])) && /ann@acme\.com/.test(textOf(hist[0])) && /invited ben@acme\.com \(member\)/.test(textOf(hist[1])) && /owner@x\.com.*created the company/.test(textOf(hist[2])), hist.map(textOf).join(' | '));
       t('roll-up: 6 people', tileNum('People') === '6', tileNum('People'));
-      t('roll-up: 5 took the assessment, 1 has not', tileNum('Took the assessment') === '5' && /1 have not/.test($('tiles').textContent));
+      t('roll-up: 5 took the assessment, 1 has not', tileNum('Took the assessment') === '5' && /1 has not/.test($('tiles').textContent));
       t('roll-up: 2 learning, 1 finished', tileNum('Learning now') === '2' && tileNum('Finished their plan') === '1');
       t('roll-up: 1 quiet for 30+ days, highlighted as needing attention', tileNum('Quiet for 30+ days') === '1' && $('tiles').querySelector('.tile.attn'));
       const bar = $('rollupCharts').querySelector('.stackbar');
@@ -494,6 +506,44 @@ async function readBlob(d){ return await d.blob.text(); }
       await sleep(150);
       const copy = window.__store['orgFocus/orgA'];
       t('a company made before the member-readable copy existed gets one when its admin opens the page', !!copy && copy.focusAreas.join() === window.__store['orgs/orgA'].focusAreas.join() && !!copy.updatedAt, JSON.stringify(copy));
+    } else if (scn === 'guides'){
+      const items = Array.prototype.slice.call($('guidesList').querySelectorAll('.assign-item'));
+      t('the Company guides card lists the published guides only', vis('guidesCard') && items.length === 1 && /Submit an expense/.test(textOf(items[0])) && !/Draft guide/.test(textOf($('guidesList'))), textOf($('guidesList')));
+      t('it counts who has finished among the active people (a removed person does not count)', /2\/6/.test(textOf(items[0])), textOf(items[0]));
+      const behind = items[0].querySelector('details');
+      t('and lists who hasn\'t finished', behind && /Who hasn't finished \(4\)/.test(textOf(behind)) && /Ann Admin/.test(textOf(behind)) && !/Ben B|Cy C|Old Timer/.test(textOf(behind)), behind && textOf(behind));
+      t('Guides on: the company\'s Guide Admins are listed, with Remove', vis('guidesOn') && /Cy C/.test(textOf($('guideAdminList'))) && !!$('guideAdminList').querySelector('[data-remove-ga="uCy"]'));
+      const pick = $('guideAdminPick');
+      t('anyone else active can be picked (not Cy, not a removed person)', Array.prototype.some.call(pick.options, o => o.value === 'uBen') && !Array.prototype.some.call(pick.options, o => o.value === 'uCy' || o.value === 'uOld'));
+      pick.value = 'uBen'; $('guideAdminAdd').click(); await sleep(200);
+      const ga = window.__store['guideAdmins/uBen'];
+      t('Make Guide Admin saves the company, name and who gave it, and logs it', ga && ga.orgId === 'orgA' && ga.name === 'Ben B' && ga.grantedBy === 'uAdmin' && /Ben B is now a Guide Admin/.test(txt('notice')) && /Ben B/.test(textOf($('guideAdminList'))) &&
+        Object.keys(window.__store).some(k => /\/audit\//.test(k) && window.__store[k].action === 'guideadmin.added'), JSON.stringify(ga));
+      const realConfirm = window.confirm; window.confirm = () => true;
+      $('guideAdminList').querySelector('[data-remove-ga="uCy"]').click(); await sleep(200);
+      window.confirm = realConfirm;
+      t('Remove stops it', !window.__store['guideAdmins/uCy'] && !/Cy C/.test(textOf($('guideAdminList'))));
+
+      // Assigning a company guide to the team (guides-core.js), next to the assigned course
+      const aItems = () => Array.prototype.slice.call($('assignList').querySelectorAll('.assign-item'));
+      t('with Guides on, a guide can be assigned too', textOf($('assignAddBtn')) === '+ Assign a course or guide');
+      $('assignAddBtn').click(); await sleep(50);
+      const gopts = Array.prototype.map.call($('assignCourse').querySelectorAll('optgroup[label="Company guides"] option'), o => o.value);
+      t('only published guides can be picked', gopts.join() === 'guide:g1', gopts.join());
+      setVal('assignCourse', 'guide:g1');
+      setVal('assignNote', 'Everyone before month end');
+      $('assignSaveBtn').click(); await until(() => aItems().length === 2);
+      const saved = window.__store['orgAssignments/orgA'].items;
+      t('the guide is saved next to the course, which is kept', saved.length === 2 && saved[0].course === 'discovery-novice' && saved[1].kind === 'guide' && saved[1].guide === 'g1' && saved[1].title === 'Submit an expense' && saved[1].note === 'Everyone before month end', JSON.stringify(saved));
+      const gi = $('assignList').querySelector('[data-guide-assignment="g1"]');
+      t('the assigned guide shows who has finished it', !!gi && /Guide/.test(textOf(gi)) && /2\/6/.test(textOf(gi)) && /Who hasn't finished \(4\)/.test(textOf(gi)) && /2 steps/.test(textOf(gi)), gi && textOf(gi));
+      t('and the activity log names it', Object.keys(window.__store).some(k => /^orgs\/orgA\/audit\//.test(k) && window.__store[k].action === 'assignment.added' && /Guide: Submit an expense/.test(window.__store[k].detail)));
+      confirmAnswer = true;
+      btn(gi, 'Remove').click(); await until(() => aItems().length === 1);
+      const after = window.__store['orgAssignments/orgA'].items;
+      t('removing the guide keeps the course', after.length === 1 && after[0].course === 'discovery-novice', JSON.stringify(after));
+    } else if (scn === 'guidesdenied'){
+      t('if the guides cannot be read, the card says so and the rest of the page works', shown() === 'page' && vis('guidesOn') && /Couldn't load the company guides/.test(textOf($('guidesList'))));
     } else if (scn === 'assign'){
       const items = () => Array.prototype.slice.call($('assignList').querySelectorAll('.assign-item'));
       t('the page opens with the team assignments card', shown() === 'page' && vis('assignCard'));
@@ -536,6 +586,65 @@ async function readBlob(d){ return await d.blob.text(); }
       btn(items()[1], 'Remove').click(); await until(() => items().length === 1);
       t('Remove takes it off the list', window.__store['orgAssignments/orgA'].items.length === 1 && window.__store['orgAssignments/orgA'].items[0].course === 'discovery-novice');
       t('and the activity log records that too', Object.keys(window.__store).some(k => /^orgs\/orgA\/audit\//.test(k) && window.__store[k].action === 'assignment.removed'));
+    } else if (scn === 'styles'){
+      await until(() => $('stylesBody') && $('stylesBody').querySelector('input[name=stMode]'));
+      const body = () => $('stylesBody');
+      t('work styles sharing: four modes, the current one ticked, and how many have shared', body().querySelectorAll('input[name=stMode]').length === 4 && body().querySelector('input[value=optional]').checked && /1 person has a work style shared/.test(txt('stylesBody')), txt('stylesBody').slice(0, 200));
+      t('the team view is a paid add-on, said plainly', /paid add-on/.test(txt('stylesBody')));
+      $('stShowPeople').click(); await until(() => /Ben B/.test(txt('stPeople')));
+      t('admins can see who has shared, and their style', /Ben B/.test(txt('stPeople')) && /Steadiness/.test(txt('stPeople')));
+      t('and the team map with its balance', !!$('stPeople').querySelector('svg.ws-map .ws-other') && /The balance of 1 person/.test(txt('stPeople')));
+      const pick = (m) => { const r = body().querySelector('input[value=' + m + ']'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); };
+      pick('team'); await sleep(30);
+      t('"within teams" shows the teams, with none yet', /No teams yet/.test(txt('stylesBody')) && !!$('stAddTeam'));
+      $('stAddTeam').click(); await sleep(20);
+      $('stSave').click(); await sleep(30);
+      t('a team needs a name', /Give every team a name/.test(txt('stMsg')));
+      const teamIds = () => Array.prototype.map.call(body().querySelectorAll('.st-team'), d => d.dataset.team);
+      const name = (id, v) => { const i = body().querySelector('[data-tname="' + id + '"]'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+      const tick = (attr, id, v) => { const c = body().querySelector('[' + attr + '="' + id + '"][value="' + v + '"]'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); };
+      const [prod] = teamIds(); name(prod, 'Product'); tick('data-tmem', prod, 'uBen'); tick('data-tmem', prod, 'uCy');
+      $('stAddTeam').click(); await sleep(20);
+      const eng = teamIds().find(x => x !== prod); name(eng, 'Engineering'); tick('data-tmem', eng, 'uDee');
+      t('a team\'s new name shows straight away where other teams pick it', textOf(body().querySelector('[data-tseelabel="' + eng + '"]')) === 'Engineering');
+      t('each team lists the company\'s people and the other teams', body().querySelectorAll('[data-tmem="' + eng + '"]').length >= 5 && body().querySelectorAll('[data-tsee="' + prod + '"]').length === 1);
+      tick('data-tsee', prod, eng);
+      $('stSave').click();
+      await until(() => /Saved/.test(txt('stMsg')));
+      const st = window.__store['orgStyleSettings/orgA'];
+      t('saved: the mode and the teams, by the admin', st.mode === 'team' && st.teams[prod].name === 'Product' && st.teams[prod].members.sort().join() === 'uBen,uCy' && st.teams[prod].sees.join() === eng && st.teams[eng].members.join() === 'uDee' && st.updatedBy === 'uAdmin', JSON.stringify(st));
+      const view = (u) => (window.__store['orgStyleViews/orgA/viewers/' + u] || {}).uids || null;
+      t('who may see whom is written for each person: Product sees itself and Engineering', view('uBen').join() === 'uCy,uDee' && view('uCy').join() === 'uBen,uDee');
+      t('Engineering sees only itself (Dee: just Eli, given on request); people in no team see no one', view('uDee').join() === 'uEli' && view('uEli').length === 0 && view('uAdmin').length === 0, view('uDee').join());
+      t('a person who has left gets no list', view('uOld') === null);
+      t('settings carry the names of people in teams, for members asking to see someone', JSON.stringify(st.names) === JSON.stringify({ uBen: 'Ben B', uCy: 'Cy C', uDee: 'Dee D' }), JSON.stringify(st.names));
+      t('access given on request is kept in the view lists when teams are saved', view('uDee').join() === 'uEli');
+      t('requests are listed for the admin, with the reason', /Cy C asks to see Ben B/.test(txt('stylesBody')) && /We run the Q3 launch together/.test(txt('stylesBody')) && /Dee D can see Eli E/.test(txt('stylesBody')));
+      body().querySelector('[data-rq="reqCy0001"][data-do="approve"]').click();
+      await until(() => window.__store['orgStyleGrants/orgA/items/reqCy0001']);
+      const g = window.__store['orgStyleGrants/orgA/items/reqCy0001'];
+      t('approving records who sees whom and why, by the admin', g.viewer === 'uCy' && g.subjects.join() === 'uBen' && g.reason === 'We run the Q3 launch together' && g.approvedBy === 'uAdmin' && g.at, JSON.stringify(g));
+      await until(() => window.__store['orgStyleRequests/orgA/items/reqCy0001'].status === 'approved');
+      t('the request is marked approved, and Cy\'s view list gains Ben', window.__store['orgStyleRequests/orgA/items/reqCy0001'].decidedBy === 'uAdmin' && view('uCy').indexOf('uBen') > -1 && view('uCy').indexOf('uDee') > -1);
+      body().querySelector('[data-ungrant="grantDee1"]').click();
+      await until(() => !window.__store['orgStyleGrants/orgA/items/grantDee1']);
+      await sleep(50);
+      t('removing access takes it off the view list', !window.__store['orgStyleGrants/orgA/items/grantDee1'] && view('uDee').indexOf('uEli') < 0);
+    } else if (scn === 'slack'){
+      await until(() => $('slackChannel'));
+      t('Slack: connected, with the workspace named and the channel chosen', /Connected to Acme Slack/.test(txt('slackBody')) && $('slackChannel').value === 'C0LEARN01');
+      t('each kind of message can be turned on or off', $('slackDms').checked && $('slackCelebrate').checked && $('slackStatusEv').checked && $('slackDigest').checked);
+      $('slackLoadChannels').click(); await until(() => $('slackChannel') && $('slackChannel').options.length === 3);
+      t('the admin can list every channel', /#general/.test(textOf($('slackChannel'))) && $('slackChannel').value === 'C0LEARN01' && backendCalls.some(c => c.action === 'slackChannels' && c.org === 'orgA' && c.idToken === 'tok'));
+      $('slackChannel').value = 'C0GENERAL'; $('slackCelebrate').checked = false; $('slackDigest').checked = false;
+      $('slackSave').click(); await until(() => /Saved/.test(txt('slackStatus')));
+      const sl = window.__store['orgSlack/orgA'];
+      t('saving writes only the channel and the choices', sl.channelId === 'C0GENERAL' && sl.channelName === 'general' && sl.dms === true && sl.events.celebrate === false && sl.events.digest === false && sl.events.status === true && sl.teamId === 'T1', JSON.stringify(sl));
+      $('slackTest').click(); await until(() => /Sent/.test(txt('slackStatus')));
+      t('Send a test asks the script', backendCalls.some(c => c.action === 'slackTest' && c.kind === 'org' && c.org === 'orgA'));
+      window.confirm = () => true;
+      $('slackDisconnect').click(); await until(() => /Disconnected/.test(txt('slackStatus')));
+      t('Disconnect asks the script, then offers Add to Slack again', backendCalls.some(c => c.action === 'slackDisconnect' && c.org === 'orgA') && !!$('slackConnectBtn'));
     } else if (scn === 'shapes'){
       await shapeTests();
     } else if (scn === 'skills'){

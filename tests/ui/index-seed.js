@@ -14,7 +14,18 @@
         submittedAt: '2026-05-01T00:00:00.000Z', firstSubmittedAt: '2026-01-01T00:00:00.000Z', firstOverallPct: 40, firstTier: 'Limited Experience' } };
     };
   }
+  // signedin: a learner with a result from the earlier question set (no questionSetVersion) takes the new one
+  if (scn === 'signedin') {
+    window.__fakeUser = { uid: 'uS', email: 's@example.com', displayName: 'Sam Example', providerData: [], getIdToken: async function(){ return 'tok'; } };
+    window.__seed = function(store){
+      store['progress/uS'] = { courses: {}, assessmentResult: { tier: 'Moderate Experience', overallPct: 45, categoryPct: { discovery: 40, strategy: 50 }, assessmentId: 'old1', answers: [{ n: 1 }],
+        submittedAt: '2026-06-01T00:00:00.000Z', firstSubmittedAt: '2026-06-01T00:00:00.000Z', firstOverallPct: 45, firstTier: 'Moderate Experience',
+        followUps: { p2: { ask: 'stale', choice: 'stale' } } } };
+    };
+  }
   try { sessionStorage.clear(); } catch (e) { /* ignore */ }
+  // edit: a half-finished attempt at the earlier question set is waiting in this tab; it must not be offered
+  if (scn === 'edit') { try { sessionStorage.setItem('pa_quiz_progress', JSON.stringify({ answers: [0, 1, 2, null, null, null, null, null, null, null, null, null, null, null], current: 3 })); } catch (e) { /* ignore */ } }
 
   // Everything the page sends to the Apps Script (anonymous funnel events and the result row) is recorded, not sent.
   window.__posts = [];

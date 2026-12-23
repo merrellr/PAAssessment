@@ -91,5 +91,16 @@ t('junk entries are ignored', same(orgIdsFor({ orgId: 5 }, { orgIds: [null, '', 
   t('an empty shape reads as no levels', shapeLevels(null).length === 0);
 }
 
+
+// Skill Check v2: the question-set version is shared; the unscored profile answers, follow-ups and "Not sure" flags are not.
+{
+  const v2 = Object.assign({}, progress, { assessmentResult: Object.assign({}, progress.assessmentResult, {
+    questionSetVersion: '2026-12', profile: { role: 'Product manager', companySize: 'Under 50', toolFit: 'They fit well' },
+    followUps: { p2: { ask: 'Q', choice: 'Leadership overrides it', text: 'fake words' }, e2: null, o1: null }, notSure: [3],
+    answers: [{ n: 3, cat: 'strategy', question: 'Q', answer: 'Not sure', points: 0, notSure: true }] }) });
+  const sh = buildShare(v2, user, membership);
+  t('the shared result says which question set it is', sh.assessment.questionSetVersion === '2026-12');
+  t('role, company size, tool fit and follow-up answers stay private', !('profile' in sh.assessment) && !('followUps' in sh.assessment) && !('notSure' in sh.assessment) && !JSON.stringify(sh).includes('fake words'));
+}
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

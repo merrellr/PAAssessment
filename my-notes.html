@@ -130,7 +130,7 @@ const app = initializeApp({
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = (id) => document.getElementById(id);
-const track = (name) => { try { if (window.gtag) window.gtag('event', name); } catch (e) { /* no analytics */ } };
+const track = (name) => { try { if (window.PAAnalytics) window.PAAnalytics.event(name); } catch (e) { /* no analytics */ } };  // GA and PostHog (analytics.js)
 
 function el(tag, attrs, ...kids){
   const node = document.createElement(tag);

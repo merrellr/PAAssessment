@@ -99,11 +99,17 @@ const key = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k,
       if (scn === 'owner') t('the owner is badged Super admin', role === 'Super admin' && $('paAccountRole').classList.contains('is-super') && heads.indexOf('Manage') > -1, role);
       else if (scn === 'admin') t('a company admin is badged with their company', /^Company admin/.test(role) && heads.indexOf('My company') > -1, role);
       else t('everyone else is badged Learner', role === 'Learner' && heads.indexOf('My company') === -1, role);
-      const owner = L.indexOf('Owner console') > -1, reports = L.indexOf('Reports') > -1, company = L.indexOf('Company dashboard') > -1;
-      if (scn === 'owner') t('the owner also gets Owner console and Reports', owner && reports && document.querySelector('#paAccountMenu a[href="/owner"]') && document.querySelector('#paAccountMenu a[href="/reports"]'), L.join(' | '));
+      const owner = L.indexOf('Super Admin') > -1, reports = L.indexOf('Reports') > -1, company = L.indexOf('Company dashboard') > -1;
+      if (scn === 'owner') t('the owner also gets Super Admin and Reports', owner && reports && document.querySelector('#paAccountMenu a[href="/owner"]') && document.querySelector('#paAccountMenu a[href="/reports"]'), L.join(' | '));
       else t('nobody else sees the owner links', !owner && !reports, L.join(' | '));
       if (scn === 'admin') t('a company admin gets Company dashboard', company && !!document.querySelector('#paAccountMenu a[href="/company"]'), L.join(' | '));
       else t('only an active company admin sees Company dashboard', !company, L.join(' | '));
+      const studio = L.indexOf('Guide Studio') > -1;
+      if (scn === 'owner' || scn === 'memberrole') t('the owner and Guide Admins get Guide Studio', studio && !!document.querySelector('#paAccountMenu a[href="/guide-studio"]'), L.join(' | '));
+      else t('nobody else sees Guide Studio', !studio, L.join(' | '));
+      const cg = L.indexOf('Company guides') > -1;
+      if (scn === 'admin' || scn === 'memberrole') t('active company members get Company guides', cg && !!document.querySelector('#paAccountMenu a[href="/guides"]'), L.join(' | '));
+      else if (scn === 'removedadmin' || scn === 'plain' || scn === 'owner' || scn === 'membernew') t('people outside a company, removed from one, or whose company has Guides off do not', !cg, L.join(' | '));
       const onProfile = /\/profile(\.html)?$/.test(location.pathname);   // the address tidies to /profile
       const marked = Array.prototype.slice.call(document.querySelectorAll('#paAccountMenu [aria-current]')).map(a => a.getAttribute('href'));
       t(onProfile ? 'on profile.html, "My Profile" is marked as the current page and nothing else' : 'on a page that is not in the menu, nothing is marked', onProfile ? marked.join() === '/profile' : marked.length === 0, marked.join());

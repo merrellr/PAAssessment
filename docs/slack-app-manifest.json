@@ -1,0 +1,34 @@
+{
+  "display_information": {
+    "name": "Product Advisory Learning",
+    "description": "Course, skill check and assignment updates from Product Advisory Learning.",
+    "long_description": "Product Advisory Learning sends each learner a direct message when they finish a course, get their skill check results, or have a course their company assigned coming due. A company can also choose one channel for celebrations, assignment status and a Monday summary. Every message links back to assessment.productadvisory.co, and each person chooses what they get in My Profile.",
+    "background_color": "#1a4584"
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "Product Advisory Learning",
+      "always_online": false
+    }
+  },
+  "oauth_config": {
+    "redirect_urls": [
+      "https://assessment.productadvisory.co/slack-connected"
+    ],
+    "scopes": {
+      "bot": [
+        "chat:write",
+        "chat:write.public",
+        "im:write",
+        "users:read",
+        "users:read.email",
+        "channels:read"
+      ]
+    }
+  },
+  "settings": {
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": false,
+    "token_rotation_enabled": false
+  }
+}

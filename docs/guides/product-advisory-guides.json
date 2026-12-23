@@ -1,0 +1,251 @@
+{
+  "format": "guided-lms-guides",
+  "version": 1,
+  "guides": [
+    {
+      "title": "Take the skill check",
+      "description": "Find your starting point across seven product and AI skill areas. About 4 minutes.",
+      "steps": [
+        {
+          "title": "Click Start with Compass",
+          "body": "It's on the first screen of the skill check.",
+          "action": "click",
+          "pageUrl": "https://assessment.productadvisory.co/"
+        },
+        {
+          "title": "Answer the three questions about you",
+          "body": "Tap the answer that fits. The next question appears by itself.",
+          "action": "click"
+        },
+        {
+          "title": "Answer the 14 skill questions",
+          "body": "Pick what you actually do, not what you think is expected. \"Not sure\" is a fair answer.",
+          "action": "click",
+          "callout": "Tip: Changed your mind? Click any earlier answer in the list on the left to change it."
+        },
+        {
+          "title": "Click See my results",
+          "body": "It appears after the last question.",
+          "action": "click"
+        },
+        {
+          "title": "Read your first step and watch-outs",
+          "body": "Your lowest areas, one thing to do this week, and a 30/60/90-day plan.",
+          "action": "read"
+        },
+        {
+          "title": "Click Create your account to start",
+          "body": "Use your work email so your company can see your progress.",
+          "action": "input",
+          "callout": "Tip: Already have an account? Click Log in instead.",
+          "syntheticSampleValue": "sam@example.com"
+        }
+      ]
+    },
+    {
+      "title": "Find your study plan",
+      "description": "See the courses picked for your gaps, and what to do next.",
+      "steps": [
+        {
+          "title": "Open My Learning",
+          "body": "It's in the menu at the top.",
+          "action": "click",
+          "pageUrl": "https://assessment.productadvisory.co/"
+        },
+        {
+          "title": "Read what Compass suggests",
+          "body": "It suggests one next step and shows the evidence behind it.",
+          "action": "read"
+        },
+        {
+          "title": "Click the My plan tab",
+          "body": "Your courses are listed in order, starting with your biggest gap.",
+          "action": "click"
+        },
+        {
+          "title": "Open the first course",
+          "body": "Work through the lessons at your own pace.",
+          "action": "click"
+        },
+        {
+          "title": "Check My readiness",
+          "body": "It shows how each skill area is going as you learn.",
+          "action": "click",
+          "callout": "Tip: Retake the skill check later to see how far you've come."
+        }
+      ]
+    },
+    {
+      "title": "Take a company guide",
+      "description": "Follow a step-by-step guide your company has published for you.",
+      "steps": [
+        {
+          "title": "Open the account menu",
+          "body": "Click your name in the top right.",
+          "action": "click",
+          "pageUrl": "https://assessment.productadvisory.co/"
+        },
+        {
+          "title": "Click Company guides",
+          "body": "You'll see every guide your company has published.",
+          "action": "click"
+        },
+        {
+          "title": "Open a guide",
+          "body": "Pick the one your manager asked you to do.",
+          "action": "click"
+        },
+        {
+          "title": "Follow each step, then click Next",
+          "body": "The highlighted box shows where to click on the screen.",
+          "action": "click"
+        },
+        {
+          "title": "Click Mark as done",
+          "body": "Your company can see that you've finished it.",
+          "action": "click",
+          "callout": "Tip: Click Go through it again any time you need a refresher."
+        }
+      ]
+    },
+    {
+      "title": "Find and download a toolkit",
+      "description": "Get a free decision tool, as an interactive version, a PDF or an Excel template.",
+      "steps": [
+        {
+          "title": "Click Toolkits",
+          "body": "It's in the main menu.",
+          "action": "click",
+          "pageUrl": "https://productadvisory.co/"
+        },
+        {
+          "title": "Pick your level under \"Where are you today?\"",
+          "body": "The tools that fit you are highlighted.",
+          "action": "click"
+        },
+        {
+          "title": "Click See the worked example",
+          "body": "Spend five minutes with the example before you fill in your own.",
+          "action": "click"
+        },
+        {
+          "title": "Click Open the tool",
+          "body": "It works right in your browser.",
+          "action": "click"
+        },
+        {
+          "title": "Or click Download the PDF or Excel template",
+          "body": "Use these to work offline or in Google Sheets.",
+          "action": "click",
+          "callout": "Tip: Missing a tool? Click Vote for this, or Request a tool."
+        }
+      ]
+    },
+    {
+      "title": "Book a call",
+      "description": "Book a free 30-minute call with Product Advisory.",
+      "steps": [
+        {
+          "title": "Click Book a call",
+          "body": "It's at the top right of every page.",
+          "action": "click",
+          "pageUrl": "https://productadvisory.co/"
+        },
+        {
+          "title": "Choose where you'd like help",
+          "body": "Pick the services that interest you, or \"Not sure yet\".",
+          "action": "select"
+        },
+        {
+          "title": "Choose how soon",
+          "body": "This helps us plan the right conversation.",
+          "action": "select"
+        },
+        {
+          "title": "Pick a day, then a time",
+          "body": "Times show in your own time zone.",
+          "action": "click"
+        },
+        {
+          "title": "Type your name, email and company",
+          "body": "We use these only to confirm the call.",
+          "action": "input",
+          "syntheticSampleValue": "Sam Example"
+        },
+        {
+          "title": "Click Book the call",
+          "body": "A confirmation email follows.",
+          "action": "click",
+          "callout": "Tip: Add anything we should read first under \"Anything else?\""
+        }
+      ]
+    },
+    {
+      "title": "Find a case study",
+      "description": "Find the projects that match what you're looking for.",
+      "steps": [
+        {
+          "title": "Click See the work",
+          "body": "It's on the Home page.",
+          "action": "click",
+          "pageUrl": "https://portfolio.productadvisory.co/"
+        },
+        {
+          "title": "Pick a filter",
+          "body": "For example, AI & ML, Interoperability, or Built by me.",
+          "action": "click"
+        },
+        {
+          "title": "Open a case study",
+          "body": "Click its title to read the challenge, the approach and the results.",
+          "action": "click"
+        },
+        {
+          "title": "Look at the screenshots",
+          "body": "Click any screenshot to see it full size.",
+          "action": "click"
+        },
+        {
+          "title": "Click Try it or Open the tool",
+          "body": "These appear where a live version exists.",
+          "action": "click",
+          "callout": "Tip: Want the full story? Click Resume PDF."
+        }
+      ]
+    },
+    {
+      "title": "Ask Compass a question",
+      "description": "Get a quick answer about Robert's experience from any page.",
+      "steps": [
+        {
+          "title": "Click Ask Compass",
+          "body": "It's the button in the bottom right corner.",
+          "action": "click",
+          "pageUrl": "https://portfolio.productadvisory.co/"
+        },
+        {
+          "title": "Type your question",
+          "body": "For example, \"Has he integrated with Epic?\"",
+          "action": "input",
+          "syntheticSampleValue": "Has he integrated with Epic?"
+        },
+        {
+          "title": "Press Enter",
+          "body": "Compass answers from the case studies and resume, with links.",
+          "action": "click"
+        },
+        {
+          "title": "Open a linked case study",
+          "body": "It shows the full detail behind the answer.",
+          "action": "click"
+        },
+        {
+          "title": "Close Compass",
+          "body": "Click the × in its top corner.",
+          "action": "click",
+          "callout": "Tip: Or click Ask about my experience on the Home page."
+        }
+      ]
+    }
+  ]
+}

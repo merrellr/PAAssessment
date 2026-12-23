@@ -20,9 +20,36 @@
     impact: { name: 'Organizational Impact Score', short: 'Impact score', url: WWW + 'impact-score', prefix: 's', core: 'impact-core.js', global: 'ImpactCore',
       blurb: 'Score initiatives against weighted KPIs and get a suggested action for each.', noun: 'impact score' },
     ready: { name: 'AI Readiness Checklist', short: 'AI readiness', url: WWW + 'ai-readiness', prefix: 'r', core: 'ai-readiness-core.js', global: 'AIReadinessCore',
-      blurb: 'Check whether your team, data, tools and guardrails are ready for AI, and get your next three moves.', noun: 'AI readiness check' }
+      blurb: 'Check whether your team, data, tools and guardrails are ready for AI, and get your next three moves.', noun: 'AI readiness check' },
+    // one saved copy is one template; no example to try (a new one starts with a choice of the ten)
+    templates: { name: 'Playbook Templates', short: 'Playbook template', url: WWW + 'playbook-templates', prefix: 't', core: 'playbook-templates-core.js', global: 'PlaybookTemplatesCore',
+      blurb: 'Fill in the ten templates from The Product Manager\'s Playbook: problem statement, strategy, brief, roadmap, business case and more.', noun: 'playbook template', example: false }
   };
   const CORE_BASE = WWW + 'assets/js/';
+
+  // The ten Playbook Templates (ids as on www), and which of them put each skill area to work. Lessons link to these
+  // (lesson.html): my-tools?new=templates&pick=<id> opens that template on its own.
+  const TEMPLATES = {
+    'problem-statement': 'Problem statement', 'one-page-product-strategy': 'One-page product strategy', 'product-brief': 'Product brief',
+    'one-page-roadmap': 'One-page roadmap', 'business-case': 'Business case', 'pilot-agreement': 'Pilot agreement',
+    'launch-readiness-checklist': 'Launch readiness checklist', 'customer-health-score': 'Customer health score',
+    'ai-feature-evaluation-plan': 'AI feature evaluation plan', 'ai-agent-job-description': 'AI agent job description'
+  };
+  const AREA_TEMPLATES = {
+    discovery: ['problem-statement', 'pilot-agreement'],
+    strategy: ['one-page-product-strategy', 'one-page-roadmap'],
+    prioritization: ['one-page-roadmap', 'business-case'],
+    execution: ['product-brief', 'launch-readiness-checklist'],
+    stakeholder: ['business-case', 'one-page-product-strategy'],
+    aiIndividual: ['ai-agent-job-description', 'ai-feature-evaluation-plan'],
+    aiOrg: ['ai-feature-evaluation-plan', 'ai-agent-job-description']
+  };
+  const isTemplate = (id) => Object.prototype.hasOwnProperty.call(TEMPLATES, id);
+  // The templates for a course ("discovery-novice": its area is the part before the dash), as links into My Toolkits.
+  function templateLinks(courseId) {
+    const area = String(courseId || '').split('-')[0];
+    return (AREA_TEMPLATES[area] || []).map(id => ({ id, title: TEMPLATES[id], href: '/my-tools?new=templates&pick=' + id }));
+  }
   const MAX_DATA = 20000;
 
   const clean = (s, max) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, max);
@@ -65,7 +92,8 @@
     const t = TOOLS[tool], o = opts || {};
     if (!t) return '';
     const base = o.base || WWW;
-    return base + t.url.slice(WWW.length) + '?embed=1' + (o.example && !data ? '&start=example' : '') + (data ? '#' + t.prefix + '=' + data : '');
+    const pick = tool === 'templates' && !data && isTemplate(o.pick) ? '&pick=' + o.pick : '';
+    return base + t.url.slice(WWW.length) + '?embed=1' + (o.example && !data ? '&start=example' : '') + pick + (data ? '#' + t.prefix + '=' + data : '');
   }
 
   // Which tool a link inside a tool points at ('' for anything else), so Learning opens it in the workspace.
@@ -132,5 +160,5 @@
   }
 
   root.SavedToolsCore = { TOOLS, CORE_BASE, MAX_DATA, parseHandoff, record, openUrl, displayTitle, copyTitle, sortNewest,
-    filterSort, countByTool, fileName, shareUrl, embedUrl, toolForUrl, ago };
+    filterSort, countByTool, fileName, shareUrl, embedUrl, toolForUrl, ago, TEMPLATES, AREA_TEMPLATES, isTemplate, templateLinks };
 })(typeof window !== 'undefined' ? window : globalThis);

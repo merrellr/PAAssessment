@@ -48,5 +48,17 @@ const capped = H.list(many);
 t('at most ' + H.MAX + ' are kept: the newest', capped.length === H.MAX && capped[capped.length - 1].overallPct === 59 && capped[0].overallPct === 10);
 t('junk is ignored', H.list({ assessmentHistory: [null, 'x', { tier: 'no score' }] }).length === 0);
 
+
+// question sets
+{
+  const v1 = r('a1', '2026-01-01T00:00:00Z', 40);
+  const v2a = Object.assign(r('b1', '2026-12-01T00:00:00Z', 50), { questionSetVersion: '2026-12' });
+  const v2b = Object.assign(r('b2', '2026-12-09T00:00:00Z', 70), { questionSetVersion: '2026-12' });
+  const l = H.add({ assessmentHistory: [v1, v2a] }, v2b);
+  t('history keeps each attempt\'s question set', l[1].questionSetVersion === '2026-12' && !('questionSetVersion' in l[0]));
+  t('no version means v1', H.version(l[0]) === 'v1' && H.version(l[2]) === '2026-12');
+  t('the attempts at the latest question set', J(H.sameVersionAsLatest(l).map(x => x.overallPct)) === '[50,70]' && J(H.sameVersionAsLatest([])) === '[]');
+  t('the newest version wins over v1', H.newestVersion(['v1', '2026-12', 'v1']) === '2026-12' && H.newestVersion(['v1']) === 'v1' && H.newestVersion([]) === null);
+}
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exit(1);

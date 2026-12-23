@@ -63,8 +63,8 @@ console.log('--- what is sent about the address ---');
 
 console.log('--- which pages have it ---');
 {
-  const withIt = ['index', 'framework', 'why', 'request-info', 'tool-requests', 'lms-dashboard', 'lesson', 'profile', 'feedback', 'my-tools', 'practice', 'coach', 'my-notes'];
-  const without = ['owner', 'owner-tools', 'owner-pilot', 'reports', 'company', 'join', 'assessment-dashboard', 'email-settings', 'team-session', 'owner-coach', 'notes-bridge'];
+  const withIt = ['index', 'framework', 'why', 'request-info', 'tool-requests', 'lms-dashboard', 'lesson', 'profile', 'feedback', 'my-tools', 'practice', 'check', 'workspace', 'work-styles', 'coach', 'my-notes'];
+  const without = ['games', 'owner', 'owner-tools', 'owner-pilot', 'reports', 'company', 'join', 'assessment-dashboard', 'email-settings', 'team-session', 'owner-coach', 'notes-bridge', 'slack-connected', 'guide-studio', 'guides'];
   const forwards = ['my-learning', 'listen'];   // only forward to a page that counts the visit (listen: the retired Listen & watch page)
   const has = (p) => /<script src="analytics\.js"><\/script>/.test(fs.readFileSync(path.join(root, p + '.html'), 'utf8'));
   withIt.forEach(p => t(p + '.html has it', has(p)));
@@ -141,6 +141,7 @@ console.log('--- the notice is wired into the pages ---');
   globalThis.__paStarted = saved.started; globalThis.gtag = saved.gtag;
   const page = (f) => fs.readFileSync(path.join(root, f), 'utf8');
   t('the assessment, a vote and a tool request each send their event', /PAAnalytics\.event\('assessment_complete'/.test(page('index.html')) && /PAAnalytics\.event\('tool_vote'/.test(page('tool-requests.html')) && /PAAnalytics\.event\('tool_request'\)/.test(page('tool-requests.html')));
+  t('every way of creating an account sends sign_up (email and Google), with no personal details', ['lms-dashboard.html', 'my-tools.html', 'tool-requests.html'].every((f) => /event\('sign_up', \{ method: 'email', from: '[a-z_]+' \}\)/.test(page(f)) && /event\('sign_up', \{ method: 'google', from: '[a-z_]+' \}\)/.test(page(f))) && /event\('sign_up', \{ method: 'email', from: 'skill_check' \}\)/.test(page('index.html')));
 }
 
 console.log('--- PostHog ---');

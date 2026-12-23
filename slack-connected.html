@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Connecting Slack — Product Advisory Learning</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<meta name="description" content="Finishing the connection between Slack and Product Advisory Learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<style>
+  *{ box-sizing: border-box; }
+  body{ margin:0; background: var(--bg); font-family:var(--sans); color: var(--ink); }
+  .wrap{ max-width: 600px; margin: 0 auto; padding: 24px 16px 56px; }
+  .card{ background: var(--surface); border-radius: 18px; border: 1px solid var(--line); padding: 28px; }
+  .eyebrow{ display:block; font-size: 0.75rem; font-weight:700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan-ink); margin-bottom: 6px; }
+  h1{ font-family:var(--display); font-size: 1.5rem; margin: 0 0 8px; color: var(--navy-deep); line-height: 1.25; outline: none; }
+  p{ line-height:1.55; color: var(--ink-soft); font-size: 0.9375rem; margin: 0 0 16px; }
+  .btn{ display:inline-flex; align-items:center; gap:6px; font: inherit; font-weight:700; font-size: 0.9375rem; padding: 11px 22px; border-radius: 999px; border: 2px solid var(--navy); background: var(--navy); color: var(--btn-ink); text-decoration:none; }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<div class="wrap">
+  <div class="card" role="status" aria-live="polite">
+    <span class="eyebrow">Slack</span>
+    <h1 id="title" tabindex="-1">Connecting Slack…</h1>
+    <p id="text">This takes a few seconds.</p>
+    <a class="btn" id="go" href="/profile#notifications" hidden>Back to My Profile</a>
+  </div>
+</div>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const code = q.get('code') || '', state = q.get('state') || '', denied = q.get('error');
+  // Slack's code is used once: take it out of the address straight away, so a reload or a shared link can't reuse it
+  history.replaceState(null, '', location.pathname);
+  const ERRORS = {
+    bad_state: ['That link has expired', 'Connecting has to finish within 15 minutes, by the same person who started it. Please start again.'],
+    not_admin: ['Only a company admin can connect Slack', "Your account isn't an admin of that company any more."],
+    not_verified: ['Please sign in again', 'Your sign-in could not be confirmed. Sign in, then start connecting Slack again.'],
+    not_set_up: ["Slack isn't switched on yet", 'Please try again later.']
+  };
+  let done = false;
+  function say(title, text, href, label){
+    $('title').textContent = title; $('text').textContent = text;
+    if (href){ $('go').href = href; $('go').textContent = label; $('go').hidden = false; }
+    $('title').focus();
+  }
+  async function finish(user){
+    if (done) return; done = true;
+    if (denied){ say('Slack was not connected', 'You cancelled in Slack, so nothing changed.', '/profile#notifications', 'Back to My Profile'); return; }
+    if (!code || !state){ say("This page doesn't do anything on its own", 'Connect Slack from My Profile, or from your company dashboard if you are an admin.', '/profile#notifications', 'Go to My Profile'); return; }
+    if (!user){ say('Please sign in first', 'Sign in with the account that started connecting Slack, then start again.', '/profile#notifications', 'Go to My Profile'); return; }
+    const acct = window.PAAccount;
+    const tok = await acct.idToken();
+    const r = tok ? await acct.backend({ action: 'slackFinish', idToken: tok, code: code, state: state }) : null;
+    if (r && r.ok){
+      if (r.kind === 'org'){ location.replace('/company?org=' + encodeURIComponent(r.org) + '&slack=connected#slackCard'); return; }
+      location.replace('/profile?slack=connected#notifications');
+      return;
+    }
+    const e = (r && ERRORS[r.error]) || ["Slack couldn't be connected", 'Please try again in a minute.' + (r && r.error ? ' (' + r.error + ')' : '')];
+    say(e[0], e[1], '/profile#notifications', 'Back to My Profile');
+  }
+  if (window.PAAccount && window.PAAccount.ready) finish(window.PAAccount.user);
+  window.addEventListener('pa-auth', (e) => finish(e.detail));
+})();
+</script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>

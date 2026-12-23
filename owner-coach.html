@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Compass Coach access — Product Advisory Learning</title>
+<title>Compass Pro access — Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -31,7 +31,8 @@
   label{ display:block; font-size: .75rem; font-weight: 700; color: var(--pa-muted); margin: 0 0 4px; }
   input[type=text]{ width:100%; padding: 10px 12px; border: 1.5px solid var(--pa-line); border-radius: 9px; background: var(--pa-bg); color: var(--pa-ink); font: inherit; font-size: .875rem; }
   .notice{ font-size: .8125rem; margin-top: 8px; min-height: 1em; }
-  @media (max-width: 640px){ .grid{ grid-template-columns: 1fr; } }
+  #reqList, #grantList{ overflow-x: auto; }   /* a long email never pushes the buttons off the card */
+  @media (max-width: 640px){ .grid{ grid-template-columns: 1fr; } th, td{ padding: 10px 5px; } td:first-child{ overflow-wrap: anywhere; } }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
 <link rel="stylesheet" href="coach.css">
@@ -39,14 +40,14 @@
 <body>
 <script src="pa-shell.js"></script>
 <div class="wrap">
-  <a class="back-link" href="/owner">← Back to the owner console</a>
+  <a class="back-link" href="/owner">← Super Admin</a>
   <div class="card" id="stateLoading"><p style="margin:0;">Checking your account…</p></div>
   <div class="card" id="stateNotOwner" hidden><h1>This page is for the platform owner</h1><p style="margin:0;">Your account isn't set up as the platform owner.</p></div>
   <div id="page" hidden>
     <div class="card">
-      <span class="eyebrow">Owner console</span>
-      <h1>Compass Coach access</h1>
-      <p>Everyone gets one free conversation with Compass Coach. People in a company get it with their seat. Anyone else needs access from you: grant it here when someone asks (no payment yet). Practice, readiness and gaps are free for everyone.</p>
+      <span class="eyebrow">Super Admin</span>
+      <h1>Compass Pro access</h1>
+      <p>Everyone gets one free conversation with Compass Coach. People in a company get it with their seat. Anyone else needs access from you: grant it here when someone asks (no payment yet). Pro also includes reading a CV or LinkedIn profile into My shape. Practice, readiness and gaps are free for everyone.</p>
     </div>
     <div class="card">
       <h2>Requests</h2>
@@ -56,8 +57,9 @@
     <div class="card">
       <h2>People with access</h2>
       <div id="grantList"><p class="empty">Loading…</p></div>
+      <div id="selfBox" style="margin-top:14px;"></div>
       <h2 style="margin-top:20px;">Give someone access</h2>
-      <p>For someone who hasn't asked yet: their account ID is in the owner console's user list.</p>
+      <p>For someone who hasn't asked yet: their account ID is in Super Admin's user list.</p>
       <form class="grid" id="grantForm">
         <div><label for="gUid">Account ID</label><input type="text" id="gUid" maxlength="128" autocomplete="off"></div>
         <div><label for="gEmail">Email (for your records)</label><input type="text" id="gEmail" maxlength="254" autocomplete="off"></div>
@@ -99,15 +101,19 @@ async function load(){
   $('grantList').innerHTML = grants.length ? '<table><thead><tr><th>Email</th><th>Since</th><th>Account ID</th><th></th></tr></thead><tbody>' + grants.map(g =>
     '<tr><td>' + esc(g.email || '—') + '</td><td>' + esc(when(g.grantedAt)) + '</td><td><code>' + esc(g.uid) + '</code></td><td><div class="acts"><button type="button" class="cc-btn ghost sm" data-revoke="' + esc(g.uid) + '">Take away</button></div></td></tr>').join('') + '</tbody></table>'
     : '<p class="empty">Nobody yet.</p>';
+  // the owner's own account: one click to try Pro features (Compass Coach, CV reading)
+  const me = auth.currentUser, mine = me && grants.some(g => g.uid === me.uid);
+  $('selfBox').innerHTML = !me ? '' : mine ? '<p class="empty">Your own account has Pro.</p>'
+    : '<button type="button" class="cc-btn" id="selfGrant" data-grant="' + esc(me.uid) + '" data-email="' + esc((me.email || '').toLowerCase()) + '" data-note="Owner, for testing">Give myself access</button>';
 }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-grant], [data-dismiss], [data-revoke]');
   if (!b) return;
   b.disabled = true;
   try {
-    if (b.dataset.grant) await grant(b.dataset.grant, b.dataset.email, 'From a request');
+    if (b.dataset.grant) await grant(b.dataset.grant, b.dataset.email, b.dataset.note || 'From a request');
     if (b.dataset.dismiss) await deleteDoc(doc(db, 'coachRequests', b.dataset.dismiss));
-    if (b.dataset.revoke && confirm('Take away Compass Coach access? They keep everything else.')) await deleteDoc(doc(db, 'coachAccess', b.dataset.revoke));
+    if (b.dataset.revoke && confirm('Take away Compass Pro access? They keep everything else.')) await deleteDoc(doc(db, 'coachAccess', b.dataset.revoke));
     await load();
   } catch (err) { b.disabled = false; alert('That didn\'t save. Check your connection and try again.'); }
 });
