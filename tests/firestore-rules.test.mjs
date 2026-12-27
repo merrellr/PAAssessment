@@ -626,6 +626,15 @@ await deny('a member cannot write a key', () => setDoc(doc(memberA, 'mcpKeys/' +
 await deny('not even the platform owner', () => getDocs(collection(owner, 'mcpKeys')));
 await deny('a stranger cannot either', () => setDoc(doc(stranger, 'mcpKeys/' + 'c'.repeat(64)), { uid: 'x' }));
 
+console.log('\n--- MCP OAuth (mcpOAuth*: the Cloud Function only) ---');
+for (const c of ['mcpOAuthClients', 'mcpOAuthCodes', 'mcpOAuthTokens', 'mcpOAuthGrants']) {
+  await deny(c + ': a member cannot read one', () => getDoc(doc(memberA, c + '/' + 'a'.repeat(64))));
+  await deny(c + ': a member cannot list them', () => getDocs(collection(memberA, c)));
+  await deny(c + ': a member cannot write one', () => setDoc(doc(memberA, c + '/' + 'b'.repeat(16)), { uid: 'memberA', clientId: 'pamcpcl_fake' }));
+  await deny(c + ': not even the platform owner', () => getDocs(collection(owner, c)));
+  await deny(c + ': a stranger cannot either', () => setDoc(doc(stranger, c + '/' + 'c'.repeat(16)), { uid: 'x' }));
+}
+
 console.log('\n--- DISC Work Styles, shared (orgStyleSettings, orgStyles, orgStyleViews) ---');
 const stRec = (name, over = {}) => Object.assign({ name, scores: { d: 75, i: 75, s: 50, c: 0 }, primary: 'd', secondary: 'i', at: serverTimestamp() }, over);
 const stSet = (mode, by = 'adminA') => ({ mode, teams: { tprod: { name: 'Product', members: ['memberA', 'stA'], sees: [] } }, updatedBy: by, updatedAt: serverTimestamp() });

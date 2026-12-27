@@ -5,8 +5,9 @@
 // switches savedLibrary, topicMatrix, compassTailoring, slackPrompts and
 // aiDownloads, and the tool roadmap's optional topicLane and preferredFormat fields
 // (validTool), and the orgFeatures "mcp" switch with the mcpKeys section, was
-// published on 2026-12-27. Update this line whenever a new section is added and
-// when it is published.
+// published on 2026-12-27. NOT YET PUBLISHED: the MCP OAuth section
+// (mcpOAuthClients, mcpOAuthCodes, mcpOAuthTokens, mcpOAuthGrants, all closed).
+// Update this line whenever a new section is added and when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
 // the console Rules tab and click Publish, so the two stay identical. These
@@ -457,6 +458,21 @@ service cloud.firestore {
     // mcpKeys/{sha256 of the key}: written and read only by the MCP Cloud Function (guided-lms apps/mcp-server) with
     // the Admin SDK, which ignores these rules. No client may read or write them, not even the owner of the key.
     match /mcpKeys/{keyHash} {
+      allow read, write: if false;
+    }
+    // ------------------------------------------------ MCP OAuth sign in (apps like claude.ai and ChatGPT)
+    // Registered apps, one time codes, token hashes and connections: written and read only by the same Cloud
+    // Function with the Admin SDK. People see and remove their connections through the function, never directly.
+    match /mcpOAuthClients/{clientId} {
+      allow read, write: if false;
+    }
+    match /mcpOAuthCodes/{codeHash} {
+      allow read, write: if false;
+    }
+    match /mcpOAuthTokens/{tokenHash} {
+      allow read, write: if false;
+    }
+    match /mcpOAuthGrants/{grantId} {
       allow read, write: if false;
     }
 
