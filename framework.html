@@ -242,6 +242,7 @@ Object.keys(window.FRAMEWORK_DATA).forEach(domainKey => {
     <div class="domain-header">
       <div class="domain-badge">${domainIconSvg(domainKey, 28)}</div>
       <h2>${domain.label}</h2>
+      <button type="button" class="pa-save fw-save" data-save-type="framework" data-save-ref="${domainKey}" data-save-title="${domain.label}" data-save-url="/framework#${domainKey}" data-save-note="Framework area"></button>
     </div>
     <p>${domain.description}</p>
     <div class="tier-grid">${cells}</div>
@@ -345,6 +346,8 @@ onAuthStateChanged(auth, async (user) => {
   if (result && cta) cta.textContent = 'Retake the Assessment →';
 });
 </script>
+<script src="saved-core.js?v=20261229"></script>
+<script src="saved-ui.js?v=20261229"></script>
 <script type="module" src="account-menu.js"></script>
 </body>
 </html>

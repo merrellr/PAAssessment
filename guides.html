@@ -93,6 +93,7 @@
     <div class="card" style="padding:18px 22px;">
       <span class="eyebrow" id="gEyebrow">Company guide</span>
       <h1 id="gTitle" tabindex="-1"></h1>
+      <button type="button" class="pa-save" id="gSave" data-save-type="guide"></button>
       <p id="gDesc" style="margin:0;"></p>
     </div>
     <div class="viewer" id="stepView">
@@ -166,6 +167,10 @@ async function openGuide(id, push){
   if (push !== false) history.pushState(null, '', '/guides?g=' + encodeURIComponent(id));
   at = 0;
   $('gTitle').textContent = open.title; $('gDesc').textContent = open.description; $('gDesc').hidden = !open.description;
+  const sv = $('gSave');
+  sv.setAttribute('data-save-ref', 'company ' + open.id); sv.setAttribute('data-save-title', open.title);
+  sv.setAttribute('data-save-url', '/guides?g=' + encodeURIComponent(open.id)); sv.setAttribute('data-save-note', 'Company guide');
+  if (window.PASaved) window.PASaved.refresh();
   $('stepView').hidden = false; $('doneView').hidden = true;
   show('guideView'); renderStep(); $('gTitle').focus();
   await loadShots(open); renderStep();
@@ -241,6 +246,8 @@ onAuthStateChanged(auth, async (user) => {
   else { renderList(); show('listView'); }
 });
 </script>
+<script src="saved-core.js?v=20261229"></script>
+<script src="saved-ui.js?v=20261229"></script>
 <script type="module" src="account-menu.js"></script>
 </body>
 </html>

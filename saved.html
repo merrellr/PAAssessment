@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saved · Product Advisory Learning</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<meta name="description" content="Your saved guides, toolkits, frameworks and Compass chats in Product Advisory Learning.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://assessment.productadvisory.co/saved">
+<meta property="og:site_name" content="Product Advisory Learning">
+<meta property="og:title" content="Saved · Product Advisory Learning">
+<meta property="og:description" content="Your saved guides, toolkits, frameworks and Compass chats in Product Advisory Learning.">
+<meta property="og:image" content="https://assessment.productadvisory.co/images/og-assessment.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://assessment.productadvisory.co/images/og-assessment.jpg">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<style>
+  .wrap{ max-width:900px; margin:0 auto; padding:28px 16px 56px; }
+  :root{
+    --navy:#1A4584; --navy-deep:#12305e; --cyan:#35C2E8; --gray:#9AA3AD;
+    --ink:#16213E; --ink-soft:#4B5768; --line:#E3E9F0; --bg:#F5F8FB;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); font-family:var(--sans); color:var(--ink); }
+  h1{ font-family:var(--display); font-size:1.6rem; color:var(--navy-deep); margin:0 0 6px; }
+  .lede{ margin:0 0 22px; color:var(--ink-soft); line-height:1.55; font-size:.95rem; max-width:70ch; }
+  .lb-pills{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .lb-pill{ display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:0 15px; border-radius:999px; border:1px solid var(--line); background:var(--surface);
+    color:var(--ink-soft); font:600 .875rem var(--sans); cursor:pointer; }
+  .lb-pill b{ font-weight:600; color:var(--gray); }
+  .lb-pill:hover{ border-color:var(--cyan); color:var(--navy); }
+  .lb-pill[aria-pressed="true"]{ background:var(--navy); border-color:var(--navy); color:var(--btn-ink); }
+  .lb-pill[aria-pressed="true"] b{ color:inherit; opacity:.8; }
+  .lb-pill:focus-visible, .lb-open:focus-visible, .lb-x:focus-visible, .lb-empty a:focus-visible{ outline:3px solid var(--cyan); outline-offset:2px; }
+  .lb-empty{ background:var(--surface); border:1px dashed var(--line); border-radius:14px; padding:28px 22px; text-align:center; color:var(--ink-soft); }
+  .lb-empty h2{ margin:0 0 6px; font-family:var(--display); font-size:1.05rem; color:var(--navy-deep); }
+  .lb-empty p{ margin:0; font-size:.9rem; line-height:1.55; }
+  .lb-empty a{ color:var(--navy); font-weight:700; }
+  .lb-list{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  .lb-item{ display:flex; align-items:center; gap:14px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-width:0; }
+  .lb-kind{ flex:none; display:inline-block; padding:2px 9px; border-radius:7px; font:700 .72rem/1.6 var(--sans); background:var(--tint); color:var(--navy); }
+  .lb-main{ flex:1; min-width:0; }
+  .lb-open{ display:block; color:var(--ink); font-weight:700; text-decoration:none; overflow-wrap:anywhere; }
+  .lb-open:hover{ color:var(--navy); text-decoration:underline; }
+  .lb-note, .lb-when{ display:block; font-size:.82rem; color:var(--ink-soft); margin-top:2px; overflow-wrap:anywhere; }
+  .lb-x{ flex:none; min-height:36px; padding:0 12px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); font:600 .82rem var(--sans); cursor:pointer; }
+  .lb-x:hover{ border-color:var(--cyan); color:var(--navy); }
+  @media (max-width:640px){ .lb-item{ flex-wrap:wrap; } .lb-main{ flex-basis:calc(100% - 90px); } .lb-x{ margin-left:auto; } }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+<script src="analytics.js"></script>
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<main class="wrap" id="main">
+  <h1>Saved</h1>
+  <p class="lede">Guides, toolkits, frameworks and Compass chats you saved, on any device you sign in on. Use Save on any of them to keep it here.</p>
+  <div class="lb-pills" id="lbPills" role="group" aria-label="Filter saved items by type"></div>
+  <div id="lbBody" aria-live="polite"></div>
+</main>
+<script src="saved-core.js?v=20261229"></script>
+<script src="saved-ui.js?v=20261229"></script>
+<script src="saved-page.js?v=20261229"></script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>

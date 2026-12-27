@@ -804,14 +804,27 @@ html.cp-open .pa-compass-fab { display: none; }   /* the panel is open */
 /* the icon keeps its own look wherever it sits */
 svg.pa-cicon { margin: 0; padding: 0; flex: none; }
 
-/* ---------- What's new link and its unread count (pa-shell.js) ---------- */
+/* ---------- What's new and Search, inside Help (pa-shell.js) ---------- */
 [data-pa-news][hidden] { display: none !important; }
-.pa-news-btn { position: relative; }
-.pa-news-btn .pa-news-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
-  background: var(--pa-primary); color: var(--pa-btn-ink); font: 700 .68rem/18px var(--pa-sans); text-align: center; box-shadow: 0 0 0 2px var(--pa-bg); }
-.pa-news-m .pa-news-count { display: inline-block; margin-left: 8px; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--pa-tint); color: var(--pa-navy); font: 700 .75rem/20px var(--pa-sans); text-align: center; }
+.pa-help-btn, .pa-menu-btn { position: relative; }
+/* a small dot on the Help (and menu) button when there are updates this device hasn't seen */
+.pa-help-dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--pa-cyan, #35C2E8); box-shadow: 0 0 0 2px var(--pa-card); pointer-events: none; }
+.pa-help-dot[hidden] { display: none !important; }
+.pa-news-count { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--pa-tint); color: var(--pa-navy); font: 700 .75rem/20px var(--pa-sans); text-align: center; }
+.pa-help-m .pa-news-count { margin-left: 8px; }
 .pa-news-count[hidden] { display: none !important; }
-@media (max-width: 520px) { .pa-tools .pa-news-btn { display: none; } }
+.pa-help-rows { display: grid; gap: 8px; margin: 4px 0 14px; }
+.pa-help-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 9px 14px; border: 1.5px solid var(--pa-line); border-radius: 14px; background: var(--pa-band);
+  color: var(--pa-ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; box-sizing: border-box; }
+.pa-help-row:hover { border-color: var(--pa-cyan, #35C2E8); }
+.pa-help-row:focus-visible { outline: 3px solid var(--pa-cyan, #35C2E8); outline-offset: 2px; }
+.pa-help-row-ico { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--pa-card); color: var(--pa-navy); }
+.pa-help-row-ico svg { width: 18px; height: 18px; }
+.pa-help-row-t { flex: 1; min-width: 0; }
+.pa-help-row-t b { display: block; font-size: .92rem; }
+.pa-help-row-t small { display: block; font-size: .78rem; color: var(--pa-ink-2); }
+.pa-help-keys { flex: none; display: inline-flex; gap: 3px; }
+.pa-help-keys kbd { font: 600 .72rem/1 var(--pa-sans); padding: 3px 6px; border: 1px solid var(--pa-line); border-bottom-width: 2px; border-radius: 6px; background: var(--pa-card); color: var(--pa-ink-2); }
 
 /* ---------- Next best artifact card (artifact-card.js) ---------- */
 .na-card { display: block; background: var(--pa-card); border: 1px solid var(--pa-line); border-left: 4px solid var(--pa-primary); border-radius: 14px; padding: 18px 20px; margin: 18px 0; }
@@ -835,3 +848,45 @@ svg.pa-cicon { margin: 0; padding: 0; flex: none; }
 .na-status { margin: 8px 0 0; font-size: .82rem; color: var(--pa-ink-2); }
 .na-status:empty { display: none; }
 @media (max-width: 520px) { .na-card { padding: 16px; } .na-acts .na-btn { flex: 1 1 auto; } }
+
+/* ---------------------------------------------------------------- Saved Library: the Save button (saved-ui.js) */
+.pa-save { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line, #E3E9F0);
+  background: var(--surface, #fff); color: var(--navy, #1A4584); font: 700 .8rem var(--sans, sans-serif); cursor: pointer; vertical-align: middle; flex: none; }
+.pa-save svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.pa-save.on svg { fill: currentColor; }
+.pa-save.on { background: var(--tint, #EAF4FB); border-color: var(--navy, #1A4584); }
+.pa-save:hover { border-color: var(--cyan, #35C2E8); }
+.pa-save:focus-visible { outline: 3px solid var(--cyan, #35C2E8); outline-offset: 2px; }
+.pa-save[hidden] { display: none !important; }
+.domain-header .fw-save { margin-left: auto; }
+
+/* ---------------------------------------------------------------- the weekly Slack prompt card (community-ui.js) */
+.pa-community { background: var(--surface, #fff); border: 1px solid var(--line, #E3E9F0); border-radius: 14px; padding: 18px 20px; }
+.pa-community h2 { margin: 0 0 6px; font-family: var(--display); font-size: 1.02rem; color: var(--navy-deep, #12305e); }
+.pa-community-k { margin: 0 0 4px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gray, #9AA3AD); }
+.pa-community-q { margin: 0 0 12px; font-size: .95rem; line-height: 1.55; color: var(--ink, #16213E); max-width: 70ch; }
+.pa-community-go { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px; background: var(--navy, #1A4584); color: var(--btn-ink, #fff);
+  font-weight: 700; font-size: .875rem; text-decoration: none; }
+.pa-community-go:focus-visible { outline: 3px solid var(--cyan, #35C2E8); outline-offset: 2px; }
+.pa-community-n { margin: 10px 0 0; font-size: .8rem; color: var(--ink-soft, #4B5768); }
+
+/* AI downloads (downloads-ui.js): the AI Companion bar in a course and the download buttons on templates.html */
+.pa-dl { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line, #E3E9F0);
+  background: var(--surface, #fff); color: var(--navy, #1A4584); font: 700 .8rem var(--sans, inherit); cursor: pointer; white-space: nowrap; }
+.pa-dl:hover { border-color: var(--cyan, #35C2E8); }
+.pa-dl-main { background: var(--navy, #1A4584); border-color: var(--navy, #1A4584); color: var(--btn-ink, #fff); }
+.pa-dl-try { border-style: dashed; }
+.pa-dl:focus-visible { outline: 3px solid var(--cyan, #35C2E8); outline-offset: 2px; }
+.pa-aibar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 4px; padding: 10px 12px; border: 1px solid var(--line, #E3E9F0);
+  border-radius: 14px; background: var(--bg, #F5F8FB); scroll-margin-top: 90px; }
+.pa-aibar[hidden] { display: none; }
+.pa-aibar:target { border-color: var(--cyan, #35C2E8); }
+.pa-aibar-h { display: inline-flex; align-items: center; gap: 6px; font: 800 .78rem var(--sans, inherit); letter-spacing: .04em; text-transform: uppercase; color: var(--navy-deep, #12305e); }
+.pa-aibar-ico { color: var(--cyan, #35C2E8); }
+.pa-aibar-g { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.pa-aibar-l { font-size: .8rem; font-weight: 700; color: var(--ink, #16213E); overflow-wrap: anywhere; }
+.pa-aibar-l small { font-weight: 600; color: var(--gray, #9AA3AD); }
+.pa-dl-status { flex-basis: 100%; font-size: .78rem; color: var(--ink-soft, #4B5768); }
+.pa-dl-status:empty { display: none; }
+.lb-ai { display: inline-flex; padding: 0 7px; border-radius: 999px; background: var(--tint, #EAF4FB); color: var(--navy, #1A4584); font-size: .72rem; font-weight: 700; text-decoration: none; }
+.lb-ai:focus-visible { outline: 3px solid var(--cyan, #35C2E8); outline-offset: 2px; }

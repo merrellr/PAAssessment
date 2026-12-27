@@ -773,6 +773,7 @@
           </div>
           <div class="card growth-card" id="growthPanel" hidden></div>
           <section class="card sa-card" id="skillAdvice" hidden aria-labelledby="skillAdviceTitle"></section>
+          <div id="communityPrompt" data-only="home" hidden style="margin-bottom:18px;"></div>
         <div class="card refresher" id="spacedReviewCard" style="display:none;">
           <span class="eyebrow">Quick refresher</span>
           <p class="refresher-why">One question from a course you finished a while ago. Recalling it now helps it stick.</p>
@@ -1088,6 +1089,9 @@ import { getFirestore, doc, getDoc, setDoc as fsSetDoc, increment, collection, q
 // Every write on this page goes through here, so the owner's demo mode (?demo=1, demo.js) never saves anything.
 const setDoc = (...a) => window.__paDemo ? Promise.resolve() : fsSetDoc(...a);
 const DEMO_ASKED = new URLSearchParams(location.search).get('demo') === '1';
+// ?next=/compass (Compass's Sign in button) returns the learner to that page once they are signed in; ?signup=1 opens
+// Create account. Only a path on this site is followed.
+const NEXT_PAGE = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/[A-Za-z0-9_-]+(\.html)?([?#][A-Za-z0-9=&_%#.-]*)?$/.test(n) ? n : ''; })();
 import { syncOrgShare, syncOrgShape, assignedRole, styleContext, syncOrgStyle } from "./org-share.js";
 import { withTwoStep, twoStepError } from "./two-step.js";
 
@@ -1125,6 +1129,8 @@ window.setAuthMode = function(signUp){
   strength.style.display = 'none';
   strength.textContent = '';
 };
+
+if (new URLSearchParams(location.search).get('signup') === '1') window.setAuthMode(true);
 
 /* Plain-language password strength: length gate first, then a point per
    character class. Same wording as the assessment signup. */
@@ -1270,6 +1276,7 @@ function friendlyAuthError(code){
 }
 
 onAuthStateChanged(auth, async (user) => {
+  if (user && NEXT_PAGE && !DEMO_ASKED){ location.replace(NEXT_PAGE); return; }
   if (user){
     currentUser = user;
     try { localStorage.setItem('pa_signed_in', '1'); } catch (e) { /* storage off */ }
@@ -3203,6 +3210,8 @@ async function renderHomeTools(user){
 }
 </script>
 <script>document.getElementById("footerYear").textContent = new Date().getFullYear();</script>
+<script src="community-core.js?v=20261229"></script>
+<script src="community-ui.js?v=20261229"></script>
 <script type="module" src="account-menu.js?menu=off"></script>
 <script src="tour.js"></script>
 </body>

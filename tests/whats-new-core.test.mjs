@@ -14,7 +14,7 @@ t('every entry is complete and valid', DATA.every(W.valid), DATA.filter(x => !W.
 t('ids are unique', new Set(DATA.map(x => x.id)).size === DATA.length);
 t('every entry names its category and kind', DATA.every(x => W.CATS.includes(x.cat) && W.KINDS.includes(x.kind)));
 t('visible text has no hyphens or dashes', DATA.every(x => !DASH.test(x.title) && !DASH.test(x.summary)), DATA.filter(x => DASH.test(x.title + x.summary)).map(x => x.id).join());
-t('local links point at real pages', DATA.filter(x => x.url.startsWith('/')).every(x => { const p = x.url.split('?')[0]; return p === '/' || fs.existsSync(p.slice(1) + '.html'); }), DATA.map(x => x.url).join());
+t('local links point at real pages', DATA.filter(x => x.url.startsWith('/')).every(x => { const p = x.url.split(/[?#]/)[0]; return p === '/' || fs.existsSync(p.slice(1) + '.html'); }), DATA.map(x => x.url).join());
 
 console.log('--- the list ---');
 const items = [

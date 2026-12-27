@@ -64,5 +64,39 @@ const ui = fs.readFileSync(new URL('../compass-ui.js', import.meta.url), 'utf8')
 const labels = [...ui.matchAll(/(?:aria-label|title)="([^"]+)"|textContent = '([^']+)'|setAttribute\('aria-label', '([^']+)'/g)].map((m) => m[1] || m[2] || m[3]);
 t('the panel and the rail use labels with no hyphens or dashes', labels.length > 10 && labels.every((s) => !DASH.test(s)), labels.filter((s) => DASH.test(s)).join(' | '));
 
+console.log('--- signed out: a preview with a sign in prompt ---');
+const g = H.gateLinks('/lesson.html', '?course=discovery-novice&lesson=2');
+t('Sign in comes back to the same page', g.signIn === '/lms-dashboard?next=' + encodeURIComponent('/lesson?course=discovery-novice&lesson=2'));
+t('Create account opens the sign up tab and comes back too', g.create === '/lms-dashboard?signup=1&next=' + encodeURIComponent('/lesson?course=discovery-novice&lesson=2'));
+t('the full page comes back to /compass', H.gateLinks('/compass', '').signIn === '/lms-dashboard?next=%2Fcompass');
+t('a chat id in the link is dropped', H.gateLinks('/compass', '?c=abcDEF12').signIn === '/lms-dashboard?next=%2Fcompass');
+t('an odd path falls back to /compass', H.gateLinks('//evil.example', '').signIn === '/lms-dashboard?next=%2Fcompass' && H.gateLinks('/a:b', '').signIn.endsWith('%2Fcompass'));
+t('the dashboard follows only a path on this site', (() => {
+  const dash = fs.readFileSync(new URL('../lms-dashboard.html', import.meta.url), 'utf8');
+  const m = dash.match(/return (\/\^.*\$\/)\.test\(n\) \? n : ''/); if (!m) return false;
+  const re = eval(m[1]);
+  return re.test('/compass') && re.test('/lesson?course=discovery-novice&lesson=2') && !re.test('//evil.example') && !re.test('https://evil.example') && !re.test('/a/../b') && !re.test('javascript:alert(1)');
+})());
+t('the prompt, example and placeholder use no hyphens or dashes', [H.GATE.title, H.GATE.body, H.GATE.signIn, H.GATE.create, H.GATE.placeholder, H.EXAMPLE.q, H.EXAMPLE.a, H.EXAMPLE.src.t].every((x) => !DASH.test(x)));
+t('the example links to a real lesson', /^\/lesson\?course=[a-zA-Z]+-[a-z]+&lesson=\d$/.test(H.EXAMPLE.src.u));
+const cui = fs.readFileSync(new URL('../compass-ui.js', import.meta.url), 'utf8');
+t('asking, the local Assistant and starters all stop at the prompt when signed out',
+  /function ask\(q\) \{\n    if \(signedOut\(\)\) return gate\(\);/.test(cui) && /function askLocal\(q, starterId, label\) \{\n    if \(signedOut\(\)\) return gate\(\);/.test(cui));
+t('signed out, the composer is read only', /input\.readOnly = out;/.test(cui));
+
+console.log('--- Help holds What\u2019s new and Search (pa-shell.js) ---');
+const sh = fs.readFileSync(new URL('../pa-shell.js', import.meta.url), 'utf8');
+const head = sh.slice(sh.indexOf('function header()'), sh.indexOf('</div></div></header>'));
+t('the header has no What\u2019s new link', !/href="\/whats-new"/.test(head));
+t('the header has no separate search button', !/data-pa="search"/.test(head));
+t('the Help buttons carry the dot and the count', /data-pa-newsdot/.test(head) && /pa-help-m[^>]*>Help<span class="pa-news-count" data-pa-newscount/.test(head));
+const hp = sh.slice(sh.indexOf('function buildHelp()'), sh.indexOf('document.body.appendChild(help);'));
+t('Help has a What\u2019s new row with its count', /class="pa-help-row" href="\/whats-new" data-pa-news/.test(hp) && /data-pa-newscount/.test(hp));
+t('and a Search row with the Ctrl K or Command K hint', /class="pa-help-row" data-pa="search" aria-keyshortcuts/.test(hp) && /"⌘" : "Ctrl"/.test(hp));
+t('Search in Help opens the palette', /=== "search"\) \{ closeHelp\(\); openPalette\(\); \}/.test(sh));
+t('Ctrl K and Command K stay on everywhere', /\(e\.metaKey \|\| e\.ctrlKey\)[^\n]*"k"/i.test(sh), (sh.match(/[^\n]*metaKey[^\n]*/) || [''])[0]);
+const hw = [...hp.matchAll(/<b>([^<]+)<\/b>|<small>([^<]+)<\/small>|aria-label="([^"]+)"/g)].map((m) => m[1] || m[2] || m[3]).concat([...head.matchAll(/data-help-label="([^"]+)"/g)].map((m) => m[1]));
+t('Help labels use no hyphens or dashes', hw.length >= 6 && hw.every((x) => !DASH.test(x.replace(/\\u2019/g, '’'))), hw.filter((x) => DASH.test(x)).join(' | '));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
