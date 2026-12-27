@@ -1,6 +1,7 @@
 /* community-core.js: the weekly community prompt. Discussion happens in the company's Slack, never on this site:
    the card (community-ui.js) shows this week's prompt and links out to the Slack thread (or channel), and
-   payload() builds the Slack message the script can post (notify.gs, not wired in yet). Pure:
+   payload() builds the Slack message the hourly Slack run posts to each company's channel once a week
+   (Code.gs section 21, through notify.gs). Pure:
    tests/community-core.test.mjs. Prompts are general product questions, no client or real company details.
    Visible words use no hyphens or dashes. */
 (function (root) {
@@ -36,10 +37,14 @@
       { type: 'section', text: { type: 'mrkdwn', text: '*This week\u2019s product prompt*\n' + p.t } },
       { type: 'context', elements: [{ type: 'mrkdwn', text: 'Reply in this thread. Your answers stay in your Slack workspace.' }] }
     ];
-    if (learnUrl && /^https:\/\/assessment\.productadvisory\.co\/[A-Za-z0-9/?=&_.%-]*$/.test(learnUrl)) {
+    if (learnUrl && /^https:\/\/assessment\.productadvisory\.co\/[A-Za-z0-9/?=&_.%-]*(#[A-Za-z0-9_-]+)?$/.test(learnUrl)) {
       blocks.push({ type: 'actions', elements: [{ type: 'button', text: { type: 'plain_text', text: 'Open the related course' }, url: learnUrl }] });
     }
     return { text: text, blocks: blocks, unfurl_links: false };
   }
-  root.CommunityCore = { PROMPTS: PROMPTS, weekIndex: weekIndex, promptFor: promptFor, slackLink: slackLink, linkLabel: linkLabel, payload: payload };
+  /** This week's prompt when it has not been posted yet (lastWeek is the week last posted), else null. */
+  function promptDue(now, lastWeek) { var p = promptFor(now); return p.week >= 0 && p.week !== Number(lastWeek) ? p : null; }
+  /** The thread to remember after a post: Slack's ts for the message, or null when it is not one. */
+  function threadOf(reply) { return reply && reply.ok && TS.test(String(reply.ts || '')) ? String(reply.ts) : null; }
+  root.CommunityCore = { PROMPTS: PROMPTS, weekIndex: weekIndex, promptFor: promptFor, slackLink: slackLink, linkLabel: linkLabel, payload: payload, promptDue: promptDue, threadOf: threadOf };
 })(typeof window !== 'undefined' ? window : globalThis);
