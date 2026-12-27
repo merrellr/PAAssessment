@@ -603,6 +603,9 @@ await deny('a switch is true or false', () => setDoc(doc(owner, 'orgFeatures/org
 await allow('the owner switches CV evidence on', () => setDoc(doc(owner, 'orgFeatures/orgA'), { cv: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('CV evidence is true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { cv: 'yes', updatedAt: serverTimestamp() }));
 await allow('the owner switches it off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { wsAsk: false, updatedAt: serverTimestamp() }));
+await allow("the owner switches What's new and the Assistant off for a company", () => setDoc(doc(owner, 'orgFeatures/orgA'), { whatsNew: false, assistant: false, updatedAt: serverTimestamp() }, { merge: true }));
+await deny("What's new is true or false", () => setDoc(doc(owner, 'orgFeatures/orgA'), { whatsNew: 'off', updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot switch the Assistant back on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { assistant: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('nobody deletes it', () => deleteDoc(doc(owner, 'orgFeatures/orgA')));
 
 console.log('\n--- DISC Work Styles, shared (orgStyleSettings, orgStyles, orgStyleViews) ---');

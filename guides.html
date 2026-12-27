@@ -57,6 +57,8 @@
 </style>
 <link rel="stylesheet" href="pa-theme.css">
 <script src="guides-core.js"></script>
+<script src="artifact-core.js?v=20261227"></script>
+<script src="artifact-card.js?v=20261227" defer></script>
 </head>
 <body>
 <script src="pa-shell.js"></script>
@@ -83,6 +85,7 @@
     </div>
     <div class="glist" id="glist"></div>
     <div class="card" id="emptyCard" hidden><p style="margin:0;">Nothing here yet. When your company publishes a guide, it shows up here.</p></div>
+    <div data-next-artifact data-where="guides"></div>
   </div>
 
   <div id="guideView" hidden>
@@ -112,6 +115,7 @@
       <h2 id="doneTitle" tabindex="-1">You've finished this guide</h2>
       <p id="doneText">It's marked as done, so your company can see you've completed it.</p>
       <div class="nav" style="justify-content:center;"><button class="btn" id="doneBack" type="button">Back to company guides</button><button class="btn ghost" id="again" type="button">Go through it again</button></div>
+      <div data-next-artifact data-where="guide-done" style="text-align:left;"></div>
     </div>
   </div>
 </div>

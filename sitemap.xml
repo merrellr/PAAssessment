@@ -24,4 +24,12 @@
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://assessment.productadvisory.co/whats-new</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://assessment.productadvisory.co/ai-guardrails-kit</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
 </urlset>

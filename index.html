@@ -343,6 +343,8 @@
 <script src="analytics.js"></script>
 <script src="assessment-history.js"></script>
 <script src="skill-check.js"></script>
+<script src="artifact-core.js?v=20261227"></script>
+<script src="artifact-card.js?v=20261227" defer></script>
 </head>
 <body>
 <script src="pa-shell.js"></script>
@@ -473,6 +475,7 @@
           <div class="sc-box"><h3>Watch-outs</h3><div id="watchWrap"></div></div>
         </div>
       </div>
+      <div data-next-artifact data-where="results"></div>
       <div class="sc-box sc-plan">
         <h3>Your 90-day plan</h3>
         <dl id="planWrap"></dl>
@@ -1501,6 +1504,10 @@ function showResults(scores, lead){
   renderBars(catPct);
   renderAdvice(catPct);
   renderGrowthAreas(catPct);
+  // the Next best artifact card and the Assistant read these (artifact-core.js); kept on this device only
+  window.PAScores = catPct;
+  try { if (window.ArtifactCore) localStorage.setItem(ArtifactCore.SCORES_KEY, JSON.stringify(ArtifactCore.packScores(catPct))); } catch (e) { /* storage off */ }
+  try { window.dispatchEvent(new Event('pa-scores')); } catch (e) { /* old browser */ }
   if (window.renderDashboardAccessSection) window.renderDashboardAccessSection();
 
   // Reset to a clean slate on every fresh render — a retake within the

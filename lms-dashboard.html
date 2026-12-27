@@ -1736,6 +1736,8 @@ async function loadDashboard(user){
   // without a full dashboard reload.
   dashProgress = progress;
   dashAssessmentResult = assessmentResult;
+  // the latest area scores, on this device only, for the Assistant's Next best artifact (artifact-core.js)
+  try { if (assessmentResult && assessmentResult.categoryPct) localStorage.setItem('pa_last_scores_v1', JSON.stringify({ pct: assessmentResult.categoryPct, at: String(assessmentResult.submittedAt || '') })); } catch (e) { /* storage off */ }
   catalogView = progress.catalogView === 'all' ? 'all' : 'plan';
 
   renderCatalog(progress, assessmentResult, catalogView);

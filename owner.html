@@ -942,6 +942,9 @@ async function loadDetail(){
     detail.styles = !!(f.exists() && f.data().styles === true);
     detail.guides = !!(f.exists() && f.data().guides === true);
     detail.cv = !!(f.exists() && f.data().cv === true);
+    // on unless switched off
+    detail.whatsNew = !(f.exists() && f.data().whatsNew === false);
+    detail.assistant = !(f.exists() && f.data().assistant === false);
   } catch (err){
     console.error('Could not read paid features:', err);
     detail.wsAskError = true;
@@ -1108,6 +1111,13 @@ function renderDetail(){
   const cvBtn = paidSwitch('cvBtn', 'CV evidence', !!detail.cv);
   cvBtn.addEventListener('click', () => setPaidFeature('cv', 'CV evidence', !detail.cv));
   feature('CV evidence', el('span', { class: 'ws-ask' }, el('span', { id: 'cvState', text: detail.wsAskError ? 'Unknown ' : detail.cv ? 'On ' : 'Off ' }), cvBtn));
+  // What's new and the grounded Assistant: included for every company, on unless switched off here
+  const wnBtn = paidSwitch('whatsNewBtn', 'What’s new', !!detail.whatsNew);
+  wnBtn.addEventListener('click', () => setPaidFeature('whatsNew', 'What’s new', !detail.whatsNew));
+  feature('What’s new', el('span', { class: 'ws-ask' }, el('span', { id: 'whatsNewState', text: detail.wsAskError ? 'Unknown ' : detail.whatsNew ? 'On ' : 'Off ' }), wnBtn));
+  const asBtn = paidSwitch('assistantBtn', 'Assistant', !!detail.assistant);
+  asBtn.addEventListener('click', () => setPaidFeature('assistant', 'The Assistant', !detail.assistant));
+  feature('Assistant starters and local answers', el('span', { class: 'ws-ask' }, el('span', { id: 'assistantState', text: detail.wsAskError ? 'Unknown ' : detail.assistant ? 'On ' : 'Off ' }), asBtn));
 
   $('usersHint').textContent = (org.plan === 'seat' ? 'Every active person, including admins, uses one seat. ' : '') + 'People join with their own invite link.';
   renderPeople();
