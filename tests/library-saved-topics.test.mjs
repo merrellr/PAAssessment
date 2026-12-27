@@ -78,6 +78,7 @@ t('the thread link when the script recorded one', C.slackLink({ teamId: 'T0FAKE1
 t('no link without a valid connection', C.slackLink(null) === null && C.slackLink({ teamId: 'T0FAKE123', channelId: '' }) === null && C.slackLink({ teamId: 'x"><script', channelId: 'C0FAKE456' }) === null);
 const pl = C.payload(a, 'https://assessment.productadvisory.co/topics');
 t('the Slack payload has text, the prompt and a button', pl.text.includes(a.t) && pl.blocks.length === 3 && pl.blocks[2].elements[0].url.endsWith('/topics') && pl.unfurl_links === false);
+t('the button reads Open Topics in Learning', pl.blocks[2].elements[0].text.text === 'Open Topics in Learning');
 t('the payload drops a link outside Learning', C.payload(a, 'https://evil.example').blocks.length === 2);
 // the hourly Slack run posts it once a week and remembers the thread (Code.gs section 21)
 const wk = C.promptFor(new Date('2026-12-28T15:00:00Z')).week;

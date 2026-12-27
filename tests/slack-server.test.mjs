@@ -196,7 +196,7 @@ reset();
   t('the first run sends no direct messages: it records where everyone is', posts.filter(p => /^U0/.test(p.channel)).length === 0 && !!store['slackState/learner1'] && state('learner1').courses.join() === 'discovery-novice', JSON.stringify(r));
   t('it is Monday, so the channel gets the weekly digest', posts.length === 2 && posts[0].channel === 'C0CHAN1' && posts[0].blocks[0].type === 'header' && posts[0].tok === 'xoxb-org1');
   const prompt = posts[1], week = ctx.CommunityCore.promptFor(MON);
-  t('and the weekly community prompt, with a button back to Learning', prompt.channel === 'C0CHAN1' && prompt.text === 'This week\u2019s product prompt: ' + week.t && prompt.blocks[2].elements[0].url === 'https://assessment.productadvisory.co/topics#communityPrompt');
+  t('and the weekly community prompt, with a button back to Learning', prompt.channel === 'C0CHAN1' && prompt.text === 'This week\u2019s product prompt: ' + week.t && prompt.blocks[2].elements[0].url === 'https://assessment.productadvisory.co/topics#communityPrompt' && prompt.blocks[2].elements[0].text.text === 'Open Topics in Learning');
   t('the prompt thread is saved for the Learning card', /^[0-9]{10}\.[0-9]{6}$/.test(store['orgSlack/org1'].promptThread) && store['orgSlack/org1'].promptWeek === week.week && store['orgSlack/org1'].channelId === 'C0CHAN1', JSON.stringify(store['orgSlack/org1']));
   t('the prompt is logged', (sheets.Slack || []).some(r => r[1] === '#learning' && r[3] === 'weekly prompt'));
   t('people in companies without Slack are left alone', !store['slackState/other001']);
