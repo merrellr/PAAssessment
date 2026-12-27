@@ -295,6 +295,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         ds('next').click(); await sleep(40); ds('next').click(); await sleep(80);
         t('Next, Next: step 3, the study plan, with My Learning on the plan', /Step 3 of 7/.test(sc.textContent) && /A study plan/.test(sc.textContent) && sessionStorage.getItem('pa-demo-step') === '2');
         t('the page shows that step: My Learning on the plan', document.body.dataset.view === 'learning' && document.body.dataset.ltab === 'plan', document.body.dataset.view + '/' + document.body.dataset.ltab);
+        t('on My plan the heading and tabs still show, so the other tabs are a click away', getComputedStyle(document.querySelector('.cc-head')).display !== 'none' && document.querySelector('.cc-tabs').offsetParent !== null);
         ds('back').click(); await sleep(60);
         t('Back: step 2, the learning loop on Home', /Step 2 of 7/.test(sc.textContent) && document.body.dataset.view === 'home');
         ds('min').click(); await sleep(30);

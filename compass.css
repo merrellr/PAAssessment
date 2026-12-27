@@ -6,14 +6,26 @@
 .cp:not([hidden]) { display: flex; }
 .cp.full { width: 100vw; border-left: 0; box-shadow: none; }
 html.cp-full-open { overflow: hidden; }
-@media (min-width: 1100px) { html.cp-open:not(.cp-full-open) body { margin-right: 440px; } }   /* wide screens: the page moves over, so nothing is hidden */
+/* Wide screens: the page moves over, so nothing is hidden, and the page scrolls on its own beside the panel, so its
+   scroll bar sits at the page's edge instead of past the panel (compass-ui.js keeps scroll positions and window.scrollY
+   working while docked). */
+@media (min-width: 1100px) {
+  html.cp-open:not(.cp-full-open) { overflow: hidden; height: 100%; }
+  html.cp-open:not(.cp-full-open) body { margin-right: 440px; height: 100%; overflow-y: auto; position: relative; }
+}
 .cp-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px 18px; border-bottom: 1px solid var(--line, #E3E9F0); }
 .cp-mark { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--pa-cdisc, #1e293b); color: var(--pa-cdisc-ink, #fff); box-shadow: inset 0 0 0 1px var(--pa-cdisc-line, rgba(255,255,255,.12)); }
 .cp-mark .pa-cicon { width: 24px; height: 24px; }
 .cp-mark svg, .cp-btn svg, .cp-send svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cp-id { flex: 1; min-width: 0; }
 .cp-id b { display: block; font: 700 1.02rem var(--display, var(--sans)); color: var(--navy-deep, #12305e); }
-.cp-sees { display: block; font-size: .75rem; color: var(--gray, #9AA3AD); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* What Compass sees: one line, cut short in the narrow header; click to see all of it */
+.cp-sees { display: block; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; font-size: .75rem; color: var(--gray, #9AA3AD); text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; border-radius: 4px; }
+.cp-sees.cp-cut { cursor: pointer; }
+.cp-sees.cp-cut:hover { color: var(--ink-soft, #4B5768); }
+.cp-sees.open { white-space: normal; overflow: visible; }
+.cp-sees:focus-visible { outline: 2px solid var(--cyan, #35C2E8); outline-offset: 2px; }
 .cp-btn { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--ink-soft, #4B5768); cursor: pointer; }
 .cp-btn:hover { background: var(--bg, #F5F8FB); color: var(--navy, #1A4584); }
 .cp-btn:focus-visible, .cp-send:focus-visible, .cp-chip:focus-visible { outline: 3px solid var(--cyan, #35C2E8); outline-offset: 2px; }
@@ -54,6 +66,10 @@ a.cp-cite:hover { background: var(--cyan, #35C2E8); color: #fff; }
 .cp-send { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--navy, #1A4584); color: var(--btn-ink, #fff); cursor: pointer; }
 .cp-foot { margin: 8px 18px 14px; font-size: .72rem; color: var(--gray, #9AA3AD); line-height: 1.45; }
 .cp-left { color: var(--ink-soft, #4B5768); font-weight: 600; }
+.cp-why-limit { padding: 0; border: 0; background: none; font: inherit; color: var(--navy, #1C4A8C); text-decoration: underline; cursor: pointer; }
+.cp-why-limit:focus-visible { outline: 2px solid var(--cyan, #35C2E8); outline-offset: 2px; border-radius: 3px; }
+.cp-limit-note { display: block; margin-top: 6px; color: var(--ink-soft, #4B5768); }
+.cp-limit-cta { font-weight: 600; }
 .cp-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .cp.full .cp-in { border-left: 1px solid var(--line, #E3E9F0); border-right: 1px solid var(--line, #E3E9F0); }
 .cp.full .cp-msg { font-size: 1rem; }

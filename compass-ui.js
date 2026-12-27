@@ -84,7 +84,7 @@
     '<h2 class="cp-rail-h">Your chats</h2><p class="cp-rail-note"></p><ul class="cp-chats"></ul></nav>' +
     '<div class="cp-in">' +
     '<header class="cp-head"><button type="button" class="cp-btn cp-railbtn" aria-label="Your chats" title="Your chats" aria-expanded="false">' + RAIL + '</button>' +
-    '<span class="cp-mark">' + ICON + '</span><div class="cp-id"><b>Compass</b><small class="cp-sees"></small></div>' +
+    '<span class="cp-mark">' + ICON + '</span><div class="cp-id"><b>Compass</b><button type="button" class="cp-sees" aria-expanded="false" title="Show all of what Compass sees"></button></div>' +
     '<button type="button" class="cp-btn cp-new" title="New chat" aria-label="New chat">' + NEW + '</button>' +
     '<span class="cp-recentwrap"><button type="button" class="cp-btn cp-recent" title="Recent chats" aria-label="Recent chats" aria-haspopup="true" aria-expanded="false">' + HISTORY_ICON + '</button>' +
     '<div class="cp-menu" hidden></div></span>' +
@@ -101,17 +101,34 @@
   var mount = PAGE ? document.getElementById('compassMount') : null;
   (mount || document.body).appendChild(panel);
   var log = panel.querySelector('.cp-log'), input = panel.querySelector('textarea'), form = panel.querySelector('form');
-  var fullBtn = panel.querySelector('.cp-full'), opener = null, busy = false;
+  var fullBtn = panel.querySelector('.cp-full'), opener = null, busy = false, whyOpen = false;
+  // "Why a limit?" beside the questions left today: explains the daily limit and how a team gets more
+  panel.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.cp-why-limit');
+    if (!b) return;
+    whyOpen = !whyOpen; paintChrome();
+    var again = panel.querySelector('.cp-why-limit'); if (again) again.focus();
+    if (whyOpen) track('compass_limit_why', { team: state.team ? 1 : 0 });
+  });
+  panel.querySelector('.cp-sees').addEventListener('click', function () {
+    var b = this, on = !b.classList.contains('open');
+    b.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    b.title = on ? 'Show less' : 'Show all of what Compass sees';
+  });
   var rail = panel.querySelector('.cp-rail'), railBtn = panel.querySelector('.cp-railbtn'), menu = panel.querySelector('.cp-menu'), recentBtn = panel.querySelector('.cp-recent');
   var chats = [], chatsLoaded = false, chatsLoading = null, synced = false, opening = false, note = '', railOpen = false, editing = null, confirming = null;
 
   function paintChrome() {
     var k = kind();
-    panel.querySelector('.cp-sees').textContent = 'Sees: ' + C.seesLine(k);
+    var sees = panel.querySelector('.cp-sees');
+    sees.textContent = 'Sees: ' + C.seesLine(k);
+    // cut short in the narrow header: the line opens in full when clicked, and the button only shows when it is cut
+    sees.classList.toggle('cp-cut', sees.classList.contains('open') || sees.scrollWidth > sees.clientWidth + 1);
     input.placeholder = C.PLACEHOLDER[k];
     panel.classList.toggle('full', !!state.full);
     panel.classList.toggle('rail-open', !!(state.full && railOpen));
     if (!PAGE) document.documentElement.classList.toggle('cp-full-open', !!(state.open && state.full));
+    syncDock();
     fullBtn.hidden = PAGE; panel.querySelector('.cp-x').hidden = PAGE;
     fullBtn.setAttribute('aria-pressed', state.full ? 'true' : 'false');
     fullBtn.setAttribute('aria-label', state.full ? 'Back to the side panel' : 'Open full page');
@@ -140,7 +157,9 @@
     if (out) { panel.querySelector('.cp-foot').innerHTML = 'This is a preview. <a class="cp-signin" href="' + C.esc(links.signIn) + '">Sign in</a> to ask Compass and save your chats.'; return; }
     panel.querySelector('.cp-foot').innerHTML = (loc ? 'Local sources only: answers come from the guides, toolkits and case studies on this site, worked out on your device. Nothing is sent.' :
       'Answers come only from this page and the courses, with sources. Nothing is shared until you ask.') +
-      (state.left !== null && state.left !== undefined ? ' <span class="cp-left">' + state.left + ' question' + (state.left === 1 ? '' : 's') + ' left today.</span>' : '');
+      (state.left !== null && state.left !== undefined ? ' <span class="cp-left">' + state.left + ' question' + (state.left === 1 ? '' : 's') + ' left today.</span>' +
+        (H && H.LIMIT ? ' <button type="button" class="cp-why-limit" aria-expanded="' + (whyOpen ? 'true' : 'false') + '">' + H.LIMIT.why + '</button>' +
+          (whyOpen ? '<span class="cp-limit-note">' + H.limitNote(!!state.team) + '</span>' : '') : '') : '');
   }
 
   function welcome() {
@@ -195,6 +214,7 @@
     d.className = 'cp-msg cp-' + m.r + (m.err ? ' cp-err' : '') + (m.local ? ' cp-localmsg' : '') + (m.fallback ? ' cp-fallback' : '');
     if (m.r === 'a' && m.local && !m.err) { var tag = document.createElement('span'); tag.className = 'cp-tag'; tag.textContent = 'Local sources'; d.appendChild(tag); }
     if (m.r === 'u') { d.textContent = m.t; return d; }
+    if (m.err === 'daily_limit' && H && H.LIMIT) { d.innerHTML = '<p>' + C.errorText(m.err) + ' ' + H.limitNote(!!state.team) + '</p>'; return d; }
     if (m.err) { d.innerHTML = '<p>' + C.errorText(m.err) + (m.why ? '<small class="cp-why">Details: ' + C.esc(m.why) + '</small>' : '') + '</p>'; return d; }
     var body = document.createElement('div'); body.className = 'cp-body'; body.innerHTML = C.render(m.t, m.src); d.appendChild(body);
     var cited = (m.cited || []).filter(function (n) { return m.src && m.src[n - 1]; });
@@ -323,8 +343,10 @@
       passages = fit.passages;
       return acct.backend(fit.params, 45000);   // an answer can take a while
     })).then(function (r) {
+      if (r && r.error === 'daily_limit') { state.left = 0; if (typeof r.team === 'boolean') state.team = r.team; }
       if (!r || !r.ok) throw { code: r && r.error || 'down', detail: r ? r.detail : (Date.now() - t0 < 40000 ? 'the server sent back an error page after ' + Math.round((Date.now() - t0) / 1000) + ' s' : 'no reply from the server within 45 s') };
       if (typeof r.left === 'number') state.left = r.left;
+      if (typeof r.team === 'boolean') state.team = r.team;
       done({ r: 'a', t: r.text, cited: r.cited || [], src: C.sources(sent, passages, location.pathname + location.search) });
     }).catch(function (e) { done({ r: 'a', err: (e && e.code) || 'down', why: e && e.detail ? String(e.detail).slice(0, 200) : '' }); });
   }
@@ -519,6 +541,40 @@
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); } });
   form.addEventListener('submit', function (e) { e.preventDefault(); ask(input.value); });
 
+  /* ---------------------------------------------------------------- the page beside the docked panel */
+  /* Docked on a wide screen (compass.css), the body scrolls instead of the window, so the page's scroll bar is at
+     the page's edge. Scroll positions carry over both ways, and window.scrollY, pageYOffset, scrollTo, scrollBy and
+     the window's scroll event keep meaning the page, so reading bars, tooltips and tours still work. */
+  var bodyScrolls = function () { return !PAGE && !!document.body && getComputedStyle(document.body).overflowY === 'auto' && document.documentElement.classList.contains('cp-open'); };
+  var docked = false;
+  function shim() {
+    if (window.__paScrollShim) return;
+    window.__paScrollShim = true;
+    var W = window, B = function () { return document.body; };
+    var desc = function (name) { var d; for (var o = W; o && !d; o = Object.getPrototypeOf(o)) d = Object.getOwnPropertyDescriptor(o, name); return d; };
+    ['scrollY', 'pageYOffset'].forEach(function (name) {
+      var d = desc(name), get = d && d.get ? d.get.bind(W) : function () { return 0; };
+      try { Object.defineProperty(W, name, { configurable: true, get: function () { return docked ? B().scrollTop : get(); } }); } catch (e) { /* the browser said no */ }
+    });
+    ['scrollTo', 'scroll', 'scrollBy'].forEach(function (name) {
+      var orig = W[name].bind(W);
+      W[name] = function (a, b) {
+        if (!docked) return orig.apply(null, arguments);
+        var o = a && typeof a === 'object' ? a : { left: a, top: b };
+        if (name === 'scrollBy') B().scrollBy(o); else B().scrollTo(o);
+      };
+    });
+    document.body.addEventListener('scroll', function () { if (docked) W.dispatchEvent(new Event('scroll')); }, { passive: true });
+  }
+  function syncDock() {
+    if (!bodyScrolls) return;   // still starting up
+    var now = bodyScrolls();
+    if (now === docked) return;
+    if (now) { shim(); var y = window.pageYOffset; docked = true; document.body.scrollTop = y; }   // pageYOffset still read the window
+    else { var t = document.body.scrollTop; docked = false; document.body.scrollTop = 0; window.scrollTo(0, t); }
+  }
+  if (!PAGE && window.matchMedia) { var mq = window.matchMedia('(min-width: 1100px)'); (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(syncDock); }
+
   /* ---------------------------------------------------------------- open, close, full screen */
   function setButtons() {
     document.querySelectorAll('[data-pa="compass"]').forEach(function (b) { b.setAttribute('aria-expanded', state.open ? 'true' : 'false'); });
@@ -528,7 +584,9 @@
     if (!state.open) opener = document.activeElement;
     state.open = true; save();
     panel.hidden = false;
+    var y0 = window.pageYOffset;
     document.documentElement.classList.add('cp-open');
+    if (bodyScrolls() && !docked) { shim(); docked = true; document.body.scrollTop = y0; }
     paintChrome(); paintLog(); setButtons(); paintRail();
     if (signedIn()) { loadChats(); syncOpenChat(); }
     loadTailor();
@@ -540,7 +598,9 @@
     closeMenu();
     state.open = false; save();
     panel.hidden = true;
+    var t = docked ? document.body.scrollTop : null;
     document.documentElement.classList.remove('cp-open', 'cp-full-open');
+    if (t !== null) { docked = false; document.body.scrollTop = 0; window.scrollTo(0, t); }
     setButtons();
     var b = opener && opener.focus && document.contains(opener) && opener !== document.body ? opener : document.getElementById('paCompassFab');
     if (b) b.focus();
