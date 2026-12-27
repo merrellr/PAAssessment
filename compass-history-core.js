@@ -20,6 +20,18 @@
   var EXAMPLE = { q: 'How do I write a problem statement?', a: 'Say who has the problem, what it costs them today, and how you will know it is solved. Keep it to one page and test it with a customer before you scope anything.',
     src: { t: 'Lesson 1: Start With a Problem Statement', u: '/lesson?course=discovery-novice&lesson=1' } };
   /** The Sign in and Create account links, which bring the learner back to this page (lms-dashboard.html ?next=). */
+  // The daily question limit, explained beside "N questions left today" and when the day's questions run out.
+  // Free accounts get 25 a day; each active member of a company account gets 100 (COMPASS_TEAM_DAILY_ in Code.gs).
+  var LIMIT = {
+    why: 'Why a limit?',
+    free: 'Each answer runs on a paid AI model, so a free account gets 25 questions a day. On a Team or Organization account everyone gets 100 a day, with a dashboard for the whole team.',
+    team: 'Each answer runs on a paid AI model, so everyone on your company account gets 100 questions a day. Your admin can tell us if your team needs more.',
+    cta: 'Ask about Team access',
+    url: '/request-info?who=org&src=compass_limit'
+  };
+  function limitNote(team) {
+    return team ? LIMIT.team : LIMIT.free + ' <a class="cp-limit-cta" href="' + LIMIT.url + '">' + LIMIT.cta + '</a>';
+  }
   function gateLinks(path, search) {
     var p = String(path || '/').replace(/\.html$/, '');
     if (!/^\/[A-Za-z0-9_-]*$/.test(p)) p = '/compass';
@@ -142,7 +154,7 @@
   }
 
   root.CompassHistory = {
-    MAX_MSGS: MAX_MSGS, LIST_MAX: LIST_MAX, RECENT_MAX: RECENT_MAX, TITLE_MAX: TITLE_MAX, EMPTY: EMPTY, SIGN_IN: SIGN_IN, UNTITLED: UNTITLED, GATE: GATE, EXAMPLE: EXAMPLE, gateLinks: gateLinks,
+    MAX_MSGS: MAX_MSGS, LIST_MAX: LIST_MAX, RECENT_MAX: RECENT_MAX, TITLE_MAX: TITLE_MAX, EMPTY: EMPTY, SIGN_IN: SIGN_IN, UNTITLED: UNTITLED, GATE: GATE, EXAMPLE: EXAMPLE, LIMIT: LIMIT, limitNote: limitNote, gateLinks: gateLinks,
     autoTitle: autoTitle, cleanTitle: cleanTitle, newId: newId, validId: validId, msgId: msgId, tagsFor: tagsFor,
     packMsg: packMsg, unpackMsg: unpackMsg, sortChats: sortChats, upsert: upsert, whenLabel: whenLabel
   };
