@@ -115,7 +115,7 @@
     'organizational-impact-score': ['strategy', 'csvPrimary'], 'pm-ai-workflow-audit': ['strategy', 'csvPrimary'],
     'ai-pack-feedback-intelligence': ['discovery', 'md'], 'ai-pack-prd-guardrails': ['discovery', 'md'],
     'ai-pack-portfolio-roi': ['strategy', 'md'], 'ai-product-strategy-canvas': ['strategy', 'md'],
-    'product-vision-board': ['strategy', 'md'], 'opportunity-solution-tree': ['strategy', 'md'],
+    'product-vision-board': ['strategy', 'md'], 'opportunity-solution-tree': ['discovery', 'md'],
     'ai-user-flow-oversight-map': ['discovery', 'md'], 'growth-metrics-cheat-sheet': ['growth', 'csvPrimary'],
     'ai-eval-prompt-test-sheet': ['discovery', 'csvPrimary'], 'exec-interview-prep-90-days': ['careers', 'md'],
     'study-guide-builder': ['careers', 'md'], 'product-discovery-workspace': ['discovery', 'csvPrimary']
@@ -152,7 +152,9 @@
   }
   /* Changes that bring tools already in the database in line with this catalog, for the owner's one click update:
      wording with a hyphen or dash takes the catalog wording, a missing lane or format is filled in, and the renamed
-     entry (pricing-packaging-worksheet) takes its new name. The owner's own edits are kept otherwise. */
+     entry (pricing-packaging-worksheet) takes its new name. An entry whose catalog lane changed (MOVED) moves only
+     while it still has the old lane, so a lane the owner picked by hand stays. The owner's own edits are kept otherwise. */
+  const MOVED = { 'opportunity-solution-tree': 'strategy' };
   const RENAMED = { 'pricing-packaging-worksheet': ['Pricing & Packaging Worksheet', 'Pricing and Packaging Worksheet'] };
   const DASH = /[\-\u2010-\u2015\u2212]/;
   function catalogUpdates(tools) {
@@ -163,7 +165,7 @@
       const f = {};
       if (DASH.test(t.title || '') || (RENAMED[t.id] || []).indexOf(t.title) > -1) f.title = c.title;
       if (DASH.test(t.description || '') || (RENAMED[t.id] || []).indexOf(t.title) > -1) f.description = c.description;
-      if (LANES.indexOf(t.topicLane) === -1) f.topicLane = c.topicLane;
+      if (LANES.indexOf(t.topicLane) === -1 || (MOVED[t.id] && t.topicLane === MOVED[t.id])) f.topicLane = c.topicLane;
       if (FORMATS.indexOf(t.preferredFormat) === -1) f.preferredFormat = c.preferredFormat;
       if (Object.keys(f).length) out.push({ id: t.id, fields: f });
     });
