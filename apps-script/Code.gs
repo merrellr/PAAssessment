@@ -4276,7 +4276,10 @@ function removeMonthlyDataCheck() {
    add it from My Profile. Messages go to people as direct messages
    (matched by the email on their learning account) and, for a company,
    to one channel the admin picks. What is sent, to whom and the limits
-   are in slack-core.js (part of notify.gs).
+   are in slack-core.js (part of notify.gs). Each company's channel
+   also gets the weekly community prompt (community-core.js), unless
+   the owner switched Slack community prompts off for the company; the
+   post's thread is saved on orgSlack so the Learning card links to it.
 
    Safeguards:
    1. Each workspace's bot token is kept only in Script Properties
@@ -4613,6 +4616,22 @@ function slackRun_(nowMs, opts) {
           }
         }
         ost.digest = today;
+      }
+      // The weekly community prompt (community-core.js): once a week, unless the platform owner switched
+      // slackPrompts off for the company. The thread is remembered on orgSlack, so the Learning card links to it.
+      var due = CommunityCore.promptDue(nowMs, ost.promptWeek);
+      if (due && oc.post < SlackCore.PER_ORG_POST_DAY) {
+        var feat = fsGet_('orgFeatures/' + encodeURIComponent(o), ['slackPrompts']) || {};
+        if (feat.slackPrompts === false) ost.promptWeek = due.week;
+        else if (opts.dryRun) out.posts++;
+        else if (notifyClaim_('slackprompt_' + o + '_' + due.week, '') === 'ok') {
+          var r3 = slackPost_(org.token, s.channelId, CommunityCore.payload(due, SITE_BASE_URL_ + 'topics#communityPrompt'), dry, '#' + s.channelName);
+          if (!r3.ok) throw new Error(r3.error || 'failed');
+          oc.post++; out.posts++; ost.promptWeek = due.week;
+          var thread = dry ? null : CommunityCore.threadOf(r3);
+          if (thread) slackPatch_('orgSlack/' + encodeURIComponent(o), { promptThread: thread, promptWeek: due.week });
+          log.push([new Date(nowMs), '#' + s.channelName, s.teamName, 'weekly prompt', dry ? 'Dry run' : 'Sent']);
+        } else ost.promptWeek = due.week;   // already posted by another run
       }
       if (!opts.dryRun) slackStateSave_('org_' + o, ost);
     } catch (err) {

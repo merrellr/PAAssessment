@@ -28,7 +28,7 @@ function slack(method, opts){
   if (method === 'oauth.v2.access') return res(body.code === 'good-code-1234' && body.client_secret === 'sec' ? oauthReply : { ok: false, error: 'invalid_code' });
   if (!/^xoxb-/.test(tok)) return res({ ok: false, error: 'not_authed' });
   if (method === 'users.lookupByEmail') { const id = slackPeople[tok + ':' + body.email]; return res(id ? { ok: true, user: { id } } : { ok: false, error: 'users_not_found' }); }
-  if (method === 'chat.postMessage') { posts.push({ tok, channel: body.channel, text: body.text, blocks: body.blocks }); return res({ ok: true }); }
+  if (method === 'chat.postMessage') { posts.push({ tok, channel: body.channel, text: body.text, blocks: body.blocks }); return res({ ok: true, ts: String(1796400000 + posts.length) + '.000100' }); }
   if (method === 'conversations.list') return res({ ok: true, channels: [{ id: 'C0BBBBBB', name: 'general' }, { id: 'C0AAAAAA', name: 'announcements' }] });
   return res({ ok: false, error: 'unknown_method' });
 }
@@ -194,7 +194,11 @@ reset();
 {
   const r = run(MON);
   t('the first run sends no direct messages: it records where everyone is', posts.filter(p => /^U0/.test(p.channel)).length === 0 && !!store['slackState/learner1'] && state('learner1').courses.join() === 'discovery-novice', JSON.stringify(r));
-  t('it is Monday, so the channel gets the weekly digest', posts.length === 1 && posts[0].channel === 'C0CHAN1' && posts[0].blocks[0].type === 'header' && posts[0].tok === 'xoxb-org1');
+  t('it is Monday, so the channel gets the weekly digest', posts.length === 2 && posts[0].channel === 'C0CHAN1' && posts[0].blocks[0].type === 'header' && posts[0].tok === 'xoxb-org1');
+  const prompt = posts[1], week = ctx.CommunityCore.promptFor(MON);
+  t('and the weekly community prompt, with a button back to Learning', prompt.channel === 'C0CHAN1' && prompt.text === 'This week\u2019s product prompt: ' + week.t && prompt.blocks[2].elements[0].url === 'https://assessment.productadvisory.co/topics#communityPrompt');
+  t('the prompt thread is saved for the Learning card', /^[0-9]{10}\.[0-9]{6}$/.test(store['orgSlack/org1'].promptThread) && store['orgSlack/org1'].promptWeek === week.week && store['orgSlack/org1'].channelId === 'C0CHAN1', JSON.stringify(store['orgSlack/org1']));
+  t('the prompt is logged', (sheets.Slack || []).some(r => r[1] === '#learning' && r[3] === 'weekly prompt'));
   t('people in companies without Slack are left alone', !store['slackState/other001']);
   t('the run is logged', (sheets.Slack || []).some(r => r[1] === '#learning' && r[3] === 'weekly digest'));
 
@@ -217,6 +221,34 @@ reset();
   store['progress/ghost001'].courses['strategy-novice'] = { completed: all(5) };
   run(MON + 3 * HOUR);
   t('someone not in the Slack workspace gets nothing, and it is not retried every hour', dmsTo('U0GHOST').length === 0 && state('ghost001').ids.T1.id === '' && state('ghost001').courses.includes('strategy-novice'));
+}
+
+console.log('--- the weekly community prompt ---');
+reset();
+{
+  run(MON);
+  t('one prompt on Monday', posts.filter(p => /product prompt/.test(p.text || '')).length === 1);
+  posts = [];
+  run(MON + HOUR); run(MON + 24 * HOUR + HOUR);
+  t('not again the same week, even on Tuesday', posts.filter(p => /product prompt/.test(p.text || '')).length === 0);
+  run(MON + 7 * 24 * HOUR);
+  const next = ctx.CommunityCore.promptFor(MON + 7 * 24 * HOUR);
+  t('the next Monday brings the next prompt', posts.filter(p => /product prompt/.test(p.text || '')).length === 1 && posts.some(p => p.text === 'This week\u2019s product prompt: ' + next.t) && store['orgSlack/org1'].promptWeek === next.week);
+}
+reset();
+{
+  store['orgFeatures/org1'] = { slackPrompts: false };
+  run(MON);
+  t('the owner\u2019s slackPrompts switch keeps it out of the channel', !posts.some(p => /product prompt/.test(p.text || '')) && posts.length === 1 && !store['orgSlack/org1'].promptThread);
+  delete store['orgFeatures/org1'];
+  run(MON + HOUR);
+  t('and it is not saved up for later that week', !posts.some(p => /product prompt/.test(p.text || '')));
+}
+reset();
+{
+  store['orgSlack/org1'].channelId = '';
+  run(MON);
+  t('no channel picked: no prompt', !posts.some(p => /product prompt/.test(p.text || '')));
 }
 
 console.log('--- settings and limits ---');

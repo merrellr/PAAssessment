@@ -79,6 +79,18 @@ t('no link without a valid connection', C.slackLink(null) === null && C.slackLin
 const pl = C.payload(a, 'https://assessment.productadvisory.co/topics');
 t('the Slack payload has text, the prompt and a button', pl.text.includes(a.t) && pl.blocks.length === 3 && pl.blocks[2].elements[0].url.endsWith('/topics') && pl.unfurl_links === false);
 t('the payload drops a link outside Learning', C.payload(a, 'https://evil.example').blocks.length === 2);
+// the hourly Slack run posts it once a week and remembers the thread (Code.gs section 21)
+const wk = C.promptFor(new Date('2026-12-28T15:00:00Z')).week;
+t('the prompt is due when this week has not been posted', C.promptDue(new Date('2026-12-28T15:00:00Z'), wk - 1)?.week === wk && C.promptDue(new Date('2026-12-28T15:00:00Z'), undefined)?.week === wk);
+t('and not again the same week', C.promptDue(new Date('2026-12-30T15:00:00Z'), wk) === null);
+t('the next Monday it is due again, with the next prompt', C.promptDue(new Date('2027-01-04T15:00:00Z'), wk)?.week === wk + 1);
+t('the thread is Slack\u2019s ts from a good reply only', C.threadOf({ ok: true, ts: '1798387200.123456' }) === '1798387200.123456' && C.threadOf({ ok: false, ts: '1798387200.123456' }) === null && C.threadOf({ ok: true, ts: 'x' }) === null && C.threadOf(null) === null);
+const gs = fs.readFileSync(new URL('../apps-script/Code.gs', import.meta.url), 'utf8');
+const ng = fs.readFileSync(new URL('../apps-script/notify.gs', import.meta.url), 'utf8');
+t('notify.gs carries community-core.js', ng.includes('----- community-core.js -----') && ng.includes('function promptDue('));
+t('the Slack run posts the prompt, honours the slackPrompts switch, claims it once and saves the thread',
+  /CommunityCore\.promptDue\(nowMs, ost\.promptWeek\)/.test(gs) && /feat\.slackPrompts === false/.test(gs) && /notifyClaim_\('slackprompt_' \+ o \+ '_' \+ due\.week/.test(gs)
+  && /slackPatch_\('orgSlack\/' \+ encodeURIComponent\(o\), \{ promptThread: thread, promptWeek: due\.week \}\)/.test(gs) && /dry \? null : CommunityCore\.threadOf\(r3\)/.test(gs));
 t('prompts and labels use no hyphens or dashes', C.PROMPTS.every((x) => !DASH.test(x.t)) && !DASH.test(C.linkLabel({})) && !DASH.test(pl.blocks[1].elements[0].text));
 
 console.log('--- visible words ---');
