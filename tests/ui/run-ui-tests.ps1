@@ -257,7 +257,7 @@ try {
     $org = if ($s -eq 'owner') { '&org=orgA' } else { '' }
     $results += Run-Page "company dashboard: $s" "$base/company-test.html?scn=$s$org" 40000
   }
-  foreach ($s in 'anon', 'fresh', 'unverified', 'voter', 'suggested', 'approved', 'empty', 'loaderror', 'draft') {
+  foreach ($s in 'anon', 'fresh', 'unverified', 'voter', 'suggested', 'approved', 'empty', 'loaderror', 'draft', 'lanes') {
     $results += Run-Page "tool roadmap: $s" "$base/tool-requests-test.html?scn=$s" 40000
   }
   $results += Run-Page 'tool roadmap: deeplink' "$base/tool-requests-test.html?scn=deeplink&tool=t4" 40000
@@ -271,7 +271,7 @@ try {
   $results += Run-Page 'email settings: adminoff' "$base/es-test.html?scn=adminoff&u=uLearn&k=goodsig&off=orgReport" 20000
   $results += Run-Page 'email settings: notadminoff' "$base/es-test.html?scn=notadminoff&u=uLearn&k=goodsig&off=orgReport" 20000
   $results += Run-Page 'compass pro access' "$base/owner-coach-test.html" 20000
-  foreach ($s in 'main', 'empty', 'notowner', 'signedout', 'launch') {
+  foreach ($s in 'main', 'empty', 'notowner', 'signedout', 'launch', 'sync') {
     $results += Run-Page "tool roadmap admin: $s" "$base/owner-tools-test.html?scn=$s" 40000
   }
   foreach ($s in 'org', 'individual', 'back', 'signedin', 'nobackend', 'fail', 'unconfirmed', 'ratelimit', 'rejected') {

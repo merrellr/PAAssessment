@@ -46,7 +46,8 @@
   .hero .status-bar{ grid-column: 1 / -1; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
   @media (max-width: 760px){ .hero{ grid-template-columns: 1fr; } .hero .hero-actions{ margin-top: 14px; } }
   .tool-desc{ display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .tool-actions{ flex-wrap: nowrap !important; justify-content: space-between; }
+  .tool-actions{ flex-wrap: wrap !important; justify-content: space-between; row-gap: 8px; }
+  .tool-actions .pa-save{ margin-left: auto; }
   .tool-actions .btn{ white-space: nowrap; }
   /* the vote count sits in the card's corner, so the title, status and description use the full width */
   .tool{ position: relative; }
@@ -126,6 +127,8 @@
   .pill.s-planned{ background:var(--tint); color:var(--cyan-ink); }
   .pill.s-in_progress{ background:var(--note-bg); color:var(--note-ink); }
   .pill.s-released{ background:var(--ok-bg); color: var(--ok); }
+  .pill.p-lane{ background:var(--bg); color: var(--navy); border: 1px solid var(--line); }
+  .pill.p-fmt{ background:var(--bg); color: var(--ink-soft); border: 1px dashed var(--line); }
   .pill.s-considering{ background:var(--bg); color: var(--ink-soft); }
   .tool-desc{ margin: 0; font-size: 0.8438rem; }
   .count{ text-align:right; min-width: 74px; }
@@ -141,7 +144,9 @@
   @media (max-width: 480px){ .tool-top{ flex-direction: column; } .count{ text-align:left; } }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
-<script src="tool-core.js"></script>
+<script src="tool-core.js?v=20261229"></script>
+<script src="saved-core.js?v=20261229"></script>
+<script src="saved-ui.js?v=20261229"></script>
 <script src="analytics.js"></script>
 </head>
 <body>
@@ -432,13 +437,19 @@ function toolCard(tool, max, blind){
       onclick: () => vote(tool) }));
   }
 
+  // a free version already in Learning's template catalog, and a Save button for the Saved Library
+  if (TC.learningUrl(tool)) actions.appendChild(el('a', { class: 'btn-link tool-try', href: TC.learningUrl(tool), text: 'Try the Learning version' }));
+  if (window.PASaved && window.SavedCore) actions.appendChild(window.PASaved.button(TC.saveItem(tool)));
+
   return el('div', { class: 'tool' + (mine ? ' voted' : '') + (released ? ' released' : '') + (tool.id === REQUESTED ? ' requested' : ''), 'data-tool': tool.id },
     el('div', { class: 'tool-top' },
       el('div', null,
         el('h2', { class: 'tool-title', text: tool.title }),
         el('div', { class: 'tool-meta' },
           el('span', { class: 'pill s-' + tool.status, text: TC.STATUS_LABELS[tool.status] || tool.status }),
-          tool.category ? el('span', { class: 'pill', text: tool.category }) : null),
+          tool.category ? el('span', { class: 'pill', text: tool.category }) : null,
+          TC.laneOf(tool) ? el('span', { class: 'pill p-lane', text: TC.LANE_LABELS[TC.laneOf(tool)] }) : null,
+          TC.formatOf(tool) ? el('span', { class: 'pill p-fmt', text: TC.FORMAT_LABELS[TC.formatOf(tool)], title: 'Preferred download format' }) : null),
         el('p', { class: 'tool-desc', text: tool.description || '', title: tool.description || '' })),
       blind ? null : el('div', { class: 'count' }, el('div', { class: 'num', text: String(count) }), el('div', { class: 'lbl', text: count === 1 ? 'vote' : 'votes' }))),
     blind ? el('div', { class: 'bar-space' }) : el('div', { class: 'bar', role: 'img', 'aria-label': plural(count, 'vote') }, el('span', { style: 'width:' + (count / max * 100) + '%;' })),

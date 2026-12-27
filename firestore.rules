@@ -1,10 +1,11 @@
 // Firestore rules for project product-advisory-lms.
 //
-// STATUS: everything up to and including Compass chats was published on
-// 2026-12-27. The Saved Library rules (users/{uid}/savedItems) and the four new
-// orgFeatures switches (savedLibrary, topicMatrix, compassTailoring,
-// slackPrompts, aiDownloads) and the "template" saved item type are NEW: they only take effect once this whole file is pasted
-// into the console Rules tab and published. Update this line when that is done.
+// STATUS: everything in this file, up to and including the Saved Library
+// (users/{uid}/savedItems, with the "template" type) and the orgFeatures
+// switches savedLibrary, topicMatrix, compassTailoring, slackPrompts and
+// aiDownloads, and the tool roadmap's optional topicLane and preferredFormat fields
+// (validTool), was published on 2026-12-27. Update this line whenever a new section
+// is added and when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
 // the console Rules tab and click Publish, so the two stay identical. These
@@ -715,7 +716,9 @@ service cloud.firestore {
     }
 
     function validTool(d) {
-      return d.keys().hasOnly(['title', 'description', 'category', 'status', 'order', 'voteCount', 'launchUrl', 'createdAt', 'updatedAt'])
+      return d.keys().hasOnly(['title', 'description', 'category', 'status', 'order', 'voteCount', 'launchUrl', 'topicLane', 'preferredFormat', 'createdAt', 'updatedAt'])
+        && d.get('topicLane', 'strategy') in ['strategy', 'discovery', 'growth', 'careers']
+        && d.get('preferredFormat', 'md') in ['md', 'csvPrimary']
         && d.title is string && d.title.size() > 0 && d.title.size() <= 80
         && d.description is string && d.description.size() <= 240
         && d.category is string && d.category.size() <= 40

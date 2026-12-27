@@ -32,6 +32,11 @@
       store['tools/t4'] = tool('Delta Checklist', 'considering', 2, 4);
       store['tools/t5'] = tool('Epsilon Released', 'released', 20, 5, { launchUrl: 'https://example.com/epsilon' });
     }
+    if (scn === 'lanes') {
+      // a December 2026 entry with its lane and format stored, and an older one where the page falls back to the catalog
+      store['tools/growth-metrics-cheat-sheet'] = tool('Product Growth Metrics Cheat Sheet', 'considering', 1, 6, { topicLane: 'growth', preferredFormat: 'csvPrimary' });
+      store['tools/product-vision-board'] = tool('Product Vision Board', 'considering', 0, 7);
+    }
     store['progress/uFresh'] = { courses: {} };
     store['progress/uVoter'] = { courses: {}, assessmentResult: { tier: 'Moderate Experience', overallPct: 40, categoryPct: {} } };
     if (scn === 'voter') {

@@ -29,6 +29,19 @@ function done(){
     await until(() => !/Loading the roadmap/.test($('toolList').textContent));
     await sleep(200);
 
+    if (scn === 'lanes'){
+      const g = card('growth-metrics-cheat-sheet'), v = card('product-vision-board'), plain = card('t1');
+      const DASH = /[-\u2010-\u2015\u2212]/;
+      t('a card shows its topic lane and preferred format', /Growth and Markets/.test(textOf(g)) && /CSV with Copy as Markdown/.test(textOf(g)), textOf(g));
+      t('an older card without them takes them from the catalog', /Strategy and Delivery/.test(textOf(v)) && /Markdown/.test(textOf(v)), textOf(v));
+      t('a tool outside the catalog shows no lane or format', !plain.querySelector('.p-lane') && !plain.querySelector('.p-fmt'));
+      const tryLink = g.querySelector('a.tool-try');
+      t('an entry with a Learning template links to it', tryLink && tryLink.getAttribute('href') === '/templates#growth_metrics' && tryLink.textContent === 'Try the Learning version' && !v.querySelector('a.tool-try'));
+      const save = g.querySelector('button.pa-save');
+      t('every card has a Save button for the Saved Library, with the same title, link and lane', save && save.getAttribute('data-save-type') === 'toolkit' && save.getAttribute('data-save-url') === '/tool-requests?tool=growth-metrics-cheat-sheet' && save.getAttribute('data-save-title') === 'Product Growth Metrics Cheat Sheet' && /Growth and Markets/.test(save.getAttribute('data-save-note')) && cards().every(c => c.querySelector('button.pa-save')));
+      const labels = Array.prototype.map.call(document.querySelectorAll('#toolList .pill, #toolList a, #toolList button'), e => e.textContent + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || ''));
+      t('no pill, link or button on the cards uses a hyphen or dash', labels.every(l => !DASH.test(l)), labels.filter(l => DASH.test(l)).join(' | '));
+    }
     if (scn === 'anon'){
       t('the roadmap is visible without signing in', cards().length === 5);
       t('voting blind: before voting nobody sees the totals or bars, and the note says why', !document.querySelector('#toolList .count') && !document.querySelector('#toolList .bar') && !$('blindNote').hidden && $('toolList').classList.contains('blind'));

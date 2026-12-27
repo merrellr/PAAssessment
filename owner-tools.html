@@ -71,7 +71,7 @@
 <link rel="stylesheet" href="pa-theme.css">
 <link rel="stylesheet" href="admin-tables.css">
 <script src="admin-tables.js" defer></script>
-<script src="tool-core.js"></script>
+<script src="tool-core.js?v=20261229"></script>
 </head>
 <body>
 <script src="pa-shell.js"></script>
@@ -119,6 +119,7 @@
         <h2>Tools</h2>
         <div class="btn-row">
           <button class="btn btn-ghost btn-small" id="starterBtn" type="button" style="display:none;">Add the starting tools</button>
+          <button class="btn btn-ghost btn-small" id="syncBtn" type="button" style="display:none;">Update wording and lanes</button>
           <button class="btn btn-ghost btn-small" id="recountBtn" type="button">Recount votes</button>
           <button class="btn btn-primary btn-small" id="addToolBtn" type="button">+ Add tool</button>
         </div>
@@ -156,6 +157,28 @@
             <label class="field-label" for="fOrder">Order (lower shows first when votes tie)</label>
             <input class="text-input" type="number" id="fOrder" min="0" step="1" value="0">
             <div class="field-error" id="fOrderError"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="fTopicLane">Topic lane</label>
+            <select class="text-input" id="fTopicLane">
+              <option value="">None</option>
+              <option value="strategy">Strategy and Delivery</option>
+              <option value="discovery">Discovery, Design and AI</option>
+              <option value="growth">Growth and Markets</option>
+              <option value="careers">Careers and Leadership</option>
+            </select>
+            <div class="field-error" id="fTopicLaneError"></div>
+          </div>
+          <div>
+            <label class="field-label" for="fPreferredFormat">Preferred format</label>
+            <select class="text-input" id="fPreferredFormat">
+              <option value="">None</option>
+              <option value="md">Markdown</option>
+              <option value="csvPrimary">CSV with Copy as Markdown</option>
+            </select>
+            <div class="field-error" id="fPreferredFormatError"></div>
           </div>
         </div>
         <label class="field-label" for="fLaunchUrl">Link to the released tool (required when Released)</label>
@@ -284,6 +307,9 @@ function renderAll(){
   const missing = TC.STARTER_TOOLS.filter(s => !tools.some(t => t.id === s.id));
   $('starterBtn').style.display = missing.length ? 'inline-block' : 'none';
   $('starterBtn').textContent = tools.length ? 'Add the missing starting tools (' + missing.length + ')' : 'Add the ' + TC.STARTER_TOOLS.length + ' starting tools';
+  const updates = TC.catalogUpdates(tools);
+  $('syncBtn').style.display = updates.length ? 'inline-block' : 'none';
+  $('syncBtn').textContent = 'Update wording and lanes (' + updates.length + ')';
 }
 
 function renderTiles(){
@@ -322,7 +348,7 @@ function renderTools(){
 }
 
 function clearFormErrors(){
-  ['fTitleError', 'fCategoryError', 'fDescriptionError', 'fStatusError', 'fOrderError', 'fLaunchUrlError', 'formError'].forEach(id => { $(id).textContent = ''; });
+  ['fTitleError', 'fCategoryError', 'fDescriptionError', 'fStatusError', 'fOrderError', 'fLaunchUrlError', 'fTopicLaneError', 'fPreferredFormatError', 'formError'].forEach(id => { $(id).textContent = ''; });
 }
 
 function openForm(tool, suggestion){
@@ -336,6 +362,8 @@ function openForm(tool, suggestion){
   $('fStatus').value = tool ? tool.status : 'considering';
   $('fOrder').value = tool ? (tool.order || 0) : (tools.reduce((m, t) => Math.max(m, t.order || 0), 0) + 10);
   $('fLaunchUrl').value = tool ? (tool.launchUrl || '') : '';
+  $('fTopicLane').value = tool ? TC.laneOf(tool) : '';
+  $('fPreferredFormat').value = tool ? TC.formatOf(tool) : '';
   $('toolForm').style.display = 'block';
   $('toolForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
   $('fTitle').focus();
@@ -346,7 +374,7 @@ $('cancelToolBtn').addEventListener('click', () => { $('toolForm').style.display
 $('saveToolBtn').addEventListener('click', async () => {
   clearFormErrors();
   $('notice').textContent = '';
-  const form = { title: $('fTitle').value, category: $('fCategory').value, description: $('fDescription').value, status: $('fStatus').value, order: $('fOrder').value, launchUrl: $('fLaunchUrl').value };
+  const form = { title: $('fTitle').value, category: $('fCategory').value, description: $('fDescription').value, status: $('fStatus').value, order: $('fOrder').value, launchUrl: $('fLaunchUrl').value, topicLane: $('fTopicLane').value, preferredFormat: $('fPreferredFormat').value };
   const check = TC.validateTool(form);
   if (!check.ok){
     Object.keys(check.errors).forEach(k => {
@@ -398,6 +426,30 @@ async function deleteTool(t){
   }
 }
 
+// Brings tools already published in line with the catalog in tool-core.js: wording without hyphens or dashes,
+// topic lanes and preferred formats, and the Pricing and Packaging Canvas name. Votes and order are untouched.
+$('syncBtn').addEventListener('click', async () => {
+  $('notice').textContent = '';
+  $('errorLine').textContent = '';
+  const updates = TC.catalogUpdates(tools);
+  if (!updates.length) return;
+  $('syncBtn').disabled = true;
+  try {
+    const batch = writeBatch(db);
+    updates.forEach(u => batch.update(doc(db, 'tools', u.id), Object.assign({}, u.fields, { updatedAt: serverTimestamp() })));
+    await batch.commit();
+    $('notice').textContent = 'Updated ' + plural(updates.length, 'tool') + '.';
+    await loadAll();
+  } catch (err){
+    console.error('Could not update the tools:', err);
+    $('errorLine').textContent = err && err.code === 'permission-denied'
+      ? 'The security rules refused this. Check that the latest rules are published.'
+      : 'Something went wrong, please try again.';
+  } finally {
+    $('syncBtn').disabled = false;
+  }
+});
+
 $('starterBtn').addEventListener('click', async () => {
   $('notice').textContent = '';
   $('errorLine').textContent = '';
@@ -408,7 +460,7 @@ $('starterBtn').addEventListener('click', async () => {
     const batch = writeBatch(db);
     missing.forEach(s => {
       const idx = TC.STARTER_TOOLS.indexOf(s);
-      batch.set(doc(db, 'tools', s.id), Object.assign({ title: s.title, description: s.description, category: s.category, status: s.status, order: idx * 10, voteCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }, s.launchUrl ? { launchUrl: s.launchUrl } : {}));
+      batch.set(doc(db, 'tools', s.id), Object.assign({ title: s.title, description: s.description, category: s.category, status: s.status, order: idx * 10, voteCount: 0, topicLane: s.topicLane, preferredFormat: s.preferredFormat, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }, s.launchUrl ? { launchUrl: s.launchUrl } : {}));
     });
     await batch.commit();
     $('notice').textContent = 'Added ' + plural(missing.length, 'starting tool') + '. They start with zero votes.';
