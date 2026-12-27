@@ -605,6 +605,9 @@ await deny('CV evidence is true or false', () => setDoc(doc(owner, 'orgFeatures/
 await allow('the owner switches it off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { wsAsk: false, updatedAt: serverTimestamp() }));
 await allow("the owner switches What's new and the Assistant off for a company", () => setDoc(doc(owner, 'orgFeatures/orgA'), { whatsNew: false, assistant: false, updatedAt: serverTimestamp() }, { merge: true }));
 await deny("What's new is true or false", () => setDoc(doc(owner, 'orgFeatures/orgA'), { whatsNew: 'off', updatedAt: serverTimestamp() }, { merge: true }));
+await allow('the owner switches the Saved Library, Topics, Compass tailoring and Slack prompts off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { savedLibrary: false, topicMatrix: false, compassTailoring: false, slackPrompts: false, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('those switches are true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { slackPrompts: 'yes', updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot change them', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { savedLibrary: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('a company admin cannot switch the Assistant back on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { assistant: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('nobody deletes it', () => deleteDoc(doc(owner, 'orgFeatures/orgA')));
 
@@ -1476,6 +1479,40 @@ console.log('\n--- Off the Clock game ideas (gameIdeas, gameIdeaVotes, gameIdeaR
     b.delete(chatRef(cara, 'cara', 'chatAAAA1111'));
     return b.commit();
   });
+}
+
+/* ---------------------------------------------------------------- Saved Library (users/{uid}/savedItems) */
+{
+  const cara = asUser('cara', 'cara@x.com'), dev = asUser('dev', 'dev@x.com');
+  const anonS = env.unauthenticatedContext().firestore();
+  const ref = (db, uid, id) => doc(db, 'users/' + uid + '/savedItems/' + id);
+  const item = (extra = {}) => Object.assign({ type: 'guide', ref: 'discovery-novice', title: 'Customer and Market Discovery', url: '/lesson?course=discovery-novice&lesson=1', note: 'Course', savedAt: serverTimestamp() }, extra);
+  console.log('\n--- Saved Library ---');
+  await allow('saved: a learner saves a guide', () => setDoc(ref(cara, 'cara', 'guide_discovery_novice'), item()));
+  await allow('saved: saving again keeps one copy', () => setDoc(ref(cara, 'cara', 'guide_discovery_novice'), item()));
+  await allow('saved: a toolkit, a framework area and a Compass chat', async () => {
+    await setDoc(ref(cara, 'cara', 'toolkit_scorecard'), item({ type: 'toolkit', ref: 'scorecard', title: 'Feature Prioritization Scorecard', url: '/my-tools?new=scorecard' }));
+    await setDoc(ref(cara, 'cara', 'framework_strategy'), item({ type: 'framework', ref: 'strategy', title: 'Product Strategy', url: '/framework#strategy' }));
+    return setDoc(ref(cara, 'cara', 'compass_chataaaa1111'), item({ type: 'compass', ref: 'chatAAAA1111', title: 'Problem statements', url: '/compass?c=chatAAAA1111' }));
+  });
+  await allow('saved: and lists them', () => getDocs(collection(cara, 'users/cara/savedItems')));
+  await allow('saved: and removes one', () => deleteDoc(ref(cara, 'cara', 'toolkit_scorecard')));
+  await deny('saved: the id must match the type', () => setDoc(ref(cara, 'cara', 'toolkit_discovery'), item()));
+  await deny('saved: only the four types', () => setDoc(ref(cara, 'cara', 'video_x'), item({ type: 'video' })));
+  await deny('saved: links stay inside Learning', () => setDoc(ref(cara, 'cara', 'guide_x'), item({ ref: 'x', url: 'https://evil.example/x' })));
+  await deny('saved: not a link to another site written as //', () => setDoc(ref(cara, 'cara', 'guide_y'), item({ ref: 'y', url: '//evil.example/y' })));
+  await deny('saved: not a path that climbs out', () => setDoc(ref(cara, 'cara', 'guide_z'), item({ ref: 'z', url: '/a/../b' })));
+  await deny('saved: a title is needed', () => setDoc(ref(cara, 'cara', 'guide_w'), item({ ref: 'w', title: '' })));
+  await deny('saved: and at most 120 characters', () => setDoc(ref(cara, 'cara', 'guide_w'), item({ ref: 'w', title: 'x'.repeat(121) })));
+  await deny('saved: no extra fields', () => setDoc(ref(cara, 'cara', 'guide_v'), item({ ref: 'v', email: 'cara@x.com' })));
+  await deny('saved: the time is the server time', () => setDoc(ref(cara, 'cara', 'guide_u'), item({ ref: 'u', savedAt: Timestamp.fromDate(new Date(2020, 0, 1)) })));
+  await deny('saved: another learner cannot read them', () => getDoc(ref(dev, 'cara', 'guide_discovery_novice')));
+  await deny('saved: or list them', () => getDocs(collection(dev, 'users/cara/savedItems')));
+  await deny('saved: or add to them', () => setDoc(ref(dev, 'cara', 'guide_t'), item({ ref: 't' })));
+  await deny('saved: or remove one', () => deleteDoc(ref(dev, 'cara', 'guide_discovery_novice')));
+  await deny('saved: the platform owner cannot read them either', () => getDoc(ref(asUser('owner1', 'owner@x.com'), 'cara', 'guide_discovery_novice')));
+  await deny('saved: a signed-out visitor cannot save', () => setDoc(ref(anonS, 'cara', 'guide_s'), item({ ref: 's' })));
+  await deny('saved: or read', () => getDoc(ref(anonS, 'cara', 'guide_discovery_novice')));
 }
 
 console.log('\n==============================');

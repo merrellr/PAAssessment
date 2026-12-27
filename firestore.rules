@@ -1,9 +1,10 @@
 // Firestore rules for project product-advisory-lms.
 //
-// STATUS: the company-accounts rules (through checkpoint 7) are published. The
-// tool roadmap rules at the very bottom (tools, toolVotes, toolSuggestions) are
-// NEW and only take effect once this whole file is pasted into the console
-// Rules tab and published. Update this status line when that is done.
+// STATUS: everything up to and including Compass chats was published on
+// 2026-12-27. The Saved Library rules (users/{uid}/savedItems) and the four new
+// orgFeatures switches (savedLibrary, topicMatrix, compassTailoring,
+// slackPrompts) are NEW: they only take effect once this whole file is pasted
+// into the console Rules tab and published. Update this line when that is done.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
 // the console Rules tab and click Publish, so the two stay identical. These
@@ -12,7 +13,8 @@
 //
 // WHO CAN DO WHAT
 //   Anyone signed in:   read/write/delete ONLY their own progress/{uid}, and
-//                       their own saved Compass chats (users/{uid}/compassConversations).
+//                       their own saved Compass chats (users/{uid}/compassConversations)
+//                       and Saved Library (users/{uid}/savedItems).
 //   Platform owner:     (an account with a platformAdmins/{uid} document,
 //                       created by hand in the console) creates and edits
 //                       companies, creates and revokes invites, reads every
@@ -444,15 +446,21 @@ service cloud.firestore {
     }
 
     // orgFeatures/{orgId}: paid extras the platform owner switches on for a company (wsAsk: Ask in the Team
-    // Knowledge Workspace), and two that are on unless switched off (whatsNew: the What's new page and count;
-    // assistant: Compass's grounded starters and local answers). Its members read it, so the page knows; only the owner changes it. Apps Script reads
+    // Knowledge Workspace), and some that are on unless switched off (whatsNew: the What's new page and count;
+    // assistant: Compass's grounded starters and local answers; savedLibrary: Save buttons and the Saved page;
+    // topicMatrix: the Topics page; compassTailoring: Compass using the learner's scores, level and focus areas;
+    // slackPrompts: the weekly Slack prompt card). Its members read it, so the page knows; only the owner changes it. Apps Script reads
     // it with the asking member's own sign-in before answering.
     match /orgFeatures/{orgId} {
       allow get: if isPlatformOwner() || isActiveMemberOf(orgId);
       allow create, update: if isPlatformOwner()
-        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'updatedAt'])
         && request.resource.data.get('whatsNew', true) is bool
         && request.resource.data.get('assistant', true) is bool
+        && request.resource.data.get('savedLibrary', true) is bool
+        && request.resource.data.get('topicMatrix', true) is bool
+        && request.resource.data.get('compassTailoring', true) is bool
+        && request.resource.data.get('slackPrompts', true) is bool
         && request.resource.data.get('wsAsk', false) is bool
         && request.resource.data.get('styles', false) is bool
         && request.resource.data.get('guides', false) is bool
@@ -942,6 +950,25 @@ service cloud.firestore {
         && (!('err' in d) || (d.err is string && d.err.size() <= 20))
         && d.at == request.time;
     }
+    /* ---------------------------------------------------------- Saved Library (saved-core.js, saved.html)
+       Guides, toolkits, frameworks and Compass chats a signed-in learner saves. Only they can read or change them.
+       The id is the type and a slug of what was saved, so saving twice keeps one copy. Links stay inside Learning. */
+    function validSavedItem(d, itemId) {
+      return d.keys().hasOnly(['type', 'ref', 'title', 'url', 'note', 'savedAt'])
+        && d.type in ['guide', 'toolkit', 'framework', 'compass']
+        && itemId.matches('^' + d.type + '_[a-z0-9_]{1,60}$')
+        && d.ref is string && d.ref.size() >= 1 && d.ref.size() <= 80
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 120
+        && d.url is string && d.url.size() <= 300 && d.url.matches('^/([A-Za-z0-9_.-][A-Za-z0-9/_.-]*)?([?][A-Za-z0-9=&_%.-]*)?(#[A-Za-z0-9_-]*)?$')
+        && !d.url.matches('.*[.][.].*')
+        && (!('note' in d) || (d.note is string && d.note.size() <= 160))
+        && d.savedAt == request.time;
+    }
+    match /users/{uid}/savedItems/{itemId} {
+      allow read, delete: if isSignedIn() && uid == request.auth.uid;
+      allow create, update: if isSignedIn() && uid == request.auth.uid && validSavedItem(request.resource.data, itemId);
+    }
+
     match /users/{uid}/compassConversations/{cid} {
       allow read, delete: if isSignedIn() && uid == request.auth.uid;
       allow create: if isSignedIn() && uid == request.auth.uid && cid.matches('^[A-Za-z0-9]{8,32}$')

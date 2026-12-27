@@ -945,6 +945,7 @@ async function loadDetail(){
     // on unless switched off
     detail.whatsNew = !(f.exists() && f.data().whatsNew === false);
     detail.assistant = !(f.exists() && f.data().assistant === false);
+    ['savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts'].forEach(k => { detail[k] = !(f.exists() && f.data()[k] === false); });
   } catch (err){
     console.error('Could not read paid features:', err);
     detail.wsAskError = true;
@@ -1118,6 +1119,15 @@ function renderDetail(){
   const asBtn = paidSwitch('assistantBtn', 'Assistant', !!detail.assistant);
   asBtn.addEventListener('click', () => setPaidFeature('assistant', 'The Assistant', !detail.assistant));
   feature('Assistant starters and local answers', el('span', { class: 'ws-ask' }, el('span', { id: 'assistantState', text: detail.wsAskError ? 'Unknown ' : detail.assistant ? 'On ' : 'Off ' }), asBtn));
+  // Saved Library, Topics, Compass tailoring and the weekly Slack prompt: on unless switched off here
+  [['savedLibrary', 'Saved Library', 'Saved Library: Save buttons and the Saved page'],
+   ['topicMatrix', 'Topic matrix', 'Topic and role matrix'],
+   ['compassTailoring', 'Compass tailoring', 'Compass tailored to scores, level and focus areas'],
+   ['slackPrompts', 'Slack community prompts', 'Weekly Slack community prompt card']].forEach(([key, label, row]) => {
+    const b = paidSwitch(key + 'Btn', label, !!detail[key]);
+    b.addEventListener('click', () => setPaidFeature(key, label, !detail[key]));
+    feature(row, el('span', { class: 'ws-ask' }, el('span', { id: key + 'State', text: detail.wsAskError ? 'Unknown ' : detail[key] ? 'On ' : 'Off ' }), b));
+  });
 
   $('usersHint').textContent = (org.plan === 'seat' ? 'Every active person, including admins, uses one seat. ' : '') + 'People join with their own invite link.';
   renderPeople();

@@ -5,7 +5,7 @@
    before </body>:   <script type="module" src="account-menu.js"></script>        */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit, writeBatch, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit, writeBatch, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { hasTwoStep, twoStepOffered } from "./two-step.js";
 
 const firebaseConfig = {
@@ -210,6 +210,9 @@ if (window.self === window.top) {
     if (e.key === 'Escape' && wrap && !wrap.querySelector('.pa-acct-menu').hidden) close(true);
   });
 
+  // The switches that are on unless the company switched them off (orgFeatures, owner.html).
+  const OPEN_FEATURES = ['whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts'];
+  function featuresOf(f){ const out = {}; OPEN_FEATURES.forEach(k => { out[k] = f[k] !== false; }); return out; }
   function shareFeatures(f){
     window.PAFeatures = f;
     try { window.dispatchEvent(new CustomEvent('pa-features', { detail: f })); } catch (e) { /* old browser */ }
@@ -233,8 +236,8 @@ if (window.self === window.top) {
     if (flags.member) {
       const f = await getDoc(doc(db, 'orgFeatures', flags.orgId)).then(s => (s.exists() ? s.data() : {})).catch(() => ({}));
       flags.guidesOn = f.guides === true;
-      shareFeatures({ whatsNew: f.whatsNew !== false, assistant: f.assistant !== false });
-    } else shareFeatures({ whatsNew: true, assistant: true });
+      shareFeatures(featuresOf(f));
+    } else shareFeatures(featuresOf({}));
     return flags;
   }
 
@@ -267,8 +270,31 @@ if (window.self === window.top) {
     // is theirs alone). Both resolve to null when nobody is signed in, so a page can fall back to this device.
     loadProgress: () => (auth.currentUser ? getDoc(doc(db, 'progress', auth.currentUser.uid)).then(s => (s.exists() ? s.data() : {})).catch(() => null) : Promise.resolve(null)),
     saveProgress: (patch) => (auth.currentUser && patch ? setDoc(doc(db, 'progress', auth.currentUser.uid), patch, { merge: true }).then(() => true).catch(() => false) : Promise.resolve(null)),
-    compass: compassStore()
+    compass: compassStore(),
+    saved: savedStore(),
+    // The company's Slack connection, for the weekly prompt card (members read it; the token is never in it).
+    orgSlack: async () => {
+      const u = auth.currentUser; if (!u) return null;
+      const m = await getDoc(doc(db, 'memberships', u.uid)).then(s => (s.exists() ? s.data() : null)).catch(() => null);
+      if (!m || m.status !== 'active' || !m.orgId) return null;
+      const s = await getDoc(doc(db, 'orgSlack', m.orgId)).catch(() => null);
+      if (!s || !s.exists()) return null;
+      const d = s.data();
+      return { teamId: d.teamId || '', teamName: d.teamName || '', channelId: d.channelId || '', channelName: d.channelName || '', promptThread: d.promptThread || '' };
+    }
   };
+
+  /* The Saved Library (saved-ui.js, saved.html): the signed-in learner's own users/{uid}/savedItems/{id}
+     (firestore.rules, "Saved Library"). Rejects when nobody is signed in. */
+  function savedStore() {
+    const me = () => { const u = auth.currentUser; if (!u) throw new Error('signed-out'); return u.uid; };
+    return {
+      list: async () => { const uid = me(); return (await getDocs(query(collection(db, 'users', uid, 'savedItems'), limit(200)))).docs.map((s) => {
+        const d = s.data(); return Object.assign({ id: s.id }, d, { savedAt: d.savedAt ? d.savedAt.toMillis() : Date.now() }); }); },
+      save: async (id, data) => { const uid = me(); await setDoc(doc(db, 'users', uid, 'savedItems', id), Object.assign({}, data, { savedAt: serverTimestamp() })); return true; },
+      remove: async (id) => { const uid = me(); await deleteDoc(doc(db, 'users', uid, 'savedItems', id)); return true; }
+    };
+  }
 
   /* Saved Compass chats (compass-ui.js): the signed-in learner's own users/{uid}/compassConversations/{id}, each with
      a messages/{m000} subcollection. Only they can read or change them (firestore.rules, "Compass chats"). Every call

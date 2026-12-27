@@ -250,7 +250,7 @@
   <div class="lesson-layout" id="lessonLayout">
   <aside class="lesson-rail" id="lessonRail" aria-label="Course outline"></aside>
   <div class="card lesson-main">
-    <span class="eyebrow" id="courseTitle">Loading…</span>
+    <span class="eyebrow" id="courseTitle">Loading…</span> <button type="button" class="pa-save" id="courseSave" hidden></button>
     <h1 id="lessonTitle"></h1>
     <div class="lesson-meta" id="lessonMeta"></div>
     <div class="lesson-fmts" id="lessonFmts" hidden>
@@ -485,6 +485,11 @@ if (!course){
   document.getElementById('lessonBody').innerHTML = '<p>This link is missing a valid course. Go back to the dashboard and click into a course from there rather than typing this URL directly.</p>';
 } else {
   document.getElementById('courseTitle').textContent = course.title;
+  // Save the course to the Saved Library (saved-ui.js picks the button up)
+  const sv = document.getElementById('courseSave');
+  Object.entries({ type: 'guide', ref: courseId, title: course.title, url: '/lesson?course=' + courseId + '&lesson=1', note: 'Course' })
+    .forEach(([k, v]) => sv.setAttribute('data-save-' + k, v));
+  if (window.PASaved) window.PASaved.refresh();
 }
 
 onAuthStateChanged(auth, async (user) => {
@@ -1380,6 +1385,8 @@ window.markCompleteAndContinue = async function(){
 };
 </script>
 <script>document.getElementById("footerYear").textContent = new Date().getFullYear();</script>
+<script src="saved-core.js?v=20261228"></script>
+<script src="saved-ui.js?v=20261228"></script>
 <script type="module" src="account-menu.js"></script>
 <script src="coach-core.js"></script>
 <script src="lesson-script.js"></script>

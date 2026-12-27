@@ -48,6 +48,20 @@
   var AS = window.AssistantCore;
   function assistantOn() { return !!AS && !(window.PAFeatures && window.PAFeatures.assistant === false); }
   function localOnly() { return assistantOn() && (!!state.local || signedOut()); }
+  /* Tailoring (tailor-core.js): the learner's own scores, level and focus areas pick starter questions and the area
+     the Next best artifact starter looks at. Off on this device with Turn off; a company can switch it off. */
+  var TL = window.CompassTailor, tailor = null, tailorLoading = false;
+  function tailorOn() {
+    if (!TL || (window.PAFeatures && window.PAFeatures.compassTailoring === false)) return false;
+    try { return !TL.isOff(localStorage.getItem(TL.KEY)); } catch (e) { return true; }
+  }
+  function loadTailor() {
+    var a = acct();
+    if (!tailorOn() || tailor || tailorLoading || !a || !a.user || !a.loadProgress) return;
+    tailorLoading = true;
+    a.loadProgress().then(function (p) { tailor = TL.fromProgress(p || {}); }, function () { /* no profile */ })
+      .then(function () { tailorLoading = false; if ((state.open || PAGE) && !state.msgs.length) paintLog(); });
+  }
   function track(name, extra) { try { if (window.PAAnalytics) window.PAAnalytics.event(name, extra || {}); } catch (e) { /* no analytics */ } }  // GA and PostHog (analytics.js)
 
   function pageInfo() {
@@ -126,6 +140,22 @@
       ' or your courses. I answer from the course itself and show where each answer comes from.</p>' +
       (assistantOn() ? '<p class="cp-flow-h">Start with your learning flow</p><div class="cp-starters"></div>' : '') + '<div class="cp-chips"></div>';
     var chips = box.querySelector('.cp-chips'), starters = box.querySelector('.cp-starters');
+    var mine = tailorOn() && tailor ? TL.prompts(tailor) : [];
+    if (mine.length) {
+      var tb = document.createElement('div'); tb.className = 'cp-tailor';
+      tb.innerHTML = '<p class="cp-flow-h">For you</p><p class="cp-tailor-why">' + C.esc(TL.summary(tailor)) + ' <a href="' + TL.EDIT_URL + '">Edit profile</a> ' +
+        '<button type="button" class="cp-tailor-off">Turn off</button></p><div class="cp-chips cp-mine"></div>';
+      mine.forEach(function (q) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'cp-chip'; b.textContent = q;
+        b.addEventListener('click', function () { track('compass_tailored_ask'); ask(q); });
+        tb.querySelector('.cp-mine').appendChild(b);
+      });
+      tb.querySelector('.cp-tailor-off').addEventListener('click', function () {
+        try { localStorage.setItem(TL.KEY, 'off'); } catch (e) { /* storage off */ }
+        track('compass_tailor_off'); paintLog(); input.focus();
+      });
+      box.insertBefore(tb, box.children[1] || null);
+    }
     if (starters) AS.STARTERS.forEach(function (st) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'cp-starter'; b.setAttribute('data-starter', st.id);
@@ -204,6 +234,7 @@
     var A = window.ArtifactCore, scores = null, done = {};
     try { if (A) { scores = A.readScores(localStorage.getItem(A.SCORES_KEY)); done = A.readDone(localStorage.getItem(A.DONE_KEY)); } } catch (e) { /* storage off */ }
     if (A && window.PAScores) scores = A.readScores({ pct: window.PAScores, at: '' }) || scores;   // the page's own, freshest scores
+    if (A && tailorOn() && tailor && tailor.pct) scores = A.readScores({ pct: TL.focusPct(tailor), at: '' }) || scores;   // their focus areas first
     return { ask: window.PA_ASK || [], cases: window.PA_CASES || [], scores: scores, done: done };
   }
   function askLocal(q, starterId, label) {
@@ -341,6 +372,8 @@
     confirming = null;
     if (!st) return;
     chats = H.upsert(chats, { id: id }, true); paintRail(); paintMenu();
+    var sid = window.SavedCore && window.SavedCore.itemId('compass', id);
+    if (sid && window.PASaved && window.PASaved.isSaved(sid)) window.PASaved.toggle({ type: 'compass', ref: id, title: 'Compass chat', url: '/compass?c=' + id });
     if (state.cid === id) newChat(true);
     track('compass_chat_delete');
     st.remove(id).catch(function () { note = 'That chat could not be deleted just now.'; paintLog(); loadChats(true); });
@@ -395,6 +428,8 @@
       del.setAttribute('aria-label', 'Delete ' + c.title); del.title = 'Delete'; del.innerHTML = BIN;
       del.addEventListener('click', function () { confirming = c.id; editing = null; paintRail(); });
       li.appendChild(ren); li.appendChild(del);
+      // Save to the Saved Library (saved-ui.js), where it loads.
+      if (window.PASaved && window.PASaved.on()) { var sv = window.PASaved.button({ type: 'compass', ref: c.id, title: c.title, url: '/compass?c=' + c.id }); sv.classList.add('cp-chat-save'); li.insertBefore(sv, ren); }
       li.setAttribute('data-id', c.id);
       list.appendChild(li);
     });
@@ -431,12 +466,13 @@
   panel.querySelector('.cp-railnew').addEventListener('click', function () { railOpen = false; newChat(); });
   window.addEventListener('pa-auth', function (e) {
     if (!e.detail) {   // signed out: the saved chat goes from this tab too
+      tailor = null;
       chats = []; chatsLoaded = false; synced = false;
       if (state.cid) { state.msgs = []; state.cid = null; state.title = null; state.n = 0; state.tags = []; state.turn = 0; }
       state.unsaved = false; save(); paintRail(); paintChrome(); if (state.open || PAGE) paintLog();
       return;
     }
-    if (state.open || PAGE) { loadChats(true); syncOpenChat(); }
+    if (state.open || PAGE) { loadChats(true); syncOpenChat(); loadTailor(); }
     // tried Compass signed out, then signed in: keep that chat
     if (!state.cid && state.msgs.some(function (m) { return m.r === 'u'; })) persist(state.msgs.length, '');
     paintChrome(); paintRail();
@@ -459,6 +495,7 @@
     document.documentElement.classList.add('cp-open');
     paintChrome(); paintLog(); setButtons(); paintRail();
     if (signedIn()) { loadChats(); syncOpenChat(); }
+    loadTailor();
     if (focus !== false) setTimeout(function () { input.focus(); }, 30);
     track('compass_open');
   }
@@ -503,7 +540,16 @@
 
   window.PACompass = { open: open, close: close, toggle: function () { if (state.open) close(); else open(); }, ask: function (q) { open(); ask(q); },
     starter: function (id) { open(); runStarter(id); }, newChat: function () { open(); newChat(); }, openChat: function (id) { open(); loadChats().then(function () { openChat(id); }); } };
-  if (PAGE) { paintChrome(); paintLog(); paintRail(); if (signedIn()) { loadChats(); syncOpenChat(); } }
+  // /compass?c=<id> (a saved chat from the Saved Library or the search palette) opens that chat once signed in.
+  var wantChat = PAGE && H ? (new URLSearchParams(location.search).get('c') || '') : '';
+  function openWanted() {
+    if (!wantChat || !signedIn() || !H.validId(wantChat)) return;
+    var id = wantChat; wantChat = '';
+    history.replaceState(null, '', location.pathname);
+    loadChats(true).then(function () { if (chats.some(function (c) { return c.id === id; })) openChat(id); });
+  }
+  window.addEventListener('pa-auth', function (e) { if (e.detail) openWanted(); });
+  if (PAGE) { paintChrome(); paintLog(); paintRail(); if (signedIn()) { loadChats(); syncOpenChat(); openWanted(); } }
   else if (state.open) open(false);   // it was open on the last page
   // the page says what Compass can see once its own script has run: label and suggestions follow
   var repaint = function () { if (state.open || PAGE) { paintChrome(); if (!state.msgs.length) paintLog(); } };
