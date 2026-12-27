@@ -728,7 +728,7 @@
       }
       var add = function (src, next) { var s = document.createElement("script"); s.src = src + COMPASS_V; s.onload = next; s.onerror = function () { compassLoading = null; reject(new Error(src)); }; document.head.appendChild(s); };
       // in order; a file the page already loaded (same global) is skipped
-      var chain = [["compass-core.js", "CompassCore"], ["artifact-core.js", "ArtifactCore"], ["assistant-core.js", "AssistantCore"], ["compass-history-core.js", "CompassHistory"],
+      var chain = [["compass-core.js", "CompassCore"], ["artifact-core.js", "ArtifactCore"], ["assistant-core.js", "AssistantCore"], ["compass-history-core.js", "CompassHistory"], ["compass-limit-pop.js", "CompassLimitPop"],
         ["tailor-core.js", "CompassTailor"], ["saved-core.js", "SavedCore"], ["saved-ui.js", "PASaved"], ["compass-ui.js", "PACompass"]];
       var step = function (i) { if (i >= chain.length) return resolve(); if (window[chain[i][1]]) return step(i + 1); add(chain[i][0], function () { step(i + 1); }); };
       step(0);

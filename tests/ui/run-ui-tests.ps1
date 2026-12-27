@@ -42,6 +42,14 @@ Copy-Item "$repo\artifact-core.js" $site
 Copy-Item "$repo\artifact-card.js" $site
 Copy-Item "$repo\assistant-core.js" $site
 Copy-Item "$repo\compass-history-core.js" $site
+Copy-Item "$repo\compass-limit-pop.js" $site
+Copy-Item "$repo\funnel-telemetry.js" $site
+Copy-Item "$repo\next-moves-core.js" $site
+Copy-Item "$repo\next-moves-ui.js" $site
+Copy-Item "$repo\habit-core.js" $site
+Copy-Item "$repo\habit-ui.js" $site
+Copy-Item "$repo\snapshot-core.js" $site
+Copy-Item "$repo\snapshot-page.js" $site
 Copy-Item "$repo\saved-core.js" $site
 Copy-Item "$repo\saved-ui.js" $site
 Copy-Item "$repo\saved-page.js" $site

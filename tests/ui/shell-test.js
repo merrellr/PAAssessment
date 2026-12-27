@@ -72,6 +72,28 @@ const key = (k, o) => document.dispatchEvent(new KeyboardEvent('keydown', Object
       t('no sign in prompt or example', !$('.cp-example') && !document.querySelector('.cp-foot .cp-signin'));
       document.querySelector('.cp-starter[data-starter="bias"]').click();
       t('a starter is answered', await until(() => document.querySelectorAll('.cp-log > .cp-msg.cp-a').length >= 1, 6000));
+      // the daily limit popover beside "N questions left today" (compass-limit-pop.js), for a free account
+      window.PACompassTransport = async () => ({ r: { ok: true, text: 'A fake answer.', left: 7, team: false }, passages: [] });
+      const li = $('.cp-local-in'); if (li && li.checked) { li.click(); await sleep(30); }   // a starter may have left Local sources only on
+      await sleep(400);   // the starter's answer finishes saving first (Compass takes one question at a time)
+      window.PACompass.ask('What is a fake question?');
+      t('the counter shows the questions left', await until(() => /7 questions left today/.test($('.cp-foot').textContent), 6000), $('.cp-foot').textContent + ' // ' + [...document.querySelectorAll('.cp-log > .cp-msg')].map(m => m.textContent.slice(0, 60)).join(' / '));
+      const lb = $('.cp-lp-btn'), lp = $('.cp-lp-pop');
+      t('with Need more questions? beside it, closed', !!lb && lb.textContent === 'Need more questions?' && lp.hidden && lb.getAttribute('aria-expanded') === 'false');
+      lb.click(); await sleep(20);
+      const pr = lp.getBoundingClientRect();
+      t('clicking it opens the popover and focuses View Enterprise options', !lp.hidden && document.activeElement === $('.cp-lp-cta') && $('.cp-lp-cta').getAttribute('href') === '/request-info?who=org&src=compass_limit');
+      t('the popover sits on screen', pr.width > 120 && pr.left >= 0 && pr.right <= innerWidth && pr.top >= 0, JSON.stringify(pr));
+      const lw = [lb.textContent, lp.textContent, $('.cp-lp-x').getAttribute('aria-label')];
+      t('its words use no hyphens or dashes', lw.every(w => !DASH.test(w)), lw.join(' | '));
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await sleep(20);
+      t('Escape closes it and returns focus to the link', $('.cp-lp-pop').hidden && document.activeElement === $('.cp-lp-btn'));
+      t('and the Compass panel stays open', !$('#paCompass').hidden);
+      $('.cp-lp-btn').click(); await sleep(20);
+      $('.cp-log').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      await sleep(20);
+      t('a click outside closes it', $('.cp-lp-pop').hidden && $('.cp-lp-btn').getAttribute('aria-expanded') === 'false');
     }
   } catch (e) {
     out.push('FAIL [' + scn + '] threw: ' + (e && e.message || e));
