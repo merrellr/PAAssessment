@@ -942,6 +942,7 @@ async function loadDetail(){
     detail.styles = !!(f.exists() && f.data().styles === true);
     detail.guides = !!(f.exists() && f.data().guides === true);
     detail.cv = !!(f.exists() && f.data().cv === true);
+    detail.mcp = !!(f.exists() && f.data().mcp === true);
     // on unless switched off
     detail.whatsNew = !(f.exists() && f.data().whatsNew === false);
     detail.assistant = !(f.exists() && f.data().assistant === false);
@@ -1112,6 +1113,10 @@ function renderDetail(){
   const cvBtn = paidSwitch('cvBtn', 'CV evidence', !!detail.cv);
   cvBtn.addEventListener('click', () => setPaidFeature('cv', 'CV evidence', !detail.cv));
   feature('CV evidence', el('span', { class: 'ws-ask' }, el('span', { id: 'cvState', text: detail.wsAskError ? 'Unknown ' : detail.cv ? 'On ' : 'Off ' }), cvBtn));
+  // MCP access for Teams and Organizations: the company's members can use the guide site's MCP server (off by default)
+  const mcpBtn = paidSwitch('mcpBtn', 'MCP access', !!detail.mcp);
+  mcpBtn.addEventListener('click', () => setPaidFeature('mcp', 'MCP access', !detail.mcp));
+  feature('MCP access for Teams and Organizations', el('span', { class: 'ws-ask' }, el('span', { id: 'mcpState', text: detail.wsAskError ? 'Unknown ' : detail.mcp ? 'On ' : 'Off ' }), mcpBtn));
   // What's new and the grounded Assistant: included for every company, on unless switched off here
   const wnBtn = paidSwitch('whatsNewBtn', 'What’s new', !!detail.whatsNew);
   wnBtn.addEventListener('click', () => setPaidFeature('whatsNew', 'What’s new', !detail.whatsNew));

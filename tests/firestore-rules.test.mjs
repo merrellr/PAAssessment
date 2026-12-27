@@ -609,9 +609,22 @@ await allow('the owner switches the Saved Library, Topics, Compass tailoring and
 await deny('those switches are true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { slackPrompts: 'yes', updatedAt: serverTimestamp() }, { merge: true }));
 await allow('the owner switches AI downloads off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { aiDownloads: false, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('AI downloads must be true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { aiDownloads: 'off', updatedAt: serverTimestamp() }, { merge: true }));
+await allow('the owner switches MCP access on for a company', () => setDoc(doc(owner, 'orgFeatures/orgA'), { mcp: true, updatedAt: serverTimestamp() }, { merge: true }));
+await allow('its members can read the MCP switch', async () => { const s = await getDoc(doc(memberA, 'orgFeatures/orgA')); if (s.data().mcp !== true) throw new Error('mcp not on'); });
+await deny('MCP access must be true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { mcp: 'teams', updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot switch MCP access on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { mcp: true, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a member cannot switch MCP access on', () => setDoc(doc(memberA, 'orgFeatures/orgA'), { mcp: true, updatedAt: serverTimestamp() }, { merge: true }));
+await allow('the owner switches MCP access off again', () => setDoc(doc(owner, 'orgFeatures/orgA'), { mcp: false, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('a company admin cannot change them', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { savedLibrary: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('a company admin cannot switch the Assistant back on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { assistant: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('nobody deletes it', () => deleteDoc(doc(owner, 'orgFeatures/orgA')));
+
+console.log('\n--- MCP personal API keys (mcpKeys: the Cloud Function only) ---');
+await deny('a member cannot read a key record', () => getDoc(doc(memberA, 'mcpKeys/' + 'a'.repeat(64))));
+await deny('nobody can list the keys', () => getDocs(collection(memberA, 'mcpKeys')));
+await deny('a member cannot write a key', () => setDoc(doc(memberA, 'mcpKeys/' + 'b'.repeat(64)), { uid: 'memberA', keyId: 'abcdefabcdef', label: 'Fake', prefix: 'pamcp_abcd', createdAt: 1 }));
+await deny('not even the platform owner', () => getDocs(collection(owner, 'mcpKeys')));
+await deny('a stranger cannot either', () => setDoc(doc(stranger, 'mcpKeys/' + 'c'.repeat(64)), { uid: 'x' }));
 
 console.log('\n--- DISC Work Styles, shared (orgStyleSettings, orgStyles, orgStyleViews) ---');
 const stRec = (name, over = {}) => Object.assign({ name, scores: { d: 75, i: 75, s: 50, c: 0 }, primary: 'd', secondary: 'i', at: serverTimestamp() }, over);

@@ -298,6 +298,14 @@ function finish(){
     hideBtn.click(); await sleep(60);
     t('Hide details closes it', !$('userTableWrap').querySelector('.share-box'));
 
+    /* ---- MCP access for Teams and Organizations: off until the owner switches it on ---- */
+    t('MCP access is off for a company until switched on', $('mcpBtn') && $('mcpBtn').textContent === 'Turn on' && /Off/.test($('mcpState').textContent) && /MCP access for Teams and Organizations/.test(textOf($('detailFeatures'))));
+    $('mcpBtn').click(); await sleep(150);
+    const mFeat = Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).map(k => window.__store[k]).find(f => f.mcp === true);
+    t('the owner switches MCP access on', !!mFeat && /MCP access is now on/.test($('detailNotice').textContent) && $('mcpBtn').getAttribute('aria-checked') === 'true', JSON.stringify(mFeat));
+    $('mcpBtn').click(); await sleep(150);
+    t('and off again', Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).every(k => window.__store[k].mcp !== true) && $('mcpBtn').textContent === 'Turn on');
+
     /* ---- Guide Admins: the owner switches it on for one person ---- */
     const gaBtn = () => rowsIn('userTableWrap').find(r => /Jane Smith/.test(textOf(r))).querySelector('[data-guide-admin]');
     t('with Guides off for the company, nobody has a Guide Admin button', !gaBtn() && $('guidesBtn') && $('guidesBtn').textContent === 'Turn on' && /Off/.test($('guidesState').textContent));
