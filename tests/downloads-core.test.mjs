@@ -152,7 +152,7 @@ t('templates are a saved type', S.TYPES.includes('template') && S.LABEL.template
 t('every pack and template can be saved', D.catalog().every((x) => { const p = S.pack(D.saveData(x)); return p && p.id === 'template_' + x.id && p.data.url === '/templates#' + x.id; }));
 const rules = fs.readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
 t('the rules allow the template type', /d\.type in \['guide', 'toolkit', 'framework', 'template', 'compass'\]/.test(rules));
-t('the rules allow the aiDownloads switch', /'aiDownloads', 'updatedAt'\]\)/.test(rules) && /get\('aiDownloads', true\) is bool/.test(rules));
+t('the rules allow the aiDownloads switch', /hasOnly\(\[[^\]]*'aiDownloads'[^\]]*'updatedAt'\]\)/.test(rules) && /get\('aiDownloads', true\) is bool/.test(rules));
 
 console.log('--- What\u2019s new ---');
 const news = W.list(globalThis.PA_WHATS_NEW, Date.parse('2026-12-31T00:00:00Z'));
