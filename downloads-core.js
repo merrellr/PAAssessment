@@ -14,18 +14,21 @@
   // which format each kind of tool takes
   var FORMAT = {
     prompt: MD, pack: MD, prd: MD, memo: MD, plan: MD, prep: MD, playbook: MD, flow: MD, canvas: MD, guide: MD, worksheet: MD,
-    roi: CSV, scorecard: CSV, health: CSV, metrics: CSV, evals: CSV, tracker: CSV, map: CSV
+    roi: CSV, scorecard: CSV, health: CSV, metrics: CSV, evals: CSV, tracker: CSV, map: CSV,
+    register: CSV, checklist: MD
   };
   function formatOf(kind) { return FORMAT[kind] || null; }
-  var KIND_LABEL = { template: 'Template', playbook: 'Playbook', guide: 'Guide', pack: 'AI Plugin Pack' };
+  var KIND_LABEL = { template: 'Template', playbook: 'Playbook', guide: 'Guide', pack: 'AI Plugin Pack', kit: 'Starter Kit' };
   var FILE_LABEL = { md: 'Markdown', csv: 'CSV' };
 
   // ---------------------------------------------------------------- file text
-  // A CSV cell: quoted when it holds a comma, quote or line break; a leading = + @ or tab is kept as text so no
-  // spreadsheet runs it as a formula.
+  // A CSV cell: quoted when it holds a comma, quote or line break. A cell that Excel or Google Sheets could read as a
+  // formula is kept as text with a leading apostrophe: one starting with = + - @, a tab or a carriage return, also
+  // after leading spaces, and the full width = + @ some keyboards type. Plain and negative numbers stay numbers.
+  var FORMULA = /^[\s\u00a0\u3000]*[=+@\-\uff1d\uff0b\uff20\uff0d]|^[\t\r]/;
   function csvCell(v) {
     var s = v == null ? '' : String(v);
-    if (/^[=+@\t\r-]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+    if (FORMULA.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function toCsv(cols, rows) {
@@ -275,6 +278,57 @@
         ['/capacity_shift', 'Suggest where to move capacity next quarter and what to stop to make room.']],
       run: 'Act as my portfolio advisor. I will paste my initiatives table. Rate each on value, risk, delivery and fit, work out a confidence adjusted ROI, and give me a one page board summary with three decisions.' }
   ];
+  // ---------------------------------------------------------------- starter kits
+  // A kit is a set of files under one card, each in its own format by the format rule: the register is CSV first
+  // (Copy as Markdown second), the checklist and the flow are Markdown with one click copy.
+  var MASK_NOTE = 'Mask before anything leaves your browser: names, contact details, record numbers, card numbers and ' +
+    'health information are removed on your device first, the same client side HIPAA and PCI masking the guide portal ' +
+    'uses. These files hold structure and fictional examples only. Never paste raw patient, member or payment data into ' +
+    'them or into an AI chat, and check your own legal and compliance advice before you rely on them.';
+  var KITS = [
+    { id: 'kit_regulated_ai', kind: 'kit', col: 'discovery', areas: ['aiOrg', 'stakeholder'], t: 'Healthcare and Regulated AI Governance Starter Kit',
+      s: 'A risk and governance register, a vendor security and BAA readiness checklist, and an escalation flow for AI in healthcare and other regulated work.',
+      note: MASK_NOTE,
+      run: 'Act as my AI governance partner for a regulated product. Ask me what the AI feature does, what data it touches and who it affects, then help me fill a risk and governance register, list what to check with each vendor, and decide when to escalate to compliance or regulatory review.',
+      files: [
+        ['register', 'Clinical AI Risk and Governance Register', 'clinical_ai_risk_register', {
+          cols: ['Risk id', 'AI use case', 'Risk', 'Who could be harmed', 'Data involved (masked category only)', 'Likelihood 1 to 5', 'Impact 1 to 5', 'Risk score', 'Controls in place', 'Human oversight', 'Owner', 'Review date', 'Status', 'Escalate (yes, no)'],
+          rows: [
+            ['R1', 'Example: Visit note summary draft', 'Summary leaves out a medication change', 'Patient, clinician', 'Clinical notes (masked)', '3', '5', '=F2*G2', 'Clinician signs every summary', 'Clinician review before saving', 'Clinical product lead', '2027-03-31', 'Open', 'Yes'],
+            ['R2', 'Example: Intake form triage', 'Urgent case sorted as routine', 'Patient', 'Symptoms (masked)', '2', '5', '=F3*G3', 'Red flag words always route to a nurse', 'Nurse checks the routine queue daily', 'Operations lead', '2027-02-28', 'Open', 'Yes'],
+            ['R3', 'Example: Billing code suggestion', 'Wrong code suggested', 'Organization', 'Procedure codes', '3', '3', '=F4*G4', 'Coder approves each code', 'Monthly sample audit', 'Revenue cycle lead', '2027-01-31', 'Mitigated', 'No']
+          ].concat(B.blanks(7, 14)),
+          note: 'The Risk score column holds a formula in the examples (Likelihood times Impact). The CSV keeps it as text so no spreadsheet runs it when the file opens; type the formula in yourself if you want it live.' }],
+        ['checklist', 'Vendor Security and BAA Readiness Checklist', 'vendor_baa_checklist', {
+          intro: 'Run this with every AI vendor before any protected health information or regulated data reaches them. Tick each line or note the gap and its owner.',
+          sections: [
+            ['Agreement', ['[ ] A signed Business Associate Agreement (BAA) covers the exact service and data you will use', '[ ] The BAA names who may subcontract and how you are told', '[ ] Breach notice timing is written down and meets your own policy']],
+            ['Data handling', ['[ ] Your data is not used to train the vendor’s models, in writing', '[ ] Where data is stored and processed is named, with retention and deletion dates', '[ ] Data is encrypted in transit and at rest', '[ ] You can export and delete your data on request']],
+            ['Access and security', ['[ ] Single sign on and multi factor sign in are available', '[ ] Access logs are kept and you can read them', '[ ] A recent independent security report (for example SOC 2 Type II or HITRUST) is shared under NDA', '[ ] Penetration test results and fixes are shared each year']],
+            ['AI behaviour', ['[ ] The vendor explains what the model is for and what it must not be used for', '[ ] Known failure modes and evaluation results are shared', '[ ] There is a way to turn the AI feature off without losing the rest of the service', '[ ] Model changes are announced before they reach your users']],
+            ['Decision', '| Vendor | Gaps | Owner | Decision (go, fix first, stop) | Date |\n| --- | --- | --- | --- | --- |\n|  |  |  |  |  |']
+          ] }],
+        ['flow', 'FDA and Compliance Escalation Flow', 'compliance_escalation_flow', {
+          intro: 'A short flow for deciding when an AI feature needs compliance, legal or regulatory review. It is a starting point for your own process, not legal advice.',
+          sections: [
+            ['Step 1: what the feature does', ['Does it diagnose, treat, prevent or predict a condition, or drive a clinical decision? If yes, go to step 2.', 'Does it only support admin work (scheduling, billing, summaries a clinician signs)? Go to step 3.']],
+            ['Step 2: possible medical device software', ['Escalate to regulatory review before the build goes further.', 'Ask whether FDA guidance on clinical decision support or software as a medical device applies, and record the answer and who gave it.', 'Do not ship to patients or clinicians until the review is closed.']],
+            ['Step 3: data and privacy', ['Does it touch protected health information or payment data? If yes, confirm a BAA, masking before upload, and access logging (the Vendor Security and BAA Readiness Checklist).', 'If any answer is unclear, escalate to your privacy or compliance lead.']],
+            ['Step 4: risk register', ['Add the feature to the Clinical AI Risk and Governance Register.', 'Any risk scoring 15 or more, or any harm to a patient, escalates to the governance group within five working days.']],
+            ['Step 5: after launch', ['Review incidents and the register every month.', 'Escalate at once if the model changes, the use changes, or a patient could be harmed.']],
+            ['Who to call', '| Question | Who | How fast |\n| --- | --- | --- |\n| Is this a medical device? | Regulatory lead | Before build |\n| Is the data covered? | Privacy officer | Before any upload |\n| A patient could be harmed | Clinical safety lead | Same day |']
+          ] }]
+      ] }
+  ];
+  function kitFiles(k) {
+    return k.files.map(function (f) {
+      var p = tool(f[0], f[1], f[3]);
+      p.file = k.id + '_' + f[2];
+      if (f[3].note) p.note = f[3].note;
+      return p;
+    });
+  }
+
   function packMd(p) {
     return '# ' + p.t + ' (AI Plugin Pack)\n\n' + p.s + '\n\n' +
       '## How to use it\nPaste the setup prompt into Claude, ChatGPT or Compass once, then run any command below with your material.\n\n' +
@@ -342,10 +396,11 @@
   // ---------------------------------------------------------------- the catalog, built
   function build(item) {
     if (item.kind === 'pack') return Object.assign({}, item, { prompt: { kind: 'pack', fmt: MD, title: item.t, body: packMd(item), run: item.run.slice(0, 400) }, tool: null });
+    if (item.kind === 'kit') return Object.assign({}, item, { prompt: { kind: 'kit', fmt: MD, title: item.t, body: '', run: item.run.slice(0, 400) }, tool: null, files: kitFiles(item) });
     return Object.assign({}, item, { prompt: prompt(item.prompt), tool: tool(item.tool[0], item.tool[1], item.tool[2]) });
   }
   var BUILT = null;
-  function catalog() { return BUILT || (BUILT = CATALOG.concat(PACKS).map(build)); }
+  function catalog() { return BUILT || (BUILT = CATALOG.concat(PACKS, KITS).map(build)); }
   function find(id) { return catalog().filter(function (x) { return x.id === id; })[0] || null; }
   function forColumn(col) { return catalog().filter(function (x) { return x.col === col; }); }
   function url(item) { return '/templates#' + item.id; }
@@ -360,12 +415,12 @@
     return catalog().filter(function (x) {
       if (col && x.col !== col) return false;
       if (area && x.areas.indexOf(area) < 0) return false;
-      var t = (x.t + ' ' + x.s + ' ' + KIND_LABEL[x.kind] + ' ' + (x.tool ? x.tool.title : '')).toLowerCase();
+      var t = (x.t + ' ' + x.s + ' ' + KIND_LABEL[x.kind] + ' ' + (x.tool ? x.tool.title : '') + ' ' + (x.files || []).map(function (f) { return f.title; }).join(' ')).toLowerCase();
       return ws.every(function (w) { return t.indexOf(w) > -1; });
     });
   }
   function paletteRows() {
-    return catalog().map(function (x) { return { g: x.kind === 'pack' ? 'AI Plugin Packs' : 'Templates and playbooks', t: x.t, sub: KIND_LABEL[x.kind] + ' \u00b7 ' + x.s, u: url(x) }; });
+    return catalog().map(function (x) { return { g: x.kind === 'pack' || x.kind === 'kit' ? 'AI Plugin Packs' : 'Templates and playbooks', t: x.t, sub: KIND_LABEL[x.kind] + ' \u00b7 ' + x.s, u: url(x) }; });
   }
   // every course's AI prompt and template, for search (the course content is not needed for the row)
   var LEVEL_IDS = ['novice', 'moderate', 'experienced', 'advanced'];
@@ -392,7 +447,7 @@
 
   root.DownloadsCore = {
     MD: MD, CSV: CSV, FORMAT: FORMAT, KIND_LABEL: KIND_LABEL, FILE_LABEL: FILE_LABEL, AREA_TOOL: AREA_TOOL, AREA_NAME: AREA_NAME,
-    formatOf: formatOf, csvCell: csvCell, toCsv: toCsv, toMdTable: toMdTable, fileName: fileName, promptMd: promptMd, packMd: packMd,
+    KITS_COUNT: KITS.length, MASK_NOTE: MASK_NOTE, formatOf: formatOf, csvCell: csvCell, toCsv: toCsv, toMdTable: toMdTable, fileName: fileName, promptMd: promptMd, packMd: packMd,
     courseTitle: courseTitle, courseDownloads: courseDownloads, catalog: catalog, find: find, forColumn: forColumn, url: url,
     compassUrl: compassUrl, courseIds: courseIds, courseRows: courseRows, search: search, filter: filter, paletteRows: paletteRows, saveData: saveData, actions: actions,
     copyText: copyText, mime: mime, slug: slug
