@@ -4,8 +4,9 @@
 // (users/{uid}/savedItems, with the "template" type) and the orgFeatures
 // switches savedLibrary, topicMatrix, compassTailoring, slackPrompts and
 // aiDownloads, and the tool roadmap's optional topicLane and preferredFormat fields
-// (validTool), was published on 2026-12-27. Update this line whenever a new section
-// is added and when it is published.
+// (validTool), was published on 2026-12-27. NOT YET PUBLISHED: the orgFeatures "mcp"
+// switch and the mcpKeys section. Update this line whenever a new section is added
+// and when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
 // the console Rules tab and click Publish, so the two stay identical. These
@@ -452,10 +453,17 @@ service cloud.firestore {
     // topicMatrix: the Topics page; compassTailoring: Compass using the learner's scores, level and focus areas;
     // slackPrompts: the weekly Slack prompt card; aiDownloads: AI prompts, tool templates and AI Plugin Packs). Its members read it, so the page knows; only the owner changes it. Apps Script reads
     // it with the asking member's own sign-in before answering.
+    // ------------------------------------------------ MCP personal API keys
+    // mcpKeys/{sha256 of the key}: written and read only by the MCP Cloud Function (guided-lms apps/mcp-server) with
+    // the Admin SDK, which ignores these rules. No client may read or write them, not even the owner of the key.
+    match /mcpKeys/{keyHash} {
+      allow read, write: if false;
+    }
+
     match /orgFeatures/{orgId} {
       allow get: if isPlatformOwner() || isActiveMemberOf(orgId);
       allow create, update: if isPlatformOwner()
-        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'mcp', 'updatedAt'])
         && request.resource.data.get('whatsNew', true) is bool
         && request.resource.data.get('assistant', true) is bool
         && request.resource.data.get('savedLibrary', true) is bool
@@ -467,6 +475,8 @@ service cloud.firestore {
         && request.resource.data.get('styles', false) is bool
         && request.resource.data.get('guides', false) is bool
         && request.resource.data.get('cv', false) is bool
+        // MCP access for Teams and Organizations (guided-lms apps/mcp-server reads it); off unless switched on
+        && request.resource.data.get('mcp', false) is bool
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
