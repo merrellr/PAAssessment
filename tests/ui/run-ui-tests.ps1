@@ -41,6 +41,7 @@ Copy-Item "$repo\compass-ui.js" $site
 Copy-Item "$repo\artifact-core.js" $site
 Copy-Item "$repo\artifact-card.js" $site
 Copy-Item "$repo\assistant-core.js" $site
+Copy-Item "$repo\compass-history-core.js" $site
 Copy-Item "$repo\case-index.js" $site
 Copy-Item "$repo\whats-new-core.js" $site
 Copy-Item "$repo\whats-new-data.js" $site

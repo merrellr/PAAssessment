@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Compass · Product Advisory Learning</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<style>
+  :root{
+    --navy:#1A4584; --navy-deep:#12305e; --cyan:#35C2E8; --gray:#9AA3AD;
+    --ink:#16213E; --ink-soft:#4B5768; --line:#E3E9F0; --bg:#F5F8FB;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); font-family:var(--sans); color:var(--ink); }
+  /* Compass's own page: the full view (compass-ui.js, compass.css) fills the window under the header */
+  .cp-pagewrap{ max-width:1280px; margin:0 auto; padding:16px 16px 20px; }
+  .cp-pagewrap h1{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  #compassMount{ height:calc(100vh - 120px); height:calc(100dvh - 120px); min-height:480px; }
+  .cp-noscript{ padding:24px; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+  @media (max-width:520px){ .cp-pagewrap{ padding:8px 0 0; } #compassMount{ height:calc(100dvh - 76px); } }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+<link rel="stylesheet" href="compass.css?v=20261227h">
+<script src="analytics.js"></script>
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<main class="cp-pagewrap" id="main">
+  <h1>Compass</h1>
+  <div id="compassMount"><noscript><p class="cp-noscript">Compass needs JavaScript to answer questions.</p></noscript></div>
+</main>
+<script>window.PACompassMode = 'page';</script>
+<script src="compass-core.js?v=20261227h"></script>
+<script src="artifact-core.js?v=20261227h"></script>
+<script src="assistant-core.js?v=20261227h"></script>
+<script src="compass-history-core.js?v=20261227h"></script>
+<script src="compass-ui.js?v=20261227h"></script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>

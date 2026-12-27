@@ -11,7 +11,8 @@
 // tests/firestore-rules.test.mjs).
 //
 // WHO CAN DO WHAT
-//   Anyone signed in:   read/write/delete ONLY their own progress/{uid}.
+//   Anyone signed in:   read/write/delete ONLY their own progress/{uid}, and
+//                       their own saved Compass chats (users/{uid}/compassConversations).
 //   Platform owner:     (an account with a platformAdmins/{uid} document,
 //                       created by hand in the console) creates and edits
 //                       companies, creates and revokes invites, reads every
@@ -915,6 +916,44 @@ service cloud.firestore {
       allow read, delete: if isSignedIn() && uid == request.auth.uid;
       allow create, update: if isSignedIn() && uid == request.auth.uid && noteId.matches('^[a-z0-9]{6,24}$')
         && validReaderNote(request.resource.data);
+    }
+
+    /* ---------------------------------------------------------- Compass chats (compass-ui.js, compass.html)
+       A signed-in learner's saved Compass conversations and their messages. Only they can read, add to, rename or
+       delete them: nobody else, including the platform owner and company admins. Messages are written once and never
+       edited; deleting a conversation deletes its messages first (compass-history-core.js). Tags are an optional
+       assessment area or guide slug the conversation started from. */
+    function validCompassChat(d) {
+      return d.keys().hasOnly(['title', 'createdAt', 'updatedAt', 'messageCount', 'tags'])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 80
+        && d.createdAt is timestamp && d.updatedAt == request.time
+        && d.messageCount is int && d.messageCount >= 0 && d.messageCount <= 400
+        && d.tags is list && d.tags.size() <= 4 && d.tags.join(',').size() <= 160;
+    }
+    function validCompassMsg(d) {
+      return d.keys().hasOnly(['r', 't', 'n', 'cited', 'src', 'local', 'fallback', 'err', 'at'])
+        && d.r in ['u', 'a']
+        && d.t is string && d.t.size() <= 6000
+        && d.n is int && d.n >= 0 && d.n < 400
+        && (!('cited' in d) || (d.cited is list && d.cited.size() <= 8))
+        && (!('src' in d) || (d.src is list && d.src.size() <= 8))
+        && (!('local' in d) || d.local is bool)
+        && (!('fallback' in d) || d.fallback is bool)
+        && (!('err' in d) || (d.err is string && d.err.size() <= 20))
+        && d.at == request.time;
+    }
+    match /users/{uid}/compassConversations/{cid} {
+      allow read, delete: if isSignedIn() && uid == request.auth.uid;
+      allow create: if isSignedIn() && uid == request.auth.uid && cid.matches('^[A-Za-z0-9]{8,32}$')
+        && validCompassChat(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if isSignedIn() && uid == request.auth.uid
+        && validCompassChat(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+      match /messages/{mid} {
+        allow read, delete: if isSignedIn() && uid == request.auth.uid;
+        allow create: if isSignedIn() && uid == request.auth.uid && mid.matches('^m[0-9]{3}$')
+          && validCompassMsg(request.resource.data)
+          && existsAfter(/databases/$(database)/documents/users/$(uid)/compassConversations/$(cid));
+      }
     }
 
     match /toolSuggestions/{uid} {
