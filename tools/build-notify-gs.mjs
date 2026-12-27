@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const SOURCES = ['company-core.js', 'company-report.js', 'notify-core.js', 'assessment-history.js', 'assignments-core.js', 'slack-core.js', 'community-core.js'];
+export const SOURCES = ['company-core.js', 'company-report.js', 'notify-core.js', 'assessment-history.js', 'assignments-core.js', 'slack-core.js', 'community-core.js', 'habit-core.js'];
 
 export function renderNotifyGs() {
   const head = '/* ==================================================================\n' +

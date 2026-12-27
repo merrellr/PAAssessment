@@ -334,6 +334,7 @@ async function loadMyVotes(){
   }
 }
 
+let gateSeen = false;
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
   $('notice').textContent = '';
@@ -341,6 +342,7 @@ onAuthStateChanged(auth, async (user) => {
   await Promise.all([loadTools(), loadMyVotes()]);
   render();
   if (user) { loadSuggestion(); loadNextStep(); }
+  else if (!gateSeen && window.PAFunnel) { gateSeen = true; window.PAFunnel.gateView('tool_requests'); }   // the sign in card is showing
 });
 
 /* -------------------------------------------------------------- "Request a tool" */

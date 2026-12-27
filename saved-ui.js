@@ -40,6 +40,7 @@
     else items = S.sortItems([Object.assign({ id: p.id, savedAt: Date.now() }, p.data)].concat(items));
     keep(); paintAll(); emit();
     track(was ? 'saved_remove' : 'saved_add', { type: p.data.type });
+    if (!was && window.PAFunnel && window.PAFunnel.bookmark) window.PAFunnel.bookmark(p.data.type);
     return (was ? st.remove(p.id) : st.save(p.id, p.data)).then(function () { busy[p.id] = false; return !was; }, function () {
       busy[p.id] = false; list(true);   // put the account's real list back
       return was;

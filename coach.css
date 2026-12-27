@@ -457,6 +457,22 @@ body.pa-demo .pa-notes-fab, body.pa-demo #homeNotes { display: none !important; 
 .sh-petal { fill: var(--pa-primary); }
 .sh-petal.s-strong { fill-opacity: 1; } .sh-petal.s-some { fill-opacity: .78; } .sh-petal.s-thin { fill-opacity: .55; }
 .sh-petal.s-none { fill: var(--pa-line); }
+/* one color per skill area (petals, the band under each label, the label and the hover card) */
+.sh-svg, .sh-tip, .sh-legend { --a-discovery:#2563eb; --a-strategy:#7c3aed; --a-prioritization:#e11d48; --a-execution:#059669; --a-stakeholder:#0891b2; --a-aiIndividual:#c026d3; --a-aiOrg:#65a30d; }
+:root[data-theme="dark"] .sh-svg, :root[data-theme="dark"] .sh-tip, :root[data-theme="dark"] .sh-legend { --a-discovery:#60a5fa; --a-strategy:#a78bfa; --a-prioritization:#fb7185; --a-execution:#34d399; --a-stakeholder:#22d3ee; --a-aiIndividual:#e879f9; --a-aiOrg:#a3e635; }
+.a-discovery{--a:var(--a-discovery)} .a-strategy{--a:var(--a-strategy)} .a-prioritization{--a:var(--a-prioritization)} .a-execution{--a:var(--a-execution)} .a-stakeholder{--a:var(--a-stakeholder)} .a-aiIndividual{--a:var(--a-aiIndividual)} .a-aiOrg{--a:var(--a-aiOrg)}
+.sh-petal[class*="a-"]:not(.s-none) { fill: var(--a); transition: fill-opacity .15s, opacity .15s; }
+.sh-petal.s-none { opacity: .8; }
+.sh-band[class*="a-"] { fill: var(--a); opacity: .55; }
+.sh-area[class*="a-"] { fill: var(--a); }
+.sh-hit { fill: transparent; cursor: pointer; }
+.sh-svg.is-hover .sh-petal { opacity: .3; }
+.sh-svg.is-hover .sh-petal.on { opacity: 1; fill-opacity: 1; stroke: var(--pa-ink); stroke-width: 1; }
+.sh-fig { position: relative; }
+.sh-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 240px; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px 9px 14px; border-radius: 10px;
+  background: var(--pa-card); color: var(--pa-ink); border: 1px solid var(--pa-line); border-left: 4px solid var(--a, var(--pa-primary)); box-shadow: 0 8px 24px rgba(15,23,42,.16); font-size: .8rem; line-height: 1.35; }
+.sh-tip b { font-size: .86rem; } .sh-tip .sh-tip-a { color: var(--a, var(--pa-muted)); font-weight: 700; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; } .sh-tip .sh-tip-e { color: var(--pa-muted); }
+.sh-k.k-areas { width: 34px; background: linear-gradient(90deg, var(--a-discovery) 0 14.3%, var(--a-strategy) 0 28.6%, var(--a-prioritization) 0 42.9%, var(--a-execution) 0 57.1%, var(--a-stakeholder) 0 71.4%, var(--a-aiIndividual) 0 85.7%, var(--a-aiOrg) 0); }
 .sh-target { fill: none; stroke: #f59e0b; stroke-width: 2.5; stroke-dasharray: 5 3; stroke-linejoin: round; }
 .sh-band { fill: var(--pa-line); }
 .sh-area { font-size: 13px; font-weight: 700; fill: var(--pa-ink); font-family: inherit; }

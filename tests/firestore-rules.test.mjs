@@ -635,6 +635,28 @@ for (const c of ['mcpOAuthClients', 'mcpOAuthCodes', 'mcpOAuthTokens', 'mcpOAuth
   await deny(c + ': a stranger cannot either', () => setDoc(doc(stranger, c + '/' + 'c'.repeat(16)), { uid: 'x' }));
 }
 
+await allow('the owner switches the Weekly Product Habit Loop off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { weeklyHabit: false, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('the habit switch is true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { weeklyHabit: 'off', updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot change the habit switch', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { weeklyHabit: true, updatedAt: serverTimestamp() }, { merge: true }));
+
+console.log('\n--- Weekly Product Habit Loop (orgHabits) ---');
+const hab = (db, uid, week = '51', org = 'orgA') => doc(db, 'orgHabits/' + org + '/weeks/' + week + '/done/' + uid);
+await allow('a member marks this week complete for their company', () => setDoc(hab(memberA, 'memberA'), { at: serverTimestamp() }));
+await allow('and can read their own entry', () => getDoc(hab(memberA, 'memberA')));
+await deny('only the time is kept: no name or email', () => setDoc(hab(memberA, 'memberA', '52'), { at: serverTimestamp(), email: 'member@a.com' }));
+await deny('the time is the server time', () => setDoc(hab(memberA, 'memberA', '53'), { at: Timestamp.fromDate(new Date(2020, 0, 1)) }));
+await deny('a member cannot mark someone else complete', () => setDoc(hab(memberA, 'adminA'), { at: serverTimestamp() }));
+await deny('a member cannot write to another company', () => setDoc(hab(memberA, 'memberA', '51', 'orgB'), { at: serverTimestamp() }));
+await deny('a removed member cannot write', () => setDoc(hab(asUser('removedR', 'r@a.com'), 'removedR'), { at: serverTimestamp() }));
+await deny('a stranger cannot write', () => setDoc(hab(stranger, 'stranger'), { at: serverTimestamp() }));
+await deny('the week is a number', () => setDoc(hab(memberA, 'memberA', 'week51'), { at: serverTimestamp() }));
+await deny('an entry cannot be changed', () => setDoc(hab(memberA, 'memberA'), { at: serverTimestamp() }));
+await deny('or deleted', () => deleteDoc(hab(memberA, 'memberA')));
+await allow('the company admin counts who completed it', async () => { const s = await getDocs(collection(adminA, 'orgHabits/orgA/weeks/51/done')); if (s.size !== 1) throw new Error('count ' + s.size); });
+await deny('a member cannot list the team', () => getDocs(collection(memberA, 'orgHabits/orgA/weeks/51/done')));
+await deny('another company admin cannot list it', () => getDocs(collection(adminB, 'orgHabits/orgA/weeks/51/done')));
+await deny('a member cannot read another person entry', () => getDoc(hab(memberA, 'adminA')));
+
 console.log('\n--- DISC Work Styles, shared (orgStyleSettings, orgStyles, orgStyleViews) ---');
 const stRec = (name, over = {}) => Object.assign({ name, scores: { d: 75, i: 75, s: 50, c: 0 }, primary: 'd', secondary: 'i', at: serverTimestamp() }, over);
 const stSet = (mode, by = 'adminA') => ({ mode, teams: { tprod: { name: 'Product', members: ['memberA', 'stA'], sees: [] } }, updatedBy: by, updatedAt: serverTimestamp() });

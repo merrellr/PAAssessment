@@ -307,6 +307,7 @@
         '<div class="cp-gate-go"><a class="cp-gate-in" href="' + C.esc(l.signIn) + '">' + C.esc(H.GATE.signIn) + '</a><a class="cp-gate-new" href="' + C.esc(l.create) + '">' + C.esc(H.GATE.create) + '</a></div>';
       gateEl.hidden = false;
       track('compass_gate');
+      if (window.PAFunnel && window.PAFunnel.gateView) window.PAFunnel.gateView('compass');
     }
     if (focus !== false) gateEl.querySelector('.cp-gate-in').focus();
   }
@@ -640,11 +641,13 @@
   // sent or changed; signed out, the sign in prompt shows and brings the person back here.
   function promptRun(id) {
     var D = window.DownloadsCore, it = D && D.find(id), run = it ? it.prompt.run : '';
+    var N = window.NextMovesCore, nm = !run && N ? N.starter(id) : null;   // a Recommended Next Moves starter (nm_<area>)
+    if (nm) run = nm.run;
     if (!run) { try { var st = JSON.parse(sessionStorage.getItem('pa_compass_prompt') || 'null'); if (st && st.id === id) run = String(st.run || ''); } catch (e) { run = ''; } }
     return run.slice(0, 400);
   }
   function applyPrompt() {
-    if (!wantPrompt || !/^[a-z0-9_]{1,64}$/.test(wantPrompt) || (window.PAFeatures && window.PAFeatures.aiDownloads === false)) return;
+    if (!wantPrompt || !/^[a-z0-9_]{1,64}$/.test(wantPrompt) || (window.PAFeatures && window.PAFeatures.aiDownloads === false && !/^nm_/.test(wantPrompt))) return;
     if (signedIn()) {
       var run = promptRun(wantPrompt); wantPrompt = '';
       try { sessionStorage.removeItem('pa_compass_prompt'); } catch (e) { /* storage off */ }

@@ -14,7 +14,7 @@
   function download(payload, id) {
     var blob = new Blob([payload.body], { type: D.mime(payload.fmt) });
     var a = document.createElement('a'), u = URL.createObjectURL(blob);
-    a.href = u; a.download = D.fileName(id + (payload.kind === 'prompt' || payload.kind === 'pack' ? '_prompt' : '_template'), payload.fmt);
+    a.href = u; a.download = D.fileName(payload.file || (id + (payload.kind === 'prompt' || payload.kind === 'pack' ? '_prompt' : '_template')), payload.fmt);
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
   }
@@ -52,8 +52,9 @@
       var r = REG[b.getAttribute('data-dl')], act = b.getAttribute('data-dl-act'); if (!r) return;
       var live = el.querySelector('.pa-dl-status');
       var say = function (t) { if (live) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30); } };
-      if (act === 'download') { download(r.payload, r.id); track('ai_download', { item: r.id, fmt: r.payload.fmt }); say('Downloaded ' + D.FILE_LABEL[r.payload.fmt] + ' file'); }
-      else if (act === 'copy') { copy(D.copyText(r.payload)).then(function (ok) { say(ok ? 'Copied' : 'Copy did not work. Use Download instead.'); }); track('ai_copy', { item: r.id }); }
+      var F = window.PAFunnel;
+      if (act === 'download') { download(r.payload, r.id); track('ai_download', { item: r.id, fmt: r.payload.fmt }); if (F) F.assetDownload(r.id, r.payload.fmt); say('Downloaded ' + D.FILE_LABEL[r.payload.fmt] + ' file'); }
+      else if (act === 'copy') { copy(D.copyText(r.payload)).then(function (ok) { say(ok ? 'Copied' : 'Copy did not work. Use Download instead.'); }); track('ai_copy', { item: r.id }); if (F) F.assetCopy(r.id, r.payload.fmt); }
       else if (act === 'try') tryInCompass(r.id, r.run);
     });
   }
