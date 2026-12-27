@@ -31,6 +31,12 @@
       store['tools/tD'] = tool('Delta Released No Link', 'released', 1, 4);
       vote('uH', 'tD', 'h@x.com', true);
     }
+    if (scn === 'sync') {
+      // tools published before December 2026: dashed wording, the old pricing name, no lane or format; one owner edit to keep
+      store['tools/go-to-market-launch-checklist'] = tool('Go-to-Market Launch Checklist', 'considering', 4, 60);
+      store['tools/pricing-packaging-worksheet'] = tool('Pricing & Packaging Worksheet', 'considering', 2, 170);
+      store['tools/okr-builder'] = tool('OKR Builder', 'considering', 1, 90, { topicLane: 'strategy', preferredFormat: 'md' });
+    }
     if (scn === 'empty') { delete store['tools/tA']; delete store['tools/tB']; delete store['tools/tC']; }
   };
 })();

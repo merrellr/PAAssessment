@@ -353,7 +353,7 @@
   }
   function loadMine() {
     var acct = window.PAAccount, uid = acct && acct.user ? acct.user.uid : null;
-    Promise.all([addScript("topics-core.js", "TopicsCore"), addScript("saved-core.js", "SavedCore"), addScript("downloads-core.js", "DownloadsCore")]).then(function () {
+    Promise.all([addScript("topics-core.js", "TopicsCore"), addScript("saved-core.js", "SavedCore"), addScript("downloads-core.js", "DownloadsCore"), addScript("tool-core.js", "ToolCore")]).then(function () {
       if (pal && pal.classList.contains("open")) renderPalette();
       if (!uid) { mine = { saved: [], chats: [], uid: null, busy: false }; return; }
       if (mine.uid === uid || mine.busy) return;
@@ -386,6 +386,11 @@
     var DL = window.DownloadsCore;
     if (DL && ws.length && features().aiDownloads !== false) DL.paletteRows().concat(DL.courseRows()).filter(function (r) { return match(r.t + " " + r.sub); }).slice(0, 8).forEach(function (r) {
       rows.push({ g: r.g, t: r.t, sub: r.sub, i: "✦", u: r.u });
+    });
+    // tools on the Tool Roadmap that people can vote for (tool-core.js); those with a Learning template are covered above
+    var TR = window.ToolCore;
+    if (TR && TR.paletteRows && ws.length) TR.paletteRows().filter(function (r) { return match(r.t + " " + r.sub); }).slice(0, 5).forEach(function (r) {
+      rows.push({ g: r.g, t: r.t, sub: r.sub, i: "▲", u: r.u });
     });
     return rows;
   }

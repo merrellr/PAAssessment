@@ -38,7 +38,24 @@ function done(){
     } else if (scn === 'notowner'){
       t('anyone but the owner is turned away and sees nothing', vis('stateNotOwner') && !vis('page'));
     } else if (scn === 'empty'){
-      t('with no tools yet, the page offers the starting tools', vis('page') && /Add the 22 starting tools/.test($('starterBtn').textContent) && /No tools yet/.test(txt('toolsWrap')));
+      t('with no tools yet, the page offers the starting tools', vis('page') && /Add the 34 starting tools/.test($('starterBtn').textContent) && /No tools yet/.test(txt('toolsWrap')));
+    } else if (scn === 'sync'){
+      t('the update button counts the tools that need it', vis('syncBtn') && /Update wording and lanes \(2\)/.test($('syncBtn').textContent), $('syncBtn').textContent);
+      window.__writeLog.length = 0;
+      $('syncBtn').click(); await until(() => /Updated/.test($('notice').textContent)); await sleep(100);
+      const g = store()['tools/go-to-market-launch-checklist'], pr = store()['tools/pricing-packaging-worksheet'], okr = store()['tools/okr-builder'];
+      t('dashed wording takes the catalog wording, and votes stay', g.title === 'Go to Market Launch Checklist' && g.voteCount === 4 && g.topicLane === 'growth' && g.preferredFormat === 'md', JSON.stringify(g));
+      t('the worksheet becomes the Pricing and Packaging Canvas, votes kept', pr.title === 'Pricing and Packaging Canvas' && pr.voteCount === 2 && /willingness to pay/.test(pr.description), JSON.stringify(pr));
+      t('a tool already up to date is not touched', okr.description === 'About OKR Builder' && window.__writeLog.filter(w => w.op === 'update').length === 2, JSON.stringify(window.__writeLog.map(w => w.op + ' ' + w.path)));
+      t('then the button goes away', /Updated 2 tools/.test(txt('notice')) && !vis('syncBtn'), txt('notice'));
+      btn(toolRow('okr-builder'), 'Edit').click(); await sleep(60);
+      t('the edit form shows the lane and format', $('fTopicLane').value === 'strategy' && $('fPreferredFormat').value === 'md');
+      setVal('fTopicLane', 'careers'); setVal('fPreferredFormat', 'csvPrimary'); setVal('fTitle', 'OKR-Builder');
+      $('saveToolBtn').click(); await sleep(150);
+      t('a hyphen in the name is refused with a reason', /no hyphens or dashes/.test(txt('fTitleError')) && store()['tools/okr-builder'].topicLane === 'strategy', txt('fTitleError'));
+      setVal('fTitle', 'OKR Builder');
+      $('saveToolBtn').click(); await until(() => store()['tools/okr-builder'].topicLane === 'careers');
+      t('the owner can change the lane and format', store()['tools/okr-builder'].topicLane === 'careers' && store()['tools/okr-builder'].preferredFormat === 'csvPrimary');
     } else if (scn === 'launch'){
       const row = (id) => $('notifyWrap').querySelector('tr[data-notify="' + id + '"]');
       const sendBtn = (id) => $('notifyWrap').querySelector('button[data-send="' + id + '"]');
@@ -107,12 +124,12 @@ function done(){
       t('a count that matches the recorded votes is ticked; one that does not says what was recorded', /✓/.test(textOf(toolRow('tA'))) && /counted 3/.test(textOf(toolRow('tB'))), textOf(toolRow('tB')));
 
       /* the starting tools */
-      t('the starting-tools button offers all twenty-two', /Add the missing starting tools \(22\)/.test($('starterBtn').textContent), $('starterBtn').textContent);
+      t('the starting tools button offers all thirty four', /Add the missing starting tools \(34\)/.test($('starterBtn').textContent), $('starterBtn').textContent);
       window.__writeLog.length = 0;
-      $('starterBtn').click(); await until(() => toolKeys().length === 13); await sleep(100);
+      $('starterBtn').click(); await until(() => toolKeys().length === 37); await sleep(100);
       const starter = store()['tools/feature-prioritization-scorecard'];
-      t('twenty-two tools are added, each starting at zero votes, with the right status and order', toolKeys().length === 25 && !!starter && starter.voteCount === 0 && starter.status === 'planned' && starter.order === 0 && store()['tools/okr-builder'].status === 'considering' && store()['tools/okr-builder'].order === 90 && store()['tools/ai-agent-squad-planner'].status === 'planned' && store()['tools/pm-ai-workflow-audit'].order === 210 && store()['tools/organizational-impact-score'].status === 'released' && store()['tools/organizational-impact-score'].launchUrl === 'https://www.productadvisory.co/impact-score' && !('launchUrl' in store()['tools/okr-builder']), JSON.stringify(starter));
-      t('they were saved in one step, and the button is gone', window.__writeLog.filter(w => w.op === 'set').length === 22 && !vis('starterBtn'));
+      t('thirty four tools are added, each starting at zero votes, with the right status, order, lane and format', toolKeys().length === 37 && starter.topicLane === 'strategy' && starter.preferredFormat === 'csvPrimary' && store()['tools/growth-metrics-cheat-sheet'].preferredFormat === 'csvPrimary' && store()['tools/study-guide-builder'].topicLane === 'careers' && !!starter && starter.voteCount === 0 && starter.status === 'planned' && starter.order === 0 && store()['tools/okr-builder'].status === 'considering' && store()['tools/okr-builder'].order === 90 && store()['tools/ai-agent-squad-planner'].status === 'planned' && store()['tools/pm-ai-workflow-audit'].order === 210 && store()['tools/organizational-impact-score'].status === 'released' && store()['tools/organizational-impact-score'].launchUrl === 'https://www.productadvisory.co/impact-score' && !('launchUrl' in store()['tools/okr-builder']), JSON.stringify(starter));
+      t('they were saved in one step, and the button is gone', window.__writeLog.filter(w => w.op === 'set').length === 34 && !vis('starterBtn') && !vis('syncBtn'));
 
       /* adding a tool by hand */
       $('addToolBtn').click(); await sleep(50);
