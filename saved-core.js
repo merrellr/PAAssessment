@@ -6,14 +6,14 @@
    copy and unsaving needs no lookup. Visible words here use no hyphens or dashes. */
 (function (root) {
   'use strict';
-  var TYPES = ['guide', 'toolkit', 'framework', 'compass'];
-  var LABEL = { guide: 'Guides', toolkit: 'Toolkits', framework: 'Frameworks', compass: 'Compass chats' };
-  var ONE = { guide: 'Guide', toolkit: 'Toolkit', framework: 'Framework', compass: 'Compass chat' };
+  var TYPES = ['guide', 'toolkit', 'framework', 'template', 'compass'];
+  var LABEL = { guide: 'Guides', toolkit: 'Toolkits', framework: 'Frameworks', template: 'Templates and AI', compass: 'Compass chats' };
+  var ONE = { guide: 'Guide', toolkit: 'Toolkit', framework: 'Framework', template: 'Template', compass: 'Compass chat' };
   var MAX = 200;
   var TITLE_MAX = 120;
   var EMPTY_OUT = 'Sign in to save guides, toolkits, frameworks and Compass chats, and find them here on any device.';
   var EMPTY = 'Nothing saved yet. Use Save on a guide, toolkit, framework or Compass chat to keep it here.';
-  var EMPTY_TYPE = { guide: 'No saved guides yet.', toolkit: 'No saved toolkits yet.', framework: 'No saved frameworks yet.', compass: 'No saved Compass chats yet.' };
+  var EMPTY_TYPE = { guide: 'No saved guides yet.', toolkit: 'No saved toolkits yet.', framework: 'No saved frameworks yet.', template: 'No saved templates or AI prompts yet.', compass: 'No saved Compass chats yet.' };
 
   function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   /** The same words people see everywhere else in Learning: no hyphens or dashes (Trade-offs is Trade offs). */

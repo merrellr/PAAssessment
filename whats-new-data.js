@@ -6,6 +6,15 @@
      url      a page on this site (a clean address) or a full https address
    Visible text (title, summary) has no hyphens or dashes: tests/whats-new-core.test.mjs checks it. */
 window.PA_WHATS_NEW = [
+  { id: '2026-12-27-ai-plugin-packs', date: '2026-12-27', cat: 'Toolkit', kind: 'New', title: 'AI Plugin Packs',
+    summary: 'Three command packs for feedback intelligence, AI PRDs with guardrails, and portfolio health and ROI. Download one, or try it in Compass.',
+    url: '/templates#packs' },
+  { id: '2026-12-27-course-ai-downloads', date: '2026-12-27', cat: 'Guide', kind: 'New', title: 'An AI prompt and template in every course',
+    summary: 'Each course now has an AI Companion bar with a ready to run prompt and a working template, as Markdown or CSV.',
+    url: '/my-learning' },
+  { id: '2026-12-27-templates-playbooks', date: '2026-12-27', cat: 'Toolkit', kind: 'New', title: 'Templates and playbooks by topic',
+    summary: 'Twelve new templates and playbooks across the four topic columns, from an Initiative ROI Scorecard to a First 90 Days Plan.',
+    url: '/templates' },
   { id: '2026-12-27-next-best-artifact', date: '2026-12-27', cat: 'Toolkit', kind: 'New', title: 'Next best artifact',
     summary: 'Your results now pair your biggest gap with one toolkit to put it to work, starting with the new AI Evaluation and Guardrails Kit.',
     url: '/ai-guardrails-kit' },

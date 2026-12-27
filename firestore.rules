@@ -3,7 +3,7 @@
 // STATUS: everything up to and including Compass chats was published on
 // 2026-12-27. The Saved Library rules (users/{uid}/savedItems) and the four new
 // orgFeatures switches (savedLibrary, topicMatrix, compassTailoring,
-// slackPrompts) are NEW: they only take effect once this whole file is pasted
+// slackPrompts, aiDownloads) and the "template" saved item type are NEW: they only take effect once this whole file is pasted
 // into the console Rules tab and published. Update this line when that is done.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
@@ -449,18 +449,19 @@ service cloud.firestore {
     // Knowledge Workspace), and some that are on unless switched off (whatsNew: the What's new page and count;
     // assistant: Compass's grounded starters and local answers; savedLibrary: Save buttons and the Saved page;
     // topicMatrix: the Topics page; compassTailoring: Compass using the learner's scores, level and focus areas;
-    // slackPrompts: the weekly Slack prompt card). Its members read it, so the page knows; only the owner changes it. Apps Script reads
+    // slackPrompts: the weekly Slack prompt card; aiDownloads: AI prompts, tool templates and AI Plugin Packs). Its members read it, so the page knows; only the owner changes it. Apps Script reads
     // it with the asking member's own sign-in before answering.
     match /orgFeatures/{orgId} {
       allow get: if isPlatformOwner() || isActiveMemberOf(orgId);
       allow create, update: if isPlatformOwner()
-        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'updatedAt'])
         && request.resource.data.get('whatsNew', true) is bool
         && request.resource.data.get('assistant', true) is bool
         && request.resource.data.get('savedLibrary', true) is bool
         && request.resource.data.get('topicMatrix', true) is bool
         && request.resource.data.get('compassTailoring', true) is bool
         && request.resource.data.get('slackPrompts', true) is bool
+        && request.resource.data.get('aiDownloads', true) is bool
         && request.resource.data.get('wsAsk', false) is bool
         && request.resource.data.get('styles', false) is bool
         && request.resource.data.get('guides', false) is bool
@@ -955,7 +956,7 @@ service cloud.firestore {
        The id is the type and a slug of what was saved, so saving twice keeps one copy. Links stay inside Learning. */
     function validSavedItem(d, itemId) {
       return d.keys().hasOnly(['type', 'ref', 'title', 'url', 'note', 'savedAt'])
-        && d.type in ['guide', 'toolkit', 'framework', 'compass']
+        && d.type in ['guide', 'toolkit', 'framework', 'template', 'compass']
         && itemId.matches('^' + d.type + '_[a-z0-9_]{1,60}$')
         && d.ref is string && d.ref.size() >= 1 && d.ref.size() <= 80
         && d.title is string && d.title.size() >= 1 && d.title.size() <= 120

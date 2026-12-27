@@ -15,6 +15,16 @@
   if (T.AREA[p.get('area')]) sel.value = p.get('area');
   if (p.get('q')) q.value = p.get('q').slice(0, 60);
 
+  // the column's templates, playbooks and AI Plugin Packs (downloads-core.js), unless the company switched downloads off
+  function templates(col) {
+    var DL = window.DownloadsCore;
+    if (!DL || (window.PAFeatures && window.PAFeatures.aiDownloads === false)) return '';
+    var xs = DL.filter(q.value, sel.value, col);
+    if (!xs.length) return '';
+    return '<article class="tp-lane tp-tpl"><h3>Templates and playbooks</h3><ul class="tp-links">' + xs.map(function (x) {
+      return '<li><a class="tp-link" href="' + esc(DL.url(x)) + '"><small>' + esc(DL.KIND_LABEL[x.kind]) + (x.tool ? ' \u00b7 ' + DL.FILE_LABEL[x.tool.fmt] : '') + '</small>' + esc(x.t) + '</a></li>';
+    }).join('') + '</ul></article>';
+  }
   function paint() {
     if (!on()) {
       q.parentNode.hidden = true;
@@ -30,7 +40,7 @@
           return '<article class="tp-lane" id="' + l.id + '"><h3>' + esc(l.t) + '</h3><p>' + esc(l.s) + '</p><ul class="tp-links">' +
             T.laneLinks(l, level).map(function (k) { return '<li><a class="tp-link" href="' + esc(k.u) + '"><small>' + esc(k.kind) + '</small>' + esc(k.t) + '</a></li>'; }).join('') +
             '</ul></article>';
-        }).join('') : '<p class="tp-none">No topics here match.</p>') + '</section>';
+        }).join('') : '<p class="tp-none">No topics here match.</p>') + templates(c.id) + '</section>';
     }).join('');
     var kits = document.getElementById('tpKits');
     if (kits && !kits.firstChild) kits.innerHTML = '<h2>Toolkits</h2><ul class="tp-kits">' + T.TOOLKITS.map(function (k) {

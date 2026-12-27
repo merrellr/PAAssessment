@@ -211,7 +211,7 @@ if (window.self === window.top) {
   });
 
   // The switches that are on unless the company switched them off (orgFeatures, owner.html).
-  const OPEN_FEATURES = ['whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts'];
+  const OPEN_FEATURES = ['whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads'];
   function featuresOf(f){ const out = {}; OPEN_FEATURES.forEach(k => { out[k] = f[k] !== false; }); return out; }
   function shareFeatures(f){
     window.PAFeatures = f;

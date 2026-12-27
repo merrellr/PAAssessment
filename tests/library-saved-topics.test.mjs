@@ -38,7 +38,7 @@ t('counts per type', c.all === 3 && c.toolkit === 1 && c.framework === 1 && c.gu
 t('filter by type', S.byType(list, 'toolkit').length === 1 && S.byType(list, 'all').length === 3);
 t('search finds by title and type', S.search(list, 'toolkit').length === 1 && S.search(list, 'zz').length === 0 && S.search(list, ' ').length === 0);
 t('empty states for signed out, nothing saved and one type', S.emptyText(false) === S.EMPTY_OUT && S.emptyText(true) === S.EMPTY && S.emptyText(true, 'compass') === S.EMPTY_TYPE.compass);
-t('the rules allow the same four types', /d\.type in \['guide', 'toolkit', 'framework', 'compass'\]/.test(rules));
+t('the rules allow the same five types', /d\.type in \['guide', 'toolkit', 'framework', 'template', 'compass'\]/.test(rules));
 
 console.log('--- Topics ---');
 t('four columns with the agreed names', T.COLUMNS.map((x) => x.t).join('|') === 'Strategy and Delivery|Discovery, Design and AI|Growth and Markets|Careers and Leadership');

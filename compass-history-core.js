@@ -14,6 +14,19 @@
   var TEXT_MAX = 6000;
   var EMPTY = 'Your saved conversations will appear here.';
   var SIGN_IN = 'Sign in to save your chats and come back to them.';
+  // Signed out, Compass is a preview: everything shows, nothing is asked. The prompt and where its buttons go.
+  var GATE = { title: 'Sign in to ask Compass', body: 'Compass answers from your courses and saves your chats, so it needs a free account. You come straight back here.',
+    signIn: 'Sign in', create: 'Create account', placeholder: 'Sign in to ask Compass' };
+  var EXAMPLE = { q: 'How do I write a problem statement?', a: 'Say who has the problem, what it costs them today, and how you will know it is solved. Keep it to one page and test it with a customer before you scope anything.',
+    src: { t: 'Lesson 1: Start With a Problem Statement', u: '/lesson?course=discovery-novice&lesson=1' } };
+  /** The Sign in and Create account links, which bring the learner back to this page (lms-dashboard.html ?next=). */
+  function gateLinks(path, search) {
+    var p = String(path || '/').replace(/\.html$/, '');
+    if (!/^\/[A-Za-z0-9_-]*$/.test(p)) p = '/compass';
+    var q = String(search || '').replace(/[^A-Za-z0-9=&_%.-]/g, '').replace(/(^|&)c=[^&]*/g, '').replace(/^&+/, '');
+    var next = encodeURIComponent(p + (q ? '?' + q : ''));
+    return { signIn: '/lms-dashboard?next=' + next, create: '/lms-dashboard?signup=1&next=' + next };
+  }
   var UNTITLED = 'New chat';
   var ID_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -129,7 +142,7 @@
   }
 
   root.CompassHistory = {
-    MAX_MSGS: MAX_MSGS, LIST_MAX: LIST_MAX, RECENT_MAX: RECENT_MAX, TITLE_MAX: TITLE_MAX, EMPTY: EMPTY, SIGN_IN: SIGN_IN, UNTITLED: UNTITLED,
+    MAX_MSGS: MAX_MSGS, LIST_MAX: LIST_MAX, RECENT_MAX: RECENT_MAX, TITLE_MAX: TITLE_MAX, EMPTY: EMPTY, SIGN_IN: SIGN_IN, UNTITLED: UNTITLED, GATE: GATE, EXAMPLE: EXAMPLE, gateLinks: gateLinks,
     autoTitle: autoTitle, cleanTitle: cleanTitle, newId: newId, validId: validId, msgId: msgId, tagsFor: tagsFor,
     packMsg: packMsg, unpackMsg: unpackMsg, sortChats: sortChats, upsert: upsert, whenLabel: whenLabel
   };

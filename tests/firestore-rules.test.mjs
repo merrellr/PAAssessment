@@ -607,6 +607,8 @@ await allow("the owner switches What's new and the Assistant off for a company",
 await deny("What's new is true or false", () => setDoc(doc(owner, 'orgFeatures/orgA'), { whatsNew: 'off', updatedAt: serverTimestamp() }, { merge: true }));
 await allow('the owner switches the Saved Library, Topics, Compass tailoring and Slack prompts off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { savedLibrary: false, topicMatrix: false, compassTailoring: false, slackPrompts: false, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('those switches are true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { slackPrompts: 'yes', updatedAt: serverTimestamp() }, { merge: true }));
+await allow('the owner switches AI downloads off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { aiDownloads: false, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('AI downloads must be true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { aiDownloads: 'off', updatedAt: serverTimestamp() }, { merge: true }));
 await deny('a company admin cannot change them', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { savedLibrary: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('a company admin cannot switch the Assistant back on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { assistant: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('nobody deletes it', () => deleteDoc(doc(owner, 'orgFeatures/orgA')));
@@ -1493,12 +1495,14 @@ console.log('\n--- Off the Clock game ideas (gameIdeas, gameIdeaVotes, gameIdeaR
   await allow('saved: a toolkit, a framework area and a Compass chat', async () => {
     await setDoc(ref(cara, 'cara', 'toolkit_scorecard'), item({ type: 'toolkit', ref: 'scorecard', title: 'Feature Prioritization Scorecard', url: '/my-tools?new=scorecard' }));
     await setDoc(ref(cara, 'cara', 'framework_strategy'), item({ type: 'framework', ref: 'strategy', title: 'Product Strategy', url: '/framework#strategy' }));
+    await setDoc(ref(cara, 'cara', 'template_course_strategy_novice'), item({ type: 'template', ref: 'course_strategy_novice', title: 'AI downloads: Product Strategy', url: '/lesson?course=strategy-novice#aiCompanion', note: 'AI prompt and template' }));
+    await setDoc(ref(cara, 'cara', 'template_pack_ai_prd'), item({ type: 'template', ref: 'pack_ai_prd', title: 'AI PRD and Guardrail Builder', url: '/templates#pack_ai_prd', note: 'AI Plugin Pack' }));
     return setDoc(ref(cara, 'cara', 'compass_chataaaa1111'), item({ type: 'compass', ref: 'chatAAAA1111', title: 'Problem statements', url: '/compass?c=chatAAAA1111' }));
   });
   await allow('saved: and lists them', () => getDocs(collection(cara, 'users/cara/savedItems')));
   await allow('saved: and removes one', () => deleteDoc(ref(cara, 'cara', 'toolkit_scorecard')));
   await deny('saved: the id must match the type', () => setDoc(ref(cara, 'cara', 'toolkit_discovery'), item()));
-  await deny('saved: only the four types', () => setDoc(ref(cara, 'cara', 'video_x'), item({ type: 'video' })));
+  await deny('saved: only the five types', () => setDoc(ref(cara, 'cara', 'video_x'), item({ type: 'video' })));
   await deny('saved: links stay inside Learning', () => setDoc(ref(cara, 'cara', 'guide_x'), item({ ref: 'x', url: 'https://evil.example/x' })));
   await deny('saved: not a link to another site written as //', () => setDoc(ref(cara, 'cara', 'guide_y'), item({ ref: 'y', url: '//evil.example/y' })));
   await deny('saved: not a path that climbs out', () => setDoc(ref(cara, 'cara', 'guide_z'), item({ ref: 'z', url: '/a/../b' })));

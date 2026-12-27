@@ -25,6 +25,7 @@
 
   var H = window.CompassHistory;   // compass-history-core.js (saved chats); without it Compass works as before
   var PAGE = window.PACompassMode === 'page';   // compass.html
+  var wantPrompt = PAGE ? (new URLSearchParams(location.search).get('prompt') || '') : '';   // Try in Compass (downloads-ui.js)
   var HISTORY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>';
   var RAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
   var PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
@@ -90,6 +91,7 @@
     '<button type="button" class="cp-btn cp-full" aria-pressed="false"></button>' +
     '<button type="button" class="cp-btn cp-x" aria-label="Close Compass" title="Close">' + CLOSE + '</button></header>' +
     '<div class="cp-log" role="log" aria-live="polite" tabindex="-1"></div>' +
+    '<div class="cp-gate" role="region" aria-label="Sign in to ask Compass" hidden></div>' +
     '<form class="cp-form"><label class="cp-sr" for="cpInput">Ask Compass</label>' +
     '<textarea id="cpInput" rows="1" maxlength="400" placeholder=""></textarea>' +
     '<button type="submit" class="cp-send" aria-label="Ask">' + SEND + '</button></form>' +
@@ -127,9 +129,17 @@
     box.parentNode.title = out ? 'Signed out, Compass answers from the local guides only' : '';
     panel.querySelector('.cp-reset').hidden = !state.msgs.length;
     if (loc) input.placeholder = 'Ask the local guides, toolkits and case studies…';
-    var keep = H && out ? ' <a class="cp-signin" href="/lms-dashboard">Sign in</a> to save your chats and ask about any page.' : '';
+    // Signed out, Compass is a preview: the composer is read only, and trying to ask shows the sign in prompt.
+    input.readOnly = out; form.classList.toggle('cp-locked', out);
+    panel.querySelector('.cp-send').setAttribute('aria-label', out ? 'Sign in to ask' : 'Ask');
+    if (out && H) input.placeholder = H.GATE.placeholder;
+    if (out) panel.querySelector('.cp-mode').hidden = !state.msgs.length;
+    panel.querySelector('.cp-local').hidden = !on || out;
+    if (!out) hideGate();
+    var links = H ? H.gateLinks(PAGE ? '/compass' : location.pathname, PAGE ? '' : location.search) : { signIn: '/lms-dashboard' };
+    if (out) { panel.querySelector('.cp-foot').innerHTML = 'This is a preview. <a class="cp-signin" href="' + C.esc(links.signIn) + '">Sign in</a> to ask Compass and save your chats.'; return; }
     panel.querySelector('.cp-foot').innerHTML = (loc ? 'Local sources only: answers come from the guides, toolkits and case studies on this site, worked out on your device. Nothing is sent.' :
-      'Answers come only from this page and the courses, with sources. Nothing is shared until you ask.') + keep +
+      'Answers come only from this page and the courses, with sources. Nothing is shared until you ask.') +
       (state.left !== null && state.left !== undefined ? ' <span class="cp-left">' + state.left + ' question' + (state.left === 1 ? '' : 's') + ' left today.</span>' : '');
   }
 
@@ -140,6 +150,12 @@
       ' or your courses. I answer from the course itself and show where each answer comes from.</p>' +
       (assistantOn() ? '<p class="cp-flow-h">Start with your learning flow</p><div class="cp-starters"></div>' : '') + '<div class="cp-chips"></div>';
     var chips = box.querySelector('.cp-chips'), starters = box.querySelector('.cp-starters');
+    if (signedOut() && H) {
+      var ex = document.createElement('div'); ex.className = 'cp-example';
+      ex.innerHTML = '<p class="cp-flow-h">Example answer</p><div class="cp-msg cp-u">' + C.esc(H.EXAMPLE.q) + '</div><div class="cp-msg cp-a"><p>' + C.esc(H.EXAMPLE.a) + '</p>' +
+        '<p class="cp-ex-src">From <a href="' + C.esc(H.EXAMPLE.src.u) + '">' + C.esc(H.EXAMPLE.src.t) + '</a></p></div>';
+      box.appendChild(ex);
+    }
     var mine = tailorOn() && tailor ? TL.prompts(tailor) : [];
     if (mine.length) {
       var tb = document.createElement('div'); tb.className = 'cp-tailor';
@@ -238,6 +254,7 @@
     return { ask: window.PA_ASK || [], cases: window.PA_CASES || [], scores: scores, done: done };
   }
   function askLocal(q, starterId, label) {
+    if (signedOut()) return gate();
     if (busy) return;
     state.msgs.push({ r: 'u', t: label || q });
     busy = true; save(); paintLog();
@@ -258,8 +275,27 @@
     if (st && assistantOn()) askLocal(st.label, id, st.label);
   }
 
+  /* ---------------------------------------------------------------- the sign in prompt (signed out) */
+  var gateEl = panel.querySelector('.cp-gate');
+  function hideGate() { if (gateEl && !gateEl.hidden) { gateEl.hidden = true; gateEl.innerHTML = ''; } }
+  function gate(focus) {
+    if (!gateEl || !H) return;
+    input.value = ''; fit();
+    var l = H.gateLinks(PAGE ? '/compass' : location.pathname, PAGE ? (wantPrompt ? 'prompt=' + wantPrompt : '') : location.search);
+    if (gateEl.hidden) {
+      gateEl.innerHTML = '<p class="cp-gate-t" role="status">' + C.esc(H.GATE.title) + '</p><p class="cp-gate-b">' + C.esc(H.GATE.body) + '</p>' +
+        '<div class="cp-gate-go"><a class="cp-gate-in" href="' + C.esc(l.signIn) + '">' + C.esc(H.GATE.signIn) + '</a><a class="cp-gate-new" href="' + C.esc(l.create) + '">' + C.esc(H.GATE.create) + '</a></div>';
+      gateEl.hidden = false;
+      track('compass_gate');
+    }
+    if (focus !== false) gateEl.querySelector('.cp-gate-in').focus();
+  }
+  input.addEventListener('click', function () { if (signedOut()) gate(false); });
+  input.addEventListener('keydown', function (e) { if (signedOut() && !e.isComposing && (e.key === 'Enter' || e.key.length === 1)) { e.preventDefault(); gate(e.key === 'Enter'); } }, true);
+
   /* ---------------------------------------------------------------- asking */
   function ask(q) {
+    if (signedOut()) return gate();
     q = String(q || '').replace(/\s+/g, ' ').trim();
     if (!q || busy) return;
     if (q.length > 400) q = q.slice(0, 400);
@@ -540,6 +576,24 @@
 
   window.PACompass = { open: open, close: close, toggle: function () { if (state.open) close(); else open(); }, ask: function (q) { open(); ask(q); },
     starter: function (id) { open(); runStarter(id); }, newChat: function () { open(); newChat(); }, openChat: function (id) { open(); loadChats().then(function () { openChat(id); }); } };
+  // /compass?prompt=<id> (Try in Compass on a template, pack or course): signed in, the prompt waits in the box to be
+  // sent or changed; signed out, the sign in prompt shows and brings the person back here.
+  function promptRun(id) {
+    var D = window.DownloadsCore, it = D && D.find(id), run = it ? it.prompt.run : '';
+    if (!run) { try { var st = JSON.parse(sessionStorage.getItem('pa_compass_prompt') || 'null'); if (st && st.id === id) run = String(st.run || ''); } catch (e) { run = ''; } }
+    return run.slice(0, 400);
+  }
+  function applyPrompt() {
+    if (!wantPrompt || !/^[a-z0-9_]{1,64}$/.test(wantPrompt) || (window.PAFeatures && window.PAFeatures.aiDownloads === false)) return;
+    if (signedIn()) {
+      var run = promptRun(wantPrompt); wantPrompt = '';
+      try { sessionStorage.removeItem('pa_compass_prompt'); } catch (e) { /* storage off */ }
+      history.replaceState(null, '', location.pathname);
+      if (!run) return;
+      hideGate(); input.value = run; fit(); input.focus();
+      track('compass_prompt_loaded');
+    } else if (signedOut()) gate(false);
+  }
   // /compass?c=<id> (a saved chat from the Saved Library or the search palette) opens that chat once signed in.
   var wantChat = PAGE && H ? (new URLSearchParams(location.search).get('c') || '') : '';
   function openWanted() {
@@ -548,8 +602,8 @@
     history.replaceState(null, '', location.pathname);
     loadChats(true).then(function () { if (chats.some(function (c) { return c.id === id; })) openChat(id); });
   }
-  window.addEventListener('pa-auth', function (e) { if (e.detail) openWanted(); });
-  if (PAGE) { paintChrome(); paintLog(); paintRail(); if (signedIn()) { loadChats(); syncOpenChat(); openWanted(); } }
+  window.addEventListener('pa-auth', function (e) { if (e.detail) openWanted(); applyPrompt(); });
+  if (PAGE) { paintChrome(); paintLog(); paintRail(); if (signedIn()) { loadChats(); syncOpenChat(); openWanted(); } applyPrompt(); }
   else if (state.open) open(false);   // it was open on the last page
   // the page says what Compass can see once its own script has run: label and suggestions follow
   var repaint = function () { if (state.open || PAGE) { paintChrome(); if (!state.msgs.length) paintLog(); } };

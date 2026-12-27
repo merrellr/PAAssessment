@@ -50,6 +50,9 @@ Copy-Item "$repo\topics-page.js" $site
 Copy-Item "$repo\tailor-core.js" $site
 Copy-Item "$repo\community-core.js" $site
 Copy-Item "$repo\community-ui.js" $site
+Copy-Item "$repo\downloads-core.js" $site
+Copy-Item "$repo\downloads-ui.js" $site
+Copy-Item "$repo\templates-page.js" $site
 Copy-Item "$repo\case-index.js" $site
 Copy-Item "$repo\whats-new-core.js" $site
 Copy-Item "$repo\whats-new-data.js" $site
@@ -106,6 +109,7 @@ Copy-Item "$repo\pa-theme.css" $site
 Copy-Item "$repo\admin-tables.css" $site
 Copy-Item "$repo\admin-tables.js" $site
 Copy-Item "$repo\search-index.js" $site
+Copy-Item "$repo\ask-index.js" $site
 Copy-Item "$repo\pa-icons.js" $site
 Copy-Item "$repo\vendor" "$site\vendor" -Recurse
 Copy-Item "$repo\content" "$site\content" -Recurse
@@ -153,6 +157,7 @@ Build-Page 'reports.html' 'reports-test.html' 'reports-seed.js' 'reports-test.js
 Build-Page 'owner-pilot.html' 'pilot-test.html' 'pilot-seed.js' 'pilot-test.js'
 Build-Page 'index.html' 'index-test.html' 'index-seed.js' 'index-test.js'
 Build-Page 'feedback.html' 'feedback-test.html' 'feedback-seed.js' 'feedback-test.js'
+Build-Page 'topics.html' 'shell-test.html' 'shell-seed.js' 'shell-test.js'
 Build-Page 'email-settings.html' 'es-test.html' 'es-seed.js' 'es-test.js'
 $menuPage = "<!doctype html><html><head><script src=`"menu-seed.js`"></script></head><body><div class=`"wrap`"><p>A page</p></div><script type=`"module`" src=`"account-menu.js`"></script><script type=`"module`" src=`"menu-test.js`"></script></body></html>"
 [System.IO.File]::WriteAllText("$site\menu-test.html", $menuPage)
@@ -258,6 +263,7 @@ try {
   $results += Run-Page 'tool roadmap: deeplink' "$base/tool-requests-test.html?scn=deeplink&tool=t4" 40000
   foreach ($s in 'handoff', 'update', 'list', 'empty', 'bad', 'open', 'new', 'legacy', 'filter', 'signedout') { $results += Run-Page "my saved tools: $s" "$base/mytools-test.html?scn=$s" 25000 }
   foreach ($s in 'signedin', 'signedout', 'limit') { $results += Run-Page "feedback form: $s" "$base/feedback-test.html?scn=$s" 20000 }
+  foreach ($s in 'signedin', 'signedout') { $results += Run-Page "header, Help and Compass: $s" "$base/shell-test.html?scn=$s" 25000 }
   $results += Run-Page 'feedback form: about' "$base/feedback-test.html?scn=about&about=idea" 20000
   foreach ($s in 'plain', 'monthly', 'savefail', 'badlink', 'down', 'slack') { $results += Run-Page "email settings: $s" "$base/es-test.html?scn=$s&u=uLearn&k=goodsig" 20000 }
   $results += Run-Page 'email settings: nolink' "$base/es-test.html?scn=nolink" 20000

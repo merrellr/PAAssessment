@@ -42,6 +42,7 @@
   };
   var WORDMARK = '<span class="pa-wm" aria-hidden="true"><span class="pa-wm-box">Product</span><span>&Lambda;dvisory</span></span>';
 
+  var MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);   // Command K or Ctrl K in the hints
   /* ---------------------------------------------------------------- header */
   function header() {
     var here = page();
@@ -50,18 +51,16 @@
       return '<a href="' + l[0] + '" data-signed-in' + (ext ? ' target="_blank" rel="noopener"' : "") + (l[0] === here ? ' aria-current="page"' : "") + ">" +
         esc(l[1]) + (ext ? '<span aria-hidden="true"> ↗</span>' + NEW_TAB : "") + "</a>";
     }).join("");
-    var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     return '<header class="pa-nav" id="paNav"><div class="pa-nav-in">' +
       '<a class="pa-brand" href="/lms-dashboard" aria-label="Product Advisory Learning, my dashboard">' + WORDMARK + '<span class="pa-app">Learning</span></a>' +
-      '<nav class="pa-links" aria-label="Main">' + links + '<a class="pa-m-only pa-news-m" href="/whats-new" data-pa-news' + (here === "/whats-new" ? ' aria-current="page"' : "") + '>What’s new<span class="pa-news-count" hidden></span></a><button type="button" class="pa-m-only" data-pa="help">Help</button><button type="button" class="pa-m-only" data-pa="prefs">Make it yours</button></nav>' +
+      '<nav class="pa-links" aria-label="Main">' + links + '<button type="button" class="pa-m-only pa-help-m" data-pa="help" data-help-label="Help">Help<span class="pa-news-count" data-pa-newscount hidden></span></button><button type="button" class="pa-m-only" data-pa="prefs">Make it yours</button></nav>' +
       '<div class="pa-tools">' +
-      '<a class="pa-icon pa-news-btn" href="/whats-new" data-pa-news aria-label="What’s new" title="What’s new"' + (here === "/whats-new" ? ' aria-current="page"' : "") + '>' + ICON.news + '<span class="pa-news-count" hidden></span></a>' +
-      '<button type="button" class="pa-icon pa-help-btn" data-pa="help" data-help-anchor aria-label="Help: answers, ask a question, send feedback" title="Help">' + ICON.help + '<span class="pa-help-lbl">Help</span></button>' +
-      '<button type="button" class="pa-icon" data-pa="search" aria-label="Search courses and lessons">' + ICON.search + "<kbd>" + (mac ? "⌘" : "Ctrl") + "</kbd><kbd>K</kbd></button>" +
+      // Help holds What's new (its count shows as a small dot here) and Search (Ctrl K or Command K works anywhere)
+      '<button type="button" class="pa-icon pa-help-btn" data-pa="help" data-help-anchor data-help-label="Help: what’s new, search, answers and feedback" aria-label="Help: what’s new, search, answers and feedback" title="Help">' + ICON.help + '<span class="pa-help-lbl">Help</span><span class="pa-help-dot" data-pa-newsdot hidden></span></button>' +
       '<button type="button" class="pa-icon pa-prefs-btn" data-pa="prefs" aria-label="Make it yours: change how this site looks" title="Make it yours">' + ICON.sliders + "</button>" +
       '<button type="button" class="pa-icon" data-pa="theme" aria-label="Toggle light or dark" title="Light / dark">' + ICON.moon + "</button>" +
       '<span id="paNavAccount"></span>' +
-      '<button type="button" class="pa-icon pa-menu-btn" data-pa="menu" data-help-anchor aria-label="Menu" aria-expanded="false">' + ICON.menu + "</button>" +
+      '<button type="button" class="pa-icon pa-menu-btn" data-pa="menu" data-help-anchor aria-label="Menu" aria-expanded="false">' + ICON.menu + '<span class="pa-help-dot" data-pa-newsdot hidden></span></button>' +
       "</div></div></header>";
   }
 
@@ -233,10 +232,16 @@
     });
     help.innerHTML = '<div class="pa-panel pa-help" role="dialog" aria-modal="true" aria-labelledby="paHelpTitle">' +
       '<div class="pa-panel-head"><div><h2 id="paHelpTitle">Help</h2></div><button type="button" class="pa-icon" data-pa="close" aria-label="Close">' + ICON.close + "</button></div>" +
-      "<p>Search the answers below, ask about the course content, or tell us what's missing.</p>" +
+      "<p>See what\u2019s new, search everything, find answers below, or tell us what\u2019s missing.</p>" +
+      '<div class="pa-help-rows">' +
+      '<a class="pa-help-row" href="/whats-new" data-pa-news><span class="pa-help-row-ico" aria-hidden="true">' + ICON.news + '</span><span class="pa-help-row-t"><b>What\u2019s new</b>' +
+      '<small>New and improved across Learning</small></span><span class="pa-news-count" data-pa-newscount hidden></span></a>' +
+      '<button type="button" class="pa-help-row" data-pa="search" aria-keyshortcuts="' + (MAC ? "Meta+K" : "Control+K") + '"><span class="pa-help-row-ico" aria-hidden="true">' + ICON.search + '</span><span class="pa-help-row-t"><b>Search</b>' +
+      '<small>Lessons, toolkits, topics and your saved items</small></span><span class="pa-help-keys" aria-hidden="true"><kbd>' + (MAC ? "⌘" : "Ctrl") + "</kbd><kbd>K</kbd></span>" +
+      '<span class="sr-only">, shortcut ' + (MAC ? "Command K" : "Control K") + "</span></button></div>" +
       // this page's quick tour (tour.js): once taken, its button leaves the page and lives here
       '<button type="button" class="pa-help-tour" data-pa="tour" hidden><span class="pa-help-tour-ico" aria-hidden="true">' + ICON.guide + '</span>' +
-      '<span><b><em class="pa-help-new" hidden>New</em>Take the tour of this page</b><small>A click-through guide, about a minute</small></span></button>' +
+      '<span><b><em class="pa-help-new" hidden>New</em>Take the tour of this page</b><small>A guided walk through, about a minute</small></span></button>' +
       '<input type="search" class="pa-help-q" placeholder="What do you need help with?" aria-label="Search help" autocomplete="off">' +
       '<div class="pa-help-ask" hidden></div>' +
       '<div class="pa-help-list">' + list + '</div><p class="pa-help-none" hidden>No answer here yet. Ask Compass, or send us a note below.</p>' +
@@ -258,6 +263,7 @@
         return;
       }
       if (b && b.getAttribute("data-pa") === "ask") { var q = helpQ.value.trim(); closeHelp(); askOrAnswer(q); }
+      if (b && b.getAttribute("data-pa") === "search") { closeHelp(); openPalette(); }
     });
     help.addEventListener("keydown", function (e) { if (e.key === "Escape") closeHelp(); });
     helpQ.addEventListener("input", filterHelp);
@@ -294,10 +300,11 @@
     // the page's tour has changed since they took it: say so
     var fresh = own && window.PATour.status && window.PATour.status() === "new";
     help.querySelector(".pa-help-new").hidden = !fresh;
-    help.querySelector(".pa-help-tour small").textContent = fresh ? "Updated with what\u2019s new on this page" : "A click-through guide, about a minute";
+    help.querySelector(".pa-help-tour small").textContent = fresh ? "Updated with what\u2019s new on this page" : "A guided walk through, about a minute";
     help.querySelector("[data-tour-fallback]").hidden = own;
-    helpQ.value = ""; filterHelp();
-    helpQ.focus();
+    helpQ.value = ""; filterHelp(); paintNews();
+    var first = help.querySelector(".pa-help-row:not([hidden])");
+    (first || helpQ).focus();
   }
   function closeHelp() {
     if (!help) return;
@@ -318,6 +325,7 @@
     { g: "Go to", t: "Your Compass chats", i: "✦", u: "/compass" },
     { g: "Go to", t: "Saved", i: "★", u: "/saved" },
     { g: "Go to", t: "Topics: browse by area and role", i: "▦", u: "/topics" },
+    { g: "Go to", t: "Templates and AI Plugin Packs", i: "✦", u: "/templates" },
     { g: "Go to", t: "The training framework", i: "◆", u: "/framework" },
     { g: "Go to", t: "How Compass works: why this is different", i: "✦", u: "/why" },
     { g: "Go to", t: "My Profile", i: "☺", u: "/profile" },
@@ -340,12 +348,12 @@
   function addScript(src, global) {
     return new Promise(function (resolve) {
       if (window[global]) return resolve();
-      var s = document.createElement("script"); s.src = src + "?v=20261228"; s.onload = resolve; s.onerror = resolve; document.head.appendChild(s);
+      var s = document.createElement("script"); s.src = src + "?v=20261229"; s.onload = resolve; s.onerror = resolve; document.head.appendChild(s);
     });
   }
   function loadMine() {
     var acct = window.PAAccount, uid = acct && acct.user ? acct.user.uid : null;
-    Promise.all([addScript("topics-core.js", "TopicsCore"), addScript("saved-core.js", "SavedCore")]).then(function () {
+    Promise.all([addScript("topics-core.js", "TopicsCore"), addScript("saved-core.js", "SavedCore"), addScript("downloads-core.js", "DownloadsCore")]).then(function () {
       if (pal && pal.classList.contains("open")) renderPalette();
       if (!uid) { mine = { saved: [], chats: [], uid: null, busy: false }; return; }
       if (mine.uid === uid || mine.busy) return;
@@ -373,6 +381,11 @@
     });
     if (T && ws.length) T.paletteRows().filter(function (r) { return match(r.t + " " + r.sub); }).slice(0, 8).forEach(function (r) {
       rows.push({ g: r.g, t: r.t, sub: r.sub, i: r.g === "Toolkits" ? "◇" : "▦", u: r.u });
+    });
+    // templates, playbooks, AI Plugin Packs and every course's AI prompt (downloads-core.js), unless the company switched them off
+    var DL = window.DownloadsCore;
+    if (DL && ws.length && features().aiDownloads !== false) DL.paletteRows().concat(DL.courseRows()).filter(function (r) { return match(r.t + " " + r.sub); }).slice(0, 8).forEach(function (r) {
+      rows.push({ g: r.g, t: r.t, sub: r.sub, i: "✦", u: r.u });
     });
     return rows;
   }
@@ -664,10 +677,12 @@
     }
     document.querySelectorAll("[data-pa-news]").forEach(function (a) {
       a.hidden = !on;
-      var c = a.querySelector(".pa-news-count");
-      if (c) { c.textContent = W && n ? W.badge(n) : ""; c.hidden = !n; }
-      if (a.classList.contains("pa-news-btn")) a.setAttribute("aria-label", "What’s new" + (n ? ", " + W.badgeLabel(n) : ""));
+      a.setAttribute("aria-label", "What\u2019s new" + (n ? ", " + W.badgeLabel(n) : ""));
     });
+    document.querySelectorAll("[data-pa-newscount]").forEach(function (c) { c.textContent = W && n ? W.badge(n) : ""; c.hidden = !n; c.setAttribute("aria-hidden", "true"); });
+    document.querySelectorAll("[data-pa-newsdot]").forEach(function (c) { c.hidden = !n; });
+    // the Help buttons say how many updates are new
+    document.querySelectorAll("[data-help-label]").forEach(function (b) { b.setAttribute("aria-label", b.getAttribute("data-help-label") + (n ? ", " + W.badgeLabel(n) : "")); });
   }
   function loadNews() {
     if (window.WhatsNewCore && window.PA_WHATS_NEW) return paintNews();
@@ -686,7 +701,7 @@
 
   /* ---------------------------------------------------------------- Compass, the assistant (compass-ui.js)
      Loaded the first time it's opened, and again on the next page if it was left open there. */
-  var compassLoading = null, COMPASS_V = "?v=20261228";   // change this when compass-*.js change, so browsers fetch the new copy at once
+  var compassLoading = null, COMPASS_V = "?v=20261229";   // change this when compass-*.js change, so browsers fetch the new copy at once
   function loadCompass() {
     if (window.PACompass) return Promise.resolve();
     if (compassLoading) return compassLoading;

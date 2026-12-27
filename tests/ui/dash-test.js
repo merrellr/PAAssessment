@@ -52,7 +52,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       t('the header has a Help button', !!helpBtn);
       helpBtn.click(); await sleep(60);
       const panel = document.querySelector('.pa-help-back');
-      t('Help opens a panel with the search box ready', !!panel && panel.classList.contains('open') && document.activeElement === panel.querySelector('.pa-help-q'));
+      t('Help opens a panel with What\u2019s new first and ready', !!panel && panel.classList.contains('open') && document.activeElement === panel.querySelector('.pa-help-row') && !!panel.querySelector('.pa-help-q'));
       const q = panel.querySelector('.pa-help-q');
       q.value = 'how do I retake the assessment'; q.dispatchEvent(new Event('input')); await sleep(30);
       const shown = Array.prototype.filter.call(panel.querySelectorAll('.pa-help-item'), d => !d.hidden).map(d => d.querySelector('summary').textContent);
