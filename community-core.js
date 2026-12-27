@@ -30,8 +30,9 @@
     return TS.test(s.promptThread || '') ? base + '/thread/' + s.channelId + '-' + s.promptThread : base;
   }
   function linkLabel(s) { return s && TS.test(s.promptThread || '') ? 'Join the thread in Slack' : 'Discuss it in Slack'; }
-  /** The Slack message for this week's prompt (Block Kit). learnUrl is where the related course lives. */
-  function payload(p, learnUrl) {
+  /** The Slack message for this week's prompt (Block Kit). learnUrl is where the related course lives. habit, when
+      given, is this week's micro challenge (HabitCore.slackHabit), added unless the company switched the habit off. */
+  function payload(p, learnUrl, habit) {
     var text = 'This week\u2019s product prompt: ' + p.t;
     var blocks = [
       { type: 'section', text: { type: 'mrkdwn', text: '*This week\u2019s product prompt*\n' + p.t } },
@@ -39,6 +40,11 @@
     ];
     if (learnUrl && /^https:\/\/assessment\.productadvisory\.co\/[A-Za-z0-9/?=&_.%-]*(#[A-Za-z0-9_-]+)?$/.test(learnUrl)) {
       blocks.push({ type: 'actions', elements: [{ type: 'button', text: { type: 'plain_text', text: 'Open Topics in Learning' }, url: learnUrl }] });
+    }
+    if (habit && habit.t && /^https:\/\/assessment\.productadvisory\.co\/[A-Za-z0-9/?=&_.%-]*(#[A-Za-z0-9_-]+)?$/.test(habit.url || '')) {
+      blocks.push({ type: 'divider' });
+      blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '*This week\u2019s micro challenge*\n' + habit.t + (habit.body ? '\n' + habit.body : '') },
+        accessory: { type: 'button', text: { type: 'plain_text', text: 'Open the challenge' }, url: habit.url } });
     }
     return { text: text, blocks: blocks, unfurl_links: false };
   }

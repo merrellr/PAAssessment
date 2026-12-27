@@ -6,7 +6,8 @@
 // aiDownloads, and the tool roadmap's optional topicLane and preferredFormat fields
 // (validTool), the orgFeatures "mcp" switch with the mcpKeys section, and the MCP
 // OAuth section (mcpOAuthClients, mcpOAuthCodes, mcpOAuthTokens, mcpOAuthGrants,
-// all closed), was published on 2026-12-27. Update this line whenever a new section is added and when it is published.
+// all closed), and the orgFeatures "weeklyHabit" switch with the Weekly Product Habit Loop section (orgHabits),
+// was published on 2026-12-27. Update this line whenever a new section is added and when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
 // the console Rules tab and click Publish, so the two stay identical. These
@@ -478,7 +479,7 @@ service cloud.firestore {
     match /orgFeatures/{orgId} {
       allow get: if isPlatformOwner() || isActiveMemberOf(orgId);
       allow create, update: if isPlatformOwner()
-        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'mcp', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'weeklyHabit', 'mcp', 'updatedAt'])
         && request.resource.data.get('whatsNew', true) is bool
         && request.resource.data.get('assistant', true) is bool
         && request.resource.data.get('savedLibrary', true) is bool
@@ -486,6 +487,7 @@ service cloud.firestore {
         && request.resource.data.get('compassTailoring', true) is bool
         && request.resource.data.get('slackPrompts', true) is bool
         && request.resource.data.get('aiDownloads', true) is bool
+        && request.resource.data.get('weeklyHabit', true) is bool
         && request.resource.data.get('wsAsk', false) is bool
         && request.resource.data.get('styles', false) is bool
         && request.resource.data.get('guides', false) is bool
@@ -494,6 +496,20 @@ service cloud.firestore {
         && request.resource.data.get('mcp', false) is bool
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
+    }
+
+    // ------------------------------------------------ Weekly Product Habit Loop
+    // orgHabits/{orgId}/weeks/{week}/done/{uid}: one empty entry per person who completed the week's challenge
+    // (habit-ui.js), so a company admin can see how many took part. It holds only the time: no name, no email,
+    // nothing typed. A member writes their own entry once; admins read the list; the person can read their own.
+    match /orgHabits/{orgId}/weeks/{week}/done/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list: if isActiveAdminOf(orgId);
+      allow create: if isSignedIn() && request.auth.uid == uid && isActiveMemberOf(orgId)
+        && week.matches('^[0-9]{1,4}$')
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
     }
 
     // ------------------------------------------------ DISC Work Styles, shared

@@ -26,6 +26,17 @@
       '<div class="tl-row"><span class="tl-row-l">Command pack <small>Markdown</small></span>' + U.actionsHtml(x.prompt, x.id, x.t) + U.tryHtml(x.id, x.prompt.run, x.t) + '</div>' +
       '<p class="tl-note">' + teams() + ' Organization accounts can run these commands on shared company material through the Product Advisory MCP server, once their company admin turns it on.</p></article>';
   }
+  // A starter kit: several files, each with its own download and copy, plus the masking note.
+  function kitCard(x) {
+    return '<article class="tl-card tl-pack tl-kit" id="' + x.id + '" aria-labelledby="h_' + x.id + '"><div class="tl-top"><span class="tl-badge">\u2726 ' + esc(D.KIND_LABEL.kit) + '</span>' + save(x) + '</div>' +
+      '<h3 id="h_' + x.id + '">' + esc(x.t) + '</h3><p>' + esc(x.s) + '</p>' +
+      x.files.map(function (f) {
+        return '<div class="tl-row"><span class="tl-row-l">' + esc(f.title) + ' <small>' + D.FILE_LABEL[f.fmt] + '</small></span>' + U.actionsHtml(f, x.id, f.title) + '</div>' +
+          (f.note ? '<p class="tl-note tl-file-note">' + esc(f.note) + '</p>' : '');
+      }).join('') +
+      '<div class="tl-row"><span class="tl-row-l">Work through it with Compass</span>' + U.tryHtml(x.id, x.prompt.run, x.t) + '</div>' +
+      '<p class="tl-note tl-mask"><b>Masking:</b> ' + esc(x.note) + '</p></article>';
+  }
   function card(x) {
     return '<article class="tl-card" id="' + x.id + '" aria-labelledby="h_' + x.id + '"><div class="tl-top"><span class="tl-badge">' + esc(D.KIND_LABEL[x.kind]) + '</span>' + save(x) + '</div>' +
       '<h3 id="h_' + x.id + '">' + esc(x.t) + '</h3><p>' + esc(x.s) + '</p>' +
@@ -39,9 +50,9 @@
       return;
     }
     jump.parentNode.hidden = false;
-    var all = D.filter(q.value, '', ''), packs = all.filter(function (x) { return x.kind === 'pack'; });
-    var secs = [{ id: 'packs', t: 'AI Plugin Packs', s: 'Command packs you set up once in an AI chat, then run week after week.', xs: packs, draw: packCard }].concat(COLS.map(function (c) {
-      return { id: 'col_' + c.id, t: c.t, s: 'Templates and playbooks for ' + c.t.toLowerCase() + '.', xs: all.filter(function (x) { return x.col === c.id && x.kind !== 'pack'; }), draw: card };
+    var all = D.filter(q.value, '', ''), packs = all.filter(function (x) { return x.kind === 'pack' || x.kind === 'kit'; });
+    var secs = [{ id: 'packs', t: 'AI Plugin Packs', s: 'Command packs you set up once in an AI chat, then run week after week, and starter kits of ready files.', xs: packs, draw: function (x) { return x.kind === 'kit' ? kitCard(x) : packCard(x); } }].concat(COLS.map(function (c) {
+      return { id: 'col_' + c.id, t: c.t, s: 'Templates and playbooks for ' + c.t.toLowerCase() + '.', xs: all.filter(function (x) { return x.col === c.id && x.kind !== 'pack' && x.kind !== 'kit'; }), draw: card };
     }));
     jump.innerHTML = secs.map(function (s) { return '<a href="#' + s.id + '">' + esc(s.t) + '</a>'; }).join('');
     var shown = secs.filter(function (s) { return s.xs.length; });

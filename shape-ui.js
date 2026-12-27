@@ -32,8 +32,12 @@
       var group = rows.filter(function (r) { return r.area === a; }), a0 = ang, tpath = [], cpath = [];
       group.forEach(function (r) {
         var s = ang + unit * 0.08, e = ang + unit * 0.92;
-        if (r.level) out.push('<path class="sh-petal s-' + r.strength + '" d="' + wedge(r0, rOf(r.level), s, e) + '"><title>' + esc(r.name + ': ' + lvLabel(r.level) + (r.target ? ', target ' + LEVEL[r.target] : '') + '. ' + STRENGTH[r.strength] + (r.cv ? ', including your CV' : '') + '.') + '</title></path>');
-        else out.push('<path class="sh-petal s-none" d="' + wedge(r0, r0 + 4, s, e) + '"><title>' + esc(r.name + ': not yet known') + '</title></path>');
+        // hover: shape-ui wires a tooltip from data-tip (name|area|level|target|evidence); the title stays for touch and screen readers
+        var tip = [r.name, AREA_SHORT[a], r.level ? lvLabel(r.level) : 'Not yet known', r.target ? LEVEL[r.target] : '', r.level ? STRENGTH[r.strength] + (r.cv ? ', including your CV' : '') : ''].join('|');
+        if (r.level) out.push('<path class="sh-petal a-' + a + ' s-' + r.strength + '" data-tip="' + esc(tip) + '" d="' + wedge(r0, rOf(r.level), s, e) + '"><title>' + esc(r.name + ': ' + lvLabel(r.level) + (r.target ? ', target ' + LEVEL[r.target] : '') + '. ' + STRENGTH[r.strength] + (r.cv ? ', including your CV' : '') + '.') + '</title></path>');
+        else out.push('<path class="sh-petal a-' + a + ' s-none" data-tip="' + esc(tip) + '" d="' + wedge(r0, r0 + 4, s, e) + '"><title>' + esc(r.name + ': not yet known') + '</title></path>');
+        // an invisible full length hit area, so short petals are easy to point at
+        if (!small) out.push('<path class="sh-hit" data-tip="' + esc(tip) + '" d="' + wedge(r0, R, s, e) + '"/>');
         if (r.target) tpath.push([rOf(r.target), ang, ang + unit]);
         if (cmpT && cmpT[r.key]) cpath.push([rOf(cmpT[r.key]), ang, ang + unit]);
         ang += unit;
@@ -48,8 +52,8 @@
       if (!small) {
         var mid = (a0 + ang) / 2, lr = R + 20, x = c + lr * Math.cos(rad(mid)), y = c + lr * Math.sin(rad(mid));
         var anchor = Math.abs(x - c) < 12 ? 'middle' : x > c ? 'start' : 'end';
-        out.push('<path class="sh-band" d="' + wedge(R + 6, R + 9, a0 + unit * 0.08, ang - unit * 0.08) + '"/>');
-        out.push('<text class="sh-area" x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(AREA_SHORT[a]) + '</text>');
+        out.push('<path class="sh-band a-' + a + '" d="' + wedge(R + 6, R + 9, a0 + unit * 0.08, ang - unit * 0.08) + '"/>');
+        out.push('<text class="sh-area a-' + a + '" x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(AREA_SHORT[a]) + '</text>');
       }
       ang += unit * GAP;
     });
@@ -94,7 +98,7 @@
         'Your shape is ' + (placed.fit === 'close' ? 'closest to' : 'nearest to') + ' <b>' + esc(placed.role.title) + '</b>.' + (role && role.id === placed.role.id || state.opts.assigned ? '' : ' <button type="button" class="linklike" id="shUsePlaced">Measure against it</button>')) + '</p>' : '') +
       '</div></div>' +
       '<div class="sh-body"><figure class="sh-fig">' + chart(rows, role && role.title, false, otherT) +
-      '<figcaption class="sh-legend"><span><i class="sh-k s-strong"></i>Your level (darker: more evidence)</span>' + (role ? '<span><i class="sh-k k-target"></i>' + esc(role.title) + '</span>' : '') + (other ? '<span><i class="sh-k k-target2"></i>' + esc(other.title) + '</span>' : '') + '<span class="cc-muted">' + known + ' of 28 known</span></figcaption>' +
+      '<figcaption class="sh-legend"><span><i class="sh-k k-areas"></i>Your level, colored by area (paler: less evidence)</span>' + (role ? '<span><i class="sh-k k-target"></i>' + esc(role.title) + '</span>' : '') + (other ? '<span><i class="sh-k k-target2"></i>' + esc(other.title) + '</span>' : '') + '<span class="cc-muted">' + known + ' of 28 known</span></figcaption>' +
       shiftView(role, other, cmp, otherT) + '</figure>' +
       '<div class="sh-side"><h3>' + (role ? 'Top gaps to ' + esc(role.title) : 'Your gaps') + '</h3>' + gaps +
       (cmp ? '<p class="cc-muted sh-count">' + cmp.met + ' of ' + cmp.total + ' competencies at or above the role.</p>' : '') + checkCta(rows) + '</div></div>' + table + '</section>';
@@ -122,7 +126,7 @@
     if (other && role && other.id === role.id) other = null;
     var otherT = other ? S.targetsFor(other.targets, other.standard === false ? null : other.id) : null;
     var p = $('shapePanel');
-    if (p) { p.innerHTML = view(lv, role, cmp, other, otherT); wire(lv); }
+    if (p) { p.innerHTML = view(lv, role, cmp, other, otherT); wire(lv); tips(p.querySelector('.sh-fig')); }
     var h = $('homeShapeLine');
     if (h) {
       var known = lv.filter(function (c) { return c.level; }).length;
@@ -131,6 +135,34 @@
       h.hidden = !known;
     }
     return { levels: lv, role: role, compare: cmp };
+  }
+  // The hover card: pointing at a petal (or its hit area) lifts that petal, fades the rest and shows its details.
+  function tips(fig) {
+    if (!fig) return;
+    var card = document.createElement('div'); card.className = 'sh-tip'; card.hidden = true; card.setAttribute('aria-hidden', 'true');
+    fig.appendChild(card);
+    var svg = fig.querySelector('.sh-svg'), on = null;
+    function hide() { card.hidden = true; if (svg) svg.classList.remove('is-hover'); if (on) on.classList.remove('on'); on = null; }
+    function show(el, ev) {
+      var t = (el.getAttribute('data-tip') || '').split('|'), petal = el.classList.contains('sh-hit') ? el.previousElementSibling : el;
+      if (petal !== on) {
+        if (on) on.classList.remove('on');
+        on = petal; if (on) on.classList.add('on'); if (svg) svg.classList.add('is-hover');
+        card.className = 'sh-tip' + (petal ? ' ' + [].filter.call(petal.classList, function (c) { return /^a-/.test(c); }).join(' ') : '');
+        card.innerHTML = '<b>' + esc(t[0]) + '</b><span class="sh-tip-a">' + esc(t[1]) + '</span>' +
+          '<span>You: ' + esc(t[2]) + '</span>' + (t[3] ? '<span>Target: ' + esc(t[3]) + '</span>' : '') + (t[4] ? '<span class="sh-tip-e">' + esc(t[4]) + '</span>' : '');
+        card.hidden = false;
+      }
+      var fr = fig.getBoundingClientRect(), x = ev.clientX - fr.left, y = ev.clientY - fr.top, w = card.offsetWidth, h = card.offsetHeight;
+      card.style.left = Math.max(4, Math.min(fr.width - w - 4, x + 14)) + 'px';
+      card.style.top = Math.max(4, y - h - 12 < 4 ? y + 18 : y - h - 12) + 'px';
+    }
+    fig.addEventListener('pointermove', function (ev) {
+      if (ev.pointerType === 'touch') return;
+      var el = ev.target.closest && ev.target.closest('[data-tip]');
+      if (el) show(el, ev); else if (on) hide();
+    });
+    fig.addEventListener('pointerleave', hide);
   }
   function wire(lv) {
     var sel = $('shRole');

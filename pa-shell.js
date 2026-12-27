@@ -71,6 +71,17 @@
   try { signedIn(localStorage.getItem("pa_signed_in") === "1"); } catch (e) { signedIn(false); }
   window.addEventListener("pa-auth", function (e) { signedIn(!!e.detail); });
 
+  /* Funnel events (funnel-telemetry.js, window.PAFunnel): a stand in keeps calls made before the file arrives, then
+     the real module sends them. Nothing is sent without analytics consent (analytics.js). */
+  if (!window.PAFunnel) {
+    window.__paFunnelQ = [];
+    window.PAFunnel = {};
+    ["assetDownload", "assetCopy", "gateView", "signedIn", "bookmark", "bookClick"].forEach(function (m) {
+      window.PAFunnel[m] = function () { if (window.__paFunnelQ) window.__paFunnelQ.push([m, [].slice.call(arguments)]); };
+    });
+    var ft = document.createElement("script"); ft.src = "funnel-telemetry.js?v=20261230"; ft.async = true; document.head.appendChild(ft);
+  }
+
   // Drawn where this script sits (straight after <body>), before the rest of the page.
   var me = document.currentScript;
   if (me && document.body && !document.getElementById("paNav")) {
@@ -316,6 +327,7 @@
   var ACTIONS = [
     { g: "Go to", t: "Home", i: "⌂", u: "/lms-dashboard" },
     { g: "Go to", t: "My Learning", i: "▤", u: "/my-learning" },
+    { g: "Go to", t: "Progress snapshot and board summary", i: "▦", u: "/snapshot" },
     { g: "Go to", t: "My Toolkits", i: "◇", u: "/my-tools" },
     { g: "Go to", t: "Team Knowledge Workspace", i: "◇", u: "/workspace" },
     { g: "Go to", t: "DISC Work Styles", i: "◇", u: "/work-styles" },
@@ -716,7 +728,7 @@
       }
       var add = function (src, next) { var s = document.createElement("script"); s.src = src + COMPASS_V; s.onload = next; s.onerror = function () { compassLoading = null; reject(new Error(src)); }; document.head.appendChild(s); };
       // in order; a file the page already loaded (same global) is skipped
-      var chain = [["compass-core.js", "CompassCore"], ["artifact-core.js", "ArtifactCore"], ["assistant-core.js", "AssistantCore"], ["compass-history-core.js", "CompassHistory"],
+      var chain = [["compass-core.js", "CompassCore"], ["artifact-core.js", "ArtifactCore"], ["assistant-core.js", "AssistantCore"], ["compass-history-core.js", "CompassHistory"], ["compass-limit-pop.js", "CompassLimitPop"],
         ["tailor-core.js", "CompassTailor"], ["saved-core.js", "SavedCore"], ["saved-ui.js", "PASaved"], ["compass-ui.js", "PACompass"]];
       var step = function (i) { if (i >= chain.length) return resolve(); if (window[chain[i][1]]) return step(i + 1); add(chain[i][0], function () { step(i + 1); }); };
       step(0);

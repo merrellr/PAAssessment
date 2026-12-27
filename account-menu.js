@@ -5,7 +5,7 @@
    before </body>:   <script type="module" src="account-menu.js"></script>        */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit, writeBatch, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit, where, writeBatch, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { hasTwoStep, twoStepOffered } from "./two-step.js";
 
 const firebaseConfig = {
@@ -152,6 +152,7 @@ if (window.self === window.top) {
     menu.appendChild(link('My Learning', '/my-learning', /^\/my-learning/.test(location.pathname) || /view=learning/.test(location.search)));
     menu.appendChild(link('My Toolkits', '/my-tools', page === 'my-tools.html'));
     menu.appendChild(link('My notes', '/my-notes', page === 'my-notes.html'));
+    menu.appendChild(link('Progress snapshot', '/snapshot', page === 'snapshot.html'));
     // Company guides: step by step guides an active member's company has published (guides.html)
     if (flags.member && flags.guidesOn) menu.appendChild(link('Company guides', '/guides', page === 'guides.html'));
     // Guide Studio: people the owner made Guide Admins (owner console), and the owner
@@ -211,7 +212,7 @@ if (window.self === window.top) {
   });
 
   // The switches that are on unless the company switched them off (orgFeatures, owner.html).
-  const OPEN_FEATURES = ['whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads'];
+  const OPEN_FEATURES = ['whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'weeklyHabit'];
   function featuresOf(f){ const out = {}; OPEN_FEATURES.forEach(k => { out[k] = f[k] !== false; }); return out; }
   function shareFeatures(f){
     window.PAFeatures = f;
@@ -272,6 +273,43 @@ if (window.self === window.top) {
     saveProgress: (patch) => (auth.currentUser && patch ? setDoc(doc(db, 'progress', auth.currentUser.uid), patch, { merge: true }).then(() => true).catch(() => false) : Promise.resolve(null)),
     compass: compassStore(),
     saved: savedStore(),
+    // The learner's own saved toolkit work (savedTools, owner only): which tool, its title and summary, for the
+    // snapshot's Playbook Templates and Impact Score summaries. The tool data itself is not read out.
+    myTools: async () => {
+      const u = auth.currentUser; if (!u) return [];
+      const snap = await getDocs(query(collection(db, 'savedTools'), where('uid', '==', u.uid), limit(100))).catch(() => null);
+      return snap ? snap.docs.map((s) => { const d = s.data(); return { tool: d.tool, title: d.title || '', summary: d.summary || '', updatedAt: d.updatedAt && d.updatedAt.toMillis ? d.updatedAt.toMillis() : 0 }; }) : [];
+    },
+    // For a company admin: the area scores from the team's shared records, and nothing else (no names, emails or
+    // answers leave this function). null for anyone who is not an active admin.
+    teamScores: async () => {
+      const u = auth.currentUser; if (!u) return null;
+      const m = await getDoc(doc(db, 'memberships', u.uid)).then(s => (s.exists() ? s.data() : null)).catch(() => null);
+      if (!m || m.status !== 'active' || m.role !== 'admin' || !m.orgId) return null;
+      const snap = await getDocs(collection(db, 'orgs', m.orgId, 'members')).catch(() => null);
+      if (!snap) return null;
+      const scores = snap.docs.map((s) => { const a = s.data().assessment; return a && a.categoryPct ? Object.assign({}, a.categoryPct) : null; }).filter(Boolean);
+      return { orgName: m.orgName ? String(m.orgName) : '', scores };
+    },
+    // The Weekly Product Habit Loop (habit-ui.js). habitMark: a member's own empty entry for the week, so the team
+    // count can be shown; it holds only the time. habitTeam: for an active admin, how many entries there are this week
+    // and how many people are on the team. Neither reads or sends a name, an email or anything typed.
+    habitMark: async (week) => {
+      const u = auth.currentUser; if (!u || !/^\d{1,4}$/.test(String(week))) return false;
+      const m = await getDoc(doc(db, 'memberships', u.uid)).then(s => (s.exists() ? s.data() : null)).catch(() => null);
+      if (!m || m.status !== 'active' || !m.orgId) return false;
+      return setDoc(doc(db, 'orgHabits', m.orgId, 'weeks', String(week), 'done', u.uid), { at: serverTimestamp() }).then(() => true).catch(() => false);
+    },
+    habitTeam: async (week) => {
+      const u = auth.currentUser; if (!u || !/^\d{1,4}$/.test(String(week))) return null;
+      const m = await getDoc(doc(db, 'memberships', u.uid)).then(s => (s.exists() ? s.data() : null)).catch(() => null);
+      if (!m || m.status !== 'active' || m.role !== 'admin' || !m.orgId) return null;
+      const [done, team] = await Promise.all([
+        getDocs(collection(db, 'orgHabits', m.orgId, 'weeks', String(week), 'done')).catch(() => null),
+        getDocs(collection(db, 'orgs', m.orgId, 'members')).catch(() => null)
+      ]);
+      return done ? { count: done.size, size: team ? team.size : 0 } : null;
+    },
     // The company's Slack connection, for the weekly prompt card (members read it; the token is never in it).
     orgSlack: async () => {
       const u = auth.currentUser; if (!u) return null;

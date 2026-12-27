@@ -102,6 +102,7 @@
   (mount || document.body).appendChild(panel);
   var log = panel.querySelector('.cp-log'), input = panel.querySelector('textarea'), form = panel.querySelector('form');
   var fullBtn = panel.querySelector('.cp-full'), opener = null, busy = false, whyOpen = false;
+  var LP = window.CompassLimitPop, limitPop = LP ? LP.control(panel.querySelector('.cp-foot'), document, function () { track('compass_limit_why', { team: 0, pop: 1 }); }) : null;
   // "Why a limit?" beside the questions left today: explains the daily limit and how a team gets more
   panel.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.cp-why-limit');
@@ -158,8 +159,11 @@
     panel.querySelector('.cp-foot').innerHTML = (loc ? 'Local sources only: answers come from the guides, toolkits and case studies on this site, worked out on your device. Nothing is sent.' :
       'Answers come only from this page and the courses, with sources. Nothing is shared until you ask.') +
       (state.left !== null && state.left !== undefined ? ' <span class="cp-left">' + state.left + ' question' + (state.left === 1 ? '' : 's') + ' left today.</span>' +
-        (H && H.LIMIT ? ' <button type="button" class="cp-why-limit" aria-expanded="' + (whyOpen ? 'true' : 'false') + '">' + H.LIMIT.why + '</button>' +
+        // a free account: "Need more questions?" opens the limit popover (compass-limit-pop.js); a company member keeps "Why a limit?"
+        (!state.team && LP ? ' ' + LP.html('cpLimitPop') :
+        H && H.LIMIT ? ' <button type="button" class="cp-why-limit" aria-expanded="' + (whyOpen ? 'true' : 'false') + '">' + H.LIMIT.why + '</button>' +
           (whyOpen ? '<span class="cp-limit-note">' + H.limitNote(!!state.team) + '</span>' : '') : '') : '');
+    if (limitPop) limitPop.sync();
   }
 
   function welcome() {
@@ -307,6 +311,7 @@
         '<div class="cp-gate-go"><a class="cp-gate-in" href="' + C.esc(l.signIn) + '">' + C.esc(H.GATE.signIn) + '</a><a class="cp-gate-new" href="' + C.esc(l.create) + '">' + C.esc(H.GATE.create) + '</a></div>';
       gateEl.hidden = false;
       track('compass_gate');
+      if (window.PAFunnel && window.PAFunnel.gateView) window.PAFunnel.gateView('compass');
     }
     if (focus !== false) gateEl.querySelector('.cp-gate-in').focus();
   }
@@ -640,11 +645,13 @@
   // sent or changed; signed out, the sign in prompt shows and brings the person back here.
   function promptRun(id) {
     var D = window.DownloadsCore, it = D && D.find(id), run = it ? it.prompt.run : '';
+    var N = window.NextMovesCore, nm = !run && N ? N.starter(id) : null;   // a Recommended Next Moves starter (nm_<area>)
+    if (nm) run = nm.run;
     if (!run) { try { var st = JSON.parse(sessionStorage.getItem('pa_compass_prompt') || 'null'); if (st && st.id === id) run = String(st.run || ''); } catch (e) { run = ''; } }
     return run.slice(0, 400);
   }
   function applyPrompt() {
-    if (!wantPrompt || !/^[a-z0-9_]{1,64}$/.test(wantPrompt) || (window.PAFeatures && window.PAFeatures.aiDownloads === false)) return;
+    if (!wantPrompt || !/^[a-z0-9_]{1,64}$/.test(wantPrompt) || (window.PAFeatures && window.PAFeatures.aiDownloads === false && !/^nm_/.test(wantPrompt))) return;
     if (signedIn()) {
       var run = promptRun(wantPrompt); wantPrompt = '';
       try { sessionStorage.removeItem('pa_compass_prompt'); } catch (e) { /* storage off */ }

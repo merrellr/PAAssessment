@@ -849,6 +849,29 @@ svg.pa-cicon { margin: 0; padding: 0; flex: none; }
 .na-status:empty { display: none; }
 @media (max-width: 520px) { .na-card { padding: 16px; } .na-acts .na-btn { flex: 1 1 auto; } }
 
+/* Recommended Next Moves (next-moves-ui.js): the two lowest areas, each with a tool, a pack and a Compass starter */
+.nm-card { display: block; margin: 18px 0; }
+.nm-card[hidden], .nm-card:empty { display: none; }
+.nm-title { margin: 0 0 4px; font: 700 1.2rem/1.3 var(--pa-display); color: var(--pa-navy-deep); }
+.nm-intro { margin: 0 0 14px; font-size: .92rem; color: var(--pa-ink-2); }
+.nm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.nm-move { min-width: 0; background: var(--pa-card); border: 1px solid var(--pa-line); border-top: 4px solid var(--pa-primary); border-radius: 14px; padding: 16px 18px; }
+.nm-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.nm-head h3 { margin: 0; font: 700 1rem/1.3 var(--pa-display); color: var(--pa-navy-deep); }
+.nm-head small { color: var(--pa-muted); font-size: .8rem; }
+.nm-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--pa-tint); color: var(--pa-navy); font: 700 .85rem var(--pa-sans); }
+.nm-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--pa-line); }
+.nm-k { font: 700 .7rem/1.6 var(--pa-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--pa-muted); padding-top: 2px; }
+.nm-v b { display: block; font-size: .92rem; color: var(--pa-navy); }
+.nm-v p { margin: 2px 0 8px; font-size: .86rem; line-height: 1.5; color: var(--pa-ink-2); }
+.nm-v .nm-prompt { font-style: italic; }
+.nm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nm-go { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: var(--pa-primary); color: var(--pa-btn-ink); font: 700 .82rem var(--pa-sans); text-decoration: none; cursor: pointer; }
+.nm-go:hover { filter: brightness(1.06); }
+.nm-go:focus-visible { outline: 3px solid var(--pa-cyan); outline-offset: 2px; }
+.nm-note { margin: 6px 0 0 !important; font-size: .78rem !important; color: var(--pa-muted) !important; }
+@media (max-width: 520px) { .nm-row { grid-template-columns: 1fr; gap: 4px; } }
+
 /* ---------------------------------------------------------------- Saved Library: the Save button (saved-ui.js) */
 .pa-save { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line, #E3E9F0);
   background: var(--surface, #fff); color: var(--navy, #1A4584); font: 700 .8rem var(--sans, sans-serif); cursor: pointer; vertical-align: middle; flex: none; }
@@ -869,6 +892,24 @@ svg.pa-cicon { margin: 0; padding: 0; flex: none; }
   font-weight: 700; font-size: .875rem; text-decoration: none; }
 .pa-community-go:focus-visible { outline: 3px solid var(--cyan, #35C2E8); outline-offset: 2px; }
 .pa-community-n { margin: 10px 0 0; font-size: .8rem; color: var(--ink-soft, #4B5768); }
+
+/* ---------------------------------------------------------------- the Weekly Product Habit Loop card (habit-ui.js) */
+.hb-card { background: var(--surface, #fff); border: 1px solid var(--line, #E3E9F0); border-left: 4px solid var(--cyan, #35C2E8); border-radius: 14px; padding: 18px 20px; }
+.hb-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.hb-k { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--cyan-ink, #0e7490); }
+.hb-kind { font-size: .72rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--tint, #EEF3F8); color: var(--navy, #1A4584); }
+.hb-card h2 { margin: 0 0 6px; font-family: var(--display); font-size: 1.05rem; color: var(--navy-deep, #12305e); }
+.hb-body { margin: 0 0 12px; font-size: .92rem; line-height: 1.55; color: var(--ink, #16213E); max-width: 70ch; }
+.hb-row { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.hb-go, .hb-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px; font: 700 .875rem var(--sans, inherit); text-decoration: none; cursor: pointer; }
+.hb-go { background: var(--navy, #1A4584); color: var(--btn-ink, #fff); border: 1px solid var(--navy, #1A4584); }
+.hb-btn { background: var(--surface, #fff); color: var(--navy, #1A4584); border: 1px solid var(--navy, #1A4584); }
+.hb-btn:disabled { opacity: .6; cursor: default; }
+.hb-go:focus-visible, .hb-btn:focus-visible { outline: 3px solid var(--cyan, #35C2E8); outline-offset: 2px; }
+.hb-done { margin: 0; font-weight: 700; font-size: .875rem; color: var(--green-ink, #047857); }
+.hb-note { margin: 0; font-size: .85rem; color: var(--ink-soft, #4B5768); }
+.hb-streak, .hb-team { margin: 10px 0 0; font-size: .84rem; color: var(--ink-soft, #4B5768); }
+.hb-team { padding-top: 8px; border-top: 1px dashed var(--line, #E3E9F0); }
 
 /* AI downloads (downloads-ui.js): the AI Companion bar in a course and the download buttons on templates.html */
 .pa-dl { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line, #E3E9F0);

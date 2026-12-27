@@ -4636,13 +4636,14 @@ function slackRun_(nowMs, opts) {
       }
       // The weekly community prompt (community-core.js): once a week, unless the platform owner switched
       // slackPrompts off for the company. The thread is remembered on orgSlack, so the Learning card links to it.
+      // The week's micro challenge (habit-core.js) rides in the same message unless weeklyHabit is switched off.
       var due = CommunityCore.promptDue(nowMs, ost.promptWeek);
       if (due && oc.post < SlackCore.PER_ORG_POST_DAY) {
-        var feat = fsGet_('orgFeatures/' + encodeURIComponent(o), ['slackPrompts']) || {};
+        var feat = fsGet_('orgFeatures/' + encodeURIComponent(o), ['slackPrompts', 'weeklyHabit']) || {};
         if (feat.slackPrompts === false) ost.promptWeek = due.week;
         else if (opts.dryRun) out.posts++;
         else if (notifyClaim_('slackprompt_' + o + '_' + due.week, '') === 'ok') {
-          var r3 = slackPost_(org.token, s.channelId, CommunityCore.payload(due, SITE_BASE_URL_ + 'topics#communityPrompt'), dry, '#' + s.channelName);
+          var r3 = slackPost_(org.token, s.channelId, CommunityCore.payload(due, SITE_BASE_URL_ + 'topics#communityPrompt', feat.weeklyHabit === false ? null : HabitCore.slackHabit(nowMs, SITE_BASE_URL_)), dry, '#' + s.channelName);
           if (!r3.ok) throw new Error(r3.error || 'failed');
           oc.post++; out.posts++; ost.promptWeek = due.week;
           var thread = dry ? null : CommunityCore.threadOf(r3);

@@ -90,7 +90,7 @@ const want = {
   growth: ['AI Driven Growth Loops Canvas', 'Product Growth Metrics Cheat Sheet'],
   careers: ['Executive Product Interview Prep Kit', 'First 90 Days Plan'] };
 for (const col of Object.keys(want)) {
-  const got = D.forColumn(col).filter((x) => x.kind !== 'pack').map((x) => x.t);
+  const got = D.forColumn(col).filter((x) => x.kind !== 'pack' && x.kind !== 'kit').map((x) => x.t);
   t('column ' + col + ' has exactly the asked for entries', JSON.stringify(got) === JSON.stringify(want[col]), got.join(', '));
 }
 t('every catalog column is a Topic Matrix column', D.catalog().every((x) => T.COLUMNS.some((c) => c.id === x.col)));
@@ -140,7 +140,7 @@ t('Topics shows each column\u2019s templates, unless downloads are switched off'
 console.log('--- search palette (Ctrl K) ---');
 const rows = D.paletteRows();
 t('every pack, template and playbook is a palette row', rows.length === D.catalog().length && rows.every((r) => /^\/templates#[a-z0-9_]+$/.test(r.u)));
-t('packs and templates are grouped', rows.filter((r) => r.g === 'AI Plugin Packs').length === 3 && rows.filter((r) => r.g === 'Templates and playbooks').length === 12);
+t('packs and templates are grouped', rows.filter((r) => r.g === 'AI Plugin Packs').length === 4 && rows.filter((r) => r.g === 'Templates and playbooks').length === 12);
 t('every course AI prompt is a palette row that opens its bar', D.courseRows().length === 28 && D.courseRows().every((r) => /^\/lesson\?course=[A-Za-z]+-[a-z]+&lesson=1#aiCompanion$/.test(r.u)));
 const sh = fs.readFileSync(new URL('../pa-shell.js', import.meta.url), 'utf8');
 t('the palette loads the catalog and searches it', /addScript\("downloads-core\.js", "DownloadsCore"\)/.test(sh) && /DL\.paletteRows\(\)\.concat\(DL\.courseRows\(\)\)/.test(sh));

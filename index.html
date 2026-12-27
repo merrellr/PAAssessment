@@ -345,6 +345,11 @@
 <script src="skill-check.js"></script>
 <script src="artifact-core.js?v=20261227"></script>
 <script src="artifact-card.js?v=20261227" defer></script>
+<script src="downloads-core.js?v=20261230"></script>
+<script src="saved-core.js?v=20261230"></script>
+<script src="saved-ui.js?v=20261230" defer></script>
+<script src="next-moves-core.js?v=20261230"></script>
+<script src="next-moves-ui.js?v=20261230" defer></script>
 </head>
 <body>
 <script src="pa-shell.js"></script>
@@ -475,6 +480,7 @@
           <div class="sc-box"><h3>Watch-outs</h3><div id="watchWrap"></div></div>
         </div>
       </div>
+      <section data-next-moves hidden></section>
       <div data-next-artifact data-where="results"></div>
       <div class="sc-box sc-plan">
         <h3>Your 90-day plan</h3>
@@ -1706,21 +1712,54 @@ function drawGauge(pct){
   svg.innerHTML = svgParts;
 }
 
-/* Modern flat badge: solid tier-colored circle with a checkmark,
-   name / tier / date as clean type below it (LinkedIn-badge style) */
+/* The results badge: a different medal for each level (shape, colors, emblem and level pips), drawn on its own
+   white card with literal colors and fonts, so the downloaded PNG looks the same as the page (CSS variables and
+   web fonts do not survive the trip through an image). */
+const BADGE_LEVELS = {
+  'No Experience':       { n: 1, label: 'Foundation', from: '#94A3B8', to: '#475569', rim: '#CBD5E1', shape: 'circle',  icon: 'sprout' },
+  'Limited Experience':  { n: 1, label: 'Foundation', from: '#94A3B8', to: '#475569', rim: '#CBD5E1', shape: 'circle',  icon: 'sprout' },
+  'Moderate Experience': { n: 2, label: 'Builder',    from: '#60A5FA', to: '#1D4ED8', rim: '#BFDBFE', shape: 'shield',  icon: 'rise' },
+  'Lots of Experience':  { n: 3, label: 'Practitioner', from: '#35C2E8', to: '#0E7490', rim: '#A5F3FC', shape: 'hexagon', icon: 'compass' },
+  'Advanced Experience': { n: 4, label: 'Leader',     from: '#2B5CA8', to: '#12305E', rim: '#F5B83D', shape: 'rosette', icon: 'star' }
+};
+function badgeShape(kind, cx, cy, r){
+  const pts = (n, f) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 2 * Math.PI - Math.PI / 2, rr = f(i); return (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1); }).join(' ');
+  if (kind === 'hexagon') return `<polygon points="${pts(6, () => r)}"`;
+  if (kind === 'rosette') return `<polygon points="${pts(24, i => (i % 2 ? r * 0.86 : r))}"`;
+  if (kind === 'shield') return `<path d="M${cx} ${cy - r} L${cx + r * 0.9} ${cy - r * 0.62} L${cx + r * 0.82} ${cy + r * 0.2} Q${cx + r * 0.6} ${cy + r * 0.78} ${cx} ${cy + r} Q${cx - r * 0.6} ${cy + r * 0.78} ${cx - r * 0.82} ${cy + r * 0.2} L${cx - r * 0.9} ${cy - r * 0.62} Z"`;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}"`;
+}
+function badgeIcon(kind, cx, cy){
+  const w = 'fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+  if (kind === 'sprout') return `<path ${w} d="M${cx} ${cy + 13} V${cy - 2}"/><path ${w} d="M${cx} ${cy + 1} C${cx - 2} ${cy - 9} ${cx - 10} ${cy - 11} ${cx - 14} ${cy - 9} C${cx - 13} ${cy - 2} ${cx - 6} ${cy + 1} ${cx} ${cy + 1}"/><path ${w} d="M${cx} ${cy - 3} C${cx + 2} ${cy - 12} ${cx + 9} ${cy - 15} ${cx + 14} ${cy - 13} C${cx + 13} ${cy - 6} ${cx + 6} ${cy - 3} ${cx} ${cy - 3}"/>`;
+  if (kind === 'rise') return `<path ${w} d="M${cx - 13} ${cy + 3} L${cx} ${cy - 9} L${cx + 13} ${cy + 3}"/><path ${w} d="M${cx - 13} ${cy + 13} L${cx} ${cy + 1} L${cx + 13} ${cy + 13}"/>`;
+  if (kind === 'compass') return `<circle cx="${cx}" cy="${cy}" r="14" ${w}/><path fill="#FFFFFF" d="M${cx + 8} ${cy - 8} L${cx + 3} ${cy + 3} L${cx - 8} ${cy + 8} L${cx - 3} ${cy - 3} Z"/>`;
+  const st = Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * 2 * Math.PI - Math.PI / 2, rr = i % 2 ? 6.5 : 16; return (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1); }).join(' ');
+  return `<polygon points="${st}" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>`;
+}
 function drawBadge(tier, name){
   const svg = document.getElementById('badgeSvg');
-  const colorMap = { 'Limited Experience': '#B9C6DA', 'No Experience': '#B9C6DA', 'Moderate Experience': '#6FA3D6', 'Lots of Experience': '#35C2E8', 'Advanced Experience': 'var(--pa-deep-1)' };
-  const c = colorMap[tier.name] || 'var(--pa-deep-1)';
+  const L = BADGE_LEVELS[tier.name] || BADGE_LEVELS['Advanced Experience'];
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const displayName = name && name.length > 24 ? name.slice(0, 22) + '…' : (name || '');
-
+  const sans = "font-family=\"Lato, 'Segoe UI', Helvetica, Arial, sans-serif\"";
+  const cx = 90, cy = 44, r = 30, gid = 'bdg' + L.n;
+  const ribbon = L.n === 4 ? `<path d="M${cx - 15} ${cy + 22} L${cx - 21} ${cy + 37} L${cx - 13} ${cy + 33} L${cx - 9} ${cy + 39} L${cx - 3} ${cy + 26} Z M${cx + 15} ${cy + 22} L${cx + 21} ${cy + 37} L${cx + 13} ${cy + 33} L${cx + 9} ${cy + 39} L${cx + 3} ${cy + 26} Z" fill="#F5B83D"/>` : '';
+  const pips = [1, 2, 3, 4].map(i => `<circle cx="${cx - 18 + (i - 1) * 12}" cy="91" r="3.4" fill="${i <= L.n ? L.to : '#E3E9F0'}"/>`).join('');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Badge: ' + tier.name + ', level ' + L.n + ' of 4' + (displayName ? ', ' + displayName : ''));
   svg.innerHTML = `
-    <circle cx="90" cy="52" r="34" fill="${c}"/>
-    <path d="M75 52 L86 63 L107 40" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="90" y="108" text-anchor="middle" font-family="var(--display)" font-weight="600" font-size="14" fill="var(--ink)">${displayName}</text>
-    <text x="90" y="128" text-anchor="middle" font-family="var(--display)" font-weight="600" font-size="13" fill="var(--navy-deep)">${tier.name}</text>
-    <text x="90" y="148" text-anchor="middle" font-family="var(--sans)" font-size="11" fill="var(--gray)">Product Advisory · ${dateStr}</text>
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.from}"/><stop offset="1" stop-color="${L.to}"/></linearGradient></defs>
+    <rect x="1" y="1" width="178" height="163" rx="14" fill="#FFFFFF" stroke="#E3E9F0"/>
+    ${ribbon}
+    ${badgeShape(L.shape, cx, cy, r + 4)} fill="${L.rim}"/>
+    ${badgeShape(L.shape, cx, cy, r)} fill="url(#${gid})"/>
+    ${badgeIcon(L.icon, cx, cy)}
+    ${pips}
+    <text x="90" y="110" text-anchor="middle" ${sans} font-weight="700" font-size="14" fill="#16213E">${esc(displayName)}</text>
+    <text x="90" y="128" text-anchor="middle" ${sans} font-weight="700" font-size="12.5" fill="${L.to}">${esc(tier.name)}</text>
+    <text x="90" y="148" text-anchor="middle" ${sans} font-size="10.5" fill="#6B7480">Product Advisory · ${dateStr}</text>
   `;
 }
 
@@ -1729,8 +1768,10 @@ function drawBadge(tier, name){
    tags in this page's <head>. The person still writes/edits and posts
    it themselves — nothing is posted on their behalf. */
 function shareResultOnLinkedIn(){
-  const shareUrl = 'https://assessment.productadvisory.co/';
   const tier = (window.__resultsTier && window.__resultsTier.name) || '';
+  // Each level has a share page whose preview card is that level's badge (badge-<level>.html, images/badges)
+  const SLUG = { 'No Experience': 'limited', 'Limited Experience': 'limited', 'Moderate Experience': 'moderate', 'Lots of Experience': 'lots', 'Advanced Experience': 'advanced' };
+  const shareUrl = 'https://assessment.productadvisory.co/' + (SLUG[tier] ? 'badge-' + SLUG[tier] : '');
   const line = tier
     ? 'I just checked how well-rounded my product + AI practice is and landed at "' + tier + '". Takes about five minutes if you want your own breakdown:'
     : 'I just took this product + AI skills assessment. Takes about five minutes for a breakdown across seven areas:';
