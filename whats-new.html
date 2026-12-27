@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What’s new · Product Advisory Learning</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<meta name="description" content="New and improved in Product Advisory Learning: toolkits, guides, the skill check and team learning.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://assessment.productadvisory.co/whats-new">
+<meta property="og:site_name" content="Product Advisory Learning">
+<meta property="og:title" content="What’s new · Product Advisory Learning">
+<meta property="og:description" content="New and improved in Product Advisory Learning: toolkits, guides, the skill check and team learning.">
+<meta property="og:image" content="https://assessment.productadvisory.co/images/og-assessment.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://assessment.productadvisory.co/images/og-assessment.jpg">
+<link rel="canonical" href="https://assessment.productadvisory.co/whats-new">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<style>
+  :root{
+    --navy:#1A4584; --navy-deep:#12305e; --cyan:#35C2E8; --gray:#9AA3AD;
+    --ink:#16213E; --ink-soft:#4B5768; --line:#E3E9F0; --bg:#F5F8FB;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); font-family:var(--sans); color:var(--ink); }
+  .wrap{ max-width:900px; margin:0 auto; padding:28px 16px 56px; }
+  h1{ font-family:var(--display); font-size:1.6rem; color:var(--navy-deep); margin:0 0 6px; }
+  .lede{ margin:0 0 22px; color:var(--ink-soft); line-height:1.55; font-size:.95rem; }
+  .wn-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:22px; }
+  .wn-pills{ display:flex; flex-wrap:wrap; gap:8px; flex:1; min-width:0; }
+  .wn-pill{ display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:0 15px; border-radius:999px; border:1px solid var(--line); background:var(--surface);
+    color:var(--ink-soft); font:600 .875rem var(--sans); cursor:pointer; }
+  .wn-pill b{ font-weight:600; color:var(--gray); }
+  .wn-pill:hover{ border-color:var(--cyan); color:var(--navy); }
+  .wn-pill[aria-pressed="true"]{ background:var(--navy); border-color:var(--navy); color:var(--btn-ink); }
+  .wn-pill[aria-pressed="true"] b{ color:inherit; opacity:.8; }
+  .wn-pill:focus-visible, .wn-share:focus-visible, .wn-item a:focus-visible{ outline:3px solid var(--cyan); outline-offset:2px; }
+  .wn-share{ display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 15px; border-radius:12px; border:1px solid var(--line); background:var(--surface);
+    color:var(--navy); font:700 .875rem var(--sans); text-decoration:none; white-space:nowrap; }
+  .wn-share:hover{ border-color:var(--cyan); }
+  .wn-share svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .wn-list{ position:relative; margin:0; padding:0 0 0 28px; list-style:none; }
+  .wn-list::before{ content:""; position:absolute; left:7px; top:22px; bottom:22px; width:2px; background:var(--line); border-radius:1px; }
+  .wn-day{ position:relative; margin:0 0 18px; }
+  .wn-day::before{ content:""; position:absolute; left:-27px; top:20px; width:12px; height:12px; border-radius:50%; background:var(--surface); border:3px solid var(--navy); }
+  .wn-card{ background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .wn-head{ display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; padding:14px 20px; border-bottom:1px solid var(--line); }
+  .wn-head h2{ margin:0; font-family:var(--display); font-size:1.02rem; color:var(--navy-deep); }
+  .wn-head span{ font-size:.8rem; color:var(--gray); }
+  .wn-item{ position:relative; padding:16px 20px 18px; }
+  .wn-item + .wn-item{ border-top:1px solid var(--line); }
+  .wn-top{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; margin-bottom:6px; }
+  .wn-kind{ display:inline-block; padding:2px 9px; border-radius:7px; font:700 .72rem/1.6 var(--sans); background:var(--tint); color:var(--navy); }
+  .wn-kind.k-New{ background:var(--ok-bg); color:var(--ok-ink); }
+  .wn-kind.k-Fixed{ background:var(--warn-bg); color:var(--ink); }
+  .wn-item h3{ margin:0; font-size:.98rem; line-height:1.4; }
+  .wn-item h3 a{ color:var(--ink); text-decoration:none; }
+  .wn-item h3 a:hover{ color:var(--navy); text-decoration:underline; }
+  .wn-item p{ margin:0; color:var(--ink-soft); font-size:.9rem; line-height:1.6; max-width:68ch; }
+  .wn-cat{ margin-left:auto; font-size:.75rem; font-weight:700; color:var(--gray); letter-spacing:.04em; text-transform:uppercase; }
+  .wn-unread{ display:inline-flex; align-items:center; gap:5px; font-size:.75rem; font-weight:700; color:var(--navy); }
+  .wn-unread::before{ content:""; width:8px; height:8px; border-radius:50%; background:var(--cyan); }
+  .wn-empty, .wn-off{ background:var(--surface); border:1px dashed var(--line); border-radius:14px; padding:28px 22px; text-align:center; color:var(--ink-soft); }
+  .wn-empty h2, .wn-off h2{ margin:0 0 6px; font-family:var(--display); font-size:1.05rem; color:var(--navy-deep); }
+  .wn-empty p, .wn-off p{ margin:0; font-size:.9rem; line-height:1.55; }
+  @media (max-width:640px){
+    .wn-bar{ flex-direction:column; align-items:stretch; }
+    .wn-share{ justify-content:center; }
+    .wn-list{ padding-left:22px; }
+    .wn-list::before{ left:4px; }
+    .wn-day::before{ left:-23px; }
+    .wn-head, .wn-item{ padding-left:16px; padding-right:16px; }
+    .wn-cat{ margin-left:0; flex-basis:100%; order:3; }
+  }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+<script src="analytics.js"></script>
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<main class="wrap" id="main">
+  <h1>What’s new</h1>
+  <p class="lede">New and improved across Learning: toolkits, guides, the skill check and learning with your team.</p>
+  <div class="wn-bar">
+    <div class="wn-pills" id="wnPills" role="group" aria-label="Filter updates by area"></div>
+    <a class="wn-share" href="/feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z"/><path d="M12 8v5M9.5 10.5h5"/></svg>Share feedback</a>
+  </div>
+  <div id="wnBody" aria-live="polite"></div>
+</main>
+<script src="whats-new-core.js?v=20261227"></script>
+<script src="whats-new-data.js?v=20261227"></script>
+<script src="whats-new-ui.js?v=20261227"></script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>

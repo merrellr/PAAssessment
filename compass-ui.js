@@ -20,9 +20,13 @@
   var state = load();
   function load() {
     try { var s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.msgs)) return s; } catch (e) { /* storage off */ }
-    return { msgs: [], open: false, full: false, left: null };
+    return { msgs: [], open: false, full: false, left: null, local: false, turn: 0 };
   }
-  function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: state.msgs.slice(-30), open: state.open, full: state.full, left: state.left })); } catch (e) { /* storage off */ } }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: state.msgs.slice(-30), open: state.open, full: state.full, left: state.left, local: !!state.local, turn: state.turn || 0 })); } catch (e) { /* storage off */ } }
+  // The Assistant (assistant-core.js): starters and local only answers, unless the company switched it off (orgFeatures.assistant).
+  var AS = window.AssistantCore;
+  function assistantOn() { return !!AS && !(window.PAFeatures && window.PAFeatures.assistant === false); }
+  function localOnly() { return assistantOn() && !!state.local; }
   function track(name, extra) { try { if (window.PAAnalytics) window.PAAnalytics.event(name, extra || {}); } catch (e) { /* no analytics */ } }  // GA and PostHog (analytics.js)
 
   function pageInfo() {
@@ -41,13 +45,15 @@
   panel.innerHTML =
     '<div class="cp-in">' +
     '<header class="cp-head"><span class="cp-mark">' + ICON + '</span><div class="cp-id"><b>Compass</b><small class="cp-sees"></small></div>' +
-    '<button type="button" class="cp-btn cp-new" title="New conversation" aria-label="Start a new conversation">' + NEW + '</button>' +
+    '<button type="button" class="cp-btn cp-new" title="Reset conversation" aria-label="Reset conversation">' + NEW + '</button>' +
     '<button type="button" class="cp-btn cp-full" aria-pressed="false"></button>' +
     '<button type="button" class="cp-btn cp-x" aria-label="Close Compass" title="Close">' + CLOSE + '</button></header>' +
     '<div class="cp-log" role="log" aria-live="polite" tabindex="-1"></div>' +
     '<form class="cp-form"><label class="cp-sr" for="cpInput">Ask Compass</label>' +
     '<textarea id="cpInput" rows="1" maxlength="400" placeholder=""></textarea>' +
     '<button type="submit" class="cp-send" aria-label="Ask">' + SEND + '</button></form>' +
+    '<div class="cp-mode"><label class="cp-local"><input type="checkbox" class="cp-local-in"> <span>Local sources only</span></label>' +
+    '<button type="button" class="cp-reset">Reset conversation</button></div>' +
     '<p class="cp-foot"></p></div>';
   document.body.appendChild(panel);
   var log = panel.querySelector('.cp-log'), input = panel.querySelector('textarea'), form = panel.querySelector('form');
@@ -63,7 +69,14 @@
     fullBtn.setAttribute('aria-label', state.full ? 'Back to the side panel' : 'Full screen');
     fullBtn.title = state.full ? 'Side panel' : 'Full screen';
     fullBtn.innerHTML = state.full ? SHRINK : EXPAND;
-    panel.querySelector('.cp-foot').innerHTML = 'Answers come only from this page and the courses, with sources. Nothing is shared until you ask.' +
+    var on = assistantOn(), loc = localOnly();
+    panel.querySelector('.cp-mode').hidden = !on && !state.msgs.length;
+    panel.querySelector('.cp-local').hidden = !on;
+    panel.querySelector('.cp-local-in').checked = loc;
+    panel.querySelector('.cp-reset').hidden = !state.msgs.length;
+    if (loc) input.placeholder = 'Ask the local guides, toolkits and case studies…';
+    panel.querySelector('.cp-foot').innerHTML = (loc ? 'Local sources only: answers come from the guides, toolkits and case studies on this site, worked out on your device. Nothing is sent.' :
+      'Answers come only from this page and the courses, with sources. Nothing is shared until you ask.') +
       (state.left !== null && state.left !== undefined ? ' <span class="cp-left">' + state.left + ' question' + (state.left === 1 ? '' : 's') + ' left today.</span>' : '');
   }
 
@@ -71,8 +84,16 @@
     var k = kind(), box = document.createElement('div');
     box.className = 'cp-hello';
     box.innerHTML = '<p><b>Hi, I’m Compass.</b> Ask me anything about ' + C.esc(C.SEES[k].charAt(0).toLowerCase() + C.SEES[k].slice(1)) +
-      ' or your courses. I answer from the course itself and show where each answer comes from.</p><div class="cp-chips"></div>';
-    var chips = box.querySelector('.cp-chips');
+      ' or your courses. I answer from the course itself and show where each answer comes from.</p>' +
+      (assistantOn() ? '<p class="cp-flow-h">Start with your learning flow</p><div class="cp-starters"></div>' : '') + '<div class="cp-chips"></div>';
+    var chips = box.querySelector('.cp-chips'), starters = box.querySelector('.cp-starters');
+    if (starters) AS.STARTERS.forEach(function (st) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cp-starter'; b.setAttribute('data-starter', st.id);
+      b.innerHTML = '<b>' + C.esc(st.label) + '</b><small>' + C.esc(STARTER_NOTE[st.id] || '') + '</small>';
+      b.addEventListener('click', function () { runStarter(st.id); });
+      starters.appendChild(b);
+    });
     C.SUGGEST[k].forEach(function (q) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'cp-chip'; b.textContent = q;
@@ -82,12 +103,15 @@
     return box;
   }
 
+  var STARTER_NOTE = { next: 'One toolkit for your biggest gap', bias: 'A short drill from a lesson', trade: 'A case study choice to weigh' };
+
   function msgNode(m) {
     var d = document.createElement('div');
-    d.className = 'cp-msg cp-' + m.r + (m.err ? ' cp-err' : '');
+    d.className = 'cp-msg cp-' + m.r + (m.err ? ' cp-err' : '') + (m.local ? ' cp-localmsg' : '') + (m.fallback ? ' cp-fallback' : '');
+    if (m.r === 'a' && m.local && !m.err) { var tag = document.createElement('span'); tag.className = 'cp-tag'; tag.textContent = 'Local sources'; d.appendChild(tag); }
     if (m.r === 'u') { d.textContent = m.t; return d; }
     if (m.err) { d.innerHTML = '<p>' + C.errorText(m.err) + (m.why ? '<small class="cp-why">Details: ' + C.esc(m.why) + '</small>' : '') + '</p>'; return d; }
-    d.innerHTML = C.render(m.t, m.src);
+    var body = document.createElement('div'); body.className = 'cp-body'; body.innerHTML = C.render(m.t, m.src); d.appendChild(body);
     var cited = (m.cited || []).filter(function (n) { return m.src && m.src[n - 1]; });
     if (cited.length) {
       var ol = document.createElement('ol');
@@ -124,11 +148,49 @@
     log.scrollTop = log.scrollHeight;
   }
 
+  /* ---------------------------------------------------------------- local answers (the Assistant) */
+  var caseLoading = null;
+  function loadCases() {
+    if (window.PA_CASES) return Promise.resolve();
+    if (caseLoading) return caseLoading;
+    caseLoading = new Promise(function (resolve) {
+      var s = document.createElement('script'); s.src = 'case-index.js?v=20261227'; s.onload = resolve; s.onerror = function () { caseLoading = null; resolve(); };
+      document.head.appendChild(s);
+    });
+    return caseLoading;
+  }
+  function localData() {
+    var A = window.ArtifactCore, scores = null, done = {};
+    try { if (A) { scores = A.readScores(localStorage.getItem(A.SCORES_KEY)); done = A.readDone(localStorage.getItem(A.DONE_KEY)); } } catch (e) { /* storage off */ }
+    if (A && window.PAScores) scores = A.readScores({ pct: window.PAScores, at: '' }) || scores;   // the page's own, freshest scores
+    return { ask: window.PA_ASK || [], cases: window.PA_CASES || [], scores: scores, done: done };
+  }
+  function askLocal(q, starterId, label) {
+    if (busy) return;
+    state.msgs.push({ r: 'u', t: label || q });
+    busy = true; save(); paintLog();
+    input.value = ''; fit();
+    var shell = window.PAShell;
+    track('assistant_ask', { starter: starterId || 'typed' });
+    Promise.all([shell && shell.loadAsk ? shell.loadAsk().catch(function () {}) : Promise.resolve(), loadCases()]).then(function () {
+      var data = localData(), m;
+      try { m = starterId ? AS.starter(starterId, data, state.turn || 0) : AS.ask(q, data); } catch (e) { m = AS.fallback(q); }
+      if (starterId) state.turn = (state.turn || 0) + 1;
+      if (m.fallback) track('assistant_fallback', { starter: starterId || 'typed' });
+      busy = false; state.msgs.push(m); save(); paintLog(); paintChrome(); input.focus();
+    });
+  }
+  function runStarter(id) {
+    var st = AS && AS.STARTERS.filter(function (x) { return x.id === id; })[0];
+    if (st && assistantOn()) askLocal(st.label, id, st.label);
+  }
+
   /* ---------------------------------------------------------------- asking */
   function ask(q) {
     q = String(q || '').replace(/\s+/g, ' ').trim();
     if (!q || busy) return;
     if (q.length > 400) q = q.slice(0, 400);
+    if (localOnly()) return askLocal(q);
     var hist = C.history(state.msgs);
     state.msgs.push({ r: 'u', t: q });
     busy = true; save(); paintLog();
@@ -186,10 +248,15 @@
   }
   panel.querySelector('.cp-x').addEventListener('click', close);
   fullBtn.addEventListener('click', function () { state.full = !state.full; save(); paintChrome(); input.focus(); track('compass_full', { on: state.full ? 1 : 0 }); });
-  panel.querySelector('.cp-new').addEventListener('click', function () { if (busy) return; state.msgs = []; save(); paintLog(); input.focus(); });
+  function reset() { if (busy) return; state.msgs = []; state.turn = 0; save(); paintLog(); paintChrome(); input.focus(); track('compass_reset'); }
+  panel.querySelector('.cp-new').addEventListener('click', reset);
+  panel.querySelector('.cp-reset').addEventListener('click', reset);
+  panel.querySelector('.cp-local-in').addEventListener('change', function (e) { state.local = !!e.target.checked; save(); paintChrome(); track('assistant_local', { on: state.local ? 1 : 0 }); input.focus(); });
+  window.addEventListener('pa-features', function () { if (!assistantOn()) state.local = false; paintChrome(); if (!state.msgs.length) paintLog(); });
   panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); if (state.full) { state.full = false; save(); paintChrome(); } else close(); } });
 
-  window.PACompass = { open: open, close: close, toggle: function () { if (state.open) close(); else open(); }, ask: function (q) { open(); ask(q); } };
+  window.PACompass = { open: open, close: close, toggle: function () { if (state.open) close(); else open(); }, ask: function (q) { open(); ask(q); },
+    starter: function (id) { open(); runStarter(id); } };
   if (state.open) open(false);   // it was open on the last page
   // the page says what Compass can see once its own script has run: label and suggestions follow
   var repaint = function () { if (state.open) { paintChrome(); if (!state.msgs.length) paintLog(); } };

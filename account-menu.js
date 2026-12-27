@@ -210,6 +210,10 @@ if (window.self === window.top) {
     if (e.key === 'Escape' && wrap && !wrap.querySelector('.pa-acct-menu').hidden) close(true);
   });
 
+  function shareFeatures(f){
+    window.PAFeatures = f;
+    try { window.dispatchEvent(new CustomEvent('pa-features', { detail: f })); } catch (e) { /* old browser */ }
+  }
   async function lookUp(user){
     const flags = { owner: false, companyAdmin: false, guideAdmin: false, member: false, guidesOn: false };
     await Promise.all([
@@ -224,7 +228,13 @@ if (window.self === window.top) {
       }).catch(() => { /* no company */ })
     ]);
     // Company guides and Guide Studio need Guides switched on for the company (orgFeatures.guides)
-    if (flags.member) flags.guidesOn = await getDoc(doc(db, 'orgFeatures', flags.orgId)).then(s => s.exists() && s.data().guides === true).catch(() => false);
+    // and What's new and the grounded Assistant, which are on unless the company switched them off (orgFeatures.whatsNew,
+    // orgFeatures.assistant === false). Shared with the page as window.PAFeatures and a "pa-features" event (pa-shell.js).
+    if (flags.member) {
+      const f = await getDoc(doc(db, 'orgFeatures', flags.orgId)).then(s => (s.exists() ? s.data() : {})).catch(() => ({}));
+      flags.guidesOn = f.guides === true;
+      shareFeatures({ whatsNew: f.whatsNew !== false, assistant: f.assistant !== false });
+    } else shareFeatures({ whatsNew: true, assistant: true });
     return flags;
   }
 
@@ -252,7 +262,11 @@ if (window.self === window.top) {
   window.PAAccount = {
     user: null, ready: false,
     idToken: () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null)),
-    backend: backend
+    backend: backend,
+    // The signed-in learner's own progress record: read it, or merge a patch into it (firestore.rules: progress/{uid}
+    // is theirs alone). Both resolve to null when nobody is signed in, so a page can fall back to this device.
+    loadProgress: () => (auth.currentUser ? getDoc(doc(db, 'progress', auth.currentUser.uid)).then(s => (s.exists() ? s.data() : {})).catch(() => null) : Promise.resolve(null)),
+    saveProgress: (patch) => (auth.currentUser && patch ? setDoc(doc(db, 'progress', auth.currentUser.uid), patch, { merge: true }).then(() => true).catch(() => false) : Promise.resolve(null))
   };
 
   async function welcomeIfNew(user){

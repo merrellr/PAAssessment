@@ -38,6 +38,13 @@ Copy-Item "$repo\notes-ui.js" $site
 Copy-Item "$repo\notes-ui.css" $site
 Copy-Item "$repo\compass-core.js" $site
 Copy-Item "$repo\compass-ui.js" $site
+Copy-Item "$repo\artifact-core.js" $site
+Copy-Item "$repo\artifact-card.js" $site
+Copy-Item "$repo\assistant-core.js" $site
+Copy-Item "$repo\case-index.js" $site
+Copy-Item "$repo\whats-new-core.js" $site
+Copy-Item "$repo\whats-new-data.js" $site
+Copy-Item "$repo\whats-new-ui.js" $site
 Copy-Item "$repo\guides-core.js" $site
 Copy-Item "$repo\compass.css" $site
 Copy-Item "$repo\learning-home-core.js" $site

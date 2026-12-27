@@ -35,6 +35,7 @@
     moon: tiny('<path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/>'),
     menu: tiny('<path d="M4 7h16M4 12h16M4 17h16"/>'),
     close: tiny('<path d="M6 6l12 12M18 6 6 18"/>'),
+    news: tiny('<path d="M12 3.5 13.6 8.4 18.5 10 13.6 11.6 12 16.5 10.4 11.6 5.5 10 10.4 8.4Z"/><path d="M18.5 15.5v4M16.5 17.5h4M5.5 3.5v3M4 5h3"/>'),
     help: tiny('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/>'),
     compass: '<svg class="pa-cicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.7 13.2 10.8 20.3 12 13.2 13.2 12 20.3 10.8 13.2 3.7 12 10.8 10.8Z" fill="currentColor" stroke="none"/><path d="M18.15 5.85 12 12 13.94 13.94Z" fill="#2563EB" stroke="none"/><path d="M18.15 5.85 12 12 10.06 10.06Z" fill="#5B9BFF" stroke="none"/><path d="M5.85 18.15 12 12 13.94 13.94Z" fill="#64748B" stroke="none"/><path d="M5.85 18.15 12 12 10.06 10.06Z" fill="#94A3B8" stroke="none"/><circle cx="12" cy="12" r="1.05" fill="#0F172A" stroke="none"/></svg>',   // CompassIcon: the same as CompassCore.ICON (compass-core.js)
     guide: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.75v13" stroke-width="1.8" stroke-linecap="round"/></svg>'
@@ -52,8 +53,9 @@
     var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     return '<header class="pa-nav" id="paNav"><div class="pa-nav-in">' +
       '<a class="pa-brand" href="/lms-dashboard" aria-label="Product Advisory Learning, my dashboard">' + WORDMARK + '<span class="pa-app">Learning</span></a>' +
-      '<nav class="pa-links" aria-label="Main">' + links + '<button type="button" class="pa-m-only" data-pa="help">Help</button><button type="button" class="pa-m-only" data-pa="prefs">Make it yours</button></nav>' +
+      '<nav class="pa-links" aria-label="Main">' + links + '<a class="pa-m-only pa-news-m" href="/whats-new" data-pa-news' + (here === "/whats-new" ? ' aria-current="page"' : "") + '>What’s new<span class="pa-news-count" hidden></span></a><button type="button" class="pa-m-only" data-pa="help">Help</button><button type="button" class="pa-m-only" data-pa="prefs">Make it yours</button></nav>' +
       '<div class="pa-tools">' +
+      '<a class="pa-icon pa-news-btn" href="/whats-new" data-pa-news aria-label="What’s new" title="What’s new"' + (here === "/whats-new" ? ' aria-current="page"' : "") + '>' + ICON.news + '<span class="pa-news-count" hidden></span></a>' +
       '<button type="button" class="pa-icon pa-help-btn" data-pa="help" data-help-anchor aria-label="Help: answers, ask a question, send feedback" title="Help">' + ICON.help + '<span class="pa-help-lbl">Help</span></button>' +
       '<button type="button" class="pa-icon" data-pa="search" aria-label="Search courses and lessons">' + ICON.search + "<kbd>" + (mac ? "⌘" : "Ctrl") + "</kbd><kbd>K</kbd></button>" +
       '<button type="button" class="pa-icon pa-prefs-btn" data-pa="prefs" aria-label="Make it yours: change how this site looks" title="Make it yours">' + ICON.sliders + "</button>" +
@@ -596,9 +598,44 @@
     }).catch(fallback);
   };
 
+  /* ---------------------------------------------------------------- What's new (whats-new.html)
+     The header's What's new link shows a small count only when there are updates this device hasn't seen
+     (WhatsNewCore, whats-new-data.js; both loaded after the page). A company can switch What's new off
+     (orgFeatures.whatsNew === false, read by account-menu.js, which sends "pa-features"). */
+  var NEWS_V = "?v=20261227";
+  function features() { return window.PAFeatures || {}; }
+  function newsOn() { return features().whatsNew !== false; }
+  function paintNews() {
+    var on = newsOn(), n = 0, W = window.WhatsNewCore;
+    if (on && W && window.PA_WHATS_NEW) {
+      var st; try { st = W.readState(localStorage.getItem(W.KEY)); } catch (e) { st = { seen: [] }; }
+      n = location.pathname.replace(/\.html$/, "") === "/whats-new" ? 0 : W.unseen(W.list(window.PA_WHATS_NEW), st).length;
+    }
+    document.querySelectorAll("[data-pa-news]").forEach(function (a) {
+      a.hidden = !on;
+      var c = a.querySelector(".pa-news-count");
+      if (c) { c.textContent = W && n ? W.badge(n) : ""; c.hidden = !n; }
+      if (a.classList.contains("pa-news-btn")) a.setAttribute("aria-label", "What’s new" + (n ? ", " + W.badgeLabel(n) : ""));
+    });
+  }
+  function loadNews() {
+    if (window.WhatsNewCore && window.PA_WHATS_NEW) return paintNews();
+    var left = 2, done = function () { if (--left === 0) paintNews(); };
+    ["whats-new-core.js", "whats-new-data.js"].forEach(function (src) {
+      if (src === "whats-new-core.js" && window.WhatsNewCore) return done();
+      if (src === "whats-new-data.js" && window.PA_WHATS_NEW) return done();
+      var s = document.createElement("script"); s.src = src + NEWS_V; s.async = true; s.onload = done; s.onerror = function () { /* offline: no count */ };
+      document.head.appendChild(s);
+    });
+  }
+  window.addEventListener("pa-features", paintNews);
+  window.addEventListener("pa-news-seen", paintNews);
+  window.addEventListener("storage", function (e) { if (e.key === "pa_whats_new_v1") paintNews(); });
+  if (document.readyState === "complete") setTimeout(loadNews, 0); else window.addEventListener("load", function () { setTimeout(loadNews, 0); });
+
   /* ---------------------------------------------------------------- Compass, the assistant (compass-ui.js)
      Loaded the first time it's opened, and again on the next page if it was left open there. */
-  var compassLoading = null, COMPASS_V = "?v=20261123c";   // change this when compass-*.js change, so browsers fetch the new copy at once
+  var compassLoading = null, COMPASS_V = "?v=20261227";   // change this when compass-*.js change, so browsers fetch the new copy at once
   function loadCompass() {
     if (window.PACompass) return Promise.resolve();
     if (compassLoading) return compassLoading;
@@ -607,7 +644,7 @@
         var css = document.createElement("link"); css.rel = "stylesheet"; css.href = "compass.css" + COMPASS_V; document.head.appendChild(css);
       }
       var add = function (src, next) { var s = document.createElement("script"); s.src = src + COMPASS_V; s.onload = next; s.onerror = function () { compassLoading = null; reject(new Error(src)); }; document.head.appendChild(s); };
-      add("compass-core.js", function () { add("compass-ui.js", resolve); });
+      add("compass-core.js", function () { add("artifact-core.js", function () { add("assistant-core.js", function () { add("compass-ui.js", resolve); }); }); });
     });
     return compassLoading;
   }
@@ -635,6 +672,6 @@
   function askCompass(q) { return loadCompass().then(function () { if (window.PACompass) window.PACompass.ask(q); }); }
   try { var cs = JSON.parse(sessionStorage.getItem("pa_compass_v1") || "null"); if (cs && cs.open) loadCompass().catch(function () {}); } catch (e) { /* storage off */ }
 
-  window.PAShell = { openHelp: openHelp, openSearch: openPalette, openPrefs: openPanel, toggleTheme: toggleTheme, search: searchIndex, loadIndex: loadIndex, retrieve: retrieve, loadAsk: loadAsk, ask: showAnswer, openCompass: openCompass, askCompass: askCompass };
+  window.PAShell = { paintNews: paintNews, openHelp: openHelp, openSearch: openPalette, openPrefs: openPanel, toggleTheme: toggleTheme, search: searchIndex, loadIndex: loadIndex, retrieve: retrieve, loadAsk: loadAsk, ask: showAnswer, openCompass: openCompass, askCompass: askCompass };
   window.PAIcons = { compass: ICON.compass, guide: ICON.guide };
 })();
