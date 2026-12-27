@@ -4,9 +4,9 @@
 // (users/{uid}/savedItems, with the "template" type) and the orgFeatures
 // switches savedLibrary, topicMatrix, compassTailoring, slackPrompts and
 // aiDownloads, and the tool roadmap's optional topicLane and preferredFormat fields
-// (validTool), was published on 2026-12-27. NOT YET PUBLISHED: the orgFeatures "mcp"
-// switch and the mcpKeys section. Update this line whenever a new section is added
-// and when it is published.
+// (validTool), and the orgFeatures "mcp" switch with the mcpKeys section, was
+// published on 2026-12-27. Update this line whenever a new section is added and
+// when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
 // the console Rules tab and click Publish, so the two stay identical. These
