@@ -1433,6 +1433,51 @@ console.log('\n--- Off the Clock game ideas (gameIdeas, gameIdeaVotes, gameIdeaR
   await deny('ideas: but cannot change its words', () => updateDoc(doc(owner, 'gameIdeaRequests/p1'), { text: 'Something else' }));
 }
 
+/* ---------------------------------------------------------------- Compass chats (users/{uid}/compassConversations) */
+{
+  const cara = asUser('cara', 'cara@x.com'), dev = asUser('dev', 'dev@x.com');
+  const anonC = env.unauthenticatedContext().firestore();
+  const chatRef = (db, uid, id) => doc(db, 'users/' + uid + '/compassConversations/' + id);
+  const msgRef = (db, uid, id, m) => doc(db, 'users/' + uid + '/compassConversations/' + id + '/messages/' + m);
+  const chat = (extra = {}) => Object.assign({ title: 'How do I write a problem statement', tags: ['area:discovery'], createdAt: serverTimestamp(), updatedAt: serverTimestamp(), messageCount: 2 }, extra);
+  const msg = (n, extra = {}) => Object.assign({ r: n % 2 ? 'a' : 'u', t: 'Fake words ' + n, n, at: serverTimestamp() }, n % 2 ? { src: [{ t: 'Lesson: Fake', u: '/lesson?course=fake' }], cited: [1], local: true } : {}, extra);
+  const first = (db, uid, id) => { const b = writeBatch(db); b.set(chatRef(db, uid, id), chat()); b.set(msgRef(db, uid, id, 'm000'), msg(0)); b.set(msgRef(db, uid, id, 'm001'), msg(1)); return b.commit(); };
+
+  await allow('compass: a learner saves a new chat with its first question and answer', () => first(cara, 'cara', 'chatAAAA1111'));
+  await allow('compass: and lists their chats, newest first', () => getDocs(query(collection(cara, 'users/cara/compassConversations'), orderBy('updatedAt', 'desc'), limit(50))));
+  await allow('compass: and reads the messages in order', () => getDocs(query(collection(cara, 'users/cara/compassConversations/chatAAAA1111/messages'), orderBy('n'))));
+  await allow('compass: adds the next question and answer', () => { const b = writeBatch(cara); b.update(chatRef(cara, 'cara', 'chatAAAA1111'), { updatedAt: serverTimestamp(), messageCount: 4, title: 'How do I write a problem statement' }); b.set(msgRef(cara, 'cara', 'chatAAAA1111', 'm002'), msg(2)); b.set(msgRef(cara, 'cara', 'chatAAAA1111', 'm003'), msg(3)); return b.commit(); });
+  await allow('compass: renames a chat', () => updateDoc(chatRef(cara, 'cara', 'chatAAAA1111'), { title: 'Problem statements', updatedAt: serverTimestamp() }));
+  await deny('compass: a rename cannot be empty', () => updateDoc(chatRef(cara, 'cara', 'chatAAAA1111'), { title: '', updatedAt: serverTimestamp() }));
+  await deny('compass: or longer than 80 characters', () => updateDoc(chatRef(cara, 'cara', 'chatAAAA1111'), { title: 'x'.repeat(81), updatedAt: serverTimestamp() }));
+  await deny('compass: the start time cannot change', () => updateDoc(chatRef(cara, 'cara', 'chatAAAA1111'), { createdAt: Timestamp.fromDate(new Date(2020, 0, 1)), updatedAt: serverTimestamp() }));
+  await deny('compass: no extra fields on a chat', () => updateDoc(chatRef(cara, 'cara', 'chatAAAA1111'), { email: 'cara@x.com', updatedAt: serverTimestamp() }));
+  await deny('compass: a message cannot be edited after it is saved', () => updateDoc(msgRef(cara, 'cara', 'chatAAAA1111', 'm000'), { t: 'Changed' }));
+  await deny('compass: a message needs a chat to belong to', () => setDoc(msgRef(cara, 'cara', 'noChatHere1', 'm000'), msg(0)));
+  await deny('compass: message ids follow the order (m000 to m399)', () => { const b = writeBatch(cara); b.update(chatRef(cara, 'cara', 'chatAAAA1111'), { updatedAt: serverTimestamp(), messageCount: 5 }); b.set(msgRef(cara, 'cara', 'chatAAAA1111', 'other'), msg(4)); return b.commit(); });
+  await deny('compass: no extra fields on a message', () => setDoc(msgRef(cara, 'cara', 'chatAAAA1111', 'm004'), msg(4, { email: 'cara@x.com' })));
+  await deny('compass: a chat id must look like one', () => setDoc(chatRef(cara, 'cara', 'bad/id'.replace('/', '')), chat()));
+  await deny('compass: at most 400 messages', () => setDoc(chatRef(cara, 'cara', 'chatBBBB2222'), chat({ messageCount: 401 })));
+
+  await deny('compass: another learner cannot read the chat', () => getDoc(chatRef(dev, 'cara', 'chatAAAA1111')));
+  await deny('compass: or list someone else\'s chats', () => getDocs(collection(dev, 'users/cara/compassConversations')));
+  await deny('compass: or read their messages', () => getDocs(collection(dev, 'users/cara/compassConversations/chatAAAA1111/messages')));
+  await deny('compass: or add a message to them', () => setDoc(msgRef(dev, 'cara', 'chatAAAA1111', 'm004'), msg(4)));
+  await deny('compass: or rename them', () => updateDoc(chatRef(dev, 'cara', 'chatAAAA1111'), { title: 'Mine now', updatedAt: serverTimestamp() }));
+  await deny('compass: or delete them', () => deleteDoc(chatRef(dev, 'cara', 'chatAAAA1111')));
+  await deny('compass: or save a chat under their name', () => first(dev, 'cara', 'chatCCCC3333'));
+  await deny('compass: the platform owner cannot read them either', () => getDoc(chatRef(asUser('owner1', 'owner@x.com'), 'cara', 'chatAAAA1111')));
+  await deny('compass: a signed-out visitor cannot save a chat', () => first(anonC, 'cara', 'chatDDDD4444'));
+  await deny('compass: or read one', () => getDoc(chatRef(anonC, 'cara', 'chatAAAA1111')));
+
+  await allow('compass: the learner deletes the messages, then the chat', async () => {
+    const b = writeBatch(cara);
+    (await getDocs(collection(cara, 'users/cara/compassConversations/chatAAAA1111/messages'))).docs.forEach((d) => b.delete(d.ref));
+    b.delete(chatRef(cara, 'cara', 'chatAAAA1111'));
+    return b.commit();
+  });
+}
+
 console.log('\n==============================');
 console.log(passes + ' passed, ' + failures + ' failed');
 await env.cleanup();

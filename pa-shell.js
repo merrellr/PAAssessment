@@ -315,6 +315,7 @@
     { g: "Go to", t: "Practice with Compass", i: "◎", u: "/practice" },
     { g: "Go to", t: "Competency check (10 min)", i: "◇", u: "/check" },
     { g: "Go to", t: "Talk to Compass Coach", i: "✦", u: "/coach" },
+    { g: "Go to", t: "Your Compass chats", i: "✦", u: "/compass" },
     { g: "Go to", t: "The training framework", i: "◆", u: "/framework" },
     { g: "Go to", t: "How Compass works: why this is different", i: "✦", u: "/why" },
     { g: "Go to", t: "My Profile", i: "☺", u: "/profile" },
@@ -635,7 +636,7 @@
 
   /* ---------------------------------------------------------------- Compass, the assistant (compass-ui.js)
      Loaded the first time it's opened, and again on the next page if it was left open there. */
-  var compassLoading = null, COMPASS_V = "?v=20261227";   // change this when compass-*.js change, so browsers fetch the new copy at once
+  var compassLoading = null, COMPASS_V = "?v=20261227h";   // change this when compass-*.js change, so browsers fetch the new copy at once
   function loadCompass() {
     if (window.PACompass) return Promise.resolve();
     if (compassLoading) return compassLoading;
@@ -644,14 +645,14 @@
         var css = document.createElement("link"); css.rel = "stylesheet"; css.href = "compass.css" + COMPASS_V; document.head.appendChild(css);
       }
       var add = function (src, next) { var s = document.createElement("script"); s.src = src + COMPASS_V; s.onload = next; s.onerror = function () { compassLoading = null; reject(new Error(src)); }; document.head.appendChild(s); };
-      add("compass-core.js", function () { add("artifact-core.js", function () { add("assistant-core.js", function () { add("compass-ui.js", resolve); }); }); });
+      add("compass-core.js", function () { add("artifact-core.js", function () { add("assistant-core.js", function () { add("compass-history-core.js", function () { add("compass-ui.js", resolve); }); }); }); });
     });
     return compassLoading;
   }
   // The Compass button: bottom right, on every page with this header (Notes, where a page has it, sits above it).
   function compassButton() {
     if (document.getElementById("paCompassFab") || !document.getElementById("paNav")) return;
-    if (/\/coach(\.html)?$/.test(location.pathname)) return;   // the Coach page is Compass already, and the button would sit on its send button
+    if (/\/(coach|compass)(\.html)?$/.test(location.pathname)) return;   // the Coach page and Compass's own page are Compass already, and the button would sit on the send button
     var b = document.createElement("button");
     b.type = "button"; b.id = "paCompassFab"; b.className = "pa-compass-fab"; b.setAttribute("data-pa", "compass");
     b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "paCompass");
@@ -660,17 +661,15 @@
     b.innerHTML = ICON.compass;
     b.addEventListener("click", openCompass);
     document.body.appendChild(b);
-    // only for signed-in learners: shown at once when this device was signed in last time, then kept in step with sign-in
-    var show = function (on) { b.hidden = !on; document.documentElement.classList.toggle("has-compass", !!on); };
-    var was = false; try { was = localStorage.getItem("pa_signed_in") === "1"; } catch (e) { /* storage off */ }
-    show(was);
-    window.addEventListener("pa-auth", function (e) { show(!!e.detail); if (!e.detail && window.PACompass && document.documentElement.classList.contains("cp-open")) window.PACompass.close(); });
+    // for everyone: signed out, Compass answers from the local guides and keeps the chat in this tab (compass-ui.js)
+    b.hidden = false; document.documentElement.classList.add("has-compass");
+    window.addEventListener("pa-auth", function (e) { if (!e.detail && window.PACompass && document.documentElement.classList.contains("cp-open")) window.PACompass.close(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", compassButton); else compassButton();
   function openCompass() { loadCompass().then(function () { if (window.PACompass) window.PACompass.toggle(); }).catch(function () { /* offline: the button does nothing */ }); }
   // Ask Compass a question from elsewhere on the page (the "Ask Compass…" box on Home)
   function askCompass(q) { return loadCompass().then(function () { if (window.PACompass) window.PACompass.ask(q); }); }
-  try { var cs = JSON.parse(sessionStorage.getItem("pa_compass_v1") || "null"); if (cs && cs.open) loadCompass().catch(function () {}); } catch (e) { /* storage off */ }
+  try { var cs = JSON.parse(sessionStorage.getItem("pa_compass_v1") || "null"); if (cs && cs.open && !/\/compass(\.html)?$/.test(location.pathname)) loadCompass().catch(function () {}); } catch (e) { /* storage off */ }
 
   window.PAShell = { paintNews: paintNews, openHelp: openHelp, openSearch: openPalette, openPrefs: openPanel, toggleTheme: toggleTheme, search: searchIndex, loadIndex: loadIndex, retrieve: retrieve, loadAsk: loadAsk, ask: showAnswer, openCompass: openCompass, askCompass: askCompass };
   window.PAIcons = { compass: ICON.compass, guide: ICON.guide };

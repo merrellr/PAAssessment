@@ -5,7 +5,7 @@
    before </body>:   <script type="module" src="account-menu.js"></script>        */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit, writeBatch, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { hasTwoStep, twoStepOffered } from "./two-step.js";
 
 const firebaseConfig = {
@@ -266,8 +266,43 @@ if (window.self === window.top) {
     // The signed-in learner's own progress record: read it, or merge a patch into it (firestore.rules: progress/{uid}
     // is theirs alone). Both resolve to null when nobody is signed in, so a page can fall back to this device.
     loadProgress: () => (auth.currentUser ? getDoc(doc(db, 'progress', auth.currentUser.uid)).then(s => (s.exists() ? s.data() : {})).catch(() => null) : Promise.resolve(null)),
-    saveProgress: (patch) => (auth.currentUser && patch ? setDoc(doc(db, 'progress', auth.currentUser.uid), patch, { merge: true }).then(() => true).catch(() => false) : Promise.resolve(null))
+    saveProgress: (patch) => (auth.currentUser && patch ? setDoc(doc(db, 'progress', auth.currentUser.uid), patch, { merge: true }).then(() => true).catch(() => false) : Promise.resolve(null)),
+    compass: compassStore()
   };
+
+  /* Saved Compass chats (compass-ui.js): the signed-in learner's own users/{uid}/compassConversations/{id}, each with
+     a messages/{m000} subcollection. Only they can read or change them (firestore.rules, "Compass chats"). Every call
+     rejects when nobody is signed in, so Compass keeps the chat in this tab instead. */
+  function compassStore() {
+    const me = () => { const u = auth.currentUser; if (!u) throw new Error('signed-out'); return u.uid; };
+    const chats = (uid) => collection(db, 'users', uid, 'compassConversations');
+    const chat = (uid, id) => doc(db, 'users', uid, 'compassConversations', id);
+    const msgs = (uid, id) => collection(db, 'users', uid, 'compassConversations', id, 'messages');
+    const asChat = (s) => { const d = s.data(); return { id: s.id, title: d.title, createdAt: d.createdAt ? d.createdAt.toMillis() : 0,
+      updatedAt: d.updatedAt ? d.updatedAt.toMillis() : Date.now(), messageCount: d.messageCount || 0, tags: d.tags || [] }; };
+    return {
+      list: async (max) => { const uid = me(); const q = query(chats(uid), orderBy('updatedAt', 'desc'), limit(max || 50)); return (await getDocs(q)).docs.map(asChat); },
+      messages: async (id) => { const uid = me(); return (await getDocs(query(msgs(uid, id), orderBy('n'), limit(400)))).docs.map((s) => s.data()); },
+      // Add packed messages (compass-history-core.js packMsg) to a chat, making the chat first when it is new.
+      add: async (id, packed, meta) => {
+        const uid = me(), b = writeBatch(db), ref = chat(uid, id);
+        if (meta.isNew) b.set(ref, { title: meta.title, tags: meta.tags || [], createdAt: serverTimestamp(), updatedAt: serverTimestamp(), messageCount: meta.messageCount });
+        else b.update(ref, { title: meta.title, updatedAt: serverTimestamp(), messageCount: meta.messageCount });
+        packed.forEach((m) => b.set(doc(msgs(uid, id), meta.msgId(m.n)), Object.assign({}, m, { at: serverTimestamp() })));
+        await b.commit();
+        return { id, title: meta.title, tags: meta.tags || [], messageCount: meta.messageCount, updatedAt: Date.now(), createdAt: meta.createdAt || Date.now() };
+      },
+      rename: async (id, title) => { const uid = me(); await updateDoc(chat(uid, id), { title, updatedAt: serverTimestamp() }); return true; },
+      // Messages first, then the chat (a batch holds 500 writes; a chat has at most 400 messages).
+      remove: async (id) => {
+        const uid = me(), b = writeBatch(db);
+        (await getDocs(msgs(uid, id))).docs.forEach((s) => b.delete(s.ref));
+        b.delete(chat(uid, id));
+        await b.commit();
+        return true;
+      }
+    };
+  }
 
   async function welcomeIfNew(user){
     try {
