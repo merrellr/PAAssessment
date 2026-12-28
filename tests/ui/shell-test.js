@@ -22,8 +22,15 @@ const key = (k, o) => document.dispatchEvent(new KeyboardEvent('keydown', Object
     await until(() => window.WhatsNewCore && window.PA_WHATS_NEW && !$('.pa-help-btn [data-pa-newsdot]').hidden);
     t('the Help button shows a small dot for unseen updates', !$('.pa-help-btn [data-pa-newsdot]').hidden);
     t('and says how many in its label', /new update/.test($('.pa-help-btn').getAttribute('aria-label')), $('.pa-help-btn').getAttribute('aria-label'));
+    // a page long enough to scroll, scrolled part way down, so the Help scroll lock can be checked
+    const tall = document.createElement('div'); tall.style.height = '3000px'; document.body.appendChild(tall);
+    document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 700); await sleep(50);
+    const y0 = window.scrollY;
     $('.pa-help-btn').focus(); $('.pa-help-btn').click(); // a real click focuses the button first
     await until(() => document.querySelector('.pa-help-back.open'));
+    { const bs = getComputedStyle(document.body);
+      t('while Help is open the page behind it cannot scroll (one scroll bar, the drawer\u2019s)', y0 > 0 && bs.position === 'fixed' && document.body.style.top === -y0 + 'px'
+        && document.documentElement.classList.contains('pa-scroll-locked') && document.documentElement.scrollHeight <= window.innerHeight + 1, bs.position + ' ' + document.body.style.top + ' ' + y0); }
     const rows = [...document.querySelectorAll('.pa-help-row')];
     t('Help lists What\u2019s new first, with the count', rows[0] && rows[0].getAttribute('href') === '/whats-new' && /^\d+\+?$/.test(rows[0].querySelector('[data-pa-newscount]').textContent));
     t('then Search, with the shortcut', rows[1] && rows[1].getAttribute('data-pa') === 'search' && /K/.test(rows[1].querySelector('.pa-help-keys').textContent) && !!rows[1].getAttribute('aria-keyshortcuts'));
@@ -33,6 +40,7 @@ const key = (k, o) => document.dispatchEvent(new KeyboardEvent('keydown', Object
     rows[1].click();
     await until(() => document.querySelector('.palette-backdrop.open'));
     t('Search in Help opens the search palette', !!document.querySelector('.palette-backdrop.open') && !document.querySelector('.pa-help-back.open'));
+    t('closing Help gives the page its scroll back, at the same place', getComputedStyle(document.body).position !== 'fixed' && !document.documentElement.classList.contains('pa-scroll-locked') && window.scrollY === y0, window.scrollY + ' vs ' + y0);
     key('Escape'); document.querySelector('.palette input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await until(() => !document.querySelector('.palette-backdrop.open'));
     t('closing it returns focus to Help', document.activeElement === $('.pa-help-btn'), document.activeElement && document.activeElement.className);

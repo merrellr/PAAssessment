@@ -301,11 +301,38 @@
     ask.hidden = !isQuestion(q);
     ask.innerHTML = ask.hidden ? "" : '<button type="button" class="pa-help-askbtn" data-pa="ask"><span class="pa-cmark" aria-hidden="true">' + ICON.compass + '</span> Ask Compass: “' + esc(q) + "”</button>";
   }
+  /* While Help is open the page behind it stops scrolling, so only the drawer's scroll bar shows. The page keeps its
+     place and gets it back on close. With Compass docked (compass-ui.js) the body is what scrolls, so that is what
+     is held still; otherwise the body is pinned at the current offset. The scroll bar's width is kept as padding so
+     nothing jumps sideways. */
+  var scrollLock = null;
+  function lockScroll() {
+    if (scrollLock) return;
+    var html = document.documentElement, body = document.body, cs = getComputedStyle(body);
+    var docked = html.classList.contains("cp-open") && /auto|scroll/.test(cs.overflowY);
+    var bar = docked ? body.offsetWidth - body.clientWidth : window.innerWidth - html.clientWidth;
+    scrollLock = { docked: docked, y: docked ? body.scrollTop : (window.scrollY || window.pageYOffset || 0),
+      style: body.getAttribute("style"), pad: parseFloat(cs.paddingRight) || 0 };
+    if (docked) body.style.overflowY = "hidden";
+    else { body.style.position = "fixed"; body.style.top = -scrollLock.y + "px"; body.style.left = "0"; body.style.right = "0"; body.style.width = "100%"; }
+    if (bar > 0) body.style.paddingRight = (scrollLock.pad + bar) + "px";
+    html.classList.add("pa-scroll-locked");
+  }
+  function unlockScroll() {
+    if (!scrollLock) return;
+    var l = scrollLock, html = document.documentElement, body = document.body;
+    scrollLock = null;
+    if (l.style === null) body.removeAttribute("style"); else body.setAttribute("style", l.style);
+    html.classList.remove("pa-scroll-locked");
+    if (l.docked) body.scrollTop = l.y;
+    else { var sb = html.style.scrollBehavior; html.style.scrollBehavior = "auto"; window.scrollTo(0, l.y); html.style.scrollBehavior = sb; }
+  }
   function openHelp() {
     if (!help) buildHelp();
     if (pal && pal.classList.contains("open")) closePalette();
     helpFocus = document.activeElement;
     help.classList.add("open");
+    lockScroll();
     var own = !!(window.PATour && window.PATour.available());   // a page with its own tour shows it first; others offer the home tour
     help.querySelector(".pa-help-tour").hidden = !own;
     // the page's tour has changed since they took it: say so
@@ -320,6 +347,7 @@
   function closeHelp() {
     if (!help) return;
     help.classList.remove("open");
+    unlockScroll();
     if (helpFocus && helpFocus.focus) helpFocus.focus();
   }
 
