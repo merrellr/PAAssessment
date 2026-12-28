@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Toolkits — Product Advisory Learning</title>
+<title>My Toolkits | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -262,7 +262,7 @@
           <select class="text-input" id="sortBox" aria-label="Order">
             <option value="newest">Recently edited</option>
             <option value="oldest">Oldest first</option>
-            <option value="name">Name A–Z</option>
+            <option value="name">Name A to Z</option>
             <option value="tool">By tool</option>
           </select>
         </div>
@@ -511,7 +511,7 @@ function paintWsNotes(){
   if (box.hidden) return;
   box.textContent = '';
   box.append(el('h2', { id: 'wsNotesTitle', tabindex: '-1' }, 'Notes on this work'),
-    el('p', { class: 'lede' }, 'Reminders, decisions and follow-ups. Only you can see them; they\u2019re also in My notes.'));
+    el('p', { class: 'lede' }, 'Reminders, decisions and follow ups. Only you can see them; they\u2019re also in My notes.'));
   if (!ws.id){
     box.append(el('p', { class: 'small' }, 'Notes are kept with your saved work. Make a change in the tool first, then add notes here.'));
     return;
@@ -757,7 +757,7 @@ function openWorkspace(r){
   let seen = false; try { seen = localStorage.getItem('pa_ws_tip') === '1'; } catch (e) { /* storage off */ }
   $('wsTip').hidden = seen;
   $('wsTipText').textContent = 'Everything you change saves to your toolkit automatically. Use Share to send a colleague their own copy.';
-  document.title = C.displayTitle(wsRecord()) + ' — My Toolkits';
+  document.title = C.displayTitle(wsRecord()) + ' | My Toolkits';
   track('tool_workspace_open', tool);
   return true;
 }
@@ -765,7 +765,7 @@ $('wsTipX').addEventListener('click', () => { $('wsTip').hidden = true; try { lo
 
 function paintWsTitle(){
   $('wsTitle').textContent = C.displayTitle(wsRecord());
-  document.title = C.displayTitle(wsRecord()) + ' — My Toolkits';
+  document.title = C.displayTitle(wsRecord()) + ' | My Toolkits';
 }
 function paintWsMenu(){
   const pop = $('wsMenu');
@@ -860,7 +860,7 @@ $('wsBack').addEventListener('click', linkTo('/my-tools'));
 function closeWorkspace(){
   if (frame){ frame.remove(); frame = null; }
   ws = null;
-  document.title = 'My Toolkits — Product Advisory Learning';
+  document.title = 'My Toolkits | Product Advisory Learning';
 }
 
 /* ---------------------------------------------------------------- share */

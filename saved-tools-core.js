@@ -16,7 +16,7 @@
     ai: { name: 'AI Use Case Prioritization', short: 'AI use cases', url: WWW + 'ai-use-cases', prefix: 'u', core: 'ai-usecases-core.js', global: 'AIUseCaseCore',
       blurb: 'Sort AI ideas into quick wins and bets, and pick a first pilot.', noun: 'AI use case list' },
     bbp: { name: 'Build, Buy, or Partner Decision Matrix', short: 'Build, buy, or partner', url: WWW + 'build-buy-partner', prefix: 'm', core: 'bbp-core.js', global: 'BBPCore',
-      blurb: 'Compare build, buy and partner on weighted criteria and three-year cost.', noun: 'decision matrix' },
+      blurb: 'Compare build, buy and partner on weighted criteria and three year cost.', noun: 'decision matrix' },
     impact: { name: 'Organizational Impact Score', short: 'Impact score', url: WWW + 'impact-score', prefix: 's', core: 'impact-core.js', global: 'ImpactCore',
       blurb: 'Score initiatives against weighted KPIs and get a suggested action for each.', noun: 'impact score' },
     ready: { name: 'AI Readiness Checklist', short: 'AI readiness', url: WWW + 'ai-readiness', prefix: 'r', core: 'ai-readiness-core.js', global: 'AIReadinessCore',
@@ -30,8 +30,8 @@
   // The ten Playbook Templates (ids as on www), and which of them put each skill area to work. Lessons link to these
   // (lesson.html): my-tools?new=templates&pick=<id> opens that template on its own.
   const TEMPLATES = {
-    'problem-statement': 'Problem statement', 'one-page-product-strategy': 'One-page product strategy', 'product-brief': 'Product brief',
-    'one-page-roadmap': 'One-page roadmap', 'business-case': 'Business case', 'pilot-agreement': 'Pilot agreement',
+    'problem-statement': 'Problem statement', 'one-page-product-strategy': 'One page product strategy', 'product-brief': 'Product brief',
+    'one-page-roadmap': 'One page roadmap', 'business-case': 'Business case', 'pilot-agreement': 'Pilot agreement',
     'launch-readiness-checklist': 'Launch readiness checklist', 'customer-health-score': 'Customer health score',
     'ai-feature-evaluation-plan': 'AI feature evaluation plan', 'ai-agent-job-description': 'AI agent job description'
   };

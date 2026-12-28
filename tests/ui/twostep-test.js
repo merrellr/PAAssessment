@@ -12,7 +12,7 @@ const nudge = () => document.getElementById('pa-2s-nudge');
     if (scn === 'signin'){
       $('authEmail').value = 'mfa@x.com'; $('authPassword').value = 'pw-123456';
       window.handleAuthSubmit(); await sleep(150);
-      t('an account with two-step verification asks for the 6-digit code after the password', !!dlg() && /Enter your 6-digit code/.test(dlg().textContent) && !window.__fakeUser && window.__mfaAsked === 1);
+      t('an account with two step verification asks for the 6 digit code after the password', !!dlg() && /Enter your 6 digit code/.test(dlg().textContent) && !window.__fakeUser && window.__mfaAsked === 1);
       await dlgSubmit('111111');
       t('a wrong code is refused, and it can be tried again', !!dlg() && /didn't match/.test(dlg().querySelector('.pa-2s-err').textContent) && !window.__fakeUser);
       await dlgSubmit('123456'); await sleep(200);
@@ -20,15 +20,15 @@ const nudge = () => document.getElementById('pa-2s-nudge');
       await window.handleSignOut(); await sleep(150);
       window.handleAuthSubmit(); await sleep(150);
       dlg().querySelector('.no').click(); await sleep(100);
-      t('Cancel stops the sign-in and says so', !dlg() && !window.__fakeUser && /Sign-in cancelled/.test($('authError').textContent), $('authError').textContent);
+      t('Cancel stops the sign in and says so', !dlg() && !window.__fakeUser && /Sign in cancelled/.test($('authError').textContent), $('authError').textContent);
       window.handleGoogleSignIn(); await sleep(150);
-      t('Google sign-in asks for the code too', !!dlg() && /6-digit code/.test(dlg().textContent));
+      t('Google sign in asks for the code too', !!dlg() && /6 digit code/.test(dlg().textContent));
       await dlgSubmit('123456'); await sleep(200);
       t('and signs in with it', !dlg() && window.__fakeUser && window.__fakeUser.uid === 'uMfa');
     }
     if (scn === 'nudge'){
-      t('a learner without two-step sees a card inviting them to protect their account', !!nudge() && /Protect your account/.test(nudge().textContent));
-      t('it links to My Profile, which opens the set-up', nudge().querySelector('a').getAttribute('href') === '/profile?twostep=setup');
+      t('a learner without two step sees a card inviting them to protect their account', !!nudge() && /Protect your account/.test(nudge().textContent));
+      t('it links to My Profile, which opens the setup', nudge().querySelector('a').getAttribute('href') === '/profile?twostep=setup');
       const later = nudge().querySelector('button');
       t('it can be put off with "Not now"', later.textContent === 'Not now');
       later.click(); await sleep(30);
@@ -36,7 +36,7 @@ const nudge = () => document.getElementById('pa-2s-nudge');
       t('"Not now" hides it and remembers that for 30 days on this device', !nudge() && snoozed > Date.now() - 60000);
     }
     if (scn === 'owner'){
-      t('for the platform owner it says it is required, and why', !!nudge() && /Turn on two-step verification/.test(nudge().textContent) && /platform owner need two-step/.test(nudge().textContent), nudge() && nudge().textContent);
+      t('for the platform owner it says it is required, and why', !!nudge() && /Turn on two step verification/.test(nudge().textContent) && /platform owner needs two step/.test(nudge().textContent), nudge() && nudge().textContent);
       const later = nudge().querySelector('button');
       t('it can only be put off for now ("Later"), not for 30 days', later.textContent === 'Later');
       later.click(); await sleep(30);
@@ -48,12 +48,12 @@ const nudge = () => document.getElementById('pa-2s-nudge');
       never.click(); await sleep(80);
       t('it hides the card and remembers it on the account, for every device, and on this one', !nudge() && window.__store['progress/uTwo'].twoStepNudgeOff === true && localStorage.getItem('pa_2step_off_uTwo') === '1');
     }
-    if (scn === 'paused') t('while two-step verification is paused, nobody is asked to turn it on', !nudge());
+    if (scn === 'paused') t('while two step verification is paused, nobody is asked to turn it on', !nudge());
     if (scn === 'turnedoff') t('turned off on another device: no card here either', !nudge());
-    if (scn === 'on') t('with two-step already on, there is no card', !nudge());
-    if (scn === 'google') t('a learner who signs in only with Google gets no card (Google already guards the sign-in)', !nudge());
+    if (scn === 'on') t('with two step already on, there is no card', !nudge());
+    if (scn === 'google') t('a learner who signs in only with Google gets no card (Google already guards the sign in)', !nudge());
     if (scn === 'googleowner') t('the owner signing in only with Google gets no card either (no double check)', !nudge());
-    if (scn === 'firstlogin') t('on the first sign-in of a new account there is no card yet', !nudge());
+    if (scn === 'firstlogin') t('on the first sign in of a new account there is no card yet', !nudge());
     if (scn === 'profilefirst') t('signed in again, but the "tell us about your team" card comes first', !nudge());
     if (scn === 'secondlogin') t('signed in again with their details given, the card appears', !!nudge() && /Protect your account/.test(nudge().textContent));
     if (scn === 'unverified') t('before the email is confirmed there is no card yet (Firebase needs a verified email)', !nudge());

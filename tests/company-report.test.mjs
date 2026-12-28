@@ -131,7 +131,7 @@ const find = (list, re) => list.filter(i => re.test(i.text));
   t('within ten points everywhere: one calm sentence', find(inRange.insights, /within 10 points of everyone/).length === 1);
 
   const withFocus = R.build({ rows: rows, invites: [], snapshots: [], platform: null, focusAreas: ['aiOrg', 'aiIndividual', 'strategy', 'discovery'], nowMs: NOW });
-  t('progress on a chosen focus is reported with real counts', find(withFocus.insights, /Progress on your focus areas \(AI Fluency — Organizational, AI Fluency — Individual, Product Strategy & Roadmapping\): \d+% of the assigned lessons are done \(\d+ of \d+\)/).length === 1);
+  t('progress on a chosen focus is reported with real counts', find(withFocus.insights, /Progress on your focus areas \(AI Fluency: Organizational, AI Fluency: Individual, Product Strategy & Roadmapping\): \d+% of the assigned lessons are done \(\d+ of \d+\)/).length === 1);
   t('the standard order is not reported as a focus', find(rep.insights, /focus areas/).length === 0);
 }
 
@@ -157,7 +157,7 @@ console.log('--- what Explain with AI may send ---');
   const f = rep.aiFacts, json = JSON.stringify(f);
   t('only counts, percentages and the fixed area names', f.people === 6 && f.funnel.length === 5 && f.areas.length === 7 && f.areas.every(a => typeof a.area === 'string' && typeof a.teamAvgPct === 'number'));
   t('no names, emails or ids anywhere in it', !/@|P\d|u\d|tok\d/.test(json), json.slice(0, 200));
-  t('chosen focus areas are the fixed area names', f.focusAreas.join() === 'AI Fluency — Organizational,Product Strategy & Roadmapping,Customer & Market Discovery');
+  t('chosen focus areas are the fixed area names', f.focusAreas.join() === 'AI Fluency: Organizational,Product Strategy & Roadmapping,Customer & Market Discovery');
   t('the comparison appears only when there is one', f.areas[0].allAvgPct === 50 && R.build({ rows: rows, invites: [], snapshots: [], platform: null, focusAreas: [], nowMs: NOW }).aiFacts.areas[0].allAvgPct === null);
 }
 

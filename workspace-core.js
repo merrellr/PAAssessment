@@ -23,8 +23,8 @@
   // Annual account value, by band (mid points are used to rank when only a band is known)
   var BANDS = [
     { id: 'b1', label: 'Under $10k', mid: 5000 },
-    { id: 'b2', label: '$10k–$50k', mid: 30000 },
-    { id: 'b3', label: '$50k–$250k', mid: 150000 },
+    { id: 'b2', label: '$10k to $50k', mid: 30000 },
+    { id: 'b3', label: '$50k to $250k', mid: 150000 },
     { id: 'b4', label: '$250k+', mid: 400000 }
   ];
   var TIERS = ['Not set', 'Standard', 'Important', 'Strategic'];
@@ -454,8 +454,8 @@
     var day = 864e5, now = Date.now();   // dated back from today, so "2 days ago" reads right
     return [
       { id: 'samplen1', kind: 'note', title: 'Northgate evaluation call', body: 'Northgate will only roll out to all regions if dispatch works across branches. They asked for a date; we said the autumn release, not sooner.', links: ['samplea6', 'samplei2', 'samplef5'], source: 'Customer call, 9 Jun', authorName: 'Priya (sample)', createdAt: now - 9 * day },
-      { id: 'samplen2', kind: 'note', title: 'Why self-booking is parked', body: 'Most requests come from accounts under $50k a year. We agreed to revisit after route optimisation ships.', links: ['samplef7', 'samplei3'], source: 'Planning, 2 Jun', authorName: 'Sam (sample)', createdAt: now - 16 * day },
-      { id: 'sampleu1', kind: 'update', title: '', body: 'Route optimisation is in beta with Harbor. Early drive-time savings look like 40 minutes a technician a day.', links: ['samplef4', 'samplea1'], source: '', authorName: 'Priya (sample)', createdAt: now - 2 * day },
+      { id: 'samplen2', kind: 'note', title: 'Why self booking is parked', body: 'Most requests come from accounts under $50k a year. We agreed to revisit after route optimisation ships.', links: ['samplef7', 'samplei3'], source: 'Planning, 2 Jun', authorName: 'Sam (sample)', createdAt: now - 16 * day },
+      { id: 'sampleu1', kind: 'update', title: '', body: 'Route optimisation is in beta with Harbor. Early drive time savings look like 40 minutes a technician a day.', links: ['samplef4', 'samplea1'], source: '', authorName: 'Priya (sample)', createdAt: now - 2 * day },
       { id: 'sampleu2', kind: 'update', title: '', body: 'Spring release is out: guided setup and sample jobs.', links: ['sampler1'], source: '', authorName: 'Sam (sample)', createdAt: now - 95 * day }
     ];
   }
@@ -464,19 +464,19 @@
   // Fictional: Tidewater, a scheduling app for field-service teams. Every name and number is made up.
   function sample() {
     var S = [
-      ['g1', 'goal', 'Grow mid-market revenue 30%', 'Win and expand accounts with 50–500 technicians.', '', 'on_track', '2027-12-31'],
+      ['g1', 'goal', 'Grow mid market revenue 30%', 'Win and expand accounts with 50 to 500 technicians.', '', 'on_track', '2027-12-31'],
       ['g2', 'goal', 'Cut time to first job under one day', 'New teams should schedule a real job on day one.', '', 'at_risk', '2027-06-30'],
       ['g3', 'goal', 'Halve missed appointments', 'Fewer no-shows for our customers’ customers.', '', 'on_track', '2027-09-30'],
       ['r1', 'release', 'Spring release', '', '', 'shipped', '2027-03-15', ['g2']],
       ['r2', 'release', 'Summer release', '', '', 'in_progress', '2027-06-20', ['g1', 'g3']],
       ['r3', 'release', 'Autumn release', '', '', 'planned', '2027-10-05', ['g1']],
       ['f1', 'feature', 'Guided setup', 'A step-by-step first week for new admins.', 'Onboarding', 'done', '', ['r1', 'g2']],
-      ['f2', 'feature', 'Sample jobs on sign-up', 'Pre-filled jobs so the calendar is never empty.', 'Onboarding', 'done', '', ['r1', 'g2']],
+      ['f2', 'feature', 'Sample jobs on sign up', 'Pre-filled jobs so the calendar is never empty.', 'Onboarding', 'done', '', ['r1', 'g2']],
       ['f3', 'feature', 'Text reminders with reschedule link', '', 'Notifications', 'in_progress', '', ['r2', 'g3']],
       ['f4', 'feature', 'Route optimisation', 'Order a technician’s day by drive time.', 'Scheduling', 'in_progress', '', ['r2', 'g1']],
-      ['f5', 'feature', 'Multi-region teams', 'Dispatch across several branches.', 'Scheduling', 'planned', '', ['r3', 'g1']],
+      ['f5', 'feature', 'Multi region teams', 'Dispatch across several branches.', 'Scheduling', 'planned', '', ['r3', 'g1']],
       ['f6', 'feature', 'Accounting export', 'Send completed jobs to the books.', 'Integrations', 'planned', '', ['r3', 'g1']],
-      ['f7', 'feature', 'Customer self-booking page', '', 'Booking', 'parked', '', ['g3']],
+      ['f7', 'feature', 'Customer self booking page', '', 'Booking', 'parked', '', ['g3']],
       ['a1', 'account', 'Harbor Plumbing Co.', '420 technicians, three regions.', '', '', '', [], 'b4', 380000, 3],
       ['a2', 'account', 'Summit Heating & Air', '', '', '', '', [], 'b3', 120000, 3],
       ['a3', 'account', 'Greenleaf Lawn Care', 'Seasonal; peaks in spring.', '', '', '', [], 'b2', 28000, 1],

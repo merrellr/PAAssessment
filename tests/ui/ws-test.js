@@ -13,11 +13,11 @@ const row = (title) => [...document.querySelectorAll('#wsList .ws-row')].find(b 
   try {
     await until(() => !/Loading/.test($('wsSub').textContent) && document.querySelector('#wsList .ws-row, #wsList .empty'));
     if (window.__scn === 'solo') {
-      t('no company: the fictional sample, said plainly, read-only', !$('wsSample').hidden && /Tidewater/.test($('wsSample').textContent) && /made-up/.test($('wsSample').textContent) && $('wsAdd').disabled);
+      t('no company: the fictional sample, said plainly, read only', !$('wsSample').hidden && /Tidewater/.test($('wsSample').textContent) && /made up/.test($('wsSample').textContent) && $('wsAdd').disabled);
       t('it links to asking about company accounts (in Learning)', $('wsSample').querySelector('a[href="/request-info"]'));
       t('all five kinds, with counts', $('wsChips').querySelectorAll('.chip').length === 6 && /Accounts\s*6/.test($('wsChips').textContent));
       row('Plan routes by drive time').click(); await sleep(40);
-      t('opening an item shows it, read-only, with its links ticked', !$('wsEditor').hidden && $('edT').readOnly && !$('edSave') && $('wsEditor').querySelectorAll('input[name=lk]:checked').length === 4);
+      t('opening an item shows it, read only, with its links ticked', !$('wsEditor').hidden && $('edT').readOnly && !$('edSave') && $('wsEditor').querySelectorAll('input[name=lk]:checked').length === 4);
       $('edCancel').click(); await sleep(20);
       t('no Settings tab without a company', $('tabSettings').hidden);
       // the views
@@ -37,11 +37,11 @@ const row = (title) => [...document.querySelectorAll('#wsList .ws-row')].find(b 
       $('tabGoals').click(); await sleep(30);
       const gts = [...document.querySelectorAll('#gtBody .gt')];
       t('goal timeline: every goal, by target date', gts.length === 3 && /^Cut time to first job/.test(gts[0].textContent));
-      const grow = gts.find(g => /Grow mid-market/.test(g.textContent)), halve = gts.find(g => /Halve missed/.test(g.textContent));
+      const grow = gts.find(g => /Grow mid market/.test(g.textContent)), halve = gts.find(g => /Halve missed/.test(g.textContent));
       t('goal timeline: the goal’s features on the track, by date', grow.querySelectorAll('.track .dot').length === 3 && /Route optimisation/.test(grow.querySelector('ul').textContent) && /0 of 3 features done/.test(grow.textContent));
-      t('goal timeline: a feature with no release is listed as not scheduled', /Not scheduled: Customer self-booking page/.test(halve.textContent));
+      t('goal timeline: a feature with no release is listed as not scheduled', /Not scheduled: Customer self booking page/.test(halve.textContent));
       grow.querySelector('[data-open]').click(); await sleep(30);
-      t('a title in a view opens the item', $('tabItems').getAttribute('aria-selected') === 'true' && !$('wsEditor').hidden && $('edT').value === 'Grow mid-market revenue 30%');
+      t('a title in a view opens the item', $('tabItems').getAttribute('aria-selected') === 'true' && !$('wsEditor').hidden && $('edT').value === 'Grow mid market revenue 30%');
       $('edCancel').click(); await sleep(20);
       $('tabMap').click(); await sleep(40);
       const pmN = document.querySelectorAll('#pmBody .pm-n'), pmP = document.querySelectorAll('#pmBody path');
@@ -53,15 +53,15 @@ const row = (title) => [...document.querySelectorAll('#wsList .ws-row')].find(b 
       $('pmClear').click(); await sleep(20);
       t('Clear ends the trace', !$('pmCanvas').classList.contains('tracing') && /Pick an item/.test($('pmInfo').textContent));
       document.querySelector('#pmBody [data-pm="sampleg1"]').click(); await sleep(20); $('pmOpen').click(); await sleep(30);
-      t('Open it shows the item', !$('wsEditor').hidden && $('edT').value === 'Grow mid-market revenue 30%');
+      t('Open it shows the item', !$('wsEditor').hidden && $('edT').value === 'Grow mid market revenue 30%');
       $('edCancel').click(); await sleep(20);
       $('tabFeed').click(); await sleep(30);
       t('sample updates & notes: the notes and updates, newest first, posting switched off', document.querySelectorAll('#feedList .fd li').length === 4 && /Route optimisation is in beta/.test(document.querySelector('#feedList .fd li').textContent) && $('upGo').disabled && $('noteNew').disabled);
       t('a note shows where it came from and what it is about', /From: Customer call, 9 Jun/.test($('feedList').textContent) && /About:\s*Northgate Facilities/.test($('feedList').textContent));
       $('tabAsk').click(); await sleep(30);
-      t('sample Ask: a paid feature, with a worked example citing its sources', /paid add-on/.test($('askBody').textContent) && document.querySelectorAll('#askBody .cite').length === 3 && /Note: Northgate evaluation call/.test($('askBody').textContent) && !$('askQ'));
+      t('sample Ask: a paid feature, with a worked example citing its sources', /paid add on/.test($('askBody').textContent) && document.querySelectorAll('#askBody .cite').length === 3 && /Note: Northgate evaluation call/.test($('askBody').textContent) && !$('askQ'));
       document.querySelector('#askBody .cite[data-ref="1"]').click(); await sleep(30);
-      t('a source opens the item it points at', !$('wsEditor').hidden && $('edT').value === 'Multi-region teams');
+      t('a source opens the item it points at', !$('wsEditor').hidden && $('edT').value === 'Multi region teams');
       $('edCancel').click(); await sleep(20);
       t('nothing was written', !Object.keys(store()).some(k => k.indexOf('workspaces/') === 0));
     } else if (window.__scn === 'member') {
@@ -84,7 +84,7 @@ const row = (title) => [...document.querySelectorAll('#wsList .ws-row')].find(b 
       t('only the saved fields are written', d && Object.keys(d).sort().join() === 'area,band,createdAt,createdBy,date,links,note,status,tier,title,type,updatedAt,updatedBy,updatedByName,value,votes');
       t('back on the list, the count moves', !$('wsListView').hidden && /5 of 500/.test($('wsSub').textContent));
       // the goal now shows it as linked from
-      row('Grow mid-market').click(); await sleep(30);
+      row('Grow mid market').click(); await sleep(30);
       t('a goal lists what links to it', /Linked from/.test($('wsEditor').textContent) && /Feature: Route optimisation/.test($('wsEditor').textContent) && /Release: Summer release/.test($('wsEditor').textContent));
       t('a member cannot delete someone else’s item', !$('edDel'));
       $('edCancel').click(); await sleep(20);
@@ -128,14 +128,14 @@ const row = (title) => [...document.querySelectorAll('#wsList .ws-row')].find(b 
       document.querySelector('#feedList [data-ne="' + nk.split('/').pop() + '"]').click(); await sleep(30);
       $('noteB').value = 'Summer, confirmed.'; $('noteGo').click(); await until(() => store()[nk].body === 'Summer, confirmed.');
       t('the author edits their note', store()[nk].body === 'Summer, confirmed.' && store()[nk].authorId === 'uMem');
-      $('tabItems').click(); row('Grow mid-market').click(); await sleep(30);
+      $('tabItems').click(); row('Grow mid market').click(); await sleep(30);
       t('an item lists the notes about it', /Notes and updates about it/.test($('wsEditor').textContent) && /Planning notes/.test($('wsEditor').textContent));
       $('edCancel').click(); await sleep(20);
       $('tabFeed').click(); await sleep(20);
       document.querySelector('#feedList [data-nd="' + nk.split('/').pop() + '"]').click(); await until(() => !store()[nk]);
       t('the author deletes their note', !store()[nk]);
       $('tabAsk').click(); await sleep(20);
-      t('Ask not switched on for the company: said, with no example and no question box', /paid add-on/.test($('askBody').textContent) && /Your company admin can ask/.test($('askBody').textContent) && !$('askQ') && !document.querySelector('#askBody .cite'));
+      t('Ask not switched on for the company: said, with no example and no question box', /paid add on/.test($('askBody').textContent) && /Your company admin can ask/.test($('askBody').textContent) && !$('askQ') && !document.querySelector('#askBody .cite'));
       // import
       $('tabImport').click();
       $('imText').value = 'Name,Type,Status,ARR,Linked to\nNorthgate,Customer,,$300k,\nBook online,Request,open,,Northgate; Nowhere\n,idea,,,';
@@ -157,7 +157,7 @@ const row = (title) => [...document.querySelectorAll('#wsList .ws-row')].find(b 
       let sent = null;
       window.PAAccount.backend = async (p) => { sent = p; return window.__askReply; };
       $('tabAsk').click(); await sleep(30);
-      t('Ask switched on: a question box, and no paid notice', !!$('askQ') && !/paid add-on/.test($('askBody').textContent));
+      t('Ask switched on: a question box, and no paid notice', !!$('askQ') && !/paid add on/.test($('askBody').textContent));
       $('askQ').value = 'Who wants route planning?'; $('askForm').requestSubmit();
       await until(() => document.querySelector('#askOut .cite'));
       const pg = sent && JSON.parse(sent.page);
@@ -171,7 +171,7 @@ const row = (title) => [...document.querySelectorAll('#wsList .ws-row')].find(b 
       window.__askReply = { ok: false, error: 'daily_limit' };
       $('tabAsk').click(); $('askQ').value = 'Anything else?'; $('askForm').requestSubmit(); await until(() => /today’s Compass questions/.test($('askOut').textContent));
       t('a daily limit is said plainly', /used today’s Compass questions/.test($('askOut').textContent));
-      t('the follow-up carried the conversation so far', JSON.parse(sent.h).length === 2);
+      t('the follow up carried the conversation so far', JSON.parse(sent.h).length === 2);
     } else if (window.__scn === 'admin') {
       t('an admin has the Settings tab', !$('tabSettings').hidden);
       t('either mode: the exact figure shows', /\$380k/.test(row('Harbor Plumbing').textContent));
@@ -190,7 +190,7 @@ const row = (title) => [...document.querySelectorAll('#wsList .ws-row')].find(b 
       $('setForm').requestSubmit(); await until(() => store()['workspaces/orgA'].valueMode === 'bands');
       const s = store()['workspaces/orgA'];
       t('settings saved: value mode, areas de-duplicated', s.valueMode === 'bands' && s.areas.join() === 'Onboarding,Scheduling' && s.updatedBy === 'uAdm' && Object.keys(s).sort().join() === 'areas,updatedAt,updatedBy,valueMode', JSON.stringify(s));
-      t('and the list now shows bands', /\$10k–\$50k/.test(row('Harbor Plumbing').textContent));
+      t('and the list now shows bands', /\$10k to \$50k/.test(row('Harbor Plumbing').textContent));
       row('Harbor Plumbing').click(); await sleep(30);
       t('in bands mode there is no exact-value field', !$('edX') && !!$('edB'));
     }

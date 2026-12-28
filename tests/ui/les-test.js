@@ -51,7 +51,7 @@ async function blockTests(){
   if (lesson === 1){
     const story = document.querySelector('[data-block="story"]');
     const hidden = () => all('.lb-beat', story).filter(b => b.hidden).length;
-    t('the story pauses part-way, with a button to continue', hidden() > 0 && !!story.querySelector('.lb-more'));
+    t('the story pauses part way, with a button to continue', hidden() > 0 && !!story.querySelector('.lb-more'));
     story.querySelector('.lb-more').click(); await sleep(30);
     t('"What happens next?" shows the rest and moves focus to it', hidden() === 0 && !story.querySelector('.lb-more') && story.contains(document.activeElement));
     t('lesson 1 has the comparison, the statistic with its source and the sorting exercise', types.indexOf('compare') > -1 && /Pendo/.test(document.querySelector('[data-block="stat"]').textContent) && types.indexOf('sort') > -1);

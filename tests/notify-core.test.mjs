@@ -82,9 +82,9 @@ function mk(progress, over){
   const lastWeek = { '2026-10-13': 1, '2026-10-16': 2 };
   const m = mk({ goals: { weeklyLessons: 3, focus: ['aiIndividual'] }, lessonLog: lastWeek, courses: {} });
   t('goal hit: says so, counts last week only', m.status === 'on_track' && m.done === 3 && m.target === 3 && /You hit your goal last week: 3 of 3 lessons/.test(m.headline), m.headline);
-  t('subject gives the count', m.subject === 'Your weekly check-in: 3 of 3 lessons last week', m.subject);
+  t('subject gives the count', m.subject === 'Your weekly check in: 3 of 3 lessons last week', m.subject);
   t('greets by first name', m.greeting === 'Hi Jane,');
-  t('focus areas show plan progress in that area', m.focus.length === 1 && m.focus[0].label === 'AI Fluency — Individual' && m.focus[0].total === 21 && m.focus[0].done === 0, JSON.stringify(m.focus));
+  t('focus areas show plan progress in that area', m.focus.length === 1 && m.focus[0].label === 'AI Fluency: Individual' && m.focus[0].total === 21 && m.focus[0].done === 0, JSON.stringify(m.focus));
   t('next lesson comes from the first focus area, lowest level first', m.next && m.next.courseId === 'aiIndividual-novice' && m.next.lesson === 1 && !m.next.resume, JSON.stringify(m.next));
   t('the button opens that lesson', m.cta.url === 'https://assessment.productadvisory.co/lesson?course=aiIndividual-novice&lesson=1' && m.cta.label === 'Start your next lesson');
 }
@@ -101,7 +101,7 @@ function mk(progress, over){
 }
 {
   const m = mk({}, { assessment: null });
-  t('not assessed: points to the assessment', m.status === 'not_assessed' && m.cta.url === 'https://assessment.productadvisory.co/' && m.subject === 'Your weekly check-in: start with the assessment' && m.planPct === null);
+  t('not assessed: points to the assessment', m.status === 'not_assessed' && m.cta.url === 'https://assessment.productadvisory.co/' && m.subject === 'Your weekly check in: start with the assessment' && m.planPct === null);
 }
 {
   const all = {};
@@ -112,7 +112,7 @@ function mk(progress, over){
 }
 {
   const d = mk({ goals: { weeklyLessons: 5 }, lessonLog: { '2026-10-18': 1 } }, { freq: 'daily' });
-  t('daily: yesterday, with a daily goal', d.done === 1 && d.target === 1 && d.subject === 'Your daily check-in: 1 of 1 lesson yesterday', d.subject);
+  t('daily: yesterday, with a daily goal', d.done === 1 && d.target === 1 && d.subject === 'Your daily check in: 1 of 1 lesson yesterday', d.subject);
 }
 
 /* ---------------- the email itself */
@@ -142,14 +142,14 @@ function mk(progress, over){
   t('report counts who was active last week', tile('Active last week') === 1);
   t('quiet people are flagged', tile('Quiet for 30+ days') >= 1 && m.tiles.filter(x => x.label === 'Quiet for 30+ days')[0].warn);
   t('seats: active, pending, available', m.seats.map(s => s.n).join() === '3,1,6', m.seats.map(s => s.n).join());
-  t('subject names the company and the activity', m.subject === 'TestCo — weekly learning report: 1 person active last week', m.subject);
+  t('subject names the company and the activity', m.subject === 'TestCo: weekly learning report: 1 person active last week', m.subject);
   t('focus areas follow the company ranking', m.focus.length === 3 && m.focus[0].label === 'Customer & Market Discovery');
   t('links to the full report on the company page', m.url === 'https://assessment.productadvisory.co/company?org=org1#reportCard');
   t('highlights come from the report rules', m.highlights.length > 0 && m.highlights.every(h => h.text));
   const e = N.orgEmail(m);
   t('report email has the summary, the button and the footer', e.html.indexOf('See the full report') > -1 && e.html.indexOf('What stands out') > -1 && /You get this report weekly/.test(e.html) && /See the full report: https:/.test(e.text));
   const none = N.orgReport({ org: Object.assign({}, org, { focusAreas: [] }), rows: [], invites: [], freq: 'monthly', nowMs: WED, offsetMin: PDT, links: LINKS });
-  t('an empty company still gets a sensible report', none.headline === 'No one has joined yet.' && none.subject === 'TestCo — monthly learning report: 0 people active last month' && N.orgEmail(none).html.length > 0);
+  t('an empty company still gets a sensible report', none.headline === 'No one has joined yet.' && none.subject === 'TestCo: monthly learning report: 0 people active last month' && N.orgEmail(none).html.length > 0);
 }
 
 t('email masked for the settings page', N.maskEmail('jane@acme.com') === 'j***@acme.com' && N.maskEmail('nope') === '');

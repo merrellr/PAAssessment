@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Team Knowledge Workspace — Product Advisory Learning</title>
+<title>Team Knowledge Workspace | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -283,7 +283,7 @@
 <script type="module">
 /* The Team Knowledge Workspace (workspace-core.js): a company's goals, releases, features, ideas and customer
    accounts, shared by everyone in it (workspaces/{orgId}/items, firestore.rules). Without a company (or in the
-   demo) it shows Tidewater, a fictional sample, read-only. */
+   demo) it shows Tidewater, a fictional sample, read only. */
 const firebaseConfig = {
   apiKey: "AIzaSyAcECtS5c6WeOhKlwRK-LYFE47npbuq_eU",
   authDomain: "auth.productadvisory.co",
@@ -528,7 +528,7 @@ $('feedList').addEventListener('click', async (e) => {
 
 /* ---------------------------------------------------------------- Ask (paid) */
 const ASK_EXAMPLE = { q: 'Why is Northgate waiting, and when will they get what they need?',
-  a: 'Northgate will only roll out to all its regions once dispatch works across branches [1]. That is the Multi-region teams feature [2], planned for the Autumn release on 5 October 2027 [3]. Next step: confirm the date with Northgate before their evaluation ends.',
+  a: 'Northgate will only roll out to all its regions once dispatch works across branches [1]. That is the Multi region teams feature [2], planned for the Autumn release on 5 October 2027 [3]. Next step: confirm the date with Northgate before their evaluation ends.',
   refs: [{ id: 'samplen1', kind: 'note' }, { id: 'samplef5', kind: 'item' }, { id: 'sampler3', kind: 'item' }] };
 function refLabel(r){
   if (!r) return '';
@@ -551,7 +551,7 @@ function drawAsk(){
   if (!askOn) {
     lastRefs = ASK_EXAMPLE.refs;
     const ex = sample ? '<div class="ask-ex"><p class="cc-muted" style="font-size:.78rem;margin:0 0 6px;">Example, from the sample company</p><p class="q">' + esc(ASK_EXAMPLE.q) + '</p><div class="ask-a" style="margin-top:6px;">' + answerHtml(ASK_EXAMPLE.a, ASK_EXAMPLE.refs) + '</div></div>' : '';
-    $('askBody').innerHTML = intro + '<p class="note" style="margin:0;"><b>Ask is a paid add-on for company workspaces.</b> ' + (org ? (isAdmin ? 'To switch it on for ' + esc(org.name) + ', ' : 'Your company admin can ask to switch it on: ') : 'It comes with a company account: ') + '<a href="/request-info">ask us about it</a>.</p>' + ex;
+    $('askBody').innerHTML = intro + '<p class="note" style="margin:0;"><b>Ask is a paid add on for company workspaces.</b> ' + (org ? (isAdmin ? 'To switch it on for ' + esc(org.name) + ', ' : 'Your company admin can ask to switch it on: ') : 'It comes with a company account: ') + '<a href="/request-info">ask us about it</a>.</p>' + ex;
     return;
   }
   if ($('askQ')) return;   // already drawn: keep the conversation
@@ -612,7 +612,7 @@ function drawRel(){
     '<th scope="col">' + (c.id ? openBtn(c.id, c.title) : esc(c.title)) + '<small>' + (c.date ? esc(dateLabel(c.date)) + ' · ' : '') + c.features + (c.features === 1 ? ' feature' : ' features') + ', ' + c.ideas + (c.ideas === 1 ? ' idea' : ' ideas') + '</small></th>').join('') +
     '</tr></thead><tbody>' + rm.rows.map(r => '<tr><th scope="row">' + esc(r.label) + '</th>' + r.cells.map(cell => '<td>' + (cell.length ? '<ul>' + cell.map(f =>
       '<li>' + openBtn(f.id, f.title) + (f.status ? ' <span class="pill s-' + esc(f.status) + '">' + esc(W.STATUS[f.status]) + '</span>' : '') +
-      (f.ideas.length ? '<small>Answers ' + f.ideas.map(i => esc(i.title)).join('; ') + '</small>' : '') + '</li>').join('') + '</ul>' : '<span class="none" aria-label="nothing">–</span>') + '</td>').join('') + '</tr>').join('') +
+      (f.ideas.length ? '<small>Answers ' + f.ideas.map(i => esc(i.title)).join('; ') + '</small>' : '') + '</li>').join('') + '</ul>' : '<span class="none" aria-label="nothing">None</span>') + '</td>').join('') + '</tr>').join('') +
     '</tbody></table></div>';
 }
 function drawGoals(){
@@ -746,7 +746,7 @@ $('setForm').addEventListener('submit', async (e) => {
 function useSample(why){
   sample = true; items = W.sample(); notes = W.sampleNotes(); settings = W.SAMPLE_SETTINGS;
   $('wsSub').textContent = 'Tidewater (a fictional company) · ' + items.length + ' items';
-  $('wsSample').innerHTML = '<b>This is a sample.</b> Tidewater is a made-up scheduling company, here so you can see how the workspace fits together. ' + why + ' Nothing here can be changed.';
+  $('wsSample').innerHTML = '<b>This is a sample.</b> Tidewater is a made up scheduling company, here so you can see how the workspace fits together. ' + why + ' Nothing here can be changed.';
   $('wsSample').hidden = false; $('wsAdd').disabled = true; $('wsAddType').disabled = true;
 }
 onAuthStateChanged(auth, async (u) => {

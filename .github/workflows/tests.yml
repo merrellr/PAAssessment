@@ -64,5 +64,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run tests/ui/run-ui-tests.mjs
         run: node tests/ui/run-ui-tests.mjs
+      - name: Bottom bar on phones (tests/ui/mobile-bnav.mjs)
+        run: node tests/ui/mobile-bnav.mjs
       - name: Accessibility (axe-core, WCAG 2.1 AA, light and dark)
         run: node tests/ui/a11y-contrast.mjs --dark

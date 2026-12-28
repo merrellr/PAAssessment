@@ -1,4 +1,4 @@
-// Drives the real index.html (the free Skill Check): the Compass flow, follow-ups, "Not sure", editing,
+// Drives the real index.html (the free Skill Check): the Compass flow, follow ups, "Not sure", editing,
 // resuming, the results, what is logged, the locked "Enterprise" scenario question, and saving to an account.
 const out = [];
 const scn = window.__scn;
@@ -74,8 +74,8 @@ async function answerAll(want, dflt, onFollow){
       t('it lists the seven areas, two questions each', document.querySelectorAll('#introAreas li').length === 7 && /Customer & Market Discovery\s*2 questions/.test(textOf($('introAreas'))));
       t('"What you get" makes no peer comparison while benchmarks are hidden', /One first step to take this week/.test(textOf(intro)) && !/compared with|companies your size/i.test(textOf(intro)));
     }
-    t('no half-finished attempt is offered', $('resumeBar').style.display === 'none');
-    if (scn === 'edit') t('a half-finished attempt at the earlier question set is cleared, not offered', sessionStorage.getItem('pa_quiz_progress') === null);
+    t('no half finished attempt is offered', $('resumeBar').style.display === 'none');
+    if (scn === 'edit') t('a half finished attempt at the earlier question set is cleared, not offered', sessionStorage.getItem('pa_quiz_progress') === null);
     document.querySelector('button[onclick="startQuiz()"]').click();
     await sleep(60);
     t('starting shows the first question, about you', active() === 'quiz' && /About you · 1 of 3/.test(textOf($('qCount'))), active() + ' ' + textOf($('qCount')));
@@ -105,7 +105,7 @@ async function answerAll(want, dflt, onFollow){
       $('resumeBtn').click(); await sleep(50);
       t('"Return to where I was" goes to the furthest step', /Product Strategy & Roadmapping · Question 4 of 14/.test(textOf($('qCount'))), textOf($('qCount')));
       await tap(0);
-      t('a new area is introduced', /Now prioritization/.test(coach()) && /Prioritization & Trade-offs · Question 5 of 14/.test(textOf($('qCount'))));
+      t('a new area is introduced', /Now prioritization/.test(coach()) && /Prioritization & Tradeoffs · Question 5 of 14/.test(textOf($('qCount'))));
       // "What does this mean?"
       const hb = $('helpBtn');
       t('the RICE question explains itself on request', hb && hb.getAttribute('aria-expanded') === 'false' && $('helpDef').hidden);
@@ -127,31 +127,31 @@ async function answerAll(want, dflt, onFollow){
     t('three "about you" answers, then the skill questions', /Question 1 of 14/.test(textOf($('qCount'))) && /3 of 17 answered/.test(textOf($('railCount'))));
 
     if (scn === 'high' || scn === 'low') {
-      await answerAll({}, scn === 'high' ? 3 : 0, async () => { t('no follow-up for consistent answers', false); await tap(0); });
+      await answerAll({}, scn === 'high' ? 3 : 0, async () => { t('no follow up for consistent answers', false); await tap(0); });
     }
 
     if (scn === 'followups') {
       let shown = [];
       await answerAll({ s1: 3, s2: 3, p2: 0, e2: 0, a1: 3, o1: 1 }, 2, async (id) => {
         shown.push(id);
-        t('follow-up after ' + id + ': Compass asks, not scored', /quick follow-up, not scored/.test(textOf($('coachWho'))) && coach() === SC.FOLLOW_UPS.find(f => f.id === id).ask);
+        t('follow up after ' + id + ': Compass asks, not scored', /quick follow up, not scored/.test(textOf($('coachWho'))) && coach() === SC.FOLLOW_UPS.find(f => f.id === id).ask);
         if (id === 'p2') { await tap(0); }
         if (id === 'e2') {
           t('own words are optional, capped, with a note to leave out names', $('fuText').maxLength === 500 && /leave out names and customer details/.test(textOf($('fuHint'))));
           $('fuText').value = 'Fake example words about a dashboard'; $('fuSend').click(); await sleep(330);
         }
         if (id === 'o1') { await tap(2); }
-        if (['p2', 'e2', 'o1'].indexOf(id) < 0) { t('unexpected follow-up ' + id, false); await tap(0); }
+        if (['p2', 'e2', 'o1'].indexOf(id) < 0) { t('unexpected follow up ' + id, false); await tap(0); }
         t('Compass thanks you after ' + id, coach().indexOf(SC.LINES.followThanks) === 0);
       });
-      t('all three follow-ups were asked, each once', shown.join() === 'p2,e2,o1', shown.join());
+      t('all three follow ups were asked, each once', shown.join() === 'p2,e2,o1', shown.join());
       t('each was counted as shown and answered', ['p2', 'e2', 'o1'].every(id => funnel().some(p => p.event === 'followUpShown' && p.followUp === id) && funnel().some(p => p.event === 'followUpAnswered' && p.followUp === id)));
       t('own words are noted as given, never sent in an event', funnel().some(p => p.event === 'followUpAnswered' && p.followUp === 'e2' && p.ownWords === true) && !JSON.stringify(funnel()).includes('Fake example words'));
     }
 
     if (scn === 'notsure') {
       await answerAll({ s1: 'ns', s2: 3, p2: 'ns', e2: 'ns', o1: 0 }, 2, async (id) => {
-        t('the follow-up after ' + id + ' can be skipped', (id === 'e2' || id === 'o1') && !!$('fuSkip'));
+        t('the follow up after ' + id + ' can be skipped', (id === 'e2' || id === 'o1') && !!$('fuSkip'));
         $('fuSkip').click(); await sleep(330);
         t('skipping moves on', coach().indexOf(SC.LINES.followSkip) === 0);
       });
@@ -174,7 +174,7 @@ async function answerAll(want, dflt, onFollow){
       t('it says why, in plain words, and that the result is complete without it', /part of our Enterprise assessment/.test(textOf($('lockedScenarioNote'))) && /switched off in the free assessment/.test(textOf($('lockedScenarioNote'))) && /complete without it/.test(textOf($('lockedScenarioNote'))));
       const a = $('enterpriseContactLink');
       t('"Contact us about Enterprise" opens the request form for organizations in a new tab', a.getAttribute('href') === '/request-info?src=assessment-enterprise&who=org' && a.target === '_blank' && /noopener/.test(a.rel));
-      t('the lock was noted as a drop-off signal', events().indexOf('scenarioLockedShown') > -1, events().join());
+      t('the lock was noted as a drop off signal', events().indexOf('scenarioLockedShown') > -1, events().join());
       a.addEventListener('click', e => e.preventDefault());
       a.click();
       t('clicking the contact link records that someone was interested', events().indexOf('enterpriseInterest') > -1, events().join());
@@ -215,15 +215,15 @@ async function answerAll(want, dflt, onFollow){
     }
     if (scn === 'low') {
       t('every area at 0% is marked low (amber)', document.querySelectorAll('#barsWrap .bar-fill.lo').length === 7 && /\(low\)/.test(textOf($('barsWrap'))));
-      t('weak discovery is a watch-out', watch.indexOf('Building on requests, not evidence') > -1, watch.join());
+      t('weak discovery is a watch out', watch.indexOf('Building on requests, not evidence') > -1, watch.join());
       t('the first step comes from the lowest area', textOf($('firstStepText')) === SC.FIRST_STEPS.discovery);
     }
     if (scn === 'followups') {
-      t('three watch-outs from the patterns, at most', watch.join('|') === 'Strategy without the "no"|Outcomes you can\'t see|AI use ahead of guidance', watch.join('|'));
-      t('they use the follow-up replies', /You said: "Leadership overrides it"/.test(textOf($('watchWrap'))) && /often use customer or company data/.test(textOf($('watchWrap'))));
+      t('three watch outs from the patterns, at most', watch.join('|') === 'Strategy without the "no"|Outcomes you can\'t see|AI use ahead of guidance', watch.join('|'));
+      t('they use the follow up replies', /You said: "Leadership overrides it"/.test(textOf($('watchWrap'))) && /often use customer or company data/.test(textOf($('watchWrap'))));
     }
     if (scn === 'notsure') {
-      t('"Not sure" answers are a blind-spots watch-out', /whether your team shares the strategy or how many requests you declined or whether your last launch worked/.test(textOf($('watchWrap'))), textOf($('watchWrap')));
+      t('"Not sure" answers are a blind spots watch out', /whether your team shares the strategy or how many requests you declined or whether your last launch worked/.test(textOf($('watchWrap'))), textOf($('watchWrap')));
     }
 
     // ---- what was logged and saved
@@ -237,15 +237,15 @@ async function answerAll(want, dflt, onFollow){
     t('and the unscored profile answers, in the existing Company Size column', logged.role === 'Product manager' && logged.companySize === '50 to 250' && logged.toolFit === 'Lots of spreadsheets and side tools');
     if (scn === 'followups') {
       const fu = JSON.parse(logged.followUps || '{}');
-      t('the follow-up answers and own words are logged', fu.p2.choice === 'Leadership overrides it' && fu.e2.text === 'Fake example words about a dashboard' && fu.o1.choice === 'Often', logged.followUps);
+      t('the follow up answers and own words are logged', fu.p2.choice === 'Leadership overrides it' && fu.e2.text === 'Fake example words about a dashboard' && fu.o1.choice === 'Often', logged.followUps);
     }
     if (scn === 'notsure') {
       t('the "Not sure" questions are logged by number, scoring 0', logged.notSure === '3,6,8' && logged.q3 === 'Not sure' && logged.strategyPct === 50, logged.notSure + ' ' + logged.strategyPct);
-      t('the skipped follow-up is logged as skipped', JSON.parse(logged.followUps).e2.skipped === true);
+      t('the skipped follow up is logged as skipped', JSON.parse(logged.followUps).e2.skipped === true);
       t('the area map and the answer trail mark "Not sure" in amber', document.querySelectorAll('#railAreas .sc-dots i.u').length === 3 && document.querySelectorAll('#railTrail .sc-chip.u').length === 3);
     }
     const obj = window.__assessmentResultObj;
-    t('the result for the account carries the version, profile and follow-ups', obj.questionSetVersion === SC.QUESTION_SET_VERSION && obj.profile.companySize === '50 to 250' && Object.keys(obj.followUps).join() === 'p2,e2,o1');
+    t('the result for the account carries the version, profile and follow ups', obj.questionSetVersion === SC.QUESTION_SET_VERSION && obj.profile.companySize === '50 to 250' && Object.keys(obj.followUps).join() === 'p2,e2,o1');
     if (signedIn) {
       await sleep(200);
       const d = window.__store['progress/uS'];
@@ -253,7 +253,7 @@ async function answerAll(want, dflt, onFollow){
       t('the new result is saved with its version', d.assessmentResult.questionSetVersion === SC.QUESTION_SET_VERSION && d.assessmentResult.assessmentId !== 'old1');
       t('a new question set is a new starting point for "since you started"', d.assessmentResult.firstOverallPct === d.assessmentResult.overallPct && d.assessmentResult.firstSubmittedAt === d.assessmentResult.submittedAt);
       t('the earlier result stays in the history, without a version (v1)', d.assessmentHistory.length === 2 && d.assessmentHistory[0].overallPct === 45 && !d.assessmentHistory[0].questionSetVersion && d.assessmentHistory[1].questionSetVersion === SC.QUESTION_SET_VERSION, JSON.stringify(d.assessmentHistory));
-      t('a stale follow-up from the earlier attempt does not linger', d.assessmentResult.followUps.p2 === null);
+      t('a stale follow up from the earlier attempt does not linger', d.assessmentResult.followUps.p2 === null);
       t('the row was logged straight away, with the account name', logged.email === 's@example.com');
     }
     t('no sideways scroll', document.documentElement.scrollWidth <= window.innerWidth + 1, document.documentElement.scrollWidth + ' > ' + window.innerWidth);

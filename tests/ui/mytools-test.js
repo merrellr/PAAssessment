@@ -93,7 +93,7 @@ window.confirm = () => true;
     if (scn === 'open'){
       await until(() => $('wsLoading').hidden && tool().__got.some(m => m.type === 'pa-title'));
       t('when the tool is ready: the loading shimmer goes, the frame fits the tool, and it gets the saved name', $('wsLoading').hidden && frame().style.height === '1234px' && tool().__got.some(m => m.type === 'pa-title' && m.title === 'Roadmap') && tool().__got.some(m => m.type === 'pa-theme'));
-      t('a first-time hint says it saves as you go', shown('wsTip') && /saves to your toolkit automatically/.test(txt('wsTip')));
+      t('a first time hint says it saves as you go', shown('wsTip') && /saves to your toolkit automatically/.test(txt('wsTip')));
       $('wsTipX').click();
       t('and goes once dismissed, for good', !shown('wsTip') && localStorage.getItem('pa_ws_tip') === '1');
       const created = store()['savedTools/d1'].createdAt.toMillis();

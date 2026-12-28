@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Assessment Results — Aggregate Dashboard</title>
+<title>Assessment Results | Aggregate Dashboard</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -85,11 +85,11 @@ const DASHBOARD_DATA_URL = "https://script.google.com/macros/s/AKfycbyMQnshyho2q
 const CATEGORIES = {
   discovery: { label: "Customer & Market Discovery" },
   strategy: { label: "Product Strategy & Roadmapping" },
-  prioritization: { label: "Prioritization & Trade-offs" },
+  prioritization: { label: "Prioritization & Tradeoffs" },
   execution: { label: "Execution & Delivery" },
   stakeholder: { label: "Stakeholder Communication & Influence" },
-  aiIndividual: { label: "AI Fluency — Individual" },
-  aiOrg: { label: "AI Fluency — Organizational" }
+  aiIndividual: { label: "AI Fluency: Individual" },
+  aiOrg: { label: "AI Fluency: Organizational" }
 };
 
 const TIER_COLORS = {
@@ -127,7 +127,7 @@ function renderDashboard(stats){
   const content = document.getElementById('content');
 
   if (!stats.totalCompletions){
-    content.innerHTML = '<div class="empty-state">No completed assessments yet — results will appear here once people start taking it.</div>';
+    content.innerHTML = '<div class="empty-state">No completed assessments yet. Results will appear here once people start taking it.</div>';
     return;
   }
 

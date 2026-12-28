@@ -8,15 +8,15 @@
 (function (root) {
   var KEYS = ['d', 'i', 's', 'c'];
   var STYLES = {
-    d: { letter: 'D', name: 'Dominance', short: 'Direct and results-first', pace: 'fast', focus: 'tasks', color: '#d4552f',
+    d: { letter: 'D', name: 'Dominance', short: 'Direct and results first', pace: 'fast', focus: 'tasks', color: '#d4552f',
       best: 'You set a clear goal, make the call and keep things moving. You are at your best with a hard target, room to decide how to hit it, and problems other people find daunting.',
       drains: 'Slow decisions, long meetings that end without an owner, and being micromanaged.',
       withYou: 'Lead with the point and the decision needed. Bring options, not just problems. Agree the goal, then give room on the how.',
       watch: 'Speed can leave people behind. Pause to check who has not spoken before you close a decision, and say why, not just what.',
       work: [['Standups', 'Done, next, blocked: short and useful. Make room for the person who needs longer.'],
-        ['Roadmap debates', 'You push the team to choose. Name the trade-off you are making so it can be revisited.'],
+        ['Roadmap debates', 'You push the team to choose. Name the tradeoff you are making so it can be revisited.'],
         ['Stakeholders', 'Executives like your clarity. Partners who need context may read it as abrupt: add one line of why.']] },
-    i: { letter: 'I', name: 'Influence', short: 'Energising and people-first', pace: 'fast', focus: 'people', color: '#e3a21a',
+    i: { letter: 'I', name: 'Influence', short: 'Energising and people first', pace: 'fast', focus: 'people', color: '#e3a21a',
       best: 'You bring people together, sell the vision and keep energy up. You are at your best meeting new people, starting things and turning a group into a team.',
       drains: 'Working alone for long stretches, heavy detail with no story, and cold, purely transactional settings.',
       withYou: 'Talk it through before you write it down. Share the why and who it helps. Recognise the contribution, out loud.',
@@ -32,7 +32,7 @@
       work: [['Standups', 'You notice who is stuck. Say so, and offer help, in the meeting.'],
         ['Roadmap debates', 'You make sure quieter voices are heard. State your own preference too; the team needs it.'],
         ['Stakeholders', 'People trust you. Practise saying "not this quarter" kindly but clearly.']] },
-    c: { letter: 'C', name: 'Conscientiousness', short: 'Careful and quality-first', pace: 'measured', focus: 'tasks', color: '#2f7fc4',
+    c: { letter: 'C', name: 'Conscientiousness', short: 'Careful and quality first', pace: 'measured', focus: 'tasks', color: '#2f7fc4',
       best: 'You get it right: the details, the evidence and the edge cases. You are at your best with a complex problem, time to think and clear standards.',
       drains: 'Vague requests, decisions made on opinion alone, and sloppy work you will have to clean up.',
       withYou: 'Send the detail before the meeting. Be precise about what is decided and what is open. Give time to think before asking for a view.',
@@ -115,7 +115,7 @@
   }
   // What it means where two styles meet (a blend, or working together)
   var PAIRS = {
-    di: 'Fast-moving and persuasive: you set direction and bring people with you.', dc: 'Exacting and decisive: high standards, and you act on them.',
+    di: 'Fast moving and persuasive: you set direction and bring people with you.', dc: 'Exacting and decisive: high standards, and you act on them.',
     ds: 'Determined and dependable: you push for results without leaving the team behind.', is: 'Warm and encouraging: people feel included and supported around you.',
     ic: 'Imaginative and precise: ideas with the detail to make them real.', sc: 'Calm and thorough: steady, careful work people can rely on.'
   };

@@ -2,7 +2,7 @@
 // everyone: people without it see what it does and how to get it (Pro, or their company switching it on).
 // The file is read here, in the browser (PDF with pdf.js, Word with mammoth, both loaded only when needed), the
 // contact details are taken out (CvCore.scrub) and only that text is sent to the Apps Script, which asks the AI.
-// Nothing of the file is kept: only the levels, short quotes and a one-line summary (CvCore.clean).
+// Nothing of the file is kept: only the levels, short quotes and a one line summary (CvCore.clean).
 //   CvUI.render({ record, member, keys, names, status(), analyze(text, source), save(rec), remove(), onChange(rec) })
 //   status(): Promise<{ entitled, member, via: 'pro'|'company', left }>; analyze(): Promise<{ ok, result, left, error }>.
 (function (root) {
@@ -69,7 +69,7 @@
       '<details class="cv-li"><summary>Getting your LinkedIn profile as a PDF</summary><ol><li>Open your profile on LinkedIn.</li><li>Choose <b>More</b>, then <b>Save to PDF</b>.</li><li>Choose that file below.</li></ol></details>' +
       '<div class="f"><label for="cvFile">File (PDF, Word or text)</label><input type="file" id="cvFile" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></div>' +
       '<div class="f"><label for="cvText">Or paste the text</label><textarea id="cvText" rows="5" maxlength="40000"></textarea></div>' +
-      '<label class="cv-tick"><input type="checkbox" id="cvConsent"> Send the text to the AI to read. Your email, phone, address and links are taken out first, here on your device. The file and the text are not kept: only the levels, short quotes and a one-line summary.</label>' +
+      '<label class="cv-tick"><input type="checkbox" id="cvConsent"> Send the text to the AI to read. Your email, phone, address and links are taken out first, here on your device. The file and the text are not kept: only the levels, short quotes and a one line summary.</label>' +
       (member() ? '<label class="cv-tick"><input type="checkbox" id="cvShare" checked> Let my company’s admins see what it found (you can change this at any time)</label>' : '') +
       '<div class="cv-go"><button type="button" class="cc-btn" id="cvRead">Read it</button>' + (st.rec ? ' <button type="button" class="cc-btn ghost" id="cvCancel">Cancel</button>' : '') + '</div>' +
       '<p class="cv-msg" id="cvMsg" role="status" aria-live="polite">' + esc(st.msg) + '</p></section>';

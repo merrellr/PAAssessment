@@ -1,5 +1,5 @@
 // plan-core.js: the Compass study plan. Three answers (what you're aiming for, by when, and how much time a week) and
-// what Compass knows (readiness by area, the lessons not yet done) become a week-by-week plan of lessons, practice
+// what Compass knows (readiness by area, the lessons not yet done) become a week by week plan of lessons, practice
 // sessions and a closing skill check. Saved on progress.studyPlan; the status of each week is worked out from the
 // lessons finished, the practice answers and the skill check date, so nothing extra has to be recorded.
 // No DOM, no network: plan-ui.js draws it, tests/plan-core.test.mjs checks it.

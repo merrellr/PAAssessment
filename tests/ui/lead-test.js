@@ -51,17 +51,17 @@ async function walkOrg(){
   $('continueBtn').click(); await sleep(60);
 
   t('the last screen asks for contact details, with the progress nearly full', /Where should we send the answer/.test(title()) && /Step 7 of 7/.test(txt('stepCount')) && $('progressFill').style.width === '86%', $('progressFill').style.width);
-  t('the trap field for robots is there but off-screen and not reachable by keyboard', !!$('f-website') && $('f-website').getAttribute('tabindex') === '-1' && $('f-website').closest('.trap').getAttribute('aria-hidden') === 'true');
+  t('the trap field for robots is there but off screen and not reachable by keyboard', !!$('f-website') && $('f-website').getAttribute('tabindex') === '-1' && $('f-website').closest('.trap').getAttribute('aria-hidden') === 'true');
   t('organizations are asked for a work email and must give a company', /Work email/.test($('stage').textContent) && /Company or organization(?! \(optional\))/.test($('stage').textContent));
   $('sendBtn').click(); await sleep(40);
   t('sending with nothing filled in is stopped, in plain words', /Enter your name/.test(txt('stepError')) && window.__posts.length === 0, txt('stepError'));
   fill('f-phone', '2221231234');
   t('the phone number lays itself out as (222) 123-1234 as it is typed', $('f-phone').value === '(222) 123-1234' && $('f-phone').getAttribute('placeholder') === '(222) 123-1234', $('f-phone').value);
   fill('f-phone', '222');
-  t('and part-way through', $('f-phone').value === '(222', $('f-phone').value);
+  t('and part way through', $('f-phone').value === '(222', $('f-phone').value);
   fill('f-phone', '5550100');
   fill('f-name', 'Jane Smith'); fill('f-email', 'jane@acme'); $('sendBtn').click(); await sleep(40);
-  t('a half-finished email address is caught', /valid email/.test(txt('stepError')));
+  t('a half finished email address is caught', /valid email/.test(txt('stepError')));
   fill('f-email', 'Jane@Acme-Health.com'); $('sendBtn').click(); await sleep(40);
   t('a company is required for an organization', /company or organization/i.test(txt('stepError')));
   fill('f-company', 'Acme Health'); fill('f-phone', '2221231234'); $('sendBtn').click(); await sleep(40);
@@ -82,13 +82,13 @@ async function walkOrg(){
       const p = posted();
       t('exactly one request was sent, as a plain POST to the Apps Script address', window.__posts.length === 1 && p.opts.method === 'POST' && /script\.google\.com/.test(p.url) && p.opts.mode === 'no-cors');
       const b = p.body;
-      t('it carries the action, a 24-character id, and the answers', b.action === 'requestInfo' && /^[0-9a-f]{24}$/.test(b.id) && b.who === 'org' && b.size === 's51_200' && b.timeline === 'this_month' && b.role === 'decide' && b.contactPref === 'call' && b.interests.join() === 'aiOrg,team_assessment,strategy', JSON.stringify(b));
+      t('it carries the action, a 24 character id, and the answers', b.action === 'requestInfo' && /^[0-9a-f]{24}$/.test(b.id) && b.who === 'org' && b.size === 's51_200' && b.timeline === 'this_month' && b.role === 'decide' && b.contactPref === 'call' && b.interests.join() === 'aiOrg,team_assessment,strategy', JSON.stringify(b));
       t('and the contact details, tidied (email lower-cased) with consent true', b.name === 'Jane Smith' && b.email === 'jane@acme-health.com' && b.company === 'Acme Health' && b.phone === '(222) 123-1234' && b.consent === true && /assess all 60/.test(b.message));
       t('the robot trap is empty, and the time taken is a number', b.website === '' && typeof b.elapsedMs === 'number');
       t('no assessment is attached for someone who is not signed in', !('assessment' in b));
       t('the page asked the server to confirm it arrived, using the id (not the person\'s details)', window.__calls.filter(c => c === 'leadStatus').length >= 2 && !/jane/i.test(JSON.stringify(window.__calls)));
       t('it checked at the start that this version of the server is live', window.__calls[0] === 'leadsCheck' && $('backendNote').hidden);
-      t('success replaces the form with a thank-you naming the person and the email', shown() === 'doneCard' && /Thanks, Jane/.test(txt('doneTitle')) && /Rob will reply to jane@acme-health\.com within two business days/.test(txt('doneText')), txt('doneText'));
+      t('success replaces the form with a thank you naming the person and the email', shown() === 'doneCard' && /Thanks, Jane/.test(txt('doneTitle')) && /Rob will reply to jane@acme-health\.com within two business days/.test(txt('doneText')), txt('doneText'));
       t('it points on to the free assessment and the Tool Roadmap', $('doneCta').getAttribute('href') === '/' && $('doneSecond').getAttribute('href') === '/tool-requests');
       t('an organization is offered the booking page as well', !$('doneBook').hidden && $('doneBook').getAttribute('href') === 'https://www.productadvisory.co/book');
       t('it shows a short reference', /^Reference: [0-9A-F]{8}$/.test(txt('doneRef')), txt('doneRef'));
@@ -131,7 +131,7 @@ async function walkOrg(){
       t('back to the very first question, which has no Back button', /Who is this for/.test(title()) && pressed('leader') && $('backBtn').hidden);
       await pick('individual');
       t('changing the answer changes the screens that follow (an individual skips size)', /Step 2 of 5/.test(txt('stepCount')));
-      // a half-finished form survives a reload
+      // a half finished form survives a reload
       opt('toolkits').click(); await sleep(40);
       t('the draft is kept in this tab in case of an accidental reload, without consent', (() => { const s = JSON.parse(sessionStorage.getItem('pa_lead_form')); return s.state.who === 'individual' && s.state.interests.indexOf('toolkits') > -1 && s.state.consent === false; })());
     }
@@ -147,7 +147,7 @@ async function walkOrg(){
       $('sendBtn').click();
       await until(() => !$('doneCard').hidden, 12000);
       t('and the request says so', posted().body.contactPref === 'call');
-      t('the thank-you offers a button to pick a time on the booking page, opening in a new tab', !$('doneBook').hidden && $('doneBook').getAttribute('href') === 'https://www.productadvisory.co/book' && $('doneBook').getAttribute('target') === '_blank' && /Pick a time/.test($('doneBook').textContent), $('doneBook').getAttribute('href'));
+      t('the thank you offers a button to pick a time on the booking page, opening in a new tab', !$('doneBook').hidden && $('doneBook').getAttribute('href') === 'https://www.productadvisory.co/book' && $('doneBook').getAttribute('target') === '_blank' && /Pick a time/.test($('doneBook').textContent), $('doneBook').getAttribute('href'));
       t('the free-assessment button becomes the second choice', $('doneCta').className.indexOf('btn-ghost') > -1);
     }
 
@@ -173,7 +173,7 @@ async function walkOrg(){
       await pick('s2_10'); await pick('later'); await pick('unsure');
       $('continueBtn').click(); await sleep(60);
       await until(() => !!$('f-name') && $('f-name').value !== '', 2000);
-      t('a signed-in person\'s name and email are filled in for them', $('f-name').value === 'Pat Lee' && $('f-email').value === 'Pat@Acme-Health.com', $('f-name').value + ' / ' + $('f-email').value);
+      t('a signed in person\'s name and email are filled in for them', $('f-name').value === 'Pat Lee' && $('f-email').value === 'Pat@Acme-Health.com', $('f-name').value + ' / ' + $('f-email').value);
       t('they are offered the choice to share their assessment, naming what would be shared', !!$('f-share') && /Moderate Experience, 41% overall/.test(txt('stage')), txt('stage').slice(0, 300));
       t('it is NOT ticked unless they choose', $('f-share').checked === false);
       fill('f-company', 'Acme Health');

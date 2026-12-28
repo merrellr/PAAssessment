@@ -27,19 +27,19 @@ function done(){
     await until(() => shown() !== 'stateLoading', 4000);
     await sleep(300);
 
-    if (scn === 'signedout'){ t('a signed-out visitor is asked to sign in', shown() === 'stateSignedOut'); }
+    if (scn === 'signedout'){ t('a signed out visitor is asked to sign in', shown() === 'stateSignedOut'); }
     else if (scn === 'notowner'){ t('anyone but the owner is turned away and sees no numbers', shown() === 'stateNotOwner' && q('.tile').length === 0); }
     else if (scn === 'oldscript'){
       t('if the Apps Script has not been updated, the page says exactly what to do', shown() === 'page' && /isn't switched on yet.*latest Apps Script \(v6\).*new version/.test(txt('errorLine')), txt('errorLine'));
-      t('and shows no made-up numbers', q('.tile').length === 0);
+      t('and shows no made up numbers', q('.tile').length === 0);
     }
     else if (scn === 'unreachable'){ t('if the server cannot be reached, it says so plainly', /couldn't reach the reports service/.test(txt('errorLine')), txt('errorLine')); }
     else if (scn === 'serverrefuses'){ t('if the server refuses, the reason is shown', /isn't the platform owner/.test(txt('errorLine')), txt('errorLine')); }
     else {
       t('the owner sees the page', shown() === 'page');
       t('the Profile menu is there, top right, with the owner links', !!$('paAccountBtn') && !!document.querySelector('#paAccountMenu a[href="/reports"]') && !!document.querySelector('#paAccountMenu a[href="/owner"]'));
-      t('it asked the server for 30 days, with the owner\'s sign-in token', window.__calls[0].action === 'reports' && window.__calls[0].days === '30' && window.__calls[0].idToken === 'tok', JSON.stringify(window.__calls[0]));
-      t('the 30-day button is pressed and the Overview tab is open', document.querySelector('.period-btn[data-days="30"]').getAttribute('aria-pressed') === 'true' && $('tab-overview').getAttribute('aria-selected') === 'true' && !$('panel-overview').hidden && $('panel-funnel').hidden && $('panel-leads').hidden);
+      t('it asked the server for 30 days, with the owner\'s sign in token', window.__calls[0].action === 'reports' && window.__calls[0].days === '30' && window.__calls[0].idToken === 'tok', JSON.stringify(window.__calls[0]));
+      t('the 30 day button is pressed and the Overview tab is open', document.querySelector('.period-btn[data-days="30"]').getAttribute('aria-pressed') === 'true' && $('tab-overview').getAttribute('aria-selected') === 'true' && !$('panel-overview').hidden && $('panel-funnel').hidden && $('panel-leads').hidden);
       t('it says how the periods are compared', /last 30 days compared with the 30 before/.test(txt('generated')), txt('generated'));
 
       /* ---- overview ---- */
@@ -49,16 +49,16 @@ function done(){
       t('six headline tiles', tiles.length === 6);
       t('each shows the number, the label, the change and what it is compared with', /12/.test(textOf(tiles[0])) && /Assessments completed/.test(textOf(tiles[0])) && /▲ \+140%/.test(textOf(tiles[0])) && /vs 5 before/.test(textOf(tiles[0])), textOf(tiles[0]));
       t('a fall is shown as down and in the warning colour', /▼ −33%/.test(textOf(tiles[2])) && !!tiles[2].querySelector('.delta.down'), textOf(tiles[2]));
-      t('a first-ever number is "new this period", not an infinite percentage', /new this period/.test(textOf(tiles[3])));
+      t('a first ever number is "new this period", not an infinite percentage', /new this period/.test(textOf(tiles[3])));
       t('the tile hint explains what "Active learners" means', /opened their dashboard/.test(tiles[5].getAttribute('title')));
       const svg = $('chartActivity').querySelector('svg');
       t('the activity chart is drawn with three lines and a legend', !!svg && svg.querySelectorAll('polyline').length === 3 && q('#chartActivity .legend-item').length === 3, String(svg && svg.querySelectorAll('polyline').length));
       t('and has a text description for screen readers, with the totals', svg.getAttribute('role') === 'img' && /Assessments completed: \d+/.test(svg.getAttribute('aria-label')));
       t('the level mix bars list each level with its count', q('#chartTiers .bar-row').length === 2 && /Moderate Experience/.test(txt('chartTiers')) && /8/.test(textOf(q('#chartTiers .bar-val')[0])));
       const fu = document.getElementById('followUps');
-      t('follow-up answers: the question, how often it was asked and skipped, and each choice', /What usually gets in the way\?/.test(fu.textContent) && /Asked 5 times; 4 answered, 1 skipped, 1 in their own words/.test(fu.textContent) && fu.querySelectorAll('.bar-row').length === 2, fu.textContent.slice(0, 200));
+      t('follow up answers: the question, how often it was asked and skipped, and each choice', /What usually gets in the way\?/.test(fu.textContent) && /Asked 5 times; 4 answered, 1 skipped, 1 in their own words/.test(fu.textContent) && fu.querySelectorAll('.bar-row').length === 2, fu.textContent.slice(0, 200));
       const skills = q('#chartSkills .bar-row');
-      t('seven skill areas with their averages as percentages; an area with no scores shows a dash', skills.length === 7 && /70%/.test(textOf(skills[4])) && /—/.test(textOf(skills[6])), skills.map(textOf).join(' | '));
+      t('seven skill areas with their averages as percentages; an area with no scores shows a dash', skills.length === 7 && /70%/.test(textOf(skills[4])) && /None/.test(textOf(skills[6])), skills.map(textOf).join(' | '));
       t('insights sit under the charts, with the thin-data notice kept out of the headline list', q('#insightsOverview .insight').length === 3 && q('#insightsSkills .insight').length === 1 && !/Too few/.test(txt('summaryList')));
 
       /* ---- AI ---- */
@@ -81,7 +81,7 @@ function done(){
       document.querySelector('.period-btn[data-days="7"]').click(); await until(() => window.__calls.some(c => c.action === 'reports'));
       await sleep(150);
       t('choosing 7 days asks the server for 7 days again and redraws', window.__calls[0].days === '7' && /last 7 days compared with the 7 before/.test(txt('generated')) && /^7/.test(textOf(q('#kpiTiles .tile')[0])) && q('#chartActivity polyline').length === 3, txt('generated'));
-      t('the 7-day button is now the pressed one, and the choice is remembered', document.querySelector('.period-btn[data-days="7"]').getAttribute('aria-pressed') === 'true' && document.querySelector('.period-btn[data-days="30"]').getAttribute('aria-pressed') === 'false' && JSON.parse(localStorage.getItem('pa_reports_view')).period === 7);
+      t('the 7 day button is now the pressed one, and the choice is remembered', document.querySelector('.period-btn[data-days="7"]').getAttribute('aria-pressed') === 'true' && document.querySelector('.period-btn[data-days="30"]').getAttribute('aria-pressed') === 'false' && JSON.parse(localStorage.getItem('pa_reports_view')).period === 7);
       t('an AI explanation from the old period is cleared', txt('aiOutOverview') === '');
 
       /* ---- funnel ---- */

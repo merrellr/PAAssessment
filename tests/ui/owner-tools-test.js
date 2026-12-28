@@ -34,7 +34,7 @@ function done(){
     await sleep(250);
 
     if (scn === 'signedout'){
-      t('a signed-out visitor is asked to sign in', vis('stateSignedOut') && !vis('page'));
+      t('a signed out visitor is asked to sign in', vis('stateSignedOut') && !vis('page'));
     } else if (scn === 'notowner'){
       t('anyone but the owner is turned away and sees nothing', vis('stateNotOwner') && !vis('page'));
     } else if (scn === 'empty'){
@@ -109,7 +109,7 @@ function done(){
       mode = 'none'; sendBtn('tC').click(); await until(() => /Nobody new/.test(txt('notice')), 2500);
       t('pressing it again when everyone has had it says nobody new', /Nobody new to email\. 2 people were already emailed before\./.test(txt('notice')), txt('notice'));
       mode = 'partial'; sendBtn('tC').click(); await until(() => /Sent to 1 person/.test(txt('notice')), 2500);
-      t('if Gmail stops part-way, it says what was sent and to press again later', /Sent to 1 person/.test(txt('notice')) && /press the button again later/.test(txt('errorLine')), txt('notice') + ' / ' + txt('errorLine'));
+      t('if Gmail stops part way, it says what was sent and to press again later', /Sent to 1 person/.test(txt('notice')) && /press the button again later/.test(txt('errorLine')), txt('notice') + ' / ' + txt('errorLine'));
       for (const [m, re] of [['quota', /daily limit has been reached/], ['not_released', /Mark the tool as Released first/], ['no_link', /launch link/], ['not_owner', /isn't the platform owner/], ['votes_unreadable', /security rules/], ['mail_error', /Nothing was recorded/], ['old', /Paste the latest Apps Script/], ['down', /couldn't reach the email service/]]) {
         mode = m; sendBtn('tC').click(); await sleep(5); await until(() => !sendBtn('tC').disabled, 2500); await sleep(30);
         t('error "' + m + '" is explained plainly', re.test(txt('errorLine')), txt('errorLine'));

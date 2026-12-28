@@ -32,7 +32,7 @@ function done(){
     await until(() => shown() !== 'stateLoading', 4000);
     await sleep(350);
 
-    if (scn === 'signedout'){ t('a signed-out visitor is asked to sign in', shown() === 'stateSignedOut'); }
+    if (scn === 'signedout'){ t('a signed out visitor is asked to sign in', shown() === 'stateSignedOut'); }
     else if (scn === 'notowner'){ t('anyone but the owner is turned away and sees no company data', shown() === 'stateNotOwner' && !/Acme/.test(document.body.textContent)); }
     else if (scn === 'noorg'){ t('with no company chosen, the owner is sent to the console', shown() === 'stateNoOrg' && /Choose a company/.test(txt('noOrgTitle'))); }
     else if (scn === 'notfound'){ t('a company that does not exist is reported plainly', shown() === 'stateNoOrg' && /Company not found/.test(txt('noOrgTitle'))); }
@@ -51,9 +51,9 @@ function done(){
     else if (scn === 'customer'){
       t('the page opens for a customer', shown() === 'page' && $('stageSelect').value === 'active');
       t('a health check is shown, with a label and reasons', $('healthPill').textContent.trim() !== '' && q('#healthReasons li').length >= 2, txt('healthReasons'));
-      t('it says no next check-in is set', /No next check-in is set/.test(txt('healthReasons')));
+      t('it says no next check in is set', /No next check in is set/.test(txt('healthReasons')));
       t('and that few seats are in use', /Only 5 of 20 seats are in use/.test(txt('healthReasons')), txt('healthReasons'));
-      t('the problems become the next steps (at most three)', q('#nextList li').length > 0 && q('#nextList li').length <= 3 && /check-in/.test(txt('nextList')), txt('nextList'));
+      t('the problems become the next steps (at most three)', q('#nextList li').length > 0 && q('#nextList li').length <= 3 && /check in/.test(txt('nextList')), txt('nextList'));
       t('the customer run book is the one that is open', document.querySelector('details.phase[open]').getAttribute('data-phase') === 'grow');
     }
     else if (scn === 'saverefused'){
@@ -74,7 +74,7 @@ function done(){
       const steps = q('#stageStrip .step');
       t('seven stages are shown, the current one marked, earlier ones ticked', steps.length === 7 && steps[2].classList.contains('current') && steps[2].getAttribute('aria-current') === 'step' && steps[0].classList.contains('done') && steps[1].classList.contains('done') && !steps[3].classList.contains('done'));
       t('the stage selector shows the same and its hint explains the stage', $('stageSelect').value === 'pilot_running' && /taking the assessment and learning/.test(txt('stageHint')));
-      t('the next check-in date is shown', $('checkinInput').value === pilotDoc().nextCheckin && $('checkinInput').value !== '');
+      t('the next check in date is shown', $('checkinInput').value === pilotDoc().nextCheckin && $('checkinInput').value !== '');
       t('the next steps are the three that matter: invitation waiting, one not assessed, one quiet', q('#nextList li').length === 3 && /1 invitation is still waiting/.test(textOf(q('#nextList li')[0])) && /1 person has not taken the assessment yet/.test(textOf(q('#nextList li')[1])) && /1 person is quiet/.test(textOf(q('#nextList li')[2])), txt('nextList'));
 
       const phases = q('details.phase');
@@ -147,13 +147,13 @@ function done(){
       t('and the customer run book opens', document.querySelector('details.phase[open]').getAttribute('data-phase') === 'onboard');
       setVal('stageSelect', 'pilot_running'); await sleep(250);
 
-      /* ---- check-in, baseline ---- */
+      /* ---- check in, baseline ---- */
       setVal('checkinInput', '2027-01-15'); await sleep(200);
-      t('changing the next check-in saves it straight away', pilotDoc().nextCheckin === '2027-01-15' && /check-in saved/i.test(txt('saveNotice')));
+      t('changing the next check in saves it straight away', pilotDoc().nextCheckin === '2027-01-15' && /check in saved/i.test(txt('saveNotice')));
       const snapsBefore = Object.keys(store()).filter(k => /^orgs\/orgA\/snapshots\//.test(k)).length;
       $('baselineBtn').click(); await sleep(250);
       t('"Save a baseline today" uses today\'s snapshot (already saved), sets it as the baseline and logs it', pilotDoc().baselineDay === todayStr() && Object.keys(store()).filter(k => /^orgs\/orgA\/snapshots\//.test(k)).length === snapsBefore && logDocs().some(l => /Saved a baseline/.test(l.text)) && /Using /.test(txt('baselineHint')), txt('baselineHint'));
-      t('and the before-and-after now compares with today', /saved on \d{4}-\d{2}-\d{2}/.test(txt('baSub')) && $('baselineSelect').value === todayStr());
+      t('and the before and after now compares with today', /saved on \d{4}-\d{2}-\d{2}/.test(txt('baSub')) && $('baselineSelect').value === todayStr());
 
       /* ---- timeline ---- */
       $('logAddBtn').click(); await sleep(20);
@@ -174,7 +174,7 @@ function done(){
       $('printBtn').click();
       const area = $('printArea');
       t('the pilot summary is built and printed', printed === 1 && document.body.classList.contains('printing-summary') && /Pilot summary: Acme Health/.test(textOf(area.querySelector('h1'))));
-      t('it has the plain sentences, the goals and the before-and-after', /took part/.test(textOf(area)) && /Goals/.test(textOf(area)) && /Met|Not yet/.test(textOf(area)) && /People in the company/.test(textOf(area)));
+      t('it has the plain sentences, the goals and the before and after', /took part/.test(textOf(area)) && /Goals/.test(textOf(area)) && /Met|Not yet/.test(textOf(area)) && /People in the company/.test(textOf(area)));
       t('it never includes the private timeline or the health check', !/Kickoff call|stuck on sign-in|Needs attention|Healthy|At risk|Next steps/.test(textOf(area)));
       t('it carries the owner\'s summary note and names the sponsor', /Edited note/.test(textOf(area)) && /New Sponsor/.test(textOf(area)));
       window.dispatchEvent(new Event('afterprint'));

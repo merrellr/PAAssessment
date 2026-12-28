@@ -85,7 +85,7 @@
     const max = opts.max || Math.max.apply(null, items.map(i => i.value).concat([1]));
     items.forEach(it => {
       const pct = Math.max(0, Math.min(100, (it.value / max) * 100));
-      const val = (it.value === null ? '—' : it.value) + (it.value === null ? '' : (opts.suffix || ''));
+      const val = (it.value === null ? 'None' : it.value) + (it.value === null ? '' : (opts.suffix || ''));
       container.appendChild(h('div', { class: 'bar-row' },
         h('div', { class: 'bar-label', text: it.label }),
         h('div', { class: 'bar-track', role: 'img', 'aria-label': it.label + ': ' + val }, h('span', { class: 'bar-fill', style: 'width:' + (it.value === null ? 0 : pct) + '%;' + (opts.color ? 'background:' + opts.color + ';' : '') })),

@@ -15,9 +15,9 @@ const key = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k,
     const menuOff = /menu-off/.test(location.pathname);
     if (menuOff){
       t('with the menu switched off, no Profile button is drawn', !$('paAccount') && !document.querySelector('.pa-acct-btn'));
-      t('but a brand-new account still asks for its welcome email, once', welcomeCalls().length === 1 && welcomeCalls()[0].idToken === 'tok', JSON.stringify(window.__calls));
+      t('but a brand new account still asks for its welcome email, once', welcomeCalls().length === 1 && welcomeCalls()[0].idToken === 'tok', JSON.stringify(window.__calls));
     } else if (scn === 'newaccount'){
-      t('a brand-new account asks for the welcome email, once, with its sign-in token', welcomeCalls().length === 1 && welcomeCalls()[0].idToken === 'tok' && Object.keys(welcomeCalls()[0]).sort().join() === 'action,callback,idToken', JSON.stringify(window.__calls));
+      t('a brand new account asks for the welcome email, once, with its sign in token', welcomeCalls().length === 1 && welcomeCalls()[0].idToken === 'tok' && Object.keys(welcomeCalls()[0]).sort().join() === 'action,callback,idToken', JSON.stringify(window.__calls));
       t('and remembers it was done', stored() === '1');
       t('the Profile menu still appears as normal', !!$('paAccountBtn'));
     } else if (/^adminjoin/.test(scn) || scn === 'membernew'){
@@ -26,7 +26,7 @@ const key = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k,
       if (scn === 'adminjoinnew'){
         t('a person who has just joined a company as its admin asks for the admin welcome, once, naming the company', adminCalls().length === 1 && adminCalls()[0].org === 'orgA' && adminCalls()[0].idToken === 'tok' && Object.keys(adminCalls()[0]).sort().join() === 'action,callback,idToken,org', JSON.stringify(window.__calls));
         t('and remembers it was done', key() === '1');
-        t('it does not also treat them as a brand-new account (they signed up 40 days ago)', window.__calls.filter(c => c.action === 'welcome').length === 0);
+        t('it does not also treat them as a brand new account (they signed up 40 days ago)', window.__calls.filter(c => c.action === 'welcome').length === 0);
       } else if (scn === 'adminjoinold'){ t('an admin who joined ten days ago does not ask', adminCalls().length === 0);
       } else if (scn === 'adminjoinremoved'){ t('an admin whose membership has ended does not ask', adminCalls().length === 0);
       } else if (scn === 'membernew'){ t('a plain member does not ask for the admin welcome', adminCalls().length === 0);
@@ -56,7 +56,7 @@ const key = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k,
           t('"Sign out" signs them out without saving an agreement', !window.__store['progress/uT'].agreedToTermsAt && !dlg());
         }
       } else if (scn === 'termsagreed'){ t('an account that agreed is not asked', !dlg());
-      } else if (scn === 'termsjustmade'){ t('a brand-new account is not asked (its sign-up page saves the agreement)', !dlg());
+      } else if (scn === 'termsjustmade'){ t('a brand new account is not asked (its sign up page saves the agreement)', !dlg());
       } else if (scn === 'termsnorecord'){ t('an account with no record yet is not asked', !dlg());
       }
       const u = { metadata: { creationTime: new Date(Date.now() - 864e5).toUTCString() } };
@@ -76,7 +76,7 @@ const key = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k,
       t('nobody signed in: no Profile button at all', !$('paAccount') && !document.querySelector('.pa-acct-btn'));
     } else {
       const btn = $('paAccountBtn');
-      t('a signed-in person sees a Profile button', !!btn && /Profile/.test(btn.textContent));
+      t('a signed in person sees a Profile button', !!btn && /Profile/.test(btn.textContent));
       t('it sits inside the page column, top right', !!btn && $('paAccount').parentNode.classList.contains('wrap') && $('paAccount').style.right === '16px');
       t('the menu starts closed and the button says so', $('paAccountMenu').hidden && btn.getAttribute('aria-expanded') === 'false' && btn.getAttribute('aria-haspopup') === 'true');
       btn.click();

@@ -103,7 +103,7 @@ async function readBlob(d){ return await d.blob.text(); }
     await sleep(200);
 
     if (scn === 'signedout'){
-      t('a signed-out visitor is asked to sign in', shown() === 'stateSignedOut', shown());
+      t('a signed out visitor is asked to sign in', shown() === 'stateSignedOut', shown());
     } else if (scn === 'plain'){
       t('someone with no company sees the "admins only" page', shown() === 'stateNoAccess' && /for company admins/.test(txt('noAccessTitle')), shown() + ' ' + txt('noAccessTitle'));
       t('no data was shown', !vis('page'));
@@ -120,10 +120,10 @@ async function readBlob(d){ return await d.blob.text(); }
       t('only the admin is in the company', rowsIn('teamWrap').length === 1);
       t('a new company shows the three setup steps, and Add people opens the add form', !$('setupCard').hidden && $('setupCard').querySelectorAll('.setup-steps li').length === 3 && ($('setupInviteBtn').click(), true) && vis('usersForm') && ($('usersCancelBtn').click(), true), txt('setupCard').slice(0, 80));
       t('they have not shared anything yet and the page says so', /Nothing shared yet/.test(textOf(rowsIn('teamWrap')[0])), textOf(rowsIn('teamWrap')[0]));
-      t('roll-up counts one person who has not taken the assessment', tileNum('People') === '1' && /1 has not/.test($('tiles').textContent), $('tiles').textContent);
+      t('roll up counts one person who has not taken the assessment', tileNum('People') === '1' && /1 has not/.test($('tiles').textContent), $('tiles').textContent);
       t('charts say there are no assessments yet instead of drawing empty bars', /No assessments yet/.test($('rollupCharts').textContent) && !$('rollupCharts').querySelector('.stackbar'));
       t('no former members card', !vis('formerCard'));
-      t('with nobody assessed, the focus card shows no percentage yet and says why', /Progress on our focus: —/.test(txt('focusSummary')) && /once people have taken the assessment/.test(txt('focusSummary')), txt('focusSummary'));
+      t('with nobody assessed, the focus card shows no percentage yet and says why', /Progress on our focus: none yet/.test(txt('focusSummary')) && /once people have taken the assessment/.test(txt('focusSummary')), txt('focusSummary'));
       t('the report speaks plainly about a company where no one has taken the assessment', /^1 person has joined and no one has taken the assessment yet\.$/.test(txt('reportHeadline')) && /haven't taken the assessment yet|hasn't taken the assessment yet/.test($('reportAll').textContent), txt('reportHeadline'));
       t('and the first snapshot records one person', (() => { const k = Object.keys(window.__store).filter(x => /^orgs\/orgA\/snapshots\//.test(x)); return k.length === 1 && window.__store[k[0]].people === 1 && window.__store[k[0]].avgOverall === null; })());
       t('both download buttons: team report enabled, answers disabled (no answers)', $('csvTeamBtn').disabled === false && $('csvAnswersBtn').disabled === true);
@@ -131,13 +131,13 @@ async function readBlob(d){ return await d.blob.text(); }
       t('a company with no history says so in Recent activity', /Nothing yet/.test($('activityWrap').textContent), $('activityWrap').textContent);
     } else if (scn === 'archived'){
       t('an archived company cannot be given new assignments', !vis('assignAddBtn'));
-      t('the page opens, read-only, with a banner', shown() === 'page' && vis('archivedBanner'));
+      t('the page opens, read only, with a banner', shown() === 'page' && vis('archivedBanner'));
       t('adding people is switched off', $('addUsersBtn').disabled && $('addAdminBtn').disabled);
       const r = rowFor('inviteWrap', 'newone@acme.com');
       t('pending invitations can be seen but not acted on', !!r && r.querySelectorAll('button').length === 0, r && textOf(r));
       t('people and results are still readable', rowsIn('teamWrap').length === 6);
       t('priorities can be seen but not edited', $('focusEditBtn').style.display === 'none' && /Progress on our focus/.test(txt('focusSummary')));
-      t('the report is readable, but no snapshot is saved for a read-only company', /5 of 6 people/.test(txt('reportHeadline')) && Object.keys(window.__store).filter(k => /snapshots\//.test(k)).length === 0);
+      t('the report is readable, but no snapshot is saved for a read only company', /5 of 6 people/.test(txt('reportHeadline')) && Object.keys(window.__store).filter(k => /snapshots\//.test(k)).length === 0);
     } else if (scn === 'owner'){
       t('the owner can open a company by its id', shown() === 'page' && txt('orgName') === 'Acme Health', shown());
       t('the owner sees the report and this week\'s snapshot is saved on the company\'s behalf', /5 of 6 people/.test(txt('reportHeadline')) && Object.keys(window.__store).filter(k => /^orgs\/orgA\/snapshots\//.test(k)).length === 1);
@@ -173,21 +173,21 @@ async function readBlob(d){ return await d.blob.text(); }
       t('seat use counts every active person including admins, and waiting invitations', /6 of 10 seats in use, 2 invitations waiting/.test(txt('orgSummary')), txt('orgSummary'));
       t('the first card shows active, pending and available seats up front', txt('orgSeats') === '6Active2Pending2Available of 10' || /6 ?Active ?2 ?Pending ?2 ?Available of 10/.test(txt('orgSeats')), txt('orgSeats'));
       t('the rest of the company details are folded under More details', $('orgMore').tagName === 'DETAILS' && !$('orgMore').open && $('orgMore').contains($('orgSummary')) && $('orgMore').contains($('orgPills')));
-      t('the focus ranking is shown in order, read-only', /1\. AI Fluency — Organizational/.test(txt('orgSummary')) && /2\. Customer & Market Discovery/.test(txt('orgSummary')));
+      t('the focus ranking is shown in order, read only', /1\. AI Fluency: Organizational/.test(txt('orgSummary')) && /2\. Customer & Market Discovery/.test(txt('orgSummary')));
       t('internal owner notes and billing address are NOT shown to company admins', !/secret owner notes/.test(document.body.textContent) && !/1 Main St/.test(document.body.textContent));
 
       const hist = rowsIn('activityWrap');
-      t('Recent activity starts with the saved history, newest first, in plain sentences', hist.length === 3 && /focus priorities: 1\. AI Fluency — Organizational/.test(textOf(hist[0])) && /ann@acme\.com/.test(textOf(hist[0])) && /invited ben@acme\.com \(member\)/.test(textOf(hist[1])) && /owner@x\.com.*created the company/.test(textOf(hist[2])), hist.map(textOf).join(' | '));
-      t('roll-up: 6 people', tileNum('People') === '6', tileNum('People'));
-      t('roll-up: 5 took the assessment, 1 has not', tileNum('Took the assessment') === '5' && /1 has not/.test($('tiles').textContent));
-      t('roll-up: 2 learning, 1 finished', tileNum('Learning now') === '2' && tileNum('Finished their plan') === '1');
-      t('roll-up: 1 quiet for 30+ days, highlighted as needing attention', tileNum('Quiet for 30+ days') === '1' && $('tiles').querySelector('.tile.attn'));
+      t('Recent activity starts with the saved history, newest first, in plain sentences', hist.length === 3 && /focus priorities: 1\. AI Fluency: Organizational/.test(textOf(hist[0])) && /ann@acme\.com/.test(textOf(hist[0])) && /invited ben@acme\.com \(member\)/.test(textOf(hist[1])) && /owner@x\.com.*created the company/.test(textOf(hist[2])), hist.map(textOf).join(' | '));
+      t('roll up: 6 people', tileNum('People') === '6', tileNum('People'));
+      t('roll up: 5 took the assessment, 1 has not', tileNum('Took the assessment') === '5' && /1 has not/.test($('tiles').textContent));
+      t('roll up: 2 learning, 1 finished', tileNum('Learning now') === '2' && tileNum('Finished their plan') === '1');
+      t('roll up: 1 quiet for 30+ days, highlighted as needing attention', tileNum('Quiet for 30+ days') === '1' && $('tiles').querySelector('.tile.attn'));
       const bar = $('rollupCharts').querySelector('.stackbar');
       t('level bar splits 5 assessed people 1 / 1 / 2 / 1 (limited / moderate / lots / advanced → 2,1,1,1)', !!bar && /Limited Experience: 2/.test(bar.getAttribute('aria-label')) && /Moderate Experience: 1/.test(bar.getAttribute('aria-label')) && /Lots of Experience: 1/.test(bar.getAttribute('aria-label')) && /Advanced Experience: 1/.test(bar.getAttribute('aria-label')), bar && bar.getAttribute('aria-label'));
       t('average overall score', /Average overall score: 48%/.test($('rollupCharts').textContent), $('rollupCharts').textContent.slice(0, 200));
       const bars = Array.prototype.slice.call($('rollupCharts').querySelectorAll('.barrow'));
       t('seven skill-area bars', bars.length === 7);
-      t('highest and lowest areas are labelled', /Customer & Market Discovery.*Highest on average/.test(textOf(bars[0])) && /AI Fluency — Organizational.*Lowest on average/.test(textOf(bars[6])), textOf(bars[0]) + ' | ' + textOf(bars[6]));
+      t('highest and lowest areas are labelled', /Customer & Market Discovery.*Highest on average/.test(textOf(bars[0])) && /AI Fluency: Organizational.*Lowest on average/.test(textOf(bars[6])), textOf(bars[0]) + ' | ' + textOf(bars[6]));
 
       /* ---------------- the report at the top ---------------- */
       const summ = Array.prototype.slice.call($('reportSummary').querySelectorAll('.insight'));
@@ -204,7 +204,7 @@ async function readBlob(d){ return await d.blob.text(); }
       t('the comparison shows seven areas with the team average and everyone\'s average', cmpBars.length === 7 && /Customer & Market Discovery/.test(textOf(cmpBars[0])) && /Everyone: 70% · −20/.test(textOf(cmpBars[0])) && /Everyone: 25% · \+15/.test(textOf(cmpBars[4])), cmpBars.map(textOf).join(' | '));
       t('it says how many people the comparison covers', /40 people/.test(txt('reportCompareSub')), txt('reportCompareSub'));
       t('a big gap is turned into a sentence, below as a watch item and above as good news', allObs2.some(x => /Your team averages 50% in Customer & Market Discovery, 20 points below the average of everyone/.test(x)) && allObs2.some(x => /Your team averages 40% in Stakeholder Communication & Influence, 15 points above/.test(x)));
-      t('the company\'s chosen focus is reported with real lesson counts', allObs.some(x => /Progress on your focus areas \(AI Fluency — Organizational, Customer & Market Discovery, Product Strategy & Roadmapping\): \d+% of the assigned lessons are done \(\d+ of \d+\)/.test(x)), allObs.join(' | '));
+      t('the company\'s chosen focus is reported with real lesson counts', allObs.some(x => /Progress on your focus areas \(AI Fluency: Organizational, Customer & Market Discovery, Product Strategy & Roadmapping\): \d+% of the assigned lessons are done \(\d+ of \d+\)/.test(x)), allObs.join(' | '));
       t('the "All observations" list has a count', /^All observations \(\d+\)$/.test(txt('reportAllSummary')));
       t('with one snapshot the trend chart says it starts after the next one', /appears after the second weekly snapshot/.test(txt('reportTrend')) && !$('reportTrend').querySelector('svg'), txt('reportTrend'));
       t('the honest notes are shown', /active in this company today/.test(txt('reportNotes')) && /at most once a week/.test(txt('reportNotes')));
@@ -274,10 +274,10 @@ async function readBlob(d){ return await d.blob.text(); }
       const detail = $('teamWrap').querySelector('tr.detail-row');
       t('Details opens a panel under that person', !!detail);
       const dt = textOf(detail);
-      t('it shows the assessment with all seven areas', /Lots of Experience · 70% overall/.test(dt) && /AI Fluency — Organizational 20%/.test(dt), dt.slice(0, 300));
+      t('it shows the assessment with all seven areas', /Lots of Experience · 70% overall/.test(dt) && /AI Fluency: Organizational 20%/.test(dt), dt.slice(0, 300));
       t('it shows the individual answers', /How do you validate a problem\?/.test(dt) && /Quarterly/.test(dt) && /\(3 pts\)/.test(dt));
       t('answer text is shown as plain text, never as markup', !detail.querySelector('a[href*="evil"]') && /HYPERLINK/.test(dt));
-      t('it shows course progress against real lesson counts', /Customer & Market Discovery · Advanced Experience — 5 of 5 lessons ✓ finished/.test(dt), dt);
+      t('it shows course progress against real lesson counts', /Customer & Market Discovery · Advanced Experience: 5 of 5 lessons ✓ finished/.test(dt), dt);
       t('and the size of their plan', /Their plan: 5 of 85 lessons across 17 courses/.test(dt), dt.slice(-200));
       btn(rowFor('teamWrap', 'Ann Admin'), 'Hide details').click(); await sleep(40);
       t('Hide details closes it', !$('teamWrap').querySelector('tr.detail-row'));
@@ -310,7 +310,7 @@ async function readBlob(d){ return await d.blob.text(); }
       backendCalls.length = 0;
       btn(mineRow, 'Send email').click(); await until(() => backendCalls.length === 1);
       await sleep(80);
-      t('sending asks the email service for exactly that invite, with the admin\'s sign-in', backendCalls.length === 1 && backendCalls[0].action === 'sendInvite' && backendCalls[0].token === 'newone' && backendCalls[0].idToken === 'tok', JSON.stringify(backendCalls));
+      t('sending asks the email service for exactly that invite, with the admin\'s sign in', backendCalls.length === 1 && backendCalls[0].action === 'sendInvite' && backendCalls[0].token === 'newone' && backendCalls[0].idToken === 'tok', JSON.stringify(backendCalls));
       t('the row then says Emailed and offers Resend', /Emailed ✓/.test(textOf(rowFor('inviteWrap', 'newone@acme.com'))) && !!btn(rowFor('inviteWrap', 'newone@acme.com'), 'Resend email') && /Email sent to newone@acme\.com/.test(txt('notice')), txt('notice'));
 
       /* add users: one active member, one already invited, two new, one junk line */
@@ -398,14 +398,14 @@ async function readBlob(d){ return await d.blob.text(); }
       /* refresh picks up changes made elsewhere */
       window.__store['memberships/uCy'].status = 'removed';
       $('refreshBtn').click(); await sleep(200);
-      t('Refresh re-reads everything: Cy moves to former members', !rowFor('teamWrap', 'Cy C') && /Cy C/.test($('formerWrap').textContent) && /Updated/.test(txt('notice')), txt('notice'));
+      t('Refresh re reads everything: Cy moves to former members', !rowFor('teamWrap', 'Cy C') && /Cy C/.test($('formerWrap').textContent) && /Updated/.test(txt('notice')), txt('notice'));
 
       /* ---------------- our focus ---------------- */
       const focusText = txt('focusSummary');
       t('"Progress on our focus" counts the top three ranked areas: 22 of 222 assigned lessons is 10%',
-        /Progress on our focus: 10%/.test(focusText) && /22 of 222 assigned lessons done in the top 3 areas \(AI Fluency — Organizational, Customer & Market Discovery, Product Strategy & Roadmapping\)/.test(focusText), focusText);
+        /Progress on our focus: 10%/.test(focusText) && /22 of 222 assigned lessons done in the top 3 areas \(AI Fluency: Organizational, Customer & Market Discovery, Product Strategy & Roadmapping\)/.test(focusText), focusText);
       const fbars = Array.prototype.slice.call($('focusSummary').querySelectorAll('.barrow'));
-      t('every ranked area has a row in the company\'s order, with its own percentage', fbars.length === 7 && /1\. AI Fluency — Organizational/.test(textOf(fbars[0])) && /6%/.test(textOf(fbars[0])) && /2\. Customer & Market Discovery/.test(textOf(fbars[1])) && /18%/.test(textOf(fbars[1])) && /3\. Product Strategy/.test(textOf(fbars[2])) && /7%/.test(textOf(fbars[2])), fbars.map(textOf).join(' | '));
+      t('every ranked area has a row in the company\'s order, with its own percentage', fbars.length === 7 && /1\. AI Fluency: Organizational/.test(textOf(fbars[0])) && /6%/.test(textOf(fbars[0])) && /2\. Customer & Market Discovery/.test(textOf(fbars[1])) && /18%/.test(textOf(fbars[1])) && /3\. Product Strategy/.test(textOf(fbars[2])) && /7%/.test(textOf(fbars[2])), fbars.map(textOf).join(' | '));
       t('only the top three are marked as counting towards the focus', fbars.slice(0, 3).every(b => /Counts towards our focus/.test(textOf(b))) && fbars.slice(3).every(b => !/Counts towards/.test(textOf(b))));
       t('the hint explains that the priorities are in use', /shape what each person is recommended/.test(txt('focusHint')), txt('focusHint'));
       t('the editor starts closed', $('focusEditor').style.display === 'none' && $('focusEditBtn').style.display !== 'none');
@@ -432,7 +432,7 @@ async function readBlob(d){ return await d.blob.text(); }
       t('saving updates the company record and the member-readable copy to the new order', savedOrg.focusAreas.join() === 'discovery,aiOrg,strategy,prioritization,execution,stakeholder' && savedCopy.focusAreas.join() === savedOrg.focusAreas.join(), savedOrg.focusAreas.join());
       t('nothing else on the company record changed (name, plan, seats, notes, contacts, billing)', ['name', 'plan', 'seatLimit', 'notes', 'contactName', 'contactEmail', 'contactPhone', 'billingAddress', 'status'].every(k => savedOrg[k] === orgBefore[k]));
       t('only those two documents were changed (plus one activity-log entry)', window.__writeLog.filter(w => w.path.indexOf('/audit/') === -1).map(w => w.op + ':' + w.path).sort().join() === 'set:orgFocus/orgA,update:orgs/orgA' && window.__writeLog.filter(w => w.path.indexOf('/audit/') > -1).length === 1, window.__writeLog.map(w => w.op + ':' + w.path).join());
-      t('the change is recorded: "changed the focus priorities", with the new order', /changed the focus priorities: 1\. Customer & Market Discovery, 2\. AI Fluency — Organizational/.test(textOf($('activityWrap').querySelector('tbody tr'))), textOf($('activityWrap').querySelector('tbody tr')));
+      t('the change is recorded: "changed the focus priorities", with the new order', /changed the focus priorities: 1\. Customer & Market Discovery, 2\. AI Fluency: Organizational/.test(textOf($('activityWrap').querySelector('tbody tr'))), textOf($('activityWrap').querySelector('tbody tr')));
       t('the page confirms, and the header and progress rows follow the new order', /Priorities saved/.test(txt('notice')) && /1\. Customer & Market Discovery/.test(txt('orgSummary')) && /1\. Customer & Market Discovery/.test(textOf($('focusSummary').querySelector('.barrow'))) && $('focusSummary').querySelectorAll('.barrow').length === 6, txt('notice'));
 
       $('focusEditBtn').click(); await sleep(60);
@@ -473,7 +473,7 @@ async function readBlob(d){ return await d.blob.text(); }
       t('the removal is recorded in the activity log', Object.keys(window.__store).map(k => window.__store[k]).some(e => e && e.action === 'member.removed' && e.actorUid === 'uAdmin') && /removed .* from the company/.test(textOf($('activityWrap').querySelector('tbody tr'))), textOf($('activityWrap').querySelector('tbody tr')));
       t('their shared record is left exactly as it was (the company keeps it)', window.__store['orgs/orgA/members/uFay'].identity === null && window.__store['orgs/orgA/members/uFay'].assessment.overallPct === 20);
       t('they leave the team table and appear under Former members', !rowFor('teamWrap', 'Name and email removed') && /Name and email removed/.test($('formerWrap').textContent) && /Left/.test($('formerWrap').textContent));
-      t('the seat is freed and the roll-up shrinks: 4 of 10 seats, 4 people', /4 of 10 seats in use/.test(txt('orgSummary')) && tileNum('People') === '4', txt('orgSummary'));
+      t('the seat is freed and the roll up shrinks: 4 of 10 seats, 4 people', /4 of 10 seats in use/.test(txt('orgSummary')) && tileNum('People') === '4', txt('orgSummary'));
       t('the page confirms what happened', /was removed/.test(txt('notice')) && /Former members/.test(txt('notice')), txt('notice'));
 
       window.__failWrite = /^memberships\/uEli$/;
@@ -597,7 +597,7 @@ async function readBlob(d){ return await d.blob.text(); }
       await until(() => $('stylesBody') && $('stylesBody').querySelector('input[name=stMode]'));
       const body = () => $('stylesBody');
       t('work styles sharing: four modes, the current one ticked, and how many have shared', body().querySelectorAll('input[name=stMode]').length === 4 && body().querySelector('input[value=optional]').checked && /1 person has a work style shared/.test(txt('stylesBody')), txt('stylesBody').slice(0, 200));
-      t('the team view is a paid add-on, said plainly', /paid add-on/.test(txt('stylesBody')));
+      t('the team view is a paid add on, said plainly', /paid add on/.test(txt('stylesBody')));
       $('stShowPeople').click(); await until(() => /Ben B/.test(txt('stPeople')));
       t('admins can see who has shared, and their style', /Ben B/.test(txt('stPeople')) && /Steadiness/.test(txt('stPeople')));
       t('and the team map with its balance', !!$('stPeople').querySelector('svg.ws-map .ws-other') && /The balance of 1 person/.test(txt('stPeople')));
@@ -671,7 +671,7 @@ async function readBlob(d){ return await d.blob.text(); }
       heads()[6].click(); await sleep(50);
       t('clicking it again turns the sort off', heads().every(b => b.getAttribute('aria-pressed') === 'false'));
       const side = txt('skillsCallouts');
-      t('the biggest team gap is called out with how many are below 40', /Biggest team gap/.test(side) && /AI Fluency — Organizational/.test(side) && /Team average 36\. 3 of 5 people are below 40/.test(side), side);
+      t('the biggest team gap is called out with how many are below 40', /Biggest team gap/.test(side) && /AI Fluency: Organizational/.test(side) && /Team average 36\. 3 of 5 people are below 40/.test(side), side);
       t('the team strength names people who could help', /Team strength/.test(side) && /Ann Admin and Dee D could help others/.test(side), side);
 
       $('gridTeamOnly').click(); await sleep(50);

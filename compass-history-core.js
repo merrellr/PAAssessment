@@ -1,5 +1,5 @@
 /* Compass chat history: the pure part, shared by compass-ui.js (the side panel and the full page, compass.html) and
-   tests/compass-history-core.test.mjs. Where it is stored is account-menu.js (PAAccount.compass): a signed-in learner's
+   tests/compass-history-core.test.mjs. Where it is stored is account-menu.js (PAAccount.compass): a signed in learner's
    own users/{uid}/compassConversations/{id} with a messages/{m000} subcollection (firestore.rules, "Compass chats").
    Signed out, a chat lives only in this tab.
 

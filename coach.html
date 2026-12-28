@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Compass Coach — Product Advisory Learning</title>
+<title>Compass Coach | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -121,8 +121,8 @@ import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 
 const C = window.CoachCore, BANK = window.CoachBank;
-const AREAS = { discovery: 'Customer & Market Discovery', strategy: 'Product Strategy & Roadmapping', prioritization: 'Prioritization & Trade-offs',
-  execution: 'Execution & Delivery', stakeholder: 'Stakeholder Communication & Influence', aiIndividual: 'AI Fluency — Individual', aiOrg: 'AI Fluency — Organizational' };
+const AREAS = { discovery: 'Customer & Market Discovery', strategy: 'Product Strategy & Roadmapping', prioritization: 'Prioritization & Tradeoffs',
+  execution: 'Execution & Delivery', stakeholder: 'Stakeholder Communication & Influence', aiIndividual: 'AI Fluency: Individual', aiOrg: 'AI Fluency: Organizational' };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const event = (n, p) => { if (window.PAAnalytics) PAAnalytics.event(n, p || {}); };
@@ -132,7 +132,7 @@ const KEY = 'pa_coach_chat';
 let user = null, progress = { courses: {} }, log = [], pct = null, access = { kind: 'free', left: 10 };
 let chat = { conv: '', msgs: [] };   // msgs: [{ r: 'u'|'a', t, used?: [{u,t}], cited? }]
 let busy = false;
-// account-menu.js sets up PAAccount (the sign-in token and the script call); it can load a moment after this page
+// account-menu.js sets up PAAccount (the sign in token and the script call); it can load a moment after this page
 const account = () => new Promise((resolve) => { let n = 0; const tick = () => (window.PAAccount || n++ > 200) ? resolve(window.PAAccount) : setTimeout(tick, 25); tick(); });
 
 function loadChat(uid){ try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.uid === uid) chat = c; } catch (e) {} if (!chat.conv) chat.conv = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); chat.uid = uid; }

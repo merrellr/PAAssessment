@@ -425,12 +425,12 @@
     </div>
 
     <!-- SCREEN: AI ADOPTION SCENARIO (a 15th step, shown only when the two
-         AI Fluency — Organizational questions already scored moderate or
+         AI Fluency: Organizational questions already scored moderate or
          higher — see the gate in finishQuestions()). Free text, graded server-side. -->
     <div data-screen="scenario">
-      <span class="q-category">AI Fluency — Organizational</span>
+      <span class="q-category">AI Fluency: Organizational</span>
       <div class="q-text" style="margin-bottom:16px;">One more thing: a real scenario</div>
-      <p style="margin-bottom:14px;">You're a product manager at a mid-size company. Leadership has asked teams to bring forward AI opportunities, but six months ago a different team's AI pilot (an automated customer-support triage tool) was quietly shut down after costing more than expected and never showing clear results. Your VP of Engineering, who has to allocate a team to build anything you propose, was burned by that project and is now wary of "AI" pitches in general.</p>
+      <p style="margin-bottom:14px;">You're a product manager at a mid size company. Leadership has asked teams to bring forward AI opportunities, but six months ago a different team's AI pilot (an automated customer support triage tool) was quietly shut down after costing more than expected and never showing clear results. Your VP of Engineering, who has to allocate a team to build anything you propose, was burned by that project and is now wary of "AI" pitches in general.</p>
       <p style="margin-bottom:14px;">You believe there's a real opportunity to use AI to reduce manual work in customer onboarding, and you have two engineers' worth of time available for one quarter, no more.</p>
       <p style="margin-bottom:16px;"><strong>In a few sentences, write what you'd actually say to this VP to get a pilot approved.</strong> Be specific about how you'd address their skepticism and what you'd propose doing with that limited time.</p>
       <textarea id="scenarioTextarea" rows="6" maxlength="800" placeholder="What would you actually say to get this approved?" style="width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:9px; font-family:var(--sans); font-size:0.9062rem; color:var(--ink); resize:vertical;" oninput="updateScenarioButton()"></textarea>
@@ -446,18 +446,18 @@
          visible but cannot be answered, it says why, and one click carries on to
          the results. Pointing at the Enterprise assessment is the whole idea. -->
     <div data-screen="scenarioLocked">
-      <span class="q-category">AI Fluency — Organizational</span>
+      <span class="q-category">AI Fluency: Organizational</span>
       <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
         <div class="q-text" style="margin:0;">One more thing: a real scenario</div>
         <span class="lock-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Enterprise</span>
       </div>
       <div class="locked-box">
-        <p style="margin-bottom:14px;">You're a product manager at a mid-size company. Leadership has asked teams to bring forward AI opportunities, but six months ago a different team's AI pilot (an automated customer-support triage tool) was quietly shut down after costing more than expected and never showing clear results. Your VP of Engineering, who has to allocate a team to build anything you propose, was burned by that project and is now wary of "AI" pitches in general.</p>
+        <p style="margin-bottom:14px;">You're a product manager at a mid size company. Leadership has asked teams to bring forward AI opportunities, but six months ago a different team's AI pilot (an automated customer support triage tool) was quietly shut down after costing more than expected and never showing clear results. Your VP of Engineering, who has to allocate a team to build anything you propose, was burned by that project and is now wary of "AI" pitches in general.</p>
         <p style="margin-bottom:14px;">You believe there's a real opportunity to use AI to reduce manual work in customer onboarding, and you have two engineers' worth of time available for one quarter, no more.</p>
         <p style="margin-bottom:12px;"><strong>In a few sentences, write what you'd actually say to this VP to get a pilot approved.</strong></p>
         <textarea rows="3" disabled aria-label="Locked: written answers are part of the Enterprise assessment" placeholder="Written answers are part of the Enterprise assessment" style="width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:9px; font-family:var(--sans); font-size:0.9062rem; background:var(--bg); color:var(--gray); resize:none;"></textarea>
       </div>
-      <p class="locked-note" id="lockedScenarioNote"><strong>This step is part of our Enterprise assessment.</strong> There, an AI reads a written answer like this one, scores how well it handles the skeptical VP, and folds the result into the AI Fluency — Organizational score, with feedback on how it landed. It is switched off in the free assessment, and your result is complete without it. Want it for your team? <a id="enterpriseContactLink" href="/request-info?src=assessment-enterprise&who=org" target="_blank" rel="noopener" onclick="funnelEvent('enterpriseInterest')">Contact us about Enterprise</a>.</p>
+      <p class="locked-note" id="lockedScenarioNote"><strong>This step is part of our Enterprise assessment.</strong> There, an AI reads a written answer like this one, scores how well it handles the skeptical VP, and folds the result into the AI Fluency: Organizational score, with feedback on how it landed. It is switched off in the free assessment, and your result is complete without it. Want it for your team? <a id="enterpriseContactLink" href="/request-info?src=assessment-enterprise&who=org" target="_blank" rel="noopener" onclick="funnelEvent('enterpriseInterest')">Contact us about Enterprise</a>.</p>
       <div class="nav-row" style="justify-content:flex-end;">
         <button class="btn btn-primary" id="lockedScenarioContinueBtn" onclick="continueFromLockedScenario()">See my results →</button>
       </div>
@@ -613,7 +613,7 @@ onAuthStateChanged(auth, (user) => {
   if (window.renderDashboardAccessSection) window.renderDashboardAccessSection();
 });
 
-/* Name + email pulled straight from the signed-in account. Returns null
+/* Name + email pulled straight from the signed in account. Returns null
    when logged out. Used to skip the results-screen signup box on a
    retake — a logged-in person already has an account and a dashboard. */
 window.getAccountLead = function(){
@@ -753,7 +753,7 @@ const CATEGORIES = {
   discovery: {
     label: "Customer & Market Discovery",
     color: "#6FA3D6",
-    articles: [{ title: "Overcoming Common Pitfalls in Early-Stage Product Development", url: "https://www.linkedin.com/pulse/overcoming-common-pitfalls-early-stage-product-saas-robert-merrell-eshlc" }]
+    articles: [{ title: "Overcoming Common Pitfalls in Early Stage Product Development", url: "https://www.linkedin.com/pulse/overcoming-common-pitfalls-early-stage-product-saas-robert-merrell-eshlc" }]
   },
   strategy: {
     label: "Product Strategy & Roadmapping",
@@ -763,7 +763,7 @@ const CATEGORIES = {
     articles: [{ title: "See the Product Strategy & Roadmapping framework", url: "/framework#strategy" }]
   },
   prioritization: {
-    label: "Prioritization & Trade-offs",
+    label: "Prioritization & Tradeoffs",
     color: "#35C2E8",
     articles: [{ title: "The Feature Fallacy: Why Shipping More Isn't Helping Your Users", url: "https://www.linkedin.com/pulse/feature-fallacy-why-shipping-more-isnt-helping-your-do-merrell-mism-ozcbc" }]
   },
@@ -782,12 +782,12 @@ const CATEGORIES = {
     articles: [{ title: "See the Stakeholder Communication & Influence framework", url: "/framework#stakeholder" }]
   },
   aiIndividual: {
-    label: "AI Fluency — Individual",
+    label: "AI Fluency: Individual",
     color: "#8AB6DD",
     articles: [{ title: "AI Is Not a Project. It's a Practice. Here's How to Build One.", url: "https://www.linkedin.com/pulse/ai-project-its-practice-heres-how-build-one-robert-merrell-4skoc" }]
   },
   aiOrg: {
-    label: "AI Fluency — Organizational",
+    label: "AI Fluency: Organizational",
     color: "var(--pa-deep-2)",
     articles: [{ title: "Your First AI Product Team: Designing a Squad of Agents, Not Just One Chatbot", url: "https://www.linkedin.com/pulse/your-first-ai-product-team-designing-squad-agents-just-robert-merrell-vudmc" }]
   }
@@ -795,7 +795,7 @@ const CATEGORIES = {
 
 /* ================================================================
    EASY-EDIT ZONE 3: QUESTIONS
-   The questions, Compass's lines, the follow-ups, the first steps and
+   The questions, Compass's lines, the follow ups, the first steps and
    the 30/60/90 plan live in skill-check.js. Each question's "cat"
    matches a key in CATEGORIES above. Change QUESTION_SET_VERSION there
    whenever a question or its points change.
@@ -832,7 +832,7 @@ let far = 0;              // the furthest step reached, for "Return to where I w
 let answers = {};         // skill answers: { questionId: optionIndex }
 let profile = {};         // about you: { role, companySize, toolFit: optionIndex }
 let followUps = {};       // { ruleId: { ask, choice?, text? } or { ask, skipped: true } }
-let pendingFollow = null; // the follow-up on screen, if any
+let pendingFollow = null; // the follow up on screen, if any
 let coachLine = '';
 let helpOpen = false;
 let stepTimer = null;     // the short pause after a tap, before moving on
@@ -861,7 +861,7 @@ function profileText(){
    A refresh or an accidental back-navigation mid-assessment used to
    wipe every answer. Progress is mirrored to sessionStorage (this
    tab only, cleared on tab close) so it can be picked back up. The
-   key carries the question-set version, so a half-finished attempt
+   key carries the question-set version, so a half finished attempt
    at an earlier question set is never resumed into this one.
    ================================================================ */
 const QUIZ_STORE_KEY = 'pa_quiz_progress_' + V;
@@ -917,7 +917,7 @@ function startQuiz(){
 
 /* ================================================================
    FUNNEL EVENTS
-   Lightweight, anonymous drop-off signals POSTed to the same Apps
+   Lightweight, anonymous drop off signals POSTed to the same Apps
    Script endpoint as the results log. No PII — just an event name
    and a timestamp (plus the tier band on the results/convert steps).
    Fire-and-forget: a logging failure never blocks the person.
@@ -949,7 +949,7 @@ function clearFieldError(fieldId){
 
 /* ================================================================
    ONE STEP AT A TIME
-   Compass's line on top, then the question (or a follow-up). One tap
+   Compass's line on top, then the question (or a follow up). One tap
    picks an answer and moves on after a short pause; 1 to 5 on the
    keyboard do the same. The rail (desktop) and "Your answers" (phone)
    list every answer so far; tap one to change it.
@@ -998,7 +998,7 @@ function renderStep(focus){
   let line = coachLine;
   const prevCat = current > 0 ? stepCat(STEPS[current - 1]) : 'profile';
   if (!pendingFollow && s.kind === 'q' && s.cat !== prevCat && SC.AREA_INTROS[s.cat]) line = (line ? line + ' ' : '') + SC.AREA_INTROS[s.cat];
-  document.getElementById('coachWho').textContent = pendingFollow ? 'Compass · quick follow-up, not scored' : 'Compass';
+  document.getElementById('coachWho').textContent = pendingFollow ? 'Compass · quick follow up, not scored' : 'Compass';
   document.getElementById('coachText').textContent = pendingFollow ? pendingFollow.ask : line;
   const say = document.getElementById('coachSay');
   say.style.animation = 'none'; void say.offsetWidth; say.style.animation = '';
@@ -1090,7 +1090,7 @@ function choose(k){
   }, 250);
 }
 
-// A follow-up answered (a quick reply, own words, or both) or skipped. Never scored.
+// A follow up answered (a quick reply, own words, or both) or skipped. Never scored.
 function doneFollow(choice){
   const f = pendingFollow;
   if (!f) return;
@@ -1099,7 +1099,7 @@ function doneFollow(choice){
   followUps[f.id] = v;
   pendingFollow = null;
   coachLine = v.skipped ? SC.LINES.followSkip : SC.LINES.followThanks;
-  // the event says which follow-up and whether own words were given, never what was said
+  // the event says which follow up and whether own words were given, never what was said
   funnelEvent(v.skipped ? 'followUpSkipped' : 'followUpAnswered', { followUp: f.id, ownWords: !!v.text, questionSetVersion: V });
   saveQuizProgress();
   advance();
@@ -1174,7 +1174,7 @@ function buildResultObj(scores){
     // Unscored, and private: org-share-core.js never passes these to a company.
     profile: profileText(),
     // every rule is named (null when not asked): the account save merges, so a
-    // follow-up from an earlier attempt must not linger
+    // follow up from an earlier attempt must not linger
     followUps: SC.FOLLOW_UPS.reduce((o, f) => { o[f.id] = followUps[f.id] ? JSON.parse(JSON.stringify(followUps[f.id])) : null; return o; }, {})
   };
 }
@@ -1509,7 +1509,7 @@ function getTier(pct){
   return TIERS.find(t => pct >= t.min && pct <= t.max) || TIERS[0];
 }
 
-/* Shown to everyone, signed in or not: the first step, watch-outs and plan
+/* Shown to everyone, signed in or not: the first step, watch outs and plan
    are only here. Signed in, the dashboard section links to the dashboard,
    where the result is already saved. */
 function showResults(scores, lead){
@@ -1544,7 +1544,7 @@ function showResults(scores, lead){
   funnelEvent('resultsViewed', { tier: tier.name, questionSetVersion: V });
 }
 
-/* Your lowest areas, a first step this week, up to 3 watch-outs and a
+/* Your lowest areas, a first step this week, up to 3 watch outs and a
    30/60/90-day plan (skill-check.js). */
 function renderAdvice(catPct){
   const lo = SC.lowestAreas(catPct);
@@ -1661,15 +1661,15 @@ function renderGrowthAreas(catPct){
     card.innerHTML = `
       <span class="growth-tag">Growth area · ${pct}%</span>
       <h4>${cat.label}</h4>
-      <p>This is one of your lowest-scoring areas right now, a good next place to focus.</p>
+      <p>This is one of your lowest scoring areas right now, a good next place to focus.</p>
       ${articlesHtml}
     `;
     wrap.appendChild(card);
   });
 
-  // Point at the single course the plan opens with: the lowest-scoring
+  // Point at the single course the plan opens with: the lowest scoring
   // domain, at the tier the assessment placed you in there. Same course
-  // the dashboard recommends first for a brand-new account.
+  // the dashboard recommends first for a brand new account.
   const first = sorted[0];
   const ctaText = document.getElementById('firstCourseCtaText');
   if (first && ctaText){

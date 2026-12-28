@@ -3,7 +3,7 @@
    to it, and logs "Mark as done" into learning progress: on this device, and on the learner's own progress record
    when signed in (PAAccount.saveProgress, account-menu.js).
 
-   Scores, freshest first: window.PAScores (set by the results page, which also sends "pa-scores"), the signed-in
+   Scores, freshest first: window.PAScores (set by the results page, which also sends "pa-scores"), the signed in
    learner's latest skill check (progress.assessmentResult.categoryPct), then the last scores on this device. */
 (function () {
   'use strict';

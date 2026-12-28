@@ -28,7 +28,7 @@ if (window.self === window.top) {
   const db = getFirestore(app);
   let wrap = null;
   let placer = null;   // the function that keeps the button level with the logo
-  let token = 0;   // a newer sign-in or sign-out makes an older, slower lookup stop
+  let token = 0;   // a newer sign in or sign-out makes an older, slower lookup stop
 
   const STYLE = [
     '.pa-acct{position:absolute;z-index:40;font-family:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;}',
@@ -242,8 +242,8 @@ if (window.self === window.top) {
     return flags;
   }
 
-  /* The welcome email. A brand-new account (made in the last two days) asks the email script, once, to send it.
-     The script checks the sign-in token, sends only to that account's own address, and remembers who has had one,
+  /* The welcome email. A brand new account (made in the last two days) asks the email script, once, to send it.
+     The script checks the sign in token, sends only to that account's own address, and remembers who has had one,
      so asking again is harmless. If it fails (script busy, Gmail limit) the page simply asks again next time. */
   const BACKEND = "https://script.google.com/macros/s/AKfycbyMQnshyho2q3igshqZmIm6RyJCYl1WsRJbShHz2blCt81iVmlngeNlYfO0QltR7TjwHg/exec";
   const WELCOME_WITHIN_MS = 2 * 86400000;
@@ -261,13 +261,13 @@ if (window.self === window.top) {
       (window.PAJsonp || function (s) { document.body.appendChild(s); })(script);
     });
   }
-  // For the search menu's "Ask AI" (pa-shell.js) and the feedback form: the signed-in person's token, and the same
+  // For the search menu's "Ask AI" (pa-shell.js) and the feedback form: the signed in person's token, and the same
   // JSONP call to the script.
   window.PAAccount = {
     user: null, ready: false,
     idToken: () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null)),
     backend: backend,
-    // The signed-in learner's own progress record: read it, or merge a patch into it (firestore.rules: progress/{uid}
+    // The signed in learner's own progress record: read it, or merge a patch into it (firestore.rules: progress/{uid}
     // is theirs alone). Both resolve to null when nobody is signed in, so a page can fall back to this device.
     loadProgress: () => (auth.currentUser ? getDoc(doc(db, 'progress', auth.currentUser.uid)).then(s => (s.exists() ? s.data() : {})).catch(() => null) : Promise.resolve(null)),
     saveProgress: (patch) => (auth.currentUser && patch ? setDoc(doc(db, 'progress', auth.currentUser.uid), patch, { merge: true }).then(() => true).catch(() => false) : Promise.resolve(null)),
@@ -322,7 +322,7 @@ if (window.self === window.top) {
     }
   };
 
-  /* The Saved Library (saved-ui.js, saved.html): the signed-in learner's own users/{uid}/savedItems/{id}
+  /* The Saved Library (saved-ui.js, saved.html): the signed in learner's own users/{uid}/savedItems/{id}
      (firestore.rules, "Saved Library"). Rejects when nobody is signed in. */
   function savedStore() {
     const me = () => { const u = auth.currentUser; if (!u) throw new Error('signed-out'); return u.uid; };
@@ -334,7 +334,7 @@ if (window.self === window.top) {
     };
   }
 
-  /* Saved Compass chats (compass-ui.js): the signed-in learner's own users/{uid}/compassConversations/{id}, each with
+  /* Saved Compass chats (compass-ui.js): the signed in learner's own users/{uid}/compassConversations/{id}, each with
      a messages/{m000} subcollection. Only they can read or change them (firestore.rules, "Compass chats"). Every call
      rejects when nobody is signed in, so Compass keeps the chat in this tab instead. */
   function compassStore() {
@@ -382,7 +382,7 @@ if (window.self === window.top) {
   }
 
   /* The welcome for a company's admin: once they are an active admin who joined in the last two days, ask the script
-     (once per company) to send it. The script re-reads their membership with their own token, so it cannot be used
+     (once per company) to send it. The script re reads their membership with their own token, so it cannot be used
      to send anything else. The invitation page announces a new membership with the "pa-membership-changed" event. */
   const askedAdmin = {};
   async function adminWelcomeIfDue(user){
@@ -449,7 +449,7 @@ if (window.self === window.top) {
      by "Continue with Google") and keeps the time on the account (progress/{uid}.agreedToTermsAt). Accounts from
      before that, and anyone who hasn't agreed since the terms last changed, are asked once, here, on whatever page
      they open: "I agree" saves it; "Sign out" leaves. Brand-new accounts are left alone for a few minutes while
-     their sign-up page saves it.
+     their sign up page saves it.
      When the terms change: set TERMS_UPDATED to that date (YYYY-MM-DD) and everyone who agreed before it is asked
      again, with TERMS_CHANGED as the reason. */
   const TERMS_UPDATED = '';
@@ -457,7 +457,7 @@ if (window.self === window.top) {
   const TERMS_URL = 'https://www.productadvisory.co/terms-of-use', PRIVACY_URL = 'https://www.productadvisory.co/privacy-policy';
   function termsNeeded(data, user, now){
     const made = user.metadata && user.metadata.creationTime ? Date.parse(user.metadata.creationTime) : 0;
-    if (made && now - made < 10 * 60 * 1000) return false;          // just signed up: their sign-up page saves it
+    if (made && now - made < 10 * 60 * 1000) return false;          // just signed up: their sign up page saves it
     const at = Date.parse((data && data.agreedToTermsAt) || '') || 0;
     if (!at) return true;
     return !!TERMS_UPDATED && at < Date.parse(TERMS_UPDATED + 'T00:00:00Z');
@@ -497,7 +497,7 @@ if (window.self === window.top) {
         try { if (window.PAAnalytics) window.PAAnalytics.event('terms_accept', { reason: updated ? 'updated' : 'existing_account' }); } catch (e) { /* no analytics */ }
       } catch (e) { yes.disabled = false; err.textContent = 'That didn\'t save. Please check your connection and try again.'; }
     });
-    no.addEventListener('click', () => { signOut(auth).finally(close); });   // each page shows its own signed-out view
+    no.addEventListener('click', () => { signOut(auth).finally(close); });   // each page shows its own signed out view
     // keep the keyboard inside the dialog
     box.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab') return;
@@ -539,26 +539,26 @@ if (window.self === window.top) {
   window.addEventListener('pa-avatar', (e) => { if (photoUid) setPhoto(e.detail || ''); });
 
 
-  /* Two-step verification (two-step.js): a small card inviting people to turn it on, once their email is verified.
-     Only for accounts that sign in with a password: Google already has its own two-step check, so a Google-only
+  /* Two step verification (two step.js): a small card inviting people to turn it on, once their email is verified.
+     Only for accounts that sign in with a password: Google already has its own two step check, so a Google-only
      account (whatever its role) is never asked for a second one. Required for the owner and company admins (they can
      see other people's results): their card comes back on every page until it is on ("Later" hides it for this page
      only). Everyone else can say "Not now", which hides it for 30 days on this device.
      Not on the first visit: that belongs to the welcome, then the "tell us about your team" card (which earns a
-     badge). The card waits for a later sign-in (or a week), and while the dashboard is still asking for those
+     badge). The card waits for a later sign in (or a week), and while the dashboard is still asking for those
      details it waits for them too (for up to two weeks). Not shown on a page with the setting itself (My Profile,
      #two-step) or the invitation page. "Don't remind me again" turns the card off for good, on every device
      (progress/{uid}.twoStepNudgeOff); the setting stays in My Profile. */
   const TWO_STEP_SNOOZE_MS = 30 * 86400000, HOUR_MS = 3600000, DAY_MS = 86400000;
   async function twoStepNudge(user, flags){
     const page = location.pathname.replace(/\.html$/, '').split('/').pop();
-    if (!twoStepOffered()) return;   // paused while the project is on the free plan (two-step.js)
+    if (!twoStepOffered()) return;   // paused while the project is on the free plan (two step.js)
     if (document.getElementById('two-step') || page === 'join' || !user.emailVerified || hasTwoStep(user) || document.getElementById('pa-2s-nudge')) return;
     if (!(user.providerData || []).some(p => p.providerId === 'password')) return;
     const meta = user.metadata || {};
     const made = Date.parse(meta.creationTime || '') || 0, last = Date.parse(meta.lastSignInTime || '') || 0;
     const age = made ? Date.now() - made : Infinity;
-    if (made && age < 7 * DAY_MS && !(last - made >= HOUR_MS)) return;   // still the first sign-in
+    if (made && age < 7 * DAY_MS && !(last - made >= HOUR_MS)) return;   // still the first sign in
     const required = !!(flags.owner || flags.companyAdmin);
     const key = 'pa_2step_snooze_' + user.uid, offKey = 'pa_2step_off_' + user.uid;
     try { if (localStorage.getItem(offKey)) return; } catch (e) { /* storage off */ }
@@ -585,13 +585,13 @@ if (window.self === window.top) {
       document.head.appendChild(st);
     }
     const card = document.createElement('div');
-    card.id = 'pa-2s-nudge'; card.className = 'pa-2s-nudge'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'Two-step verification');
+    card.id = 'pa-2s-nudge'; card.className = 'pa-2s-nudge'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'Two step verification');
     card.innerHTML = '<b></b><p></p><div class="row"><a href="/profile?twostep=setup">Set it up (2 minutes)</a><button type="button" class="later"></button></div>' +
       '<button type="button" class="never">Don\'t remind me again</button>';
-    card.querySelector('b').textContent = required ? 'Turn on two-step verification' : 'Protect your account';
+    card.querySelector('b').textContent = required ? 'Turn on two step verification' : 'Protect your account';
     card.querySelector('p').textContent = required
-      ? (flags.owner ? 'The platform owner' : 'Company admins') + ' need two-step verification, because you can see other people\'s results. It takes a code from an app on your phone.'
-      : 'Add a 6-digit code from an app on your phone when you sign in, so a stolen password isn\'t enough.';
+      ? (flags.owner ? 'The platform owner needs' : 'Company admins need') + ' two step verification, because you can see other people\'s results. It takes a code from an app on your phone.'
+      : 'Add a 6 digit code from an app on your phone when you sign in, so a stolen password isn\'t enough.';
     const later = card.querySelector('button.later');
     later.textContent = required ? 'Later' : 'Not now';
     later.addEventListener('click', () => {
@@ -611,7 +611,7 @@ if (window.self === window.top) {
     // Pages that need to know (feedback.html) read PAAccount.user, or listen for 'pa-auth'.
     window.PAAccount.user = user ? { name: user.displayName || '', email: user.email || '' } : null;
     window.PAAccount.ready = true;
-    // Remembered on this device, so the next page can show its signed-in layout straight away instead of a sign-in
+    // Remembered on this device, so the next page can show its signed in layout straight away instead of a sign in
     // form while Firebase restores the session (lms-dashboard.html reads it before it draws).
     try { if (user) localStorage.setItem('pa_signed_in', '1'); else localStorage.removeItem('pa_signed_in'); } catch (e) { /* storage off */ }
     window.dispatchEvent(new CustomEvent('pa-auth', { detail: window.PAAccount.user }));

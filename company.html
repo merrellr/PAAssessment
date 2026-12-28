@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Company Dashboard — Product Advisory Learning</title>
+<title>Company Dashboard | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -122,7 +122,7 @@
   .summary dd{ margin: 0; font-size: 0.875rem; line-height: 1.5; white-space: pre-line; }
   .chips{ display:flex; gap:6px; flex-wrap:wrap; }
 
-  /* roll-up */
+  /* roll up */
   .tiles{ display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 8px; }
   @media (max-width: 640px){ .tiles{ grid-template-columns: 1fr 1fr; gap: 10px; } .tile{ padding: 12px 14px; } .tile .num{ font-size: 1.5rem; } }
   .tile{ border:1px solid var(--line); border-radius: 12px; padding: 14px 16px; background:var(--bg); }
@@ -324,7 +324,7 @@
       </div>
       <div class="notice" id="notice" role="status"></div>
       <div class="error-line" id="errorLine" role="alert"></div>
-      <div class="banner" id="archivedBanner" style="display:none;">This company is archived, so the dashboard is read-only. You can still see everything it holds. New invitations are switched off.</div>
+      <div class="banner" id="archivedBanner" style="display:none;">This company is archived, so the dashboard is read only. You can still see everything it holds. New invitations are switched off.</div>
       <div class="banner info" id="ownerBanner" style="display:none;">You are looking at this company as the platform owner.</div>
       <details class="pa-more" id="orgMore">
         <summary>More details</summary>
@@ -576,7 +576,7 @@
 
       <div id="focusEditor" style="display:none; margin-top:18px;">
         <h3 style="margin-top:0;">Priority order</h3>
-        <div class="hint">Drag skill areas into <strong>Priority order</strong>, most important at the top, or use the arrow and + buttons. When two areas are equally good next steps for someone, the higher-ranked one is recommended first. It never hides a person's other gaps.</div>
+        <div class="hint">Drag skill areas into <strong>Priority order</strong>, most important at the top, or use the arrow and + buttons. When two areas are equally good next steps for someone, the higher ranked one is recommended first. It never hides a person's other gaps.</div>
         <div class="focus-board">
           <div class="focus-col">
             <div class="focus-col-title">Priority order</div>
@@ -725,7 +725,7 @@ function showOnly(id){
 
 const msOf = (ts) => (ts && ts.toMillis) ? ts.toMillis() : 0;
 function fmtDate(ms){
-  if (!ms) return '—';
+  if (!ms) return 'None';
   return new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 function fmtDateTime(ms){
@@ -754,7 +754,7 @@ let expanded = {};          // uid -> true while the "Details" panel is open
 let newLinks = [];
 let emailState = {};        // invite token -> { sent, error, code }
 
-/* ---------------------------------------------------------------- sign-in */
+/* ---------------------------------------------------------------- sign in */
 function noAccess(title, message, linkText, linkHref){
   $('noAccessTitle').textContent = title;
   $('noAccessMessage').textContent = message;
@@ -970,7 +970,7 @@ function renderAll(){
 
 function renderHeader(){
   $('orgName').textContent = org.name;
-  document.title = org.name + ' — Company Dashboard';
+  document.title = org.name + ' | Company Dashboard';
   $('archivedBanner').style.display = isArchived() ? 'block' : 'none';
 
   const pills = $('orgPills');
@@ -1001,7 +1001,7 @@ function renderHeader(){
   summary.innerHTML = '';
   const item = (label, node) => summary.appendChild(el('div', null, el('dt', { text: label }), el('dd', null, node)));
   item('Seats', seatsText);
-  item('Point of contact', [org.contactName, org.contactEmail, org.contactPhone].filter(Boolean).join('\n') || '—');
+  item('Point of contact', [org.contactName, org.contactEmail, org.contactPhone].filter(Boolean).join('\n') || 'None');
   item('Focus areas, in priority order', focus);
 }
 
@@ -1070,7 +1070,7 @@ function renderRollup(){
         el('div', null, d.label, tag ? el('span', { class: 'tag', text: tag }) : null),
         el('div', { class: 'track', role: 'img', 'aria-label': d.label + ': ' + (d.avg === null ? 'no scores' : d.avg + ' percent') },
           el('span', { class: 'fill', style: 'width:' + (d.avg || 0) + '%;' })),
-        el('div', { class: 'val', text: d.avg === null ? '—' : d.avg + '%' })));
+        el('div', { class: 'val', text: d.avg === null ? 'None' : d.avg + '%' })));
     });
     if (r.earlierSet) areas.appendChild(el('p', { class: 'hint', style: 'margin-top:10px;', text: plural(r.earlierSet, 'person', 'people') + ' took an earlier question set, so the averages leave them out until they retake it.' }));
   }
@@ -1158,7 +1158,7 @@ async function maybeSnapshot(){
 }
 
 const AI_ERRORS = {
-  not_verified: 'Your sign-in could not be confirmed. Reload the page and try again.',
+  not_verified: 'Your sign in could not be confirmed. Reload the page and try again.',
   not_admin: "Only this company's admins can ask for an explanation.",
   no_key: 'AI explanations are not switched on yet.',
   daily_limit: "Today's AI explanations have been used up. Try again tomorrow.",
@@ -1207,7 +1207,7 @@ function renderActivity(){
     el('thead', null, el('tr', null, el('th', { text: 'When' }), el('th', { text: 'Who' }), el('th', { text: 'What' }))),
     el('tbody', null, ...data.audit.map(e => el('tr', null,
       el('td', { class: 'nowrap', text: fmtDateTime(e.atMs) || 'just now' }),
-      el('td', { text: e.actorEmail || '—' }),
+      el('td', { text: e.actorEmail || 'None' }),
       el('td', { text: C.describeAudit(e) }))))));
 }
 
@@ -1255,7 +1255,7 @@ function renderFocus(){
   } else {
     const names = fp.top.keys.map(C.domainLabel).join(', ');
     box.appendChild(el('p', { style: 'margin:0 0 12px;' },
-      el('strong', { text: fp.top.pct === null ? 'Progress on our focus: —' : 'Progress on our focus: ' + fp.top.pct + '%' }),
+      el('strong', { text: fp.top.pct === null ? 'Progress on our focus: none yet' : 'Progress on our focus: ' + fp.top.pct + '%' }),
       el('span', { class: 'cell-sub', style: 'display:block;',
         text: fp.top.pct === null
           ? 'Appears once people have taken the assessment.'
@@ -1265,7 +1265,7 @@ function renderFocus(){
         el('div', null, a.rank + '. ' + a.label, a.rank <= C.FOCUS_TOP ? el('span', { class: 'tag', text: 'Counts towards our focus' }) : null),
         el('div', { class: 'track', role: 'img', 'aria-label': a.label + ': ' + (a.pct === null ? 'no data yet' : a.pct + ' percent of assigned lessons done') },
           el('span', { class: 'fill', style: 'width:' + (a.pct || 0) + '%;' })),
-        el('div', { class: 'val', text: a.pct === null ? '—' : a.pct + '%' })));
+        el('div', { class: 'val', text: a.pct === null ? 'None' : a.pct + '%' })));
     });
   }
   $('focusEditor').style.display = editingFocus ? 'block' : 'none';
@@ -1522,7 +1522,7 @@ function renderSkillsGrid(){
     box.appendChild(el('p', { class: 'empty', text: 'This fills in as people take the assessment.' }));
     return;
   }
-  const cell = (v) => el('td', { class: v === null ? 'hm-none' : 'hm-b' + C.scoreBand(v), text: v === null ? '—' : String(v) });
+  const cell = (v) => el('td', { class: v === null ? 'hm-none' : 'hm-b' + C.scoreBand(v), text: v === null ? 'None' : String(v) });
   const table = el('table', { class: 'hm' });
   if (gridView === 'person'){
     const head = el('tr', null, el('th', { scope: 'col', class: 'hm-person', text: 'Person' }));
@@ -1538,12 +1538,12 @@ function renderSkillsGrid(){
     g.people.forEach(p => {
       const tr = el('tr', null, el('th', { scope: 'row', class: 'hm-person' }, p.name, p.earlierSet ? el('small', { class: 'hm-older', text: ' earlier question set' }) : null));
       p.scores.forEach(v => tr.appendChild(cell(v)));
-      tr.appendChild(el('td', { class: 'hm-plain', text: p.overall === null || p.overall === undefined ? '—' : String(p.overall) }));
+      tr.appendChild(el('td', { class: 'hm-plain', text: p.overall === null || p.overall === undefined ? 'None' : String(p.overall) }));
       body.appendChild(tr);
     });
     const avg = el('tr', { class: 'hm-avg' }, el('th', { scope: 'row', class: 'hm-person', text: 'Team average' }));
-    g.areas.forEach(a => avg.appendChild(el('td', { class: 'hm-plain', text: a.avg === null ? '—' : String(a.avg) })));
-    avg.appendChild(el('td', { class: 'hm-plain', text: g.overallAvg === null ? '—' : String(g.overallAvg) }));
+    g.areas.forEach(a => avg.appendChild(el('td', { class: 'hm-plain', text: a.avg === null ? 'None' : String(a.avg) })));
+    avg.appendChild(el('td', { class: 'hm-plain', text: g.overallAvg === null ? 'None' : String(g.overallAvg) }));
     body.appendChild(avg);
     table.appendChild(body);
   } else {
@@ -1574,7 +1574,7 @@ function renderSkillsGrid(){
       el('p', { text: 'Team average ' + g.strength.avg + '.' + (gridView === 'person' && g.mentors.length ? ' ' + g.mentors.join(' and ') + ' could help others here.' : '') })));
   }
   side.appendChild(el('div', { class: 'hm-call' }, el('strong', { text: 'Reading the grid' }),
-    el('p', { text: 'Look down a column for a team-wide gap (a course for everyone), and across a row for one person\'s plan (a one-to-one conversation).' })));
+    el('p', { text: 'Look down a column for a team wide gap (a course for everyone), and across a row for one person\'s plan (a one to one conversation).' })));
 }
 $('gridByPerson').addEventListener('click', () => { gridView = 'person'; renderSkillsGrid(); });
 $('gridTeamOnly').addEventListener('click', () => { gridView = 'team'; renderSkillsGrid(); });
@@ -1699,7 +1699,7 @@ function statusPills(r){
 }
 
 function nameCell(r){
-  const label = r.name || r.email || (r.removedIdentity ? 'Account deleted' : '—');
+  const label = r.name || r.email || (r.removedIdentity ? 'Account deleted' : 'None');
   const sub = r.name && r.email ? r.email : (r.removedIdentity ? (r.status === 'active' ? 'Name and email removed. Remove them to free the seat.' : 'Name and email removed.') : '');
   return el('td', null,
     el('div', { class: 'cell-name' }, label, r.role === 'admin' ? el('span', { class: 'role-tag', text: 'Admin' }) : null),
@@ -1714,12 +1714,12 @@ function progressCell(p){
 }
 
 function levelCell(p){
-  if (!p.assessed) return el('td', { text: '—' });
-  return el('td', null, el('div', { text: p.tierLabel || '—' }), p.overallPct !== null ? el('div', { class: 'cell-sub', text: p.overallPct + '% overall' }) : null);
+  if (!p.assessed) return el('td', { text: 'None' });
+  return el('td', null, el('div', { text: p.tierLabel || 'None' }), p.overallPct !== null ? el('div', { class: 'cell-sub', text: p.overallPct + '% overall' }) : null);
 }
 
 function lastActiveCell(p){
-  return el('td', { class: 'nowrap', text: p.lastActiveAt ? fmtDate(Date.parse(p.lastActiveAt)) : '—' });
+  return el('td', { class: 'nowrap', text: p.lastActiveAt ? fmtDate(Date.parse(p.lastActiveAt)) : 'None' });
 }
 
 /* ---------------------------------------------- roles and skills shapes (C4) */
@@ -1743,7 +1743,7 @@ function personShape(r){
 }
 function roleCell(r){
   const roles = companyRoles(), cur = data.roles[r.id] || '';
-  if (isArchived() || data.rolesError) return el('td', { text: cur ? roleTitle(cur) : '—' });
+  if (isArchived() || data.rolesError) return el('td', { text: cur ? roleTitle(cur) : 'None' });
   const sel = el('select', { class: 'role-pick', 'aria-label': 'Role for ' + (r.name || r.email || 'this person') });
   sel.appendChild(el('option', { value: '', text: 'No role' }));
   const groups = {};
@@ -1799,7 +1799,7 @@ function shapeDetail(r){
       const taken = data.assignments.some(x => x.course === course);
       const btn = isArchived() ? null : el('button', { class: 'btn btn-ghost btn-small', type: 'button', text: taken ? 'Course assigned' : 'Assign a course' });
       if (btn){ if (taken) btn.disabled = true; else btn.addEventListener('click', () => openAssignForm(course)); }
-      list.appendChild(el('li', null, el('span', { class: 'cell-name', text: g.name }), ' — ' + (g.level ? SH_LEVEL[Math.max(1, Math.round(g.level))] : 'not yet known') + ', role asks ' + SH_LEVEL[g.target] + ' ', btn));
+      list.appendChild(el('li', null, el('span', { class: 'cell-name', text: g.name }), ': ' + (g.level ? SH_LEVEL[Math.max(1, Math.round(g.level))] : 'not yet known') + ', role asks ' + SH_LEVEL[g.target] + ' ', btn));
     });
     side.appendChild(list);
   }
@@ -1835,7 +1835,7 @@ function renderStyles(){
     '<div class="st-foot">' + (canEdit ? '<button type="button" class="btn btn-primary btn-small" id="stSave">Save sharing settings</button>' : '<span class="hint">Only this company\'s admins can change these.</span>') +
       '<span class="hint" id="stMsg" role="status"></span></div>' +
     '<p class="hint" style="margin:12px 0 0;">' + (data.styles.settings.mode === 'none' ? 'Nothing is shared right now.' : data.styles.shared + ' ' + (data.styles.shared === 1 ? 'person has' : 'people have') + ' a work style shared with the company.') + ' ' +
-      (data.styles.teamView ? 'The team view is on: people see the styles they\'re allowed to on their DISC Work Styles page.' : 'Seeing teammates\' styles (the team view) is a paid add-on: <a href="/request-info">ask us about it</a>. Until then, only you as admins can see shared styles here.') + '</p>' +
+      (data.styles.teamView ? 'The team view is on: people see the styles they\'re allowed to on their DISC Work Styles page.' : 'Seeing teammates\' styles (the team view) is a paid add on: <a href="/request-info">ask us about it</a>. Until then, only you as admins can see shared styles here.') + '</p>' +
     (data.styles.settings.mode !== 'none' && data.styles.shared ? '<button type="button" class="btn btn-ghost btn-small" id="stShowPeople" style="margin-top:8px;">Show shared work styles</button><div id="stPeople"></div>' : '') +
     styleRequestsHtml(canEdit);
   box.querySelectorAll('input[name=stMode]').forEach(x => x.addEventListener('change', () => { styleDraft.mode = x.value; renderStyles(); }));
@@ -1966,7 +1966,7 @@ function renderShapeTeam(){
         const row = p.sh.rows.find(x => x.key === c.key) || {};
         if (row.status === 'below') below[c.key] = (below[c.key] || 0) + 1;
         tr.appendChild(el('td', { class: 'sh-c st-' + (row.status || 'none'), title: c.name + ': ' + (row.level ? SH_LEVEL[Math.max(1, Math.round(row.level))] : 'not yet known') + (row.target ? ', role asks ' + SH_LEVEL[row.target] : ''),
-          text: row.level ? row.level.toFixed(1) : '—' }));
+          text: row.level ? row.level.toFixed(1) : 'None' }));
       });
       body.appendChild(tr);
     });
@@ -2041,7 +2041,7 @@ function detailRow(r, cols){
     if (!p.assessed){
       box.appendChild(el('div', { text: 'Not taken yet.' }));
     } else {
-      box.appendChild(el('div', { text: (p.tierLabel || '—') + (p.overallPct !== null ? ' · ' + p.overallPct + '% overall' : '') +
+      box.appendChild(el('div', { text: (p.tierLabel || 'None') + (p.overallPct !== null ? ' · ' + p.overallPct + '% overall' : '') +
         (p.takenAt ? ' · taken ' + fmtDate(Date.parse(p.takenAt)) : '') }));
       if (p.categoryPct){
         box.appendChild(el('div', { class: 'chips', style: 'margin-top:6px;' },
@@ -2051,7 +2051,7 @@ function detailRow(r, cols){
       if (p.answers.length){
         box.appendChild(el('ol', { class: 'answer-list' }, ...p.answers.map(x =>
           el('li', null, el('div', { class: 'cell-name', text: x.question || ('Question ' + x.n) }),
-            el('div', { text: (x.answer || '—') + (typeof x.points === 'number' ? '  (' + x.points + ' pts)' : '') })))));
+            el('div', { text: (x.answer || 'None') + (typeof x.points === 'number' ? '  (' + x.points + ' pts)' : '') })))));
       } else {
         box.appendChild(el('div', { class: 'cell-sub', text: 'No individual answers were recorded for this assessment (it was taken before answers were saved).' }));
       }
@@ -2069,14 +2069,14 @@ function detailRow(r, cols){
       p.planCourses.forEach(c => {
         if (!c.done && !courses[c.id]) return;
         items.push(el('li', null, el('span', { class: 'cell-name', text: C.prettyCourseId(c.id) }),
-          ' — ' + c.done + ' of ' + c.lessons + ' lessons' + (c.finished ? ' ✓ finished' : '')));
+          ': ' + c.done + ' of ' + c.lessons + ' lessons' + (c.finished ? ' ✓ finished' : '')));
       });
       ids.filter(id => !assigned[id]).forEach(id => {
         const total = C.LESSON_COUNTS[id] || 0;
         const done = C.lessonsDone(courses, id);
         if (!done && !(courses[id] && courses[id].completed && courses[id].completed.length)) return;
         items.push(el('li', null, el('span', { class: 'cell-name', text: C.prettyCourseId(id) }),
-          ' — ' + done + (total ? ' of ' + total : '') + ' lessons (not in their current plan)'));
+          ': ' + done + (total ? ' of ' + total : '') + ' lessons (not in their current plan)'));
       });
       box.appendChild(items.length ? el('ul', { class: 'answer-list' }, ...items) : el('div', { text: 'No lessons finished yet.' }));
       box.appendChild(el('div', { class: 'cell-sub', style: 'margin-top:6px;', text: 'Their plan: ' + p.planDone + ' of ' + p.planTotal + ' lessons across ' + plural(p.coursesAssigned, 'course') + '.' }));
@@ -2197,7 +2197,7 @@ function inviteRow(p){
         onclick: (e) => sendOneEmail(p.token, p.email, e.currentTarget, true) }));
     }
     // An expired invite, one already emailed three times, or one somebody else created
-    // gets a brand-new link made (and emailed) in one click.
+    // gets a brand new link made (and emailed) in one click.
     if (p.status === 'expired' || tooMany || (p.status === 'invited' && !p.mine)){
       actions.appendChild(el('button', { class: 'btn btn-primary btn-small', type: 'button',
         text: p.status === 'expired' ? 'Renew & email' : 'New link & email',
@@ -2208,8 +2208,8 @@ function inviteRow(p){
   }
   const status = el('span', { class: 'pill ' + (p.status === 'invited' ? 'invited' : 'expired'), text: p.status === 'invited' ? 'Invited' : 'Invite expired' });
   return el('tr', null,
-    el('td', null, el('div', { class: 'cell-name', text: p.name || '—' })),
-    el('td', { text: p.email || '—' }),
+    el('td', null, el('div', { class: 'cell-name', text: p.name || 'None' })),
+    el('td', { text: p.email || 'None' }),
     el('td', { text: p.role === 'admin' ? 'Admin' : 'User' }),
     el('td', null, status, el('div', { class: 'cell-sub', text: (p.status === 'expired' ? 'Expired ' : 'Expires ') + fmtDate(p.expiresAtMs) }),
       es.sent ? el('div', { class: 'cell-sub', text: 'Emailed ✓' + (es.sent > 1 ? ' (' + es.sent + ' times)' : '') }) : null),
@@ -2369,8 +2369,8 @@ async function slackDisconnect(){
 }
 
 /* ------------------------------------------------------------ invite emails */
-// Asks the Apps Script backend to email one invite. The backend re-reads the
-// invite as the signed-in person and only sends invites that person created.
+// Asks the Apps Script backend to email one invite. The backend re reads the
+// invite as the signed in person and only sends invites that person created.
 function callBackend(params){
   return new Promise((resolve) => {
     const cb = 'companyCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
@@ -2393,7 +2393,7 @@ function callBackend(params){
 }
 
 const EMAIL_ERRORS = {
-  not_verified: 'Your sign-in could not be confirmed. Reload the page and try again.',
+  not_verified: 'Your sign in could not be confirmed. Reload the page and try again.',
   invite_not_found: 'That invite could not be found.',
   not_your_invite: 'Only the person who created an invite can email it. Use "New link & email" or copy the link.',
   invite_not_open: 'That invite is no longer open (used, revoked or expired).',

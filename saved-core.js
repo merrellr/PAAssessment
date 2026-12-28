@@ -1,6 +1,6 @@
 /* saved-core.js, the Saved Library: the pure part, shared by saved-ui.js (the Save buttons), saved.html (the Saved page), the
    search palette (pa-shell.js) and tests/saved-core.test.mjs. Where it is stored is account-menu.js
-   (PAAccount.saved): a signed-in learner's own users/{uid}/savedItems/{itemId} (firestore.rules, "Saved Library").
+   (PAAccount.saved): a signed in learner's own users/{uid}/savedItems/{itemId} (firestore.rules, "Saved Library").
 
    An item is { type, ref, title, url, note?, savedAt }. The id comes from the type and ref, so saving twice keeps one
    copy and unsaving needs no lookup. Visible words here use no hyphens or dashes. */
@@ -16,7 +16,7 @@
   var EMPTY_TYPE = { guide: 'No saved guides yet.', toolkit: 'No saved toolkits yet.', framework: 'No saved frameworks yet.', template: 'No saved templates or AI prompts yet.', compass: 'No saved Compass chats yet.' };
 
   function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
-  /** The same words people see everywhere else in Learning: no hyphens or dashes (Trade-offs is Trade offs). */
+  /** The same words people see everywhere else in Learning: no hyphens or dashes (Tradeoffs is Trade offs). */
   function label(s) {
     return clean(s).replace(/\s*[\u2013\u2014]\s*/g, ', ').replace(/(\w)-(\w)/g, '$1 $2');
   }

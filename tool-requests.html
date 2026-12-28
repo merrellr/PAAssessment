@@ -36,7 +36,7 @@
   *{ box-sizing: border-box; }
   body{ margin:0; background: var(--bg); font-family:var(--sans); color: var(--ink); }
   .wrap{ max-width: 1180px; margin: 0 auto; padding: 24px 16px 56px; }
-  /* Laptop and wider: a compact grid of tools beside a column (sign-in, Request a tool) that stays in view, so the
+  /* Laptop and wider: a compact grid of tools beside a column (sign in, Request a tool) that stays in view, so the
      whole list fits on a 13-inch screen. Narrower: one column, the tools first. */
   .board{ display:grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
   .board-side{ position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; }
@@ -185,7 +185,7 @@
   <div class="notice" id="notice" role="status"></div>
   <div class="field-error" id="errorLine" role="alert" style="margin:0 0 12px;"></div>
 
-  <!-- On a laptop or wider: the tools on the left, sign-in and "Request a tool" in a column that stays in view -->
+  <!-- On a laptop or wider: the tools on the left, sign in and "Request a tool" in a column that stays in view -->
   <div class="board">
     <div class="board-main">
       <p class="blind-note" id="blindNote" hidden>Totals are hidden until you vote, so everyone picks what they would really use. Vote, and you will see how every tool is doing.</p>
@@ -349,7 +349,7 @@ onAuthStateChanged(auth, async (user) => {
 
 /* -------------------------------------------------------------- "Request a tool" */
 // The button at the top, and tool-requests.html#suggest (the Profile menu's "Request tools"), go to the request form,
-// or to the sign-in or verify step that comes before it.
+// or to the sign in or verify step that comes before it.
 function goToRequest(){
   const target = $('suggestCard').style.display === 'block' ? 'suggestCard' : $('verifyBanner').style.display === 'block' ? 'verifyBanner' : 'authCard';
   $(target).scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -527,7 +527,7 @@ async function setNotify(tool, on){
 
 /* ------------------------------------------------------------ suggestions */
 // Signed out, the box still takes a request: "Sign in to send" keeps the text (this tab only) and moves to the
-// sign-in card; once they are signed in and verified, the text is back in the box, ready to send.
+// sign in card; once they are signed in and verified, the text is back in the box, ready to send.
 const DRAFT_KEY = 'pa_tool_request_draft';
 let draftRestored = false;   // then the note about it stays, rather than the last suggestion's status
 function draft(v){ try { if (v === undefined) return sessionStorage.getItem(DRAFT_KEY) || ''; if (v) sessionStorage.setItem(DRAFT_KEY, v); else sessionStorage.removeItem(DRAFT_KEY); } catch (e) { return ''; } }

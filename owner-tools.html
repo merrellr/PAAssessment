@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Tool Roadmap Admin — Product Advisory Learning</title>
+<title>Tool Roadmap Admin | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -259,7 +259,7 @@ function showOnly(id){
   ['stateLoading', 'stateSignedOut', 'stateNotOwner', 'page'].forEach(s => { $(s).style.display = (s === id) ? 'block' : 'none'; });
 }
 const msOf = (ts) => (ts && ts.toMillis) ? ts.toMillis() : 0;
-const fmtDate = (ms) => ms ? new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+const fmtDate = (ms) => ms ? new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'None';
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
 
 let tools = [];
@@ -574,7 +574,7 @@ function callBackend(params){
 }
 
 const LAUNCH_ERRORS = {
-  not_verified: 'Your sign-in could not be confirmed. Reload the page and try again.',
+  not_verified: 'Your sign in could not be confirmed. Reload the page and try again.',
   not_owner: "Your account isn't the platform owner, so the server refused.",
   tool_not_found: 'That tool could not be found.',
   not_released: 'Mark the tool as Released first.',
@@ -582,7 +582,7 @@ const LAUNCH_ERRORS = {
   votes_unreadable: "The list of people couldn't be read. The latest security rules may not be published yet.",
   quota: "Gmail's daily limit has been reached. Try again tomorrow.",
   mail_error: 'Gmail could not send the emails. Nothing was recorded, so you can try again.',
-  partial: 'Gmail stopped part-way. Those already sent are recorded, so press the button again later for the rest.',
+  partial: 'Gmail stopped part way. Those already sent are recorded, so press the button again later for the rest.',
   server_error: 'Something went wrong on the server. Please try again.'
 };
 

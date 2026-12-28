@@ -85,7 +85,7 @@
     var table = '<details class="sh-all"><summary>All 28 competencies</summary><div class="sh-tw"><table><thead><tr><th scope="col">Competency</th><th scope="col">Area</th><th scope="col">You</th>' + (role ? '<th scope="col">' + esc(role.title) + '</th>' : '') + '<th scope="col">Evidence</th></tr></thead><tbody>' +
       rows.map(function (r) {
         return '<tr class="' + (r.status ? 'st-' + r.status : '') + '"><th scope="row">' + esc(r.name) + '</th><td>' + esc(AREA_SHORT[r.area]) + '</td><td>' + esc(lvLabel(r.level)) + '</td>' +
-          (role ? '<td>' + (r.target ? esc(LEVEL[r.target]) + (r.status === 'met' ? ' <span class="sh-met">✓</span>' : '') : '–') + '</td>' : '') + '<td>' + esc(STRENGTH[r.strength]) + (r.cv ? ' <span class="sh-cvm" title="Includes your CV">· CV</span>' : '') + '</td></tr>';
+          (role ? '<td>' + (r.target ? esc(LEVEL[r.target]) + (r.status === 'met' ? ' <span class="sh-met">✓</span>' : '') : 'None') + '</td>' : '') + '<td>' + esc(STRENGTH[r.strength]) + (r.cv ? ' <span class="sh-cvm" title="Includes your CV">· CV</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div></details>';
     var placed = state.placed;
     return '<section class="card sh-card" aria-labelledby="shT"><div class="sh-head"><div><span class="eyebrow">My shape</span><h2 id="shT">Your skills shape</h2>' +

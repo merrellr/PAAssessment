@@ -6,7 +6,7 @@
      page   this page's address, as stored: /lesson?course=…&lesson=…
      title  shown in My notes ("Course: Lesson 3. Title")
      kind   'lesson'
-     store  NotesCore.store(...) for the signed-in person: { all(), save(note) }
+     store  NotesCore.store(...) for the signed in person: { all(), save(note) }
      rail   optional: a function returning the element in the page's left column to put "My notes" in (the lesson's
             outline). Notes lives on the left; Compass, the assistant, has the bottom right.
 

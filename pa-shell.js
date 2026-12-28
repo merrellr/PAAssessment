@@ -64,9 +64,9 @@
       "</div></div></header>";
   }
 
-  /* Home, My Learning and My Toolkits are for signed-in learners: hidden from visitors who aren't (the sign-in page,
-     the public assessment). Known at once from the device's last sign-in (pa_signed_in, account-menu.js), then kept
-     in step with the real sign-in when it's restored. */
+  /* Home, My Learning and My Toolkits are for signed in learners: hidden from visitors who aren't (the sign in page,
+     the public assessment). Known at once from the device's last sign in (pa_signed_in, account-menu.js), then kept
+     in step with the real sign in when it's restored. */
   function signedIn(on) { document.documentElement.classList.toggle("pa-signed-out", !on); }
   try { signedIn(localStorage.getItem("pa_signed_in") === "1"); } catch (e) { signedIn(false); }
   window.addEventListener("pa-auth", function (e) { signedIn(!!e.detail); });
@@ -212,19 +212,19 @@
     ["Compass", "What makes this different from other training?", 'It starts with a skill check, then Compass suggests one next step at a time and shows why, notices which kind of question you miss, adapts practice as you go and can build a study plan around your goals. <a href="/why">How Compass works</a> explains it.', "different why compass coach how it works training lms adaptive"],
     ["Compass", "What is the competency check?", 'Ten minutes, one short situation for each of the 28 competencies (and a few more where there is least to go on). Your answers feed My shape, so it rests on more than the skill check. You can stop and pick up later. <a href="/check">Take the competency check</a>.', "competency check shape 28 competencies ten minutes evidence"],
     ["Toolkits", "What is DISC Work Styles?", 'A short check (about 8 minutes) of how you like to work, based on Marston’s DISC model: Dominance, Influence, Steadiness and Conscientiousness, placed on two lines, pace and focus. You get your style and a report on working at your best and with others. It describes preferences, not ability, and your result is private to you. <a href="/work-styles">Find your work style</a>.', "disc work styles personality dominance influence steadiness conscientiousness pace focus team style"],
-    ["Toolkits", "What is the Team Knowledge Workspace?", 'A toolkit your whole company shares: goals, releases, features, ideas and customer accounts, linked to each other. Anyone in the company can add and edit; whoever added an item, or an admin, can delete it. Import from a CSV (Jira, Productboard, a spreadsheet). Four views: the Value view (ideas ranked by the accounts asking for them, beside their votes), the Release map, the Goal timeline, and the Product map, where picking any item lights up everything it connects to. Updates & notes keeps the team’s updates and notes (with where they came from) next to the items they’re about, and Ask, a paid add-on, answers questions from the workspace with its sources. Without a company account you see a fictional sample. <a href="/workspace">Open the workspace</a>.', "team knowledge workspace goals releases features ideas accounts roadmap import csv jira productboard shared company value view release map goal timeline revenue votes product map graph trace notes updates feed ask sources paid"],
+    ["Toolkits", "What is the Team Knowledge Workspace?", 'A toolkit your whole company shares: goals, releases, features, ideas and customer accounts, linked to each other. Anyone in the company can add and edit; whoever added an item, or an admin, can delete it. Import from a CSV (Jira, Productboard, a spreadsheet). Four views: the Value view (ideas ranked by the accounts asking for them, beside their votes), the Release map, the Goal timeline, and the Product map, where picking any item lights up everything it connects to. Updates & notes keeps the team’s updates and notes (with where they came from) next to the items they’re about, and Ask, a paid add on, answers questions from the workspace with its sources. Without a company account you see a fictional sample. <a href="/workspace">Open the workspace</a>.', "team knowledge workspace goals releases features ideas accounts roadmap import csv jira productboard shared company value view release map goal timeline revenue votes product map graph trace notes updates feed ask sources paid"],
     ["The assessment", "What do the four levels mean?", 'Limited, Moderate, Lots of and Advanced Experience describe how you work in each area today, not how long you have done the job. The <a href="/framework">training framework</a> describes each level in every area.', "level tier limited moderate advanced experience framework"],
     ["Courses and progress", "Does my progress save?", "Yes, automatically, whenever you are signed in. Open a course from your dashboard and you pick up where you left off.", "progress save resume continue course lesson lost"],
-    ["Courses and progress", "Can I set a weekly goal?", 'Yes. On <a href="/profile#goals">My Profile</a>, choose how many lessons a week and up to three focus areas. Your dashboard shows how this week is going, and your check-in email reports on it.', "goal target weekly focus areas plan habit"],
+    ["Courses and progress", "Can I set a weekly goal?", 'Yes. On <a href="/profile#goals">My Profile</a>, choose how many lessons a week and up to three focus areas. Your dashboard shows how this week is going, and your check in email reports on it.', "goal target weekly focus areas plan habit"],
     ["Courses and progress", "Where are my notes?", 'Highlights, notes and tags you make in lessons, on your toolkit work and in Product+ articles are on <a href="/my-notes">My notes</a> (also in the Profile menu, and on your Home page). The answers you write in lessons are under <b>Your notes</b> on your dashboard. All of them are private to you, and are never shared with a company.', "notes reflections answers private"],
     ["Courses and progress", "Can I ask a question about a lesson?", "Yes. Type your question in the box above and choose <b>Ask Compass</b>, or press Ctrl K (⌘K on a Mac) on any page. The answer comes only from the course lessons, with links to them.", "ask ai question lesson course help"],
     ["Courses and progress", "What is Compass?", 'Compass is the assistant in the header. Open it on any page and ask about what you’re looking at: the lesson, your progress, the toolkit work you have open, or your notes. It answers only from that page and the course, shows its sources, and sees nothing until you ask. Expand it to full screen with the arrows button. Each person can ask 25 questions a day.', "compass assistant ai ask question chat help explain quiz"],
     ["Your account", "How do I change my password or email?", 'Change your password from the <b>Profile</b> menu on your dashboard. Change your email on <a href="/profile">My Profile</a>; we send a link to the new address to confirm it.', "password email change account login"],
     ["Your account", "Can I sign in with my personal email too?", 'Yes. On <a href="/profile#signin">My Profile</a>, under <b>Ways to sign in</b>, add your personal Google account (or, if you sign in with Google, another email). Every way opens the same account, so your learning stays with you if you change jobs.', "personal email gmail second email link account sign in google change job keep progress"],
     ["Your account", "How do I add a profile photo?", 'On <a href="/profile">My Profile</a>, choose <b>Upload photo</b>, then drag and zoom it to fit the circle. It shows on your Profile button, and only you see it.', "photo picture image avatar upload profile"],
-    ["Your account", "How do I change or stop the emails?", 'On <a href="/profile#goals">My Profile</a>, under <b>Goals and check-in emails</b>, choose Daily, Weekly, Monthly or Off. Every email also has <b>Change how often</b> and <b>Unsubscribe</b> links at the bottom.', "email emails unsubscribe stop notifications check-in reminders frequency report weekly"],
-    ["Your account", "I forgot my password", 'On the <a href="/lms-dashboard">dashboard</a> sign-in, choose <b>Forgot password?</b> and we email you a link to set a new one. If you signed up with Google, use <b>Continue with Google</b> instead.', "password reset forgot login sign in"],
-    ["Your account", "How do I delete my account?", 'On <a href="/profile">My Profile</a>, at the bottom. It removes your sign-in, your progress and your assessment results.', "delete remove account data privacy"],
+    ["Your account", "How do I change or stop the emails?", 'On <a href="/profile#goals">My Profile</a>, under <b>Goals and check in emails</b>, choose Daily, Weekly, Monthly or Off. Every email also has <b>Change how often</b> and <b>Unsubscribe</b> links at the bottom.', "email emails unsubscribe stop notifications check in reminders frequency report weekly"],
+    ["Your account", "I forgot my password", 'On the <a href="/lms-dashboard">dashboard</a> sign in, choose <b>Forgot password?</b> and we email you a link to set a new one. If you signed up with Google, use <b>Continue with Google</b> instead.', "password reset forgot login sign in"],
+    ["Your account", "How do I delete my account?", 'On <a href="/profile">My Profile</a>, at the bottom. It removes your sign in, your progress and your assessment results.', "delete remove account data privacy"],
     ["Teams and companies", "What does my company see?", "If you joined through a company invitation, your assessment results, answers and course progress are shared with that company's admins while you are a member. Your notes and phone number are never shared, and the account stays yours if you leave.", "company employer admin share privacy see data team"],
     ["Teams and companies", "My invitation link doesn't work", "Check that you copied the whole link from the email. If it still doesn't work, ask the person who invited you to send it again; links can expire or be replaced.", "invite invitation link join expired company"],
     ["Teams and companies", "Can my whole team take the assessment?", 'Yes. <a href="/request-info?who=org">Tell us about your team</a> and we will set up a company account with its own dashboard.', "team company organization pricing group"],
@@ -375,7 +375,7 @@
     { g: "Product Advisory", t: "Free toolkits", i: "↗", u: WWW + "toolkits", ext: true },
     { g: "Product Advisory", t: "About", i: "↗", u: WWW + "about", ext: true },
     { g: "Product Advisory", t: "Contact", i: "↗", u: WWW + "contact", ext: true },
-    { g: "Product Advisory", t: "Book a free 30-minute call", i: "☎", u: BOOK_CALL, ext: true },
+    { g: "Product Advisory", t: "Book a free 30 minute call", i: "☎", u: BOOK_CALL, ext: true },
     { g: "Make it yours", t: "Toggle light / dark", i: "◐", run: toggleTheme },
     { g: "Make it yours", t: "Open Make it yours", i: "⚙", run: openPanel },
     { g: "Help", t: "Help: answers, guidance and feedback", i: "?", run: function () { openHelp(); } }
@@ -545,7 +545,7 @@
     });
     return '<div class="pa-src"><h4>From the lessons</h4><ol>' + rows + "</ol></div>";
   }
-  // A question no lesson matched goes on the "Unanswered questions" tab (signed-in learners only), so the
+  // A question no lesson matched goes on the "Unanswered questions" tab (signed in learners only), so the
   // missing lessons show up. Fire and forget: the visitor sees nothing different.
   function reportMiss(q) {
     var acct = window.PAAccount;
@@ -580,7 +580,7 @@
       var code = e && e.code, msg;
       if (code === "nothing") reportMiss(q);
       if (code === "nothing") msg = "The lessons don't cover that yet. Try other words, or <a href=\"" + WWW + "?ask=" + encodeURIComponent(q) + "\" target=\"_blank\" rel=\"noopener\">ask on productadvisory.co<span aria-hidden=\"true\"> ↗</span>" + NEW_TAB + "</a>.";
-      else if (code === "signin" || code === "not_verified") msg = 'Answers from the lessons are for signed-in learners. <a href="/lms-dashboard">Sign in on your dashboard</a>, then ask again.';
+      else if (code === "signin" || code === "not_verified") msg = 'Answers from the lessons are for signed in learners. <a href="/lms-dashboard">Sign in on your dashboard</a>, then ask again.';
       else if (code === "daily_limit") msg = "You've asked a lot today. Ask again tomorrow; the lessons below are the closest matches.";
       else msg = "Couldn't get an answer just now. The lessons below are the closest matches.";
       box(head + '<p class="pa-wait">' + msg + "</p>" + (used.length && code !== "nothing" ? sourcesHtml(used, null) : ""));
@@ -780,6 +780,35 @@
     window.addEventListener("pa-auth", function (e) { if (!e.detail && window.PACompass && document.documentElement.classList.contains("cp-open")) window.PACompass.close(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", compassButton); else compassButton();
+
+  /* ---------------------------------------------------------------- bottom bar (phones) */
+  // The six places learners go most, as a bar along the bottom of the screen. Phones only (pa-theme.css hides it from
+  // 768px up, so tablet and desktop are unchanged) and only for signed in learners, like the header's own links.
+  // Same look as the bar on www.productadvisory.co (its src/parts.py bottom_nav and pa-bottom-nav.css).
+  var BNAV = [
+    ["/lms-dashboard", "Home", '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>'],
+    ["/my-learning", "Learning", '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/>'],
+    ["/my-tools", "Toolkits", '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
+    ["/coach", "Compass", '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>'],
+    ["/my-notes", "Notes", '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>'],
+    ["/profile", "Profile", '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/>']
+  ];
+  // Pages that belong to one of the six, so it stays lit there.
+  var BNAV_OF = { "/lesson": "/my-learning", "/practice": "/coach", "/check": "/coach", "/compass": "/coach", "/tool-requests": "/my-tools",
+    "/work-styles": "/my-tools", "/workspace": "/my-tools", "/email-settings": "/profile" };
+  function bnavHere() { var p = page(); if (p === "/lms-dashboard" && /(^|[?&])view=learning/.test(location.search)) return "/my-learning"; return BNAV_OF[p] || p; }
+  function bottomNav() {
+    if (document.getElementById("paBnav") || !document.getElementById("paNav")) return;
+    var here = bnavHere(), nav = document.createElement("nav");
+    nav.id = "paBnav"; nav.className = "pa-bnav"; nav.setAttribute("aria-label", "Main pages");
+    nav.innerHTML = BNAV.map(function (b) {
+      return '<a class="pa-bnav-item" href="' + b[0] + '"' + (b[0] === here ? ' aria-current="page"' : "") + ">" +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b[2] + "</svg>" +
+        '<span class="pa-bnav-lbl">' + esc(b[1]) + "</span></a>";
+    }).join("");
+    document.body.appendChild(nav);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bottomNav); else bottomNav();
   function openCompass() { loadCompass().then(function () { if (window.PACompass) window.PACompass.toggle(); }).catch(function () { /* offline: the button does nothing */ }); }
   // Ask Compass a question from elsewhere on the page (the "Ask Compass…" box on Home)
   function askCompass(q) { return loadCompass().then(function () { if (window.PACompass) window.PACompass.ask(q); }); }

@@ -5,3 +5,4 @@ functions/.env.*.local
 .DS_Store
 node_modules/
 __pycache__/
+tests/ui/out/

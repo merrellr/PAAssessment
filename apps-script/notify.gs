@@ -24,11 +24,11 @@
   const DOMAINS = [
     ['discovery', 'Customer & Market Discovery'],
     ['strategy', 'Product Strategy & Roadmapping'],
-    ['prioritization', 'Prioritization & Trade-offs'],
+    ['prioritization', 'Prioritization & Tradeoffs'],
     ['execution', 'Execution & Delivery'],
     ['stakeholder', 'Stakeholder Communication & Influence'],
-    ['aiIndividual', 'AI Fluency — Individual'],
-    ['aiOrg', 'AI Fluency — Organizational']
+    ['aiIndividual', 'AI Fluency: Individual'],
+    ['aiOrg', 'AI Fluency: Organizational']
   ];
   const labels = {};
   DOMAINS.forEach(d => { labels[d[0]] = d[1]; });
@@ -352,7 +352,7 @@
   }
   function setOf(p) { return (p && p.questionSet) || 'v1'; }
 
-  /* ----------------------------------------------------------- the roll-up */
+  /* ----------------------------------------------------------- the roll up */
   // Numbers for the top of the dashboard. `rows` are the ACTIVE people only.
   function rollup(rows) {
     const out = {
@@ -818,7 +818,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 
 /* ----- notify-core.js ----- */
-/* Email check-ins: the learner's own check-in and the company admin's report.
+/* Email check-ins: the learner's own check in and the company admin's report.
    Pure logic (no Firebase, no Google services) so it can be tested on its own
    (tests/notify-core.test.mjs) and run unchanged inside Apps Script, where
    apps-script/notify.gs is built from this file, company-core.js and
@@ -828,7 +828,7 @@
    What a person's progress document holds for this:
      notify:    { checkin: 'daily' | 'weekly' | 'monthly' | 'off', orgReport: same }
                 (missing means weekly: everyone gets the weekly email until they change it)
-     goals:     { weeklyLessons: 1-10, focus: up to 3 skill-area keys }
+     goals:     { weeklyLessons: 1 to 10, focus: up to 3 skill-area keys }
      lessonLog: { 'YYYY-MM-DD': lessons finished that day }, written by lesson.html
      studyPlan: the Compass study plan (plan-core.js): { start, weeks, list: [{ d, items: [{ k, course, lesson, title, href }] }] }
 
@@ -903,7 +903,7 @@
   }
 
   // Is an email of this frequency due now? lastMs is when the last one went
-  // out, or when the account was made (so a brand-new account waits for the
+  // out, or when the account was made (so a brand new account waits for the
   // next period instead of getting one straight away).
   function isDue(freq, lastMs, nowMs, offsetMin, sendHour) {
     if (FREQS.indexOf(freq) === -1 || freq === 'off') return false;
@@ -962,13 +962,13 @@
     return { courseId: pick.id, lesson: lesson, lessons: pick.lessons, resume: !!started[0], title: C.prettyCourseId(pick.id) };
   }
 
-  /* --------------------------------------------------- the learner check-in */
+  /* --------------------------------------------------- the learner check in */
   /* input: {
        name, progress (the progress document), assessment ({ categoryPct } or null),
        freq, nowMs, offsetMin,
        links: { site, settings, unsubscribe }   (site ends with '/')
      } */
-  /* The study plan's current week, for the check-in: which week, its area, the lessons done and the next thing to do.
+  /* The study plan's current week, for the check in: which week, its area, the lessons done and the next thing to do.
      Practice is left out here (the answers aren't read for emails); My Learning shows it. */
   function planWeek(plan, courses, nowMs, site) {
     if (!plan || !Array.isArray(plan.list) || !plan.list.length || !plan.start) return null;
@@ -1031,7 +1031,7 @@
       headline = 'No lessons ' + win.label + '. One 10-minute lesson ' + win.next + ' gets you moving again.';
     }
 
-    const subjectBits = { daily: 'Your daily check-in', weekly: 'Your weekly check-in', monthly: 'Your monthly check-in' };
+    const subjectBits = { daily: 'Your daily check in', weekly: 'Your weekly check in', monthly: 'Your monthly check in' };
     const subject = subjectBits[freq] + ': ' + (status === 'not_assessed' ? 'start with the assessment'
       : status === 'finished' ? 'plan complete'
       : done + ' of ' + plural(target, 'lesson') + ' ' + win.label);
@@ -1082,7 +1082,7 @@
     const name = org.name || 'Your company';
     const word = { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' }[freq];
     return {
-      freq: freq, orgName: name, subject: name + ' — ' + word.toLowerCase() + ' learning report: ' + plural(activeInWindow, 'person', 'people') + ' active ' + win.label,
+      freq: freq, orgName: name, subject: name + ': ' + word.toLowerCase() + ' learning report: ' + plural(activeInWindow, 'person', 'people') + ' active ' + win.label,
       title: word + ' learning report', greeting: first ? 'Hi ' + first + ',' : 'Hi,',
       headline: report.headline, window: win, tiles: tiles,
       seats: C.seatCounts(org, active, pending),
@@ -1139,7 +1139,7 @@
         '<td width="4%" style="font-size:0;">&nbsp;</td>' +
         '<td width="48%" style="padding:14px 16px;background:' + TINT + ';border-radius:10px;vertical-align:top;">' +
         '<div style="font-size:12px;color:' + MUTED + ';text-transform:uppercase;letter-spacing:.06em;font-weight:bold;">Your plan</div>' +
-        '<div style="font-size:26px;font-weight:bold;color:' + NAVY + ';margin:4px 0 8px;">' + (m.planPct === null ? '—' : m.planPct + '%') + ' <span style="font-size:15px;color:' + SOFT + ';font-weight:normal;">' + m.planDone + ' of ' + m.planTotal + ' lessons</span></div>' + bar(m.planPct, NAVY) + '</td>' +
+        '<div style="font-size:26px;font-weight:bold;color:' + NAVY + ';margin:4px 0 8px;">' + (m.planPct === null ? 'None' : m.planPct + '%') + ' <span style="font-size:15px;color:' + SOFT + ';font-weight:normal;">' + m.planDone + ' of ' + m.planTotal + ' lessons</span></div>' + bar(m.planPct, NAVY) + '</td>' +
         '</tr></table>';
     }
     if (m.focus.length) {
@@ -1147,7 +1147,7 @@
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 6px;">' +
         m.focus.map(f => '<tr><td style="padding:6px 0 2px;font-size:14px;">' + esc(f.label) + '</td><td style="padding:6px 0 2px;font-size:13px;color:' + SOFT + ';text-align:right;white-space:nowrap;">' + (f.total ? f.done + ' of ' + f.total : 'tested out') + '</td></tr>' +
           '<tr><td colspan="2" style="padding:0 0 6px;">' + bar(f.total ? f.pct : 100, CYAN) + '</td></tr>').join('') + '</table>';
-      if (m.focusSuggested) h += '<p style="margin:0 0 14px;font-size:13px;color:' + SOFT + ';">These are your two lowest-scoring areas. <a href="' + esc(m.links.goals) + '" style="color:' + NAVY + ';">Choose your own focus areas</a>.</p>';
+      if (m.focusSuggested) h += '<p style="margin:0 0 14px;font-size:13px;color:' + SOFT + ';">These are your two lowest scoring areas. <a href="' + esc(m.links.goals) + '" style="color:' + NAVY + ';">Choose your own focus areas</a>.</p>';
     }
     const sp = m.studyPlan;
     if (sp) {
@@ -1196,7 +1196,7 @@
     }
     if (m.focus.length) {
       h += '<h2 style="margin:14px 0 8px;font-size:15px;color:' + DEEP + ';">Focus areas</h2><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">' +
-        m.focus.map(f => '<tr><td style="padding:5px 0 2px;font-size:14px;">' + esc(f.label) + '</td><td style="padding:5px 0 2px;font-size:13px;color:' + SOFT + ';text-align:right;">' + (f.pct === null || f.pct === undefined ? '—' : f.pct + '%') + '</td></tr><tr><td colspan="2" style="padding:0 0 5px;">' + bar(f.pct || 0, CYAN) + '</td></tr>').join('') + '</table>';
+        m.focus.map(f => '<tr><td style="padding:5px 0 2px;font-size:14px;">' + esc(f.label) + '</td><td style="padding:5px 0 2px;font-size:13px;color:' + SOFT + ';text-align:right;">' + (f.pct === null || f.pct === undefined ? 'None' : f.pct + '%') + '</td></tr><tr><td colspan="2" style="padding:0 0 5px;">' + bar(f.pct || 0, CYAN) + '</td></tr>').join('') + '</table>';
     }
     h += '<p style="margin:20px 0 4px;">' + button('See the full report', m.url) + '</p>' +
       '<p style="margin:8px 0 0;font-size:13px;color:' + SOFT + ';">The full report has the adoption funnel, how your team compares, each person\'s progress and "Explain with AI".</p>';

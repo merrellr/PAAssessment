@@ -15,7 +15,7 @@
   const REPLY_WINDOW = 'within two business days';
 
   // The online booking page. People who lead a team, represent an organization, or asked for
-  // a call are offered "Pick a time" on the thank-you screen. It must start with https://
+  // a call are offered "Pick a time" on the thank you screen. It must start with https://
   // (set it to '' to switch the button off).
   const BOOKING_URL = 'https://www.productadvisory.co/book';
 
@@ -29,7 +29,7 @@
     interests: [
       { code: 'discovery', label: 'Customer & market discovery' },
       { code: 'strategy', label: 'Product strategy & roadmapping' },
-      { code: 'prioritization', label: 'Prioritization & trade-offs' },
+      { code: 'prioritization', label: 'Prioritization & tradeoffs' },
       { code: 'execution', label: 'Execution & delivery' },
       { code: 'stakeholder', label: 'Stakeholder communication' },
       { code: 'aiIndividual', label: 'AI fluency for me' },

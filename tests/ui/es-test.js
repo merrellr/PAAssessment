@@ -15,7 +15,7 @@ const saves = () => window.__calls.filter(c => c.kind);
     } else if (scn === 'down'){
       t('if the script cannot be reached, it says to try again', !$('stateError').hidden && /couldn't load/.test($('errorTitle').textContent));
     } else if (scn === 'plain' || scn === 'monthly' || scn === 'savefail'){
-      t('shows the saved choice for the check-in, weekly by default', !$('stateReady').hidden && checked('checkin') === (scn === 'monthly' ? 'monthly' : 'weekly') && $('offNotice').hidden);
+      t('shows the saved choice for the check in, weekly by default', !$('stateReady').hidden && checked('checkin') === (scn === 'monthly' ? 'monthly' : 'weekly') && $('offNotice').hidden);
       t('a learner who is not an admin sees no company report setting', $('orgSetting').hidden);
       t('no Slack choices when Slack is not connected for them', $('slackSettings').hidden);
       t('the link signature is sent with every call', window.__calls.every(c => c.u === 'uLearn' && c.k === 'goodsig'));
@@ -23,15 +23,15 @@ const saves = () => window.__calls.filter(c => c.kind);
       if (scn === 'savefail'){
         t('a failed save goes back to the old choice and says so', checked('checkin') === 'weekly' && /didn't save/.test($('status').textContent));
       } else {
-        t('choosing saves straight away', checked('checkin') === 'daily' && saves().length === 1 && saves()[0].kind === 'checkin' && saves()[0].freq === 'daily' && /check-in emails come daily/.test($('status').textContent), $('status').textContent);
+        t('choosing saves straight away', checked('checkin') === 'daily' && saves().length === 1 && saves()[0].kind === 'checkin' && saves()[0].freq === 'daily' && /check in emails come daily/.test($('status').textContent), $('status').textContent);
         const seg = document.querySelector('.seg[data-kind="checkin"]');
         seg.querySelector('[data-v="daily"]').focus();
         seg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await sleep(200);
         t('arrow keys move to the next choice and save it', checked('checkin') === 'off' && saves().length === 2 && /are off/.test($('status').textContent));
       }
     } else if (scn === 'off'){
-      t('"Unsubscribe" switches the check-in off on arrival', checked('checkin') === 'off' && saves().length === 1 && saves()[0].kind === 'checkin' && saves()[0].freq === 'off');
-      t('and says so, with Undo', !$('offNotice').hidden && /unsubscribed/.test($('offTitle').textContent) && /no more check-in emails/.test($('offText').textContent) && !$('undoBtn').hidden);
+      t('"Unsubscribe" switches the check in off on arrival', checked('checkin') === 'off' && saves().length === 1 && saves()[0].kind === 'checkin' && saves()[0].freq === 'off');
+      t('and says so, with Undo', !$('offNotice').hidden && /unsubscribed/.test($('offTitle').textContent) && /no more check in emails/.test($('offText').textContent) && !$('undoBtn').hidden);
       t('the address no longer says to unsubscribe, so a reload does not do it again', !/off=/.test(location.search) && /u=uLearn/.test(location.search));
       $('undoBtn').click(); await sleep(200);
       t('Undo brings back what it was', checked('checkin') === 'weekly' && saves().length === 2 && saves()[1].freq === 'weekly' && $('offNotice').hidden);

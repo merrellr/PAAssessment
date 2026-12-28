@@ -1129,7 +1129,7 @@ var LEAD_HEADERS_ = ['Received', 'Lead ID', 'Name', 'Email', 'Company', 'Phone',
 // The only answers the form may send. Keep in step with lead-core.js (a test checks).
 var LEAD_OPTIONS_ = {
   who: { individual: "I'm exploring this for myself", leader: 'I lead a product team', org: "I'm looking for my organization", other: 'Something else' },
-  interests: { discovery: 'Customer & market discovery', strategy: 'Product strategy & roadmapping', prioritization: 'Prioritization & trade-offs',
+  interests: { discovery: 'Customer & market discovery', strategy: 'Product strategy & roadmapping', prioritization: 'Prioritization & tradeoffs',
     execution: 'Execution & delivery', stakeholder: 'Stakeholder communication', aiIndividual: 'AI fluency for me', aiOrg: 'AI fluency for my organization',
     toolkits: 'Toolkits & templates', team_assessment: 'Assessing my whole team', notsure: 'Not sure yet' },
   size: { just_me: 'Just me', s2_10: '2 to 10 people', s11_50: '11 to 50 people', s51_200: '51 to 200 people', s200_plus: 'More than 200' },
@@ -1446,7 +1446,7 @@ var RP_MIN_SAMPLE_ = 5;                       // fewer events than this and a tr
 var RP_AI_DAILY_LIMIT_ = 30;
 var RP_PERIODS_ = [7, 30, 90, 365];
 var RP_SKILL_NAMES_ = {
-  discovery: 'Customer & Market Discovery', strategy: 'Product Strategy & Roadmapping', prioritization: 'Prioritization & Trade-offs',
+  discovery: 'Customer & Market Discovery', strategy: 'Product Strategy & Roadmapping', prioritization: 'Prioritization & Tradeoffs',
   execution: 'Execution & Delivery', stakeholder: 'Stakeholder Communication & Influence', aiIndividual: 'AI Fluency (Individual)', aiOrg: 'AI Fluency (Organizational)'
 };
 
@@ -2042,8 +2042,8 @@ function welcomeEndpoint_(idToken) {
    3. A small daily limit per company and in total.
    ================================================================== */
 
-var ORG_AREA_LABELS_ = ['Customer & Market Discovery', 'Product Strategy & Roadmapping', 'Prioritization & Trade-offs', 'Execution & Delivery',
-  'Stakeholder Communication & Influence', 'AI Fluency — Individual', 'AI Fluency — Organizational'];
+var ORG_AREA_LABELS_ = ['Customer & Market Discovery', 'Product Strategy & Roadmapping', 'Prioritization & Tradeoffs', 'Execution & Delivery',
+  'Stakeholder Communication & Influence', 'AI Fluency: Individual', 'AI Fluency: Organizational'];
 var ORG_FUNNEL_STEPS_ = ['Invited or joined', 'Joined', 'Took the assessment', 'Started learning', 'Finished their plan'];
 var ORG_AI_PER_ORG_DAILY_ = 5;
 var ORG_AI_DAILY_ = 40;

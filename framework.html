@@ -310,7 +310,7 @@ document.getElementById('footerYear').textContent = new Date().getFullYear();
    - Signed in and already assessed  -> "Retake the Assessment", back to dashboard.
    - Signed in, not yet assessed     -> "Take the Assessment", back to dashboard.
    - Signed out                      -> "Take the Assessment", and "Back" points
-     at the assessment rather than the dashboard's bare sign-in screen. */
+     at the assessment rather than the dashboard's bare sign in screen. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 
@@ -325,7 +325,7 @@ const app = initializeApp({
 const auth = getAuth(app);
 const RESULTS_LOG_URL = "https://script.google.com/macros/s/AKfycbyMQnshyho2q3igshqZmIm6RyJCYl1WsRJbShHz2blCt81iVmlngeNlYfO0QltR7TjwHg/exec";
 
-// Their own latest result from the results sheet: the backend takes the email from the sign-in token.
+// Their own latest result from the results sheet: the backend takes the email from the sign in token.
 async function fetchAssessmentResult(user){
   const email = user.email, idToken = await user.getIdToken().catch(() => '');
   return new Promise((resolve) => {

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Lesson — Product Advisory Learning</title>
+<title>Lesson | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -362,11 +362,11 @@ const firebaseConfig = {
 const DOMAINS = {
   discovery: { label: "Customer & Market Discovery" },
   strategy: { label: "Product Strategy & Roadmapping" },
-  prioritization: { label: "Prioritization & Trade-offs" },
+  prioritization: { label: "Prioritization & Tradeoffs" },
   execution: { label: "Execution & Delivery" },
   stakeholder: { label: "Stakeholder Communication & Influence" },
-  aiIndividual: { label: "AI Fluency — Individual" },
-  aiOrg: { label: "AI Fluency — Organizational" }
+  aiIndividual: { label: "AI Fluency: Individual" },
+  aiOrg: { label: "AI Fluency: Organizational" }
 };
 const TIERS = [
   { slug: "novice", label: "Limited Experience" },
@@ -391,7 +391,7 @@ function buildCatalog(){
     TIERS.forEach(tier => {
       const courseId = domainKey + "-" + tier.slug;
       catalog[courseId] = {
-        title: DOMAINS[domainKey].label + " — " + tier.label,
+        title: DOMAINS[domainKey].label + " · " + tier.label,
         lessons: [
           { id: 1, title: "Lesson 1: Placeholder introduction", body: "<p>This is placeholder lesson content. Replace this whenever real material is ready — nothing else on this page needs to change.</p>" },
           { id: 2, title: "Lesson 2: Placeholder core concept", body: "<p>This is placeholder lesson content. Replace this whenever real material is ready — nothing else on this page needs to change.</p>" },
@@ -427,7 +427,7 @@ const db = getFirestore(app);
    RESULTS_LOG_URL in lms-dashboard.html and index.html. */
 const RESULTS_LOG_URL = "https://script.google.com/macros/s/AKfycbyMQnshyho2q3igshqZmIm6RyJCYl1WsRJbShHz2blCt81iVmlngeNlYfO0QltR7TjwHg/exec";
 
-// Their own latest result from the results sheet: the backend takes the email from the sign-in token.
+// Their own latest result from the results sheet: the backend takes the email from the sign in token.
 async function fetchAssessmentResult(user){
   const email = user.email, idToken = await user.getIdToken().catch(() => '');
   return new Promise((resolve) => {
@@ -1106,7 +1106,7 @@ function renderReflection(reflection, lessonId){
       box.querySelector('#reflectionSavedNote').textContent = 'Saved just now';
     } catch (err){
       console.error('Saving reflection failed:', err);
-      box.querySelector('#reflectionSavedNote').textContent = 'Could not save — try again';
+      box.querySelector('#reflectionSavedNote').textContent = 'Could not save. Try again';
     }
   };
 }
@@ -1248,7 +1248,7 @@ function wireCourseTemplate(tmpl){
       note.textContent = 'Saved just now';
     } catch (err){
       console.error('Saving template failed:', err);
-      note.textContent = 'Could not save — try again';
+      note.textContent = 'Could not save. Try again';
     }
   };
 
@@ -1258,7 +1258,7 @@ function wireCourseTemplate(tmpl){
       await navigator.clipboard.writeText(text);
       note.textContent = 'Copied to clipboard';
     } catch (err){
-      note.textContent = 'Could not copy — select and copy manually';
+      note.textContent = 'Could not copy. Select and copy manually';
     }
   };
 
@@ -1368,7 +1368,7 @@ window.markCompleteAndContinue = async function(){
     updatedAt: new Date().toISOString(),
     reflections: existingCourseData.reflections || reflections
   };
-  // Lessons finished per day (the learner's own calendar), for the weekly goal and the check-in emails.
+  // Lessons finished per day (the learner's own calendar), for the weekly goal and the check in emails.
   if (firstTime && window.NotifyCore) data.lessonLog = NotifyCore.logLesson(data.lessonLog, Date.now(), -new Date().getTimezoneOffset());
   await setDoc(progressRef, data);
   // If this person belongs to a company, refresh the copy their company sees.

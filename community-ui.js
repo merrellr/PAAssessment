@@ -1,4 +1,4 @@
-/* The weekly community prompt card (community-core.js). Shown in an element with id communityPrompt to a signed-in
+/* The weekly community prompt card (community-core.js). Shown in an element with id communityPrompt to a signed in
    member whose company has connected Slack, unless the company switched it off (orgFeatures.slackPrompts). It links
    out to the Slack thread or channel; there is no comment feed on this site. */
 (function () {

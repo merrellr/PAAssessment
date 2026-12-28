@@ -1,17 +1,17 @@
-/* Two-step verification (2FA) with an authenticator app: Google Authenticator, Microsoft Authenticator, 1Password and
+/* Two step verification (2FA) with an authenticator app: Google Authenticator, Microsoft Authenticator, 1Password and
    the like. Firebase calls it TOTP multi-factor authentication. It is switched on for the project in Identity
-   Platform (see docs/OWNER-RUNBOOK.md, "Two-step verification"); this file is everything the pages need:
+   Platform (see docs/OWNER-RUNBOOK.md, "Two step verification"); this file is everything the pages need:
 
-     withTwoStep(auth, run)       runs a sign-in (or a "confirm it's you"); if the account has two-step verification,
-                                  asks for the 6-digit code and finishes the sign-in. Cancelling throws
+     withTwoStep(auth, run)       runs a sign in (or a "confirm it's you"); if the account has two step verification,
+                                  asks for the 6 digit code and finishes the sign in. Cancelling throws
                                   { code: 'auth/two-step-cancelled' }.
      hasTwoStep(user)             true when the account has an authenticator app set up
-     setUpTwoStep(auth, user)     the set-up: a QR code to scan, then a code to confirm. Resolves true when done,
+     setUpTwoStep(auth, user)     the setup: a QR code to scan, then a code to confirm. Resolves true when done,
                                   false when cancelled.
      turnOffTwoStep(auth, user)   removes it (after confirming it's you). Resolves true when done.
      twoStepError(code)           a sentence for the errors these can throw, or ''
 
-   Firebase needs a verified email before it adds a second step ('auth/unverified-email'), and a recent sign-in
+   Firebase needs a verified email before it adds a second step ('auth/unverified-email'), and a recent sign in
    ('auth/requires-recent-login'): setting up and turning off ask the person to confirm it's them, then carry on.
    The QR code is drawn by vendor/qrcode.js (qrcode-generator, MIT), loaded the first time it is needed. */
 import {
@@ -19,10 +19,10 @@ import {
   reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, GoogleAuthProvider
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 
-/* Paused (November 2026): authenticator-app two-step verification needs Firebase's paid Blaze plan, and the project is
-   on the free Spark plan. While this is false, nobody is offered the set-up or reminded to turn it on. Anyone who
+/* Paused (November 2026): authenticator-app two step verification needs Firebase's paid Blaze plan, and the project is
+   on the free Spark plan. While this is false, nobody is offered the setup or reminded to turn it on. Anyone who
    already has it still signs in with their code and can turn it off on My Profile. To bring it back: move the project
-   to Blaze, switch it on in Identity Platform (docs/OWNER-RUNBOOK.md, "Two-step verification"), and set this to true.
+   to Blaze, switch it on in Identity Platform (docs/OWNER-RUNBOOK.md, "Two step verification"), and set this to true.
    (window.PA_TWO_STEP = true does the same on one page, which the tests use.) */
 const TWO_STEP_OFFERED = false;
 export function twoStepOffered(){
@@ -108,7 +108,7 @@ function dialog(o){
     const submit = async () => {
       if (busy) return;
       const value = input ? input.value.replace(/\s+/g, o.input.code ? '' : ' ').trim() : '';
-      if (input && !value){ err.textContent = o.input.code ? 'Enter the 6-digit code.' : 'Enter it to continue.'; input.focus(); return; }
+      if (input && !value){ err.textContent = o.input.code ? 'Enter the 6 digit code.' : 'Enter it to continue.'; input.focus(); return; }
       if (o.input && o.input.code && !/^\d{6}$/.test(value)){ err.textContent = 'The code is 6 digits.'; input.focus(); return; }
       busy = true; go.disabled = true; err.textContent = '';
       try { close(await o.onSubmit(value)); }
@@ -139,16 +139,16 @@ const CODE_WRONG = new Set(['auth/invalid-verification-code', 'auth/invalid-totp
 export function twoStepError(code){
   if (CODE_WRONG.has(code)) return 'That code didn\'t match. Check the code for Product Advisory in your app and try again: they change every 30 seconds.';
   return {
-    'auth/two-step-cancelled': 'Sign-in cancelled.',
+    'auth/two-step-cancelled': 'Sign in cancelled.',
     'auth/unverified-email': 'Confirm your email address first: open the link we emailed you (or send a new one from My Profile), then set this up.',
     'auth/requires-recent-login': 'For your security, sign out and back in, then try again.',
-    'auth/operation-not-allowed': 'Two-step verification isn\'t available right now. Please try again later.',
+    'auth/operation-not-allowed': 'Two step verification isn\'t available right now. Please try again later.',
     'auth/maximum-second-factor-count-exceeded': 'This account already has the most authenticator apps it can have.',
     'auth/second-factor-already-in-use': 'This authenticator is already set up on your account.',
     'auth/too-many-requests': 'Too many tries. Wait a few minutes, then try again.',
-    'auth/unsupported-first-factor': 'Two-step verification can\'t be added to this kind of sign-in.',
+    'auth/unsupported-first-factor': 'Two step verification can\'t be added to this kind of sign in.',
     'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site, then try again.',
-    'auth/network-request-failed': 'We couldn\'t reach the sign-in service. Check your connection, then try again.'
+    'auth/network-request-failed': 'We couldn\'t reach the sign in service. Check your connection, then try again.'
   }[code] || '';
 }
 function shown(e){ return new Error(twoStepError(e && e.code) || 'That didn\'t work. Try again.'); }
@@ -162,7 +162,7 @@ export async function withTwoStep(auth, run){
     const hint = resolver.hints.find(h => h.factorId === TotpMultiFactorGenerator.FACTOR_ID);
     if (!hint) throw Object.assign(new Error('unsupported'), { code: 'auth/operation-not-allowed' });
     const cred = await dialog({
-      title: 'Enter your 6-digit code',
+      title: 'Enter your 6 digit code',
       body: '<p>Open your authenticator app and enter the current code for <b>Product Advisory</b>.</p>',
       input: { label: 'Code', code: true }, submit: 'Verify',
       onSubmit: async (code) => {
@@ -179,7 +179,7 @@ export function hasTwoStep(user){
   try { return !!(user && multiFactor(user).enrolledFactors.length); } catch (e) { return false; }
 }
 
-/* ---------- confirm it's you (Firebase asks for a recent sign-in before changing the second step) ---------- */
+/* ---------- confirm it's you (Firebase asks for a recent sign in before changing the second step) ---------- */
 async function confirmItsYou(auth, user){
   const pw = user.providerData.some(p => p.providerId === 'password');
   if (!pw){
@@ -211,7 +211,7 @@ async function confirmItsYou(auth, user){
   });
   return !!ok;
 }
-// Runs a change; when Firebase wants a recent sign-in, confirms it's them and runs it once more. A passing hiccup
+// Runs a change; when Firebase wants a recent sign in, confirms it's them and runs it once more. A passing hiccup
 // (network, or Firebase's own internal error) gets one quiet retry first.
 const PASSING = new Set(['auth/network-request-failed', 'auth/internal-error', 'auth/timeout']);
 async function fresh(auth, user, change){
@@ -255,13 +255,13 @@ export async function setUpTwoStep(auth, user){
   try { qr = qrSvg(uri, await loadQr()); } catch (e) { qr = ''; }   // no QR: the key below still works
   const key = String(secret.secretKey || '').replace(/(.{4})/g, '$1 ').trim();
   const done = await dialog({
-    title: 'Set up two-step verification',
+    title: 'Set up two step verification',
     body: '<ol><li>Open an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.</li>' +
-      '<li>' + (qr ? 'Scan this QR code' : 'Add an account') + ', or enter the key below.</li><li>Type the 6-digit code it shows.</li></ol>' +
+      '<li>' + (qr ? 'Scan this QR code' : 'Add an account') + ', or enter the key below.</li><li>Type the 6 digit code it shows.</li></ol>' +
       (qr ? '<div class="pa-2s-qr">' + qr + '</div>' : '') +
       '<p class="pa-2s-fine"><a href="' + esc(uri) + '">On this phone? Tap here to add it to your authenticator app.</a></p>' +
       '<p class="pa-2s-fine">Key (if you can\'t scan):</p><p class="pa-2s-key">' + esc(key) + '</p>',
-    input: { label: '6-digit code from the app', code: true }, submit: 'Turn on',
+    input: { label: '6 digit code from the app', code: true }, submit: 'Turn on',
     onSubmit: async (code) => {
       try { await multiFactor(user).enroll(TotpMultiFactorGenerator.assertionForEnrollment(secret, code), 'Authenticator app'); return true; }
       catch (x){ throw shown(x); }
@@ -272,7 +272,7 @@ export async function setUpTwoStep(auth, user){
 
 export async function turnOffTwoStep(auth, user){
   const ok = await dialog({
-    title: 'Turn off two-step verification?',
+    title: 'Turn off two step verification?',
     body: '<p>Signing in will only need your password or Google account again. You can turn it back on any time.</p>',
     submit: 'Turn off', cancel: 'Keep it on', onSubmit: async () => true
   });

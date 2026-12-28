@@ -20,18 +20,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       t('they are saved with a date, and today counts as a day of learning', Object.keys(me.badges || {}).sort().join() === 'account,assessed,lesson1,note1' && Object.keys(me.activeLog || {}).length === 1, JSON.stringify(me.badges) + JSON.stringify(me.activeLog));
       toast.querySelector('.bd-t-open').click(); await sleep(60);
       const win = document.getElementById('badgesModal');
-      t('"See My Badges" in the pop-up opens the My Badges window and closes the pop-up', toast.hidden && win && !win.hidden && /My Badges/.test(win.querySelector('h2').textContent) && win.querySelectorAll('.bd-item').length === window.BadgesCore.BADGES.length && document.activeElement === win.querySelector('.bd-modal-head .bd-x'));
+      t('"See My Badges" in the pop up opens the My Badges window and closes the pop up', toast.hidden && win && !win.hidden && /My Badges/.test(win.querySelector('h2').textContent) && win.querySelectorAll('.bd-item').length === window.BadgesCore.BADGES.length && document.activeElement === win.querySelector('.bd-modal-head .bd-x'));
       win.querySelector('.bd-item[data-id="lesson1"]').click(); await sleep(40);
       const det = document.getElementById('badgeDetail');
       t('a badge in the window opens up close, with the date it was earned', !det.hidden && /First step/.test(det.textContent) && /Earned \w+/.test(det.querySelector('.bd-when').textContent), det.textContent);
       t('an earned badge has no "start here" link', !det.querySelector('.bd-start'));
       det.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(30);
-      t('Escape closes the close-up only, the window stays open', det.hidden && !win.hidden);
+      t('Escape closes the close up only, the window stays open', det.hidden && !win.hidden);
       win.querySelector('.bd-item[data-id="profile"]').click(); await sleep(40);
       const go = det.querySelector('.bd-start');
       t('a badge still to earn says where to start: All about you goes to the profile details', !!go && go.getAttribute('href') === '/profile#details' && /Add your company and role/.test(go.textContent), go && go.outerHTML);
       det.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); await sleep(10);
-      t('Tab reaches the link inside the close-up', document.activeElement === go);
+      t('Tab reaches the link inside the close up', document.activeElement === go);
       det.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(30);
       win.querySelector('.bd-item[data-id="lessons10"]').click(); await sleep(40);
       const go2 = det.querySelector('.bd-start');
@@ -41,7 +41,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       document.addEventListener('click', stay);
       go2.click(); await sleep(30);
       document.removeEventListener('click', stay);
-      t('following the link closes the close-up and the window, so the page shows', det.hidden && win.hidden && !document.documentElement.classList.contains('bd-lock'));
+      t('following the link closes the close up and the window, so the page shows', det.hidden && win.hidden && !document.documentElement.classList.contains('bd-lock'));
       tile.click(); await sleep(40);   // open the window again for the checks below
       win.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(30);
       t('Escape again closes the window and returns to the tile', win.hidden && document.activeElement === tile);
@@ -127,14 +127,14 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       }
     }
     {
-      // From your skill check: first step, watch-outs and the 90-day plan (skill-check.js)
+      // From your skill check: first step, watch outs and the 90 day plan (skill-check.js)
       const sa = document.getElementById('skillAdvice');
       const txt = sa ? sa.textContent.replace(/\s+/g, ' ') : '';
       if (window.__scn === 'skilladvice'){
         t('Home shows the first step this week from the skill check', !sa.hidden && /From your skill check/.test(txt) && sa.querySelector('.sa-first').textContent === window.SkillCheck.FIRST_STEPS.prioritization, txt.slice(0, 160));
-        t('with the watch-outs, using the follow-up reply', /Strategy without the "no"/.test(txt) && /You said: "Leadership overrides it"/.test(txt) && sa.querySelectorAll('.sa-watch li').length <= 3);
+        t('with the watch outs, using the follow up reply', /Strategy without the "no"/.test(txt) && /You said: "Leadership overrides it"/.test(txt) && sa.querySelectorAll('.sa-watch li').length <= 3);
         const det = sa.querySelector('details.sa-plan');
-        t('and the 90-day plan, folded', !!det && !det.open && det.querySelectorAll('dt').length === 3 && /30 days/.test(det.textContent));
+        t('and the 90 day plan, folded', !!det && !det.open && det.querySelectorAll('dt').length === 3 && /30 days/.test(det.textContent));
         t('it links to all results', sa.querySelector('.hc-all').getAttribute('href') === '/profile#assessments');
         t('nothing private is shown on Home', !/Under 50|They fit well|Product manager/.test(txt));
       }
@@ -148,13 +148,13 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         const rows = Array.prototype.map.call(gp.querySelectorAll('.growth-row'), r => r.textContent.replace(/\s+/g, ' ').trim());
         t('with two assessments, My growth compares them, on Then vs now by default', !gp.hidden && /My growth/.test(gp.textContent) && /Overall 38 → 55/.test(gp.textContent) && gp.querySelector('[data-gview="then"]').getAttribute('aria-pressed') === 'true', gp.textContent.slice(0, 200));
         t('one row per skill area, the biggest gain first, with a fall shown honestly', rows.length === 7 && /Customer & Market Discovery\+25 pts/.test(rows[0]) && /Stakeholder.*-3 pts$/.test(rows[6]), rows.join(' | '));
-        t('it names the biggest jump and the remaining gap', /Your biggest jump:.*Customer & Market Discovery \(\+25\)/.test(gp.textContent) && /Still your gap:.*AI Fluency — Organizational, at 35/.test(gp.textContent));
+        t('it names the biggest jump and the remaining gap', /Your biggest jump:.*Customer & Market Discovery \(\+25\)/.test(gp.textContent) && /Still your gap:.*AI Fluency: Organizational, at 35/.test(gp.textContent));
         gp.querySelector('[data-gview="trend"]').click(); await sleep(50);
         t('Over time shows a small line per area', gp.querySelectorAll('.growth-spark polyline').length === 7 && document.getElementById('growthPanel').querySelector('[data-gview="trend"]').getAttribute('aria-pressed') === 'true');
         // the quick tour: a click-through guide on the page (tour.js), no media, beside the greeting
         const gb = document.querySelector('.guide-btn[data-guide]');
         const shown = (el) => !!el && el.getClientRects().length > 0;
-        t('a "New here? Take the 1-minute tour" button beside the greeting, with a × to hide it', !!gb && /Take the 1-minute tour/.test(gb.textContent) && !!gb.closest('.home-hi') && !!gb.parentNode.querySelector('.guide-x') && !document.querySelector('video, .tour-dialog'));
+        t('a "New here? Take the 1 minute tour" button beside the greeting, with a × to hide it', !!gb && /Take the 1 minute tour/.test(gb.textContent) && !!gb.closest('.home-hi') && !!gb.parentNode.querySelector('.guide-x') && !document.querySelector('video, .tour-dialog'));
         const hiR = document.getElementById('homeHello').getBoundingClientRect(), gbR = gb.getBoundingClientRect();
         t('on a wide screen it sits on the greeting\'s row, to the right', window.innerWidth < 900 || (gbR.left > hiR.right && gbR.top < hiR.bottom + 40), JSON.stringify([hiR.right, hiR.bottom, gbR.left, gbR.top]));
         gb.click(); await sleep(80);
@@ -191,15 +191,17 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         t('a retake is offered once 90 days have passed since the last one', /Retake the assessment/.test(gp.textContent) || (Date.now() - Date.parse('2026-10-05T10:00:00.000Z')) < 90 * 864e5);
       }
       if (window.__scn === 'member'){
-        t('with one assessment, it shows the starting point (no comparison yet)', !gp.hidden && /Your starting point/.test(gp.textContent) && !gp.querySelector('[data-gview]') && gp.querySelectorAll('.growth-row').length === 7 && /Your biggest opportunity:.*AI Fluency — Organizational/.test(gp.textContent), gp.textContent.slice(0, 200));
+        t('with one assessment, it shows the starting point (no comparison yet)', !gp.hidden && /Your starting point/.test(gp.textContent) && !gp.querySelector('[data-gview]') && gp.querySelectorAll('.growth-row').length === 7 && /Your biggest opportunity:.*AI Fluency: Organizational/.test(gp.textContent), gp.textContent.slice(0, 200));
       }
     }
     if (window.__scn === 'tourstaken'){
       // taken on another device: the account remembers, so the button never shows here; × on the My Learning tour hides it
       const gb = document.querySelector('[data-tour="learning"]'), shown = (el) => !!el && el.getClientRects().length > 0;
       t('a tour taken on another device stays gone here (from the account)', !!gb && !shown(gb) && /learning/.test(localStorage.getItem('pa-tours-taken') || ''));
+      const bnavOn = () => [...document.querySelectorAll('#paBnav [aria-current="page"]')].map(x => x.textContent.trim()).join();
       window.showView('learning'); window.setLearnTab('coach');
       await sleep(150);
+      t('switching to My Learning moves the bottom bar mark to Learning, with no reload', bnavOn() === 'Learning', bnavOn());
       const mb = document.querySelector('[data-tour="my-learning"]'), x = mb && mb.parentNode.querySelector('.guide-x');
       t('My Learning\'s tour shows (not taken yet), with a × to hide it', shown(mb) && !!x);
       x.click(); await sleep(300);
@@ -229,7 +231,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     }
     if (window.__scn === 'focus'){
       t('a customised company ranking breaks the tie: its top areas are recommended first',
-        chips.length === 2 && /Product Strategy/.test(chips[0]) && /AI Fluency — Individual/.test(chips[1]), chips.join(' | '));
+        chips.length === 2 && /Product Strategy/.test(chips[0]) && /AI Fluency: Individual/.test(chips[1]), chips.join(' | '));
       t('and each is marked as a company priority', chips.every(c => /company priority/.test(c)), chips.join(' | '));
     }
     if (window.__scn === 'admin' || window.__scn === 'plain' || window.__scn === 'removed' || window.__scn === 'owner'){
@@ -242,7 +244,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       const checks = []; lessonsOf('discovery-moderate').forEach(l => (l.checks || []).forEach(c => checks.push(c)));
       const shownQ = (document.querySelector('#spacedReviewCheckContainer .check-q') || {}).textContent;
       t('a course finished over a week ago brings up the Quick refresher, explained', reviewCard.style.display === 'block' && /Quick refresher/.test(reviewCard.textContent) && /helps it stick/.test(reviewCard.textContent));
-      t('it names the course and how long ago', /Customer & Market Discovery — Moderate Experience · finished \d+ days ago/.test(document.getElementById('spacedReviewMeta').textContent), document.getElementById('spacedReviewMeta').textContent);
+      t('it names the course and how long ago', /Customer & Market Discovery · Moderate Experience · finished \d+ days ago/.test(document.getElementById('spacedReviewMeta').textContent), document.getElementById('spacedReviewMeta').textContent);
       t('the question is a real one from that course\'s lessons', checks.length > 0 && checks.some(c => c.question === shownQ), String(shownQ));
       t('and it links back to the course', /^\/lesson\?course=discovery-moderate/.test(document.getElementById('spacedReviewLink').getAttribute('href')));
       const q = checks.find(c => c.question === shownQ);
@@ -272,7 +274,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     if (window.__scn === 'demo' || window.__scn === 'demolearner'){
       const before = JSON.stringify(store['progress/uDash']);
       if (window.__scn === 'demolearner'){
-        t('the live demo works for any signed-in learner, not just the owner', document.querySelector('.demo-bar') && window.__paDemo === true && /Alex/.test(document.getElementById('homeHello').textContent));
+        t('the live demo works for any signed in learner, not just the owner', document.querySelector('.demo-bar') && window.__paDemo === true && /Alex/.test(document.getElementById('homeHello').textContent));
         let logged = ''; try { logged = sessionStorage.getItem('pa-demo-logged'); } catch (e) {}
         t('the opening is logged once this session', logged === '1');
         t('nothing of theirs is written, not even on load (no day of learning, no badges)', JSON.stringify(store['progress/uDash']) === before && !('activeLog' in store['progress/uDash']) && !('badges' in store['progress/uDash']), Object.keys(store['progress/uDash']).join());

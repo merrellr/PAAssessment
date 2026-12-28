@@ -14,7 +14,7 @@ const banner = () => $('paCookieBanner');
     t('the analytics script is on the page and never starts Google on a local test server', !!window.PAAnalytics && window.dataLayer === undefined && !document.querySelector('script[src*="googletagmanager"]'));
 
     if (scn === 'new'){
-      t('a first-time visitor sees the cookie notice', !!banner() && /Cookies and analytics/.test(banner().textContent));
+      t('a first time visitor sees the cookie notice', !!banner() && /Cookies and analytics/.test(banner().textContent));
       t('it says what it is for (Google Analytics and PostHog), that they set cookies, that typing is hidden from recordings, and that it is not for advertising', /Google Analytics and PostHog/.test(banner().textContent) && /set cookies/.test(banner().textContent) && /anything you type hidden/.test(banner().textContent) && /not use them for advertising/.test(banner().textContent));
       t('it links to the Privacy Policy, opening in a new tab', (() => { const a = banner().querySelector('a'); return !!a && a.href === 'https://www.productadvisory.co/privacy-policy' && a.target === '_blank' && /noopener/.test(a.rel); })());
       t('Accept and Decline are both there, as equal buttons', !!$('paCookieAccept') && !!$('paCookieDecline') && $('paCookieAccept').className === $('paCookieDecline').className);
@@ -30,7 +30,7 @@ const banner = () => $('paCookieBanner');
       PAAnalytics.reopen(); PAAnalytics.reopen();
       t('opening it twice still shows only one', document.querySelectorAll('#paCookieBanner').length === 1);
     } else if (scn === 'us_new'){
-      t('a first-time visitor outside Europe is not shown the notice', !banner() && stored() === '' && PAAnalytics.state().banner === false);
+      t('a first time visitor outside Europe is not shown the notice', !banner() && stored() === '' && PAAnalytics.state().banner === false);
       t('(on a local test server Google still never starts)', PAAnalytics.state().started === false);
       t('they can still open "Cookie settings"', (() => { PAAnalytics.reopen(); return !!banner(); })());
       $('paCookieDecline').click(); await sleep(30);

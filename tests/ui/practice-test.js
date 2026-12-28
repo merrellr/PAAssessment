@@ -43,8 +43,8 @@ const answer = async (right) => {
       t('a daily limit is said plainly', /today’s Compass questions/.test($('prTbOut').textContent));
     }
     else if (window.__scn === 'area') {
-      t('the session is in the area asked for, with its goal and progress', $('prTitle').textContent === 'Prioritization & Trade-offs' && !$('prGoal').hidden && /1 of 3/.test($('prPips').textContent), $('prPips').textContent);
-      t('the coach says what it picked and why', /Let's work on Prioritization & Trade-offs/.test($('prSayText').textContent) && /3 questions; after each one I'll explain why/.test($('prSayText').textContent), $('prSayText').textContent);
+      t('the session is in the area asked for, with its goal and progress', $('prTitle').textContent === 'Prioritization & Tradeoffs' && !$('prGoal').hidden && /1 of 3/.test($('prPips').textContent), $('prPips').textContent);
+      t('the coach says what it picked and why', /Let's work on Prioritization & Tradeoffs/.test($('prSayText').textContent) && /3 questions; after each one I'll explain why/.test($('prSayText').textContent), $('prSayText').textContent);
       t('the question shows its kind, level and the lesson it is from', $('prTags').children.length === 3 && /From: Lesson \d+/.test($('prTags').textContent), $('prTags').textContent);
       t('Check my answer waits for a choice', $('prSubmit').disabled);
       const q1 = await answer(false);
@@ -60,7 +60,7 @@ const answer = async (right) => {
       t('a question is never repeated in a session', new Set([q1.id, q2.id, window.CoachBank.questions.find(x => x.q === $('prQuestion').textContent).id]).size === 3);
       await answer(true);
       $('prNext').click(); await sleep(80);
-      t('after the last question: the recap, the area\'s status now, and what to do next', !$('prDone').hidden && /1 of 3 right/.test($('prDone').textContent) && /Prioritization & Trade-offs is now/.test($('prDone').textContent) && /What I'd do next/.test($('prDone').textContent), $('prDone').textContent.slice(0, 200));
+      t('after the last question: the recap, the area\'s status now, and what to do next', !$('prDone').hidden && /1 of 3 right/.test($('prDone').textContent) && /Prioritization & Tradeoffs is now/.test($('prDone').textContent) && /What I'd do next/.test($('prDone').textContent), $('prDone').textContent.slice(0, 200));
       t('the readiness panel shows every area, this one marked', $('prAreas').querySelectorAll('.pr-area-row').length === 7 && /Prioritization/.test($('prAreas').querySelector('.cur').textContent));
       t('the other areas are links that switch the session to them', $('prAreas').querySelectorAll('a.pr-area-row').length === 6 && /\/practice\?area=/.test($('prAreas').querySelector('a.pr-area-row').getAttribute('href')));
     } else {

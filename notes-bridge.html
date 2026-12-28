@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Notes sync — Product Advisory Learning</title>
+<title>Notes sync | Product Advisory Learning</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
 <meta name="referrer" content="no-referrer">
 <!-- A hidden frame on www.productadvisory.co's articles and book pages (assets/js/notes.js there). It shares this site's
-     sign-in, so a reader signed in to Learning has their highlights and notes kept in their account, with no second
-     sign-in. It talks only to www's pages (NotesCore.ORIGINS) and only about the signed-in person's own notes.
+     sign in, so a reader signed in to Learning has their highlights and notes kept in their account, with no second
+     sign in. It talks only to www's pages (NotesCore.ORIGINS) and only about the signed in person's own notes.
 
      www → here:  { pa: 'notes', type: 'sync', notes: [...] }   the notes on that device, deletion markers included
-     here → www:  { pa: 'notes', type: 'ready' }                 loaded, and again whenever sign-in changes
+     here → www:  { pa: 'notes', type: 'ready' }                 loaded, and again whenever sign in changes
                   { pa: 'notes', type: 'state', signedIn, name, notes?, error? }   after each sync: the merged set
      Firestore:   readerNotes/{uid}/items/{noteId}  (see firestore.rules)
 

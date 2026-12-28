@@ -697,6 +697,44 @@ html.cp-open .pa-compass-fab { display: none; }   /* the panel is open */
 @media (prefers-reduced-motion: reduce) { .pa-compass-fab:hover { transform: none; } }
 /* Notes (lessons) lives on the left: notes-ui.css */
 
+/* ---------- Bottom bar on phones (pa-shell.js bottomNav): the same bar as www.productadvisory.co ---------- */
+.pa-bnav { display: none; }
+@media (max-width: 767px) {
+  :root { --pa-bnav-h: 60px; --pa-bnav-space: calc(var(--pa-bnav-h) + 1px + env(safe-area-inset-bottom, 0px)); }
+  html:not(.pa-signed-out) .pa-bnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 49;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 0 max(4px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(4px, env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--pa-bg) 94%, transparent);
+    backdrop-filter: saturate(160%) blur(12px); -webkit-backdrop-filter: saturate(160%) blur(12px);
+    border-top: 1px solid var(--pa-line);
+  }
+  .pa-bnav-item {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-width: 0; height: var(--pa-bnav-h); padding: 6px 0 4px;
+    color: var(--pa-muted); text-decoration: none; border-radius: 12px;
+    font: 600 11px/1.1 var(--pa-sans, system-ui); letter-spacing: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pa-bnav-item svg { width: 22px; height: 22px; flex: none; }
+  .pa-bnav-lbl { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .pa-bnav-item:hover { color: var(--pa-ink); }
+  .pa-bnav-item:focus-visible { outline: 2px solid var(--pa-primary); outline-offset: -4px; }
+  .pa-bnav-item[aria-current="page"] { color: var(--pa-primary); }
+  .pa-bnav-item[aria-current="page"]::before {
+    content: ""; position: absolute; top: 0; left: 50%; width: 28px; height: 3px; transform: translateX(-50%);
+    border-radius: 0 0 3px 3px; background: currentColor;
+  }
+  /* Room for the bar: the page scrolls clear of it, and the floating buttons, panels, toasts and the cookie
+     notice sit just above it. */
+  html:not(.pa-signed-out) body:has(> .pa-bnav) { padding-bottom: var(--pa-bnav-space); }
+  html.has-compass:not(.pa-signed-out) body:has(> .pa-bnav) { padding-bottom: calc(var(--pa-bnav-space) + 72px); }
+  html:not(.pa-signed-out) body:has(> .pa-bnav) :is(.pa-compass-fab, .pa-notes-fab, .pa-notes-panel, .pa-note-toast, .toast, .bd-toast, .demo-script, .ra-follow, .pa-cookie) {
+    translate: 0 calc(-1 * var(--pa-bnav-space));
+  }
+}
+@media print { .pa-bnav { display: none !important; } }
+
 /* ---------- Help panel (pa-shell.js) ---------- */
 .pa-help-btn { gap: 6px; padding: 0 12px 0 9px; font-weight: 700; font-size: .9rem; color: var(--pa-navy); }
 .pa-help .pa-help-q { width: 100%; font: inherit; font-size: 1rem; padding: 11px 14px; border: 1.5px solid var(--pa-line); border-radius: 12px; background: var(--pa-card); color: var(--pa-ink); margin: 2px 0 10px; }
