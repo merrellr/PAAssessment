@@ -124,7 +124,7 @@ const ui = fs.readFileSync(new URL('../downloads-ui.js', import.meta.url), 'utf8
 const uiWords = [...ui.matchAll(/'([A-Z][A-Za-z ,.\u2019]{3,})'/g)].map((m) => m[1]);
 t('the bar and page text use no hyphens or dashes', uiWords.length > 10 && uiWords.every((w) => !DASH.test(w)), uiWords.filter((w) => DASH.test(w)).join(' | '));
 const page = fs.readFileSync(new URL('../templates.html', import.meta.url), 'utf8');
-const pageWords = [...page.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<head>[\s\S]*?<\/head>/, '').matchAll(/>([^<>]+)</g)].map((m) => m[1].trim()).filter(Boolean)
+const pageWords = [...page.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '').replace(/<head>[\s\S]*?<\/head>/, '').matchAll(/>([^<>]+)</g)].map((m) => m[1].trim()).filter(Boolean)
   .concat([...page.matchAll(/(?:placeholder|aria-label)="([^"]+)"/g)].map((m) => m[1]));
 t('the templates page text uses no hyphens or dashes', pageWords.length > 5 && pageWords.every((w) => !DASH.test(w)), pageWords.filter((w) => DASH.test(w)).join(' | '));
 

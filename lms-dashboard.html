@@ -3046,7 +3046,7 @@ function renderSkillAdvice(result){
   const adv = SC.adviceFromResult(result);
   if (!adv){
     if (SC.versionOf(result) === SC.QUESTION_SET_VERSION) return;
-    box.innerHTML = '<div class="hc-head"><div><span class="eyebrow">New skill check</span><h2 id="skillAdviceTitle">Get a first step and a 90-day plan</h2></div></div>' +
+    box.innerHTML = '<div class="hc-head"><div><span class="eyebrow">New skill check</span><h2 id="skillAdviceTitle">Get a first step and a 90 day plan</h2></div></div>' +
       '<p class="sa-note">The skill check has new questions. Retake it (about 4 minutes) for a first step this week, watch-outs from your answers and a 30/60/90-day plan. Your earlier results stay in your history.</p>' +
       '<a class="btn btn-primary sa-go" href="' + esc(retake) + '">Retake the skill check →</a>';
     box.hidden = false;
@@ -3054,8 +3054,8 @@ function renderSkillAdvice(result){
   }
   let html = '<div class="hc-head"><div><span class="eyebrow">From your skill check</span><h2 id="skillAdviceTitle">Your first step this week</h2></div><a class="hc-all" href="/profile#assessments">All results →</a></div>' +
     '<p class="sa-first">' + esc(adv.firstStep.text) + '</p>';
-  if (adv.watchOuts.length) html += '<h3>Watch-outs</h3><ul class="sa-watch">' + adv.watchOuts.map(w => '<li><b>' + esc(w.title) + '</b>' + esc(w.text) + '</li>').join('') + '</ul>';
-  html += '<details class="sa-plan"><summary>Your 90-day plan</summary><dl>' + adv.plan.map(p => '<dt>' + p.days + ' days</dt><dd>' + esc(p.steps[0]) + '. ' + esc(p.steps[1]) + '.</dd>').join('') + '</dl></details>';
+  if (adv.watchOuts.length) html += '<h3>Watch outs</h3><ul class="sa-watch">' + adv.watchOuts.map(w => '<li><b>' + esc(w.title) + '</b>' + esc(w.text) + '</li>').join('') + '</ul>';
+  html += '<details class="sa-plan"><summary>Your 90 day plan</summary><dl>' + adv.plan.map(p => '<dt>' + p.days + ' days</dt><dd>' + esc(p.steps[0]) + '. ' + esc(p.steps[1]) + '.</dd>').join('') + '</dl></details>';
   box.innerHTML = html;
   box.hidden = false;
 }
