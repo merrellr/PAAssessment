@@ -34,6 +34,7 @@ const key = (k, o) => document.dispatchEvent(new KeyboardEvent('keydown', Object
     const rows = [...document.querySelectorAll('.pa-help-row')];
     t('Help lists What\u2019s new first, with the count', rows[0] && rows[0].getAttribute('href') === '/whats-new' && /^\d+\+?$/.test(rows[0].querySelector('[data-pa-newscount]').textContent));
     t('then Search, with the shortcut', rows[1] && rows[1].getAttribute('data-pa') === 'search' && /K/.test(rows[1].querySelector('.pa-help-keys').textContent) && !!rows[1].getAttribute('aria-keyshortcuts'));
+    t('then Ask Compass', rows[2] && rows[2].getAttribute('data-pa') === 'compass' && /Ask Compass/.test(rows[2].textContent));
     t('focus starts on What\u2019s new', document.activeElement === rows[0]);
     const words = rows.map(r => r.textContent).concat([$('.pa-help-btn').getAttribute('aria-label')]);
     t('Help labels use no hyphens or dashes', words.every(w => !DASH.test(w)), words.join(' | '));
@@ -50,6 +51,15 @@ const key = (k, o) => document.dispatchEvent(new KeyboardEvent('keydown', Object
     key('k', { metaKey: true });
     t('and so does Command K', await until(() => document.querySelector('.palette-backdrop.open'), 1500));
     document.querySelector('.palette input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await until(() => !document.querySelector('.palette-backdrop.open'));
+
+    // Make it yours: like Help, the page behind it holds still, so only the drawer scrolls
+    { const y1 = window.scrollY;
+      $('.pa-prefs-btn').focus(); $('.pa-prefs-btn').click(); await until(() => document.querySelector('.pa-panel-back.open:not(.pa-help-back)'));
+      t('while Make it yours is open the page behind it cannot scroll (one scroll bar)', getComputedStyle(document.body).position === 'fixed' && document.documentElement.classList.contains('pa-scroll-locked'));
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      t('Escape closes it', await until(() => !document.querySelector('.pa-panel-back.open:not(.pa-help-back)'), 1500));
+      t('closing it gives the page its scroll back, at the same place', !document.documentElement.classList.contains('pa-scroll-locked') && window.scrollY === y1, window.scrollY + ' vs ' + y1); }
 
     // Compass
     await until(() => $('#paCompassFab'));

@@ -192,12 +192,14 @@
     syncPanel();
     lastFocus = document.activeElement;
     panel.classList.add("open");
+    lockScroll();   // as Help does: only the drawer's scroll bar shows
     var first = panel.querySelector("[aria-checked=true]") || panel.querySelector("button");
     if (first) first.focus();
   }
   function closePanel() {
     if (!panel) return;
     panel.classList.remove("open");
+    unlockScroll();
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
@@ -243,13 +245,15 @@
     });
     help.innerHTML = '<div class="pa-panel pa-help" role="dialog" aria-modal="true" aria-labelledby="paHelpTitle">' +
       '<div class="pa-panel-head"><div><h2 id="paHelpTitle">Help</h2></div><button type="button" class="pa-icon" data-pa="close" aria-label="Close">' + ICON.close + "</button></div>" +
-      "<p>See what\u2019s new, search everything, find answers below, or tell us what\u2019s missing.</p>" +
+      "<p>See what\u2019s new, search everything, ask Compass, find answers below, or tell us what\u2019s missing.</p>" +
       '<div class="pa-help-rows">' +
       '<a class="pa-help-row" href="/whats-new" data-pa-news><span class="pa-help-row-ico" aria-hidden="true">' + ICON.news + '</span><span class="pa-help-row-t"><b>What\u2019s new</b>' +
       '<small>New and improved across Learning</small></span><span class="pa-news-count" data-pa-newscount hidden></span></a>' +
       '<button type="button" class="pa-help-row" data-pa="search" aria-keyshortcuts="' + (MAC ? "Meta+K" : "Control+K") + '"><span class="pa-help-row-ico" aria-hidden="true">' + ICON.search + '</span><span class="pa-help-row-t"><b>Search</b>' +
       '<small>Lessons, toolkits, topics and your saved items</small></span><span class="pa-help-keys" aria-hidden="true"><kbd>' + (MAC ? "⌘" : "Ctrl") + "</kbd><kbd>K</kbd></span>" +
-      '<span class="sr-only">, shortcut ' + (MAC ? "Command K" : "Control K") + "</span></button></div>" +
+      '<span class="sr-only">, shortcut ' + (MAC ? "Command K" : "Control K") + "</span></button>" +
+      '<button type="button" class="pa-help-row" data-pa="compass"><span class="pa-help-row-ico" aria-hidden="true">' + ICON.compass + '</span><span class="pa-help-row-t"><b>Ask Compass</b>' +
+      '<small>Your AI coach, with answers from the lessons</small></span></button></div>' +
       // this page's quick tour (tour.js): once taken, its button leaves the page and lives here
       '<button type="button" class="pa-help-tour" data-pa="tour" hidden><span class="pa-help-tour-ico" aria-hidden="true">' + ICON.guide + '</span>' +
       '<span><b><em class="pa-help-new" hidden>New</em>Take the tour of this page</b><small>A guided walk through, about a minute</small></span></button>' +
@@ -275,6 +279,10 @@
       }
       if (b && b.getAttribute("data-pa") === "ask") { var q = helpQ.value.trim(); closeHelp(); askOrAnswer(q); }
       if (b && b.getAttribute("data-pa") === "search") { closeHelp(); openPalette(); }
+      if (b && b.getAttribute("data-pa") === "compass") {
+        closeHelp();
+        loadCompass().then(function () { if (window.PACompass) window.PACompass.open(); }).catch(function () { openPalette(); });
+      }
     });
     help.addEventListener("keydown", function (e) { if (e.key === "Escape") closeHelp(); });
     helpQ.addEventListener("input", filterHelp);
