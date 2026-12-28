@@ -1,5 +1,5 @@
 /* ================================================================
-   COURSE CONTENT: AI Fluency — Individual, Lots of Experience
+   COURSE CONTENT: AI Fluency: Individual, Lots of Experience
    Source article: "How to Run Product Discovery with AI Agents
    Without Losing the Voice of the Customer" (Robert Merrell, LinkedIn)
    ================================================================
@@ -13,9 +13,9 @@ window.CONTENT_OVERRIDES["aiIndividual-experienced"] = {
   sourceUrl: "https://www.linkedin.com/pulse/how-run-product-discovery-ai-agents-without-losing-voice-merrell-mvrdc",
   recap: [
     "AI earned a seat at discovery, not the head of the table. It supports the work; it doesn't own the customer relationship.",
-    "Start with human-led conversations; the agent doesn't replace talking to users.",
+    "Start with human led conversations; the agent doesn't replace talking to users.",
     "Use agents to synthesize, not interpret. They cluster and summarize; the meaning is yours to assign.",
-    "Let humans do the sense-making: deciding what a pattern means and what to do about it.",
+    "Let humans do the sense making: deciding what a pattern means and what to do about it.",
     "Use AI to generate and challenge hypotheses, widening the space rather than picking the answer.",
     "Close the loop, and watch the most common failure mode: treating the agent's synthesis as the finding."
   ],
@@ -40,7 +40,7 @@ window.CONTENT_OVERRIDES["aiIndividual-experienced"] = {
       `,
       checks: [
         {
-          question: "According to this lesson, what's actually breaking when teams over-rely on AI in discovery?",
+          question: "According to this lesson, what's actually breaking when teams overrely on AI in discovery?",
           options: [
             "The AI's accuracy at clustering and summarizing feedback",
             "The voice, emotion, and context: the parts that don't survive being reduced to themes and charts",
@@ -63,12 +63,12 @@ window.CONTENT_OVERRIDES["aiIndividual-experienced"] = {
     },
     {
       id: 2,
-      title: "Lesson 2: Start With Human-Led Conversations",
+      title: "Lesson 2: Start With Human Led Conversations",
       figures: {
         "loop": {
           "type": "loop",
           "title": "The discovery loop",
-          "sub": "Human-led and agent-assisted stages take turns.",
+          "sub": "Human led and agent assisted stages take turns.",
           "center": "Humans own the insight. AI accelerates the loop.",
           "items": [
             {
@@ -178,7 +178,7 @@ window.CONTENT_OVERRIDES["aiIndividual-experienced"] = {
             "Delete the whole cluster since the label is clearly wrong"
           ],
           correct: 1,
-          explanation: "This is exactly the test the lesson describes. A jargon-y label is a signal the human review step needs to happen, not proof the underlying cluster is bad."
+          explanation: "This is exactly the test the lesson describes. A jargon y label is a signal the human review step needs to happen, not proof the underlying cluster is bad."
         },
         {
           question: "What's the real boundary between what agents should and shouldn't do at the synthesis stage?",
@@ -194,7 +194,7 @@ window.CONTENT_OVERRIDES["aiIndividual-experienced"] = {
     },
     {
       id: 4,
-      title: "Lesson 4: Let Humans Do the Sense-Making",
+      title: "Lesson 4: Let Humans Do the Sense Making",
       preCheck: {
         label: "Before you read on, predict",
         question: "Once feedback has been organized into clear themes, is deciding what to prioritize mostly a data problem or a judgment problem?",
@@ -206,13 +206,13 @@ window.CONTENT_OVERRIDES["aiIndividual-experienced"] = {
         explanation: "See if the lesson below confirms this distinction."
       },
       body: `
-        <p>Synthesis is not the same thing as understanding, and this is where many teams blur the line. Once feedback has been organized, the hard work begins. Deciding what matters isn't a data problem. It's a judgment problem, one that requires context about company strategy, market dynamics, technical constraints, and long-term vision.</p>
+        <p>Synthesis is not the same thing as understanding, and this is where many teams blur the line. Once feedback has been organized, the hard work begins. Deciding what matters isn't a data problem. It's a judgment problem, one that requires context about company strategy, market dynamics, technical constraints, and long term vision.</p>
         <p>Humans are responsible for asking which problems are frequent versus which are consequential, which pain points customers have simply learned to live with versus which ones cause churn, and which insights align with where the business is actually going. AI can show you patterns. It cannot tell you which tradeoffs are worth making. That accountability belongs to the product team.</p>
         <p>This step often feels slower than teams want. That slowness isn't inefficiency. It's thinking.</p>
       `,
       checks: [
         {
-          question: "Two problems show up equally often in the data. One is a minor annoyance customers shrug off; the other quietly causes churn. What does an AI-generated frequency count alone fail to capture here?",
+          question: "Two problems show up equally often in the data. One is a minor annoyance customers shrug off; the other quietly causes churn. What does an AI generated frequency count alone fail to capture here?",
           options: [
             "Nothing. Frequency is the only thing that matters",
             "Consequence (how much a problem actually costs the business), which takes judgment the raw frequency data doesn't supply",
@@ -222,14 +222,14 @@ window.CONTENT_OVERRIDES["aiIndividual-experienced"] = {
           explanation: "This is the lesson's central distinction: patterns tell you what's common, not what's consequential. That gap is exactly where human judgment has to step in."
         },
         {
-          question: "Why does this lesson say a slow sense-making phase isn't necessarily a problem?",
+          question: "Why does this lesson say a slow sense making phase isn't necessarily a problem?",
           options: [
-            "Because slowness always signals a well-run process",
+            "Because slowness always signals a well run process",
             "Because that time is spent applying context and judgment that can't be rushed or automated away",
             "Because AI tools are usually too slow to help at this stage"
           ],
           correct: 1,
-          explanation: "The framing here is deliberate: what looks like inefficiency is often the actual thinking work that separates real prioritization from a plausible-looking automated answer."
+          explanation: "The framing here is deliberate: what looks like inefficiency is often the actual thinking work that separates real prioritization from a plausible looking automated answer."
         }
       ]
     },
@@ -237,7 +237,7 @@ window.CONTENT_OVERRIDES["aiIndividual-experienced"] = {
       id: 5,
       title: "Lesson 5: Use AI to Generate and Challenge Hypotheses",
       body: `
-        <p>This is one of the most underutilized, high-leverage uses of AI in discovery. Instead of asking agents what to build, ask them to help you think better. Step through how that actually works.</p>
+        <p>This is one of the most underutilized, high leverage uses of AI in discovery. Instead of asking agents what to build, ask them to help you think better. Step through how that actually works.</p>
       `,
       steps: [
         { title: "Feed it your synthesized insights", detail: "Give the agent what you've already learned from real conversations and synthesis, not a blank prompt. The value here comes from building on real signal, not generating ideas from nothing." },
@@ -282,11 +282,11 @@ window.CONTENT_OVERRIDES["aiIndividual-experienced"] = {
           question: "A team's discovery output looks polished (clear themes, confident hypotheses, clean prioritization), but every insight sounds like it could describe any competitor's product too. Based on this whole course, what most likely went wrong?",
           options: [
             "The team used AI too little in the process",
-            "Somewhere along the loop, AI-generated polish likely replaced real customer contact, probably by skipping deep human-led conversations or letting agent-written labels stand in for the customer's real language",
-            "Nothing went wrong. Generic-sounding insights are a normal result of good synthesis"
+            "Somewhere along the loop, AI generated polish likely replaced real customer contact, probably by skipping deep human led conversations or letting agent written labels stand in for the customer's real language",
+            "Nothing went wrong. Generic sounding insights are a normal result of good synthesis"
           ],
           correct: 1,
-          explanation: "This ties together Lesson 2 (real conversations can't be skipped) and Lesson 3 (agent labels need to preserve customer language). The most common failure mode this course describes is exactly this: professional-looking output with the actual voice of the customer missing underneath it."
+          explanation: "This ties together Lesson 2 (real conversations can't be skipped) and Lesson 3 (agent labels need to preserve customer language). The most common failure mode this course describes is exactly this: professional looking output with the actual voice of the customer missing underneath it."
         }
       ],
       reflection: {

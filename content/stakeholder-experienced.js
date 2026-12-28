@@ -1,9 +1,9 @@
 /* ================================================================
    COURSE CONTENT: Stakeholder Communication & Influence, Lots of Experience
-   Source: "The Product Manager's Playbook" by Robert Merrell —
-   Chapter 7, "Collaborating with Cross-Functional Teams to Drive
+   Source: "The Product Manager's Playbook" by Robert Merrell:
+   Chapter 7, "Collaborating with Cross Functional Teams to Drive
    Product Success"
-   Generalized from the book's healthcare-SaaS framing to a broad
+   Generalized from the book's healthcare SaaS framing to a broad
    SaaS/product audience.
    ================================================================
    This file only needs to be edited if you're changing THIS
@@ -15,10 +15,10 @@ window.CONTENT_OVERRIDES = window.CONTENT_OVERRIDES || {};
 window.CONTENT_OVERRIDES["stakeholder-experienced"] = {
   sourceUrl: "",
   recap: [
-    "A shared vision, set with stakeholders involved early, is the starting point for cross-functional alignment.",
-    "Working well with engineering and design means respecting technical constraints and enabling bi-directional feedback.",
+    "A shared vision, set with stakeholders involved early, is the starting point for cross functional alignment.",
+    "Working well with engineering and design means respecting technical constraints and enabling bi directional feedback.",
     "Bring risk, legal, and compliance in early, as collaborators who shape the design, not a gate at the end.",
-    "Build a customer-centric culture across teams with standing feedback loops and shared sentiment metrics."
+    "Build a customer centric culture across teams with standing feedback loops and shared sentiment metrics."
   ],
   lessons: [
     {
@@ -72,12 +72,12 @@ window.CONTENT_OVERRIDES["stakeholder-experienced"] = {
       body: `
         <p>Success in product work hinges on collective collaboration between engineering, design, marketing, sales, compliance, and support. That collaboration isn't automatic. It requires an intentional approach to align teams toward a shared mission, especially given how different each function's priorities and incentives naturally are.</p>
         <p>A shared vision acts as the guiding light for all of these teams. It clarifies why the product exists and what it's trying to achieve. Building it starts with involving key stakeholders early (engineers, compliance officers, technical experts) so all voices are genuinely heard rather than informed after the fact, and ensuring that vision reflects real user needs, not just what's easiest to build.</p>
-        <p>None of this works without real communication channels. Regular cross-functional syncs and shared tools that create a single source of truth are what keep a vision from quietly drifting apart as each team interprets it their own way.</p>
+        <p>None of this works without real communication channels. Regular cross functional syncs and shared tools that create a single source of truth are what keep a vision from quietly drifting apart as each team interprets it their own way.</p>
         <div data-fig="vision"></div>
       `,
       checks: [
         {
-          question: "Why does involving stakeholders early in vision-setting matter more than just informing them once a plan is decided?",
+          question: "Why does involving stakeholders early in vision setting matter more than just informing them once a plan is decided?",
           options: [
             "It doesn't really matter. Informing people later is just as effective",
             "Early involvement means the vision reflects what different functions actually need and can commit to, rather than being handed a plan they had no hand in shaping",
@@ -93,19 +93,19 @@ window.CONTENT_OVERRIDES["stakeholder-experienced"] = {
       title: "Lesson 2: Working Well With Engineering and Design",
       body: `
         <p>Maintaining strong relationships with engineering and design is critical to turning vision into reality, and each requires a different kind of care.</p>
-        <p>With engineering, act as a liaison between user needs and technical capability. Respect the real technical constraints your engineers are navigating, especially around sensitive data or complex integrations, and create room for genuine bi-directional feedback, where engineers can push back on an idea or suggest a better approach based on what they know that you don't.</p>
+        <p>With engineering, act as a liaison between user needs and technical capability. Respect the real technical constraints your engineers are navigating, especially around sensitive data or complex integrations, and create room for genuine bi directional feedback, where engineers can push back on an idea or suggest a better approach based on what they know that you don't.</p>
         <p>With design, remember that good design is more than aesthetics. It's about reducing cognitive load and fitting how people actually work. Share user personas, interview notes, and workflow context directly with designers rather than just a list of requirements, and make accessibility a real priority, not an afterthought, since it directly determines who can actually use what you build.</p>
       `,
       checks: [
         {
-          question: "An engineer tells you a planned integration will take roughly three times the scoped effort because of how the partner's API handles auth. In a relationship with real bi-directional feedback, what happens next?",
+          question: "An engineer tells you a planned integration will take roughly three times the scoped effort because of how the partner's API handles auth. In a relationship with real bi directional feedback, what happens next?",
           options: [
             "You hold the plan and ask them to find a way to hit the original estimate",
             "That input feeds back into the plan itself: scope, sequencing, or approach may change, not just the estimate",
             "You note the new estimate and move on; the plan was already decided"
           ],
           correct: 1,
-          explanation: "This is a real two-way relationship: technical expertise feeding back into product decisions, not just decisions flowing one direction into implementation."
+          explanation: "This is a real two way relationship: technical expertise feeding back into product decisions, not just decisions flowing one direction into implementation."
         },
         {
           question: "Why does this lesson say design is \"more than aesthetics\"?",
@@ -196,12 +196,12 @@ window.CONTENT_OVERRIDES["stakeholder-experienced"] = {
               "mark": "check"
             }
           ],
-          "foot": "Compliance absorbed as design inputs, instead of a last-minute gate."
+          "foot": "Compliance absorbed as design inputs, instead of a last minute gate."
         }
       },
       body: `
-        <p>In any regulated or risk-sensitive space, product managers have to navigate a complex landscape of rules and standards, and that means collaborating closely with legal, security, or compliance functions rather than treating them as a late-stage checkpoint.</p>
-        <p>Engage these functions early in the development cycle. Waiting until a feature is nearly finished to ask "is this okay?" is exactly what creates expensive last-minute rework and blown timelines. Run workshops to educate the broader team on the regulations or standards that actually apply, and embed compliance-related tasks directly into the roadmap so they get proper prioritization instead of being squeezed in at the end.</p>
+        <p>In any regulated or risk sensitive space, product managers have to navigate a complex landscape of rules and standards, and that means collaborating closely with legal, security, or compliance functions rather than treating them as a late stage checkpoint.</p>
+        <p>Engage these functions early in the development cycle. Waiting until a feature is nearly finished to ask "is this okay?" is exactly what creates expensive last minute rework and blown timelines. Run workshops to educate the broader team on the regulations or standards that actually apply, and embed compliance related tasks directly into the roadmap so they get proper prioritization instead of being squeezed in at the end.</p>
         <div data-fig="compliance"></div>
         <p>The real reframe here: seek compliance as an enabler, not a barrier. The goal isn't choosing between innovation and safety. It's finding creative ways to innovate that still meet the standards that actually matter, and validating those innovations thoroughly before they ship.</p>
       `,
@@ -230,9 +230,9 @@ window.CONTENT_OVERRIDES["stakeholder-experienced"] = {
     },
     {
       id: 4,
-      title: "Lesson 4: Building a Customer-Centric Culture Across Teams",
+      title: "Lesson 4: Building a Customer Centric Culture Across Teams",
       body: `
-        <p>Product success doesn't depend only on internal teams working well together. It also depends on building a genuinely customer-centric culture that continuously incorporates real feedback.</p>
+        <p>Product success doesn't depend only on internal teams working well together. It also depends on building a genuinely customer centric culture that continuously incorporates real feedback.</p>
         <p>Establish real feedback loops: customer advisory groups with key users, and user testing or beta programs that validate new features before a full rollout. Collecting feedback is only half the job, though. Use metrics like Net Promoter Score and Customer Satisfaction Score to track sentiment over time, and build real action plans around recurring themes, then actually communicate those plans back to both internal teams and customers.</p>
       `,
       checks: [
@@ -251,11 +251,11 @@ window.CONTENT_OVERRIDES["stakeholder-experienced"] = {
           question: "A new feature clears legal review at the very end of development and has to be significantly reworked as a result, delaying launch by six weeks. Based on this whole course, what earlier step would most likely have prevented this?",
           options: [
             "Skipping legal review entirely to save time",
-            "Involving legal/compliance early in the development cycle (Lesson 3) as part of the same shared-vision, cross-functional alignment described in Lesson 1, rather than treating it as a final gate",
+            "Involving legal/compliance early in the development cycle (Lesson 3) as part of the same shared vision, cross functional alignment described in Lesson 1, rather than treating it as a final gate",
             "Only involving engineering and design, since legal isn't really a product concern"
           ],
           correct: 1,
-          explanation: "This connects Lesson 1's shared-vision principle directly to Lesson 3's specific compliance guidance: functions brought in early, as genuine stakeholders in the vision, catch problems while they're still cheap to fix instead of at the worst possible moment."
+          explanation: "This connects Lesson 1's shared vision principle directly to Lesson 3's specific compliance guidance: functions brought in early, as genuine stakeholders in the vision, catch problems while they're still cheap to fix instead of at the worst possible moment."
         }
       ],
       reflection: {

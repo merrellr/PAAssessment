@@ -1,10 +1,10 @@
 /* ================================================================
    COURSE CONTENT: Stakeholder Communication & Influence, No Experience
    Source: "The Product Manager's Playbook: A Strategic Guide to
-   Building, Scaling, and Optimizing Products" by Robert Merrell —
-   Chapter 4 Section 2 ("Establishing Cross-Functional Collaboration")
+   Building, Scaling, and Optimizing Products" by Robert Merrell:
+   Chapter 4 Section 2 ("Establishing Cross Functional Collaboration")
    and Chapter 6 Section 3 ("Communicating the Roadmap to Stakeholders")
-   Generalized from the book's healthcare-SaaS framing to a broad
+   Generalized from the book's healthcare SaaS framing to a broad
    SaaS/product audience.
    ================================================================
    This file only needs to be edited if you're changing THIS
@@ -28,8 +28,8 @@ window.CONTENT_OVERRIDES["stakeholder-novice"] = {
   recap: [
     "Reactive communication only reaches the people who chase you; every \"quick question\" is a preventable interruption.",
     "Build a predictable cadence (standups, a weekly sync, sprint reviews) so people stop needing to ask for status.",
-    "Set up visible channels: a shared board where progress is self-serve, an open channel instead of DMs, collaborative docs as a single source of truth.",
-    "Tailor the update per audience (delivery detail for the team, on-track/risk/decision for a sponsor, impact and timing for customer-facing teams), and always explain the \"why\" of a change.",
+    "Set up visible channels: a shared board where progress is self serve, an open channel instead of DMs, collaborative docs as a single source of truth.",
+    "Tailor the update per audience (delivery detail for the team, on-track/risk/decision for a sponsor, impact and timing for customer facing teams), and always explain the \"why\" of a change.",
     "Make transparency the default, including about setbacks; a stakeholder who only hears good news stops trusting the channel."
   ],
   lessons: [
@@ -48,9 +48,9 @@ window.CONTENT_OVERRIDES["stakeholder-novice"] = {
         explanation: "Hold that thought. This lesson is about the difference between reactive and proactive communication."
       },
       body: `
-        <p>The most common early-career communication pattern is <strong>reactive</strong>: you share information when someone asks for it. It feels responsive, but it has two quiet failures. People who don't know to ask stay uninformed. And every "quick question" is an interruption that could have been prevented by an update nobody had to request.</p>
+        <p>The most common early career communication pattern is <strong>reactive</strong>: you share information when someone asks for it. It feels responsive, but it has two quiet failures. People who don't know to ask stay uninformed. And every "quick question" is an interruption that could have been prevented by an update nobody had to request.</p>
         <p><strong>Proactive</strong> communication flips that: you share status, decisions, and changes on a predictable rhythm, before anyone has to come looking. The test is simple: can a stakeholder answer "what's the state of this project?" without messaging you? If not, you're still reactive.</p>
-        <p>Communication breakdowns lead to misaligned expectations and, often, product failures. Getting ahead of them is one of the highest-leverage habits an early product person can build.</p>
+        <p>Communication breakdowns lead to misaligned expectations and, often, product failures. Getting ahead of them is one of the highest leverage habits an early product person can build.</p>
       `,
       checks: [
         {
@@ -61,7 +61,7 @@ window.CONTENT_OVERRIDES["stakeholder-novice"] = {
             "It creates too much documentation, and nobody reads it"
           ],
           correct: 1,
-          explanation: "Reactive communication only reaches the people who chase you, and it converts what could be a broadcast into a stream of one-off interruptions."
+          explanation: "Reactive communication only reaches the people who chase you, and it converts what could be a broadcast into a stream of one off interruptions."
         },
         {
           question: "What's the practical test for whether your communication is proactive?",
@@ -133,7 +133,7 @@ window.CONTENT_OVERRIDES["stakeholder-novice"] = {
           explanation: "The specific structure is flexible. What matters is that the touchpoints happen on schedule, so information arrives before it's requested."
         },
         {
-          question: "What effect does an established cadence have on ad-hoc \"quick questions\"?",
+          question: "What effect does an established cadence have on ad hoc \"quick questions\"?",
           options: [
             "It has no effect; people ask regardless",
             "Most of them stop, because the answer was already delivered on schedule",
@@ -192,7 +192,7 @@ window.CONTENT_OVERRIDES["stakeholder-novice"] = {
         <ul>
           <li><strong>A shared project tool</strong> (Jira, Linear, Trello, whatever your team uses) where progress is visible without anyone reporting it. If a stakeholder can open the board and see status, that's a question you never have to answer.</li>
           <li><strong>An open communication channel</strong> (Slack, Teams) that breaks down silos, so updates and decisions are visible to everyone who needs them, not trapped in DMs.</li>
-          <li><strong>Collaborative documents</strong> for real-time updates and feedback: a single source of truth people can check and comment on.</li>
+          <li><strong>Collaborative documents</strong> for real time updates and feedback: a single source of truth people can check and comment on.</li>
         </ul>
         <p>The goal is a setup where the default state is "informed," and staying uninformed takes effort.</p>
       `,
@@ -205,7 +205,7 @@ window.CONTENT_OVERRIDES["stakeholder-novice"] = {
             "Because it's required for agile certification"
           ],
           correct: 1,
-          explanation: "Progress that's visible by default turns status updates into self-service. The tool answers the question so you don't have to."
+          explanation: "Progress that's visible by default turns status updates into self service. The tool answers the question so you don't have to."
         },
         {
           question: "What's the problem with important updates and decisions living in direct messages?",
@@ -215,7 +215,7 @@ window.CONTENT_OVERRIDES["stakeholder-novice"] = {
             "They can't be searched later"
           ],
           correct: 1,
-          explanation: "An open channel exists so information reaches everyone who needs it. A decision made in a DM is invisible to everyone else and has to be re-communicated."
+          explanation: "An open channel exists so information reaches everyone who needs it. A decision made in a DM is invisible to everyone else and has to be recommunicated."
         }
       ]
     },
@@ -227,20 +227,20 @@ window.CONTENT_OVERRIDES["stakeholder-novice"] = {
       `,
       steps: [
         { title: "For the delivery team", detail: "Detail: what's in progress, what's blocked, what's next, dependencies and timing. Their question is \"what am I working on and what's in my way?\"" },
-        { title: "For a sponsor or executive", detail: "Altitude: are we on track against the goal, what's the main risk, what decision (if any) do I need from you? Skip the task-level detail." },
-        { title: "For a customer-facing team", detail: "Impact: what's shipping soon, what pain does it address, roughly when. They need to know what to tell customers, not how the sausage is made." },
+        { title: "For a sponsor or executive", detail: "Altitude: are we on track against the goal, what's the main risk, what decision (if any) do I need from you? Skip the task level detail." },
+        { title: "For a customer facing team", detail: "Impact: what's shipping soon, what pain does it address, roughly when. They need to know what to tell customers, not how the sausage is made." },
         { title: "Explain the \"why\" when something changes", detail: "Whatever the audience, when a plan shifts, give the reason. \"We moved X to make room for Y because Z\" prevents the confusion and frustration that a silent change creates." }
       ],
       checks: [
         {
-          question: "You forward your sponsor the same task-by-task update you send the delivery team. They reply: \"Just tell me: are we hitting the date, and is there anything you need from me?\" What does this course say you got wrong?",
+          question: "You forward your sponsor the same task by task update you send the delivery team. They reply: \"Just tell me: are we hitting the date, and is there anything you need from me?\" What does this course say you got wrong?",
           options: [
             "Nothing; the sponsor should read the detail you provided",
-            "Wrong altitude. A sponsor needs on-track, main risk and decision needed, not the task-level view",
+            "Wrong altitude. A sponsor needs on track, main risk and decision needed, not the task level view",
             "You should have sent it as a live demo instead of a written update"
           ],
           correct: 1,
-          explanation: "Executives are tracking the bet, not the tasks. On-track, main risk and decision needed is the right altitude for them."
+          explanation: "Executives are tracking the bet, not the tasks. On track, main risk and decision needed is the right altitude for them."
         },
         {
           question: "Why explain the reasoning whenever a plan changes?",
@@ -258,9 +258,9 @@ window.CONTENT_OVERRIDES["stakeholder-novice"] = {
       id: 5,
       title: "Lesson 5: Transparency Is the Habit",
       body: `
-        <p>The through-line of everything so far is <strong>transparency by default</strong>: sharing status, decisions, setbacks, and trade-offs before you're asked, in a place people can see, at an altitude that fits the audience.</p>
+        <p>The through line of everything so far is <strong>transparency by default</strong>: sharing status, decisions, setbacks, and tradeoffs before you're asked, in a place people can see, at an altitude that fits the audience.</p>
         <p>The part that's easy to skip is the setbacks. It's tempting to only broadcast wins and stay quiet when something slips. But a stakeholder who only hears good news stops trusting the channel, and starts asking around. Being straight about what went wrong, and what you're doing about it, is what makes people rely on your updates when it counts.</p>
-        <p>Put together: a predictable cadence, open channels, audience-tailored updates, and honesty about the hard parts. That's the whole shift from "communicates when asked" to "keeps everyone informed."</p>
+        <p>Put together: a predictable cadence, open channels, audience tailored updates, and honesty about the hard parts. That's the whole shift from "communicates when asked" to "keeps everyone informed."</p>
       `,
       checks: [
         {
@@ -271,7 +271,7 @@ window.CONTENT_OVERRIDES["stakeholder-novice"] = {
             "It makes the retrospective harder to write"
           ],
           correct: 1,
-          explanation: "Trust in an update stream depends on it being honest. Selective good-news reporting trains people to seek information elsewhere."
+          explanation: "Trust in an update stream depends on it being honest. Selective good news reporting trains people to seek information elsewhere."
         },
         {
           label: "Bringing it together",

@@ -13,11 +13,11 @@ window.CONTENT_OVERRIDES["execution-moderate"] = {
   sourceUrl: "https://www.linkedin.com/pulse/improving-accessibility-ai-tools-innovations-making-life-merrell-wndmc",
   recap: [
     "Treat accessibility as innovation, not obligation. Accessible design is usually better design for everyone.",
-    "AI is already changing accessibility: captioning, alt-text, real-time translation, navigation assistance.",
+    "AI is already changing accessibility: captioning, alt text, real time translation, navigation assistance.",
     "AI is an enabler, not a shortcut. It accelerates the work but doesn't remove the need for human judgment and testing with real users.",
     "Roll it out with a playbook: start narrow, measure, expand once it has earned it.",
     "Measure what matters: task completion for users with disabilities, not just a compliance checkbox.",
-    "Quick wins you can turn on today: auto alt-text, captions, contrast checks, keyboard-navigation audits."
+    "Quick wins you can turn on today: auto alt text, captions, contrast checks, keyboard navigation audits."
   ],
   lessons: [
     {
@@ -41,24 +41,24 @@ window.CONTENT_OVERRIDES["execution-moderate"] = {
           "left": {
             "label": "Without AI",
             "tone": "coral",
-            "foot": "Compliance-driven, bolted on, manual"
+            "foot": "Compliance driven, bolted on, manual"
           },
           "right": {
             "label": "With AI",
             "tone": "teal",
-            "foot": "Inclusion-driven, built in by default"
+            "foot": "Inclusion driven, built in by default"
           },
           "rows": [
             {
-              "a": "Manual captioning: slow, error-prone, often unavailable",
-              "b": "Real-time captions in meetings and video"
+              "a": "Manual captioning: slow, error prone, often unavailable",
+              "b": "Real time captions in meetings and video"
             },
             {
               "a": "Static screen readers with limited context",
               "b": "Computer vision describes scenes, objects and text"
             },
             {
-              "a": "One-size-fits-all content",
+              "a": "One size fits all content",
               "b": "Adaptive tools personalize pace, format and complexity"
             },
             {
@@ -70,7 +70,7 @@ window.CONTENT_OVERRIDES["execution-moderate"] = {
       },
       body: `
         <div data-fig="before-after"></div>
-        <p>For years, digital accessibility was treated as a compliance checkbox or a technical afterthought. AI is helping shift that mindset, creating experiences that are more inclusive, more adaptive, and more human-centered from the start.</p>
+        <p>For years, digital accessibility was treated as a compliance checkbox or a technical afterthought. AI is helping shift that mindset, creating experiences that are more inclusive, more adaptive, and more human centered from the start.</p>
         <p>This isn't a niche feature set. When products are designed to meet people where they are, they become easier to use for <em>everyone</em>, not just the users a feature was originally built for. The biggest opportunity for product leaders is to approach accessibility as innovation, not obligation.</p>
       `,
       checks: [
@@ -79,7 +79,7 @@ window.CONTENT_OVERRIDES["execution-moderate"] = {
           options: [
             "Because compliance requirements no longer apply to most companies",
             "Because designing for accessibility tends to make products easier to use for everyone, not just the original target group",
-            "Because obligation-framed features are always lower quality"
+            "Because obligation framed features are always lower quality"
           ],
           correct: 1,
           explanation: "This is the lesson's central reframe: accessibility work has spillover value for the entire user base, not just the people it's explicitly designed for."
@@ -124,7 +124,7 @@ window.CONTENT_OVERRIDES["execution-moderate"] = {
       },
       body: `
         <div data-fig="categories"></div>
-        <p>Four categories cover most of what's changing right now. <strong>Voice interfaces</strong> let people with mobility or dexterity challenges complete tasks through natural conversation instead of typing or tapping. <strong>Visual assistance</strong> turns a smartphone camera into a real-time guide for people who are blind or have low vision: identifying objects, reading text aloud, and describing scenes.</p>
+        <p>Four categories cover most of what's changing right now. <strong>Voice interfaces</strong> let people with mobility or dexterity challenges complete tasks through natural conversation instead of typing or tapping. <strong>Visual assistance</strong> turns a smartphone camera into a real time guide for people who are blind or have low vision: identifying objects, reading text aloud, and describing scenes.</p>
         <p><strong>Captioning and transcription</strong> have become dramatically more accurate for people who are deaf or hard of hearing. Live captions and transcripts are now widely available in meetings and video, not just specialized settings. <strong>Adaptive learning and cognitive support</strong> personalize how information is presented, simplifying language and reading content aloud for people with dyslexia, ADHD, or memory differences.</p>
         <p>What makes this moment different: these capabilities are increasingly built into mainstream products, not siloed into specialized devices. That matters because accessibility scales when it's part of everyday technology, not a separate category.</p>
       `,
@@ -214,7 +214,7 @@ window.CONTENT_OVERRIDES["execution-moderate"] = {
         }
       },
       body: `
-        <p>For teams wondering how to get started, the best approach begins with real user needs, not the technology itself. Step through the six-stage path from there.</p>
+        <p>For teams wondering how to get started, the best approach begins with real user needs, not the technology itself. Step through the six stage path from there.</p>
         <div data-fig="playbook"></div>
       `,
       steps: [
@@ -223,7 +223,7 @@ window.CONTENT_OVERRIDES["execution-moderate"] = {
         { title: "3. Involve the right people", detail: "Product, design, engineering, legal, support, and accessibility specialists should all have a voice. Most importantly, include people with disabilities in research, testing, and feedback loops. They're the ones the solution is meant to support." },
         { title: "4. Define success metrics", detail: "Lower task abandonment, faster completion time, better comprehension, higher satisfaction. Evaluate features not only by technical performance, but by whether they genuinely reduce friction and increase independence." },
         { title: "5. Pilot and refine", detail: "Test with a diverse group of users, gather feedback, and refine quickly before going further." },
-        { title: "6. Expand thoughtfully", detail: "Once a feature proves useful, expand it across more workflows and surfaces, building accessibility into the product sustainably rather than treating it as a one-time release." }
+        { title: "6. Expand thoughtfully", detail: "Once a feature proves useful, expand it across more workflows and surfaces, building accessibility into the product sustainably rather than treating it as a one time release." }
       ],
       checks: [
         {
@@ -282,7 +282,7 @@ window.CONTENT_OVERRIDES["execution-moderate"] = {
       id: 6,
       title: "Lesson 6: Quick Wins You Can Turn On Today",
       body: `
-        <p>Some of the most useful accessibility improvements don't require a long implementation plan at all. You can often just turn them on. Enable live captions by default for meetings and webinars. Turn on meeting transcripts so details are searchable later. Use AI recaps after customer calls so teams stay aligned without repeating information. Add automatic alt text suggestions for shared images and presentations. Use document summarization for long policy updates and briefs. Turn on read-aloud for knowledge articles. Enable translation in chats and documents for multilingual teams.</p>
+        <p>Some of the most useful accessibility improvements don't require a long implementation plan at all. You can often just turn them on. Enable live captions by default for meetings and webinars. Turn on meeting transcripts so details are searchable later. Use AI recaps after customer calls so teams stay aligned without repeating information. Add automatic alt text suggestions for shared images and presentations. Use document summarization for long policy updates and briefs. Turn on read aloud for knowledge articles. Enable translation in chats and documents for multilingual teams.</p>
         <p>The bigger point: accessibility isn't always about building something new. Often it's about being intentional with tools already available, and turning on features that help more people participate fully.</p>
       `,
       checks: [
@@ -294,14 +294,14 @@ window.CONTENT_OVERRIDES["execution-moderate"] = {
             "Every team should implement all of these features before doing anything else"
           ],
           correct: 1,
-          explanation: "This lesson deliberately contrasts with the six-step rollout playbook: sometimes the highest-leverage move is simply turning something on, not running a full project."
+          explanation: "This lesson deliberately contrasts with the six step rollout playbook: sometimes the highest leverage move is simply turning something on, not running a full project."
         },
         {
           label: "Bringing it together",
           question: "A team wants to improve accessibility but has no budget for a new initiative this quarter. Based on this whole course, what's the most reasonable next step?",
           options: [
             "Wait until next quarter when a formal budget and rollout plan can be established",
-            "Turn on a couple of existing quick wins (like live captions or meeting transcripts) now, while using the six-step playbook to plan a more deliberate initiative for later",
+            "Turn on a couple of existing quick wins (like live captions or meeting transcripts) now, while using the six step playbook to plan a more deliberate initiative for later",
             "Skip accessibility work entirely until legal requires it"
           ],
           correct: 1,

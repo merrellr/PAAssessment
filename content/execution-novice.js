@@ -1,10 +1,10 @@
 /* ================================================================
    COURSE CONTENT: Execution & Delivery, No Experience
    Source: "The Product Manager's Playbook: A Strategic Guide to
-   Building, Scaling, and Optimizing Products" by Robert Merrell —
+   Building, Scaling, and Optimizing Products" by Robert Merrell:
    Chapter 15 Section 3 ("Executing with Agility") and Chapter 12
    Section 2 ("Balancing Quality with Growth")
-   Generalized from the book's healthcare-SaaS framing to a broad
+   Generalized from the book's healthcare SaaS framing to a broad
    SaaS/product audience.
    ================================================================
    This file only needs to be edited if you're changing THIS
@@ -16,7 +16,7 @@ window.CONTENT_OVERRIDES = window.CONTENT_OVERRIDES || {};
 window.CONTENT_OVERRIDES["execution-novice"] = {
   sourceUrl: "",
   recap: [
-    "End-of-project surprises are a structure problem: one large batch means the first real test comes when there's no time to react.",
+    "End of project surprises are a structure problem: one large batch means the first real test comes when there's no time to react.",
     "Work in tested increments (a focused MVP scope, an agile cadence, a beta to a select group) so problem signals arrive continuously.",
     "Automate the checks: tests on every change catch a break in isolation the day it's introduced; CI/CD removes the manual steps where error and delay creep in.",
     "Track a few quality numbers (defect rate, downtime, cycle time), reviewed every sprint so a bad trend is caught while it's small.",
@@ -38,7 +38,7 @@ window.CONTENT_OVERRIDES["execution-novice"] = {
         explanation: "Hold that thought. This lesson is about why late surprises happen and how the shape of the work causes them."
       },
       body: `
-        <p>Unpredictable timelines and end-of-project surprises usually aren't a discipline problem. They're a <strong>structure</strong> problem. When a piece of work is built as one large batch and only integrated and tested near the end, the first honest signal about whether it works, whether it fits together, and whether the estimate held arrives when there's no time left to react.</p>
+        <p>Unpredictable timelines and end of project surprises usually aren't a discipline problem. They're a <strong>structure</strong> problem. When a piece of work is built as one large batch and only integrated and tested near the end, the first honest signal about whether it works, whether it fits together, and whether the estimate held arrives when there's no time left to react.</p>
         <p>The fix isn't working harder early. It's changing the shape of the work so that signal arrives continuously:</p>
         <ul>
           <li>Smaller increments that each get integrated and tested.</li>
@@ -48,11 +48,11 @@ window.CONTENT_OVERRIDES["execution-novice"] = {
       `,
       checks: [
         {
-          question: "According to this lesson, what's the structural cause of end-of-project surprises?",
+          question: "According to this lesson, what's the structural cause of end of project surprises?",
           options: [
             "The team not putting in enough effort early on",
             "Work built as one large batch, so the first real test of whether it works comes at the end when there's no time to react",
-            "Stakeholders changing requirements mid-project"
+            "Stakeholders changing requirements midproject"
           ],
           correct: 1,
           explanation: "One big batch means one late moment of truth. Breaking the work up moves that moment of truth earlier and repeats it."
@@ -61,7 +61,7 @@ window.CONTENT_OVERRIDES["execution-novice"] = {
           question: "What's the proposed fix?",
           options: [
             "Add a buffer week to every estimate",
-            "Change the shape of the work (smaller integrated-and-tested increments, a feedback cadence, automated checks) so problem signals arrive continuously",
+            "Change the shape of the work (smaller integrated and tested increments, a feedback cadence, automated checks) so problem signals arrive continuously",
             "Freeze scope at the start and refuse all changes"
           ],
           correct: 1,
@@ -223,11 +223,11 @@ window.CONTENT_OVERRIDES["execution-novice"] = {
         }
       },
       body: `
-        <p>Increments only give you early signal if something is actually checking each one. Manual testing at the end of a project is exactly the late-signal problem again.</p>
+        <p>Increments only give you early signal if something is actually checking each one. Manual testing at the end of a project is exactly the late signal problem again.</p>
         <div data-fig="pipeline"></div>
         <ul>
           <li><strong>Automated tests</strong> (regression, functional, and security) run on every change, so a break is caught the day it's introduced by whoever introduced it, not weeks later by a user.</li>
-          <li><strong>Continuous integration / continuous deployment (CI/CD)</strong> automates the build-and-release path. It removes the manual steps where human error creeps in and slows delivery, and it makes shipping a small change routine instead of an event.</li>
+          <li><strong>Continuous integration / continuous deployment (CI/CD)</strong> automates the build and release path. It removes the manual steps where human error creeps in and slows delivery, and it makes shipping a small change routine instead of an event.</li>
         </ul>
         <p>The combined effect: problems surface immediately and in isolation (this change broke this test), which is the opposite of a pile of unexplained failures in the final week.</p>
       `,
@@ -240,17 +240,17 @@ window.CONTENT_OVERRIDES["execution-novice"] = {
             "No difference; the bug takes the same effort to fix either way"
           ],
           correct: 1,
-          explanation: "Immediate, isolated failure signals (\"this change broke this test\") are far easier to fix than a batch of end-of-project failures with no obvious cause."
+          explanation: "Immediate, isolated failure signals (\"this change broke this test\") are far easier to fix than a batch of end of project failures with no obvious cause."
         },
         {
           question: "What does CI/CD contribute to predictable delivery?",
           options: [
             "It lets you skip testing before release",
-            "It automates the build-and-release path, removing manual steps where human error and delay creep in, and makes shipping a small change routine",
+            "It automates the build and release path, removing manual steps where human error and delay creep in, and makes shipping a small change routine",
             "It guarantees zero bugs in production"
           ],
           correct: 1,
-          explanation: "When releasing is automated and low-drama, small increments can ship continuously, which is what keeps the feedback loop tight."
+          explanation: "When releasing is automated and low drama, small increments can ship continuously, which is what keeps the feedback loop tight."
         }
       ]
     },
@@ -259,7 +259,7 @@ window.CONTENT_OVERRIDES["execution-novice"] = {
       title: "Lesson 4: Track a Few Quality Numbers",
       body: `
         <p>You can't tell whether execution is actually improving without measuring it. Pick a small set of quality metrics and watch them.</p>
-        <p>Here's the same defect-rate metric under the two structures from this course. Drag the slider across six releases:</p>
+        <p>Here's the same defect rate metric under the two structures from this course. Drag the slider across six releases:</p>
       `,
       chart: {
         unit: "Release",
@@ -295,7 +295,7 @@ window.CONTENT_OVERRIDES["execution-novice"] = {
             "Nothing actionable; cycle time naturally drifts"
           ],
           correct: 1,
-          explanation: "Cycle time is a health check on the pipeline itself. Rising cycle time is the quiet version of the unpredictable-timeline problem this course is about."
+          explanation: "Cycle time is a health check on the pipeline itself. Rising cycle time is the quiet version of the unpredictable timeline problem this course is about."
         }
       ]
     },

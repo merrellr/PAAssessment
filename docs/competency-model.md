@@ -48,7 +48,7 @@ Learning from customers directly: interviews, observation and feedback that chan
 - Customer · Advanced: Empathy Maps and Living Personas
 - Customer · Advanced: Discovery Systems, Not Discovery Sprints
 - Customer · Advanced: Making Discovery the Org's Habit
-- AI · Lots of: Start With Human-Led Conversations
+- AI · Lots of: Start With Human Led Conversations
 
 ### Validation & experiments
 
@@ -66,7 +66,7 @@ Testing the riskiest assumptions cheaply before committing to build.
 - Customer · Limited: Validate Before You Build
 - Customer · Limited: The Discipline of Doing It First
 - Customer · Moderate: Close the Loop
-- Customer · Lots of: Integration and Compliance Aren't Later-Stage Problems
+- Customer · Lots of: Integration and Compliance Aren't Later Stage Problems
 - Customer · Lots of: Design Pilots and Implementation With Discipline
 - Customer · Lots of: Credibility Is Earned, Not Presented
 
@@ -105,7 +105,7 @@ A clear story of where the product is going and why, told well enough that other
 - Product · Limited: Strategic vs. Tactical
 - Product · Moderate: Value Propositions That Actually Land
 - Product · Lots of: Transparency Builds Trust
-- Product · Lots of: Holding Short-Term and Long-Term Together
+- Product · Lots of: Holding Short Term and Long Term Together
 - Product · Advanced: Agents as Decision Participants
 - Product · Advanced: Intentionally Opinionated
 
@@ -125,7 +125,7 @@ A roadmap of themes linked to business goals, with realistic milestones, communi
 - Product · Limited: A Roadmap Is Not a Feature List
 - Product · Limited: Link Every Theme to a Business Objective
 - Product · Limited: Prioritizing the Themes
-- Product · Limited: Realistic, Time-Bound Milestones
+- Product · Limited: Realistic, Time Bound Milestones
 - Product · Lots of: The Roadmap Is Only as Good as Its Communication
 - Product · Lots of: Transparency Builds Trust
 - Product · Lots of: Building Resilience In
@@ -187,9 +187,9 @@ Choosing between good options with a consistent method, not the loudest voice.
 **Built by 11 lessons** (26 practice questions count toward it):
 
 - Product · Limited: Prioritizing the Themes
-- Prioritization · Limited: The Loudest-Voice Problem
+- Prioritization · Limited: The Loudest Voice Problem
 - Prioritization · Limited: Score, Don't Argue
-- Prioritization · Limited: Non-Negotiables Come First
+- Prioritization · Limited: Nonnegotiables Come First
 - Prioritization · Moderate: Why the Framework Slips
 - Prioritization · Moderate: Same Rubric, Every Time
 - Prioritization · Lots of: From Roadmaps to Bet Maps
@@ -211,7 +211,7 @@ Putting numbers behind value and effort, and checking the estimates later.
 
 **Built by 4 lessons** (10 practice questions count toward it):
 
-- Prioritization · Limited: A Value-vs-Effort View
+- Prioritization · Limited: A Value vs Effort View
 - Prioritization · Moderate: Put Numbers Behind "Value"
 - Prioritization · Moderate: Validate the Estimate
 - Prioritization · Advanced: Tie It to the P&L
@@ -229,7 +229,7 @@ Declining or deferring requests in a way people accept, and stopping work that n
 
 **Built by 4 lessons** (8 practice questions count toward it):
 
-- Prioritization · Limited: Non-Negotiables Come First
+- Prioritization · Limited: Nonnegotiables Come First
 - Prioritization · Limited: Saying No With a Reason
 - Prioritization · Lots of: The Courage to Delete
 - Prioritization · Advanced: Navigating the Conflict
@@ -315,7 +315,7 @@ Partnering closely with engineers and designers rather than handing work over.
 
 **Built by 4 lessons** (9 practice questions count toward it):
 
-- Execution · Advanced: Coaching Through a High-Stakes Launch
+- Execution · Advanced: Coaching Through a High Stakes Launch
 - Execution · Advanced: Make It Outlast You
 - Stakeholder · Moderate: The Roles on a Product Team, and Why Each One Matters
 - Stakeholder · Lots of: Working Well With Engineering and Design
@@ -336,7 +336,7 @@ Measuring what actually matters after shipping, and using it to improve.
 - Product · Lots of: Measure and Iterate
 - Execution · Limited: Track a Few Quality Numbers
 - Execution · Moderate: Measure What Actually Matters
-- Execution · Advanced: Data-Driven Optimization as Standard Practice
+- Execution · Advanced: Data Driven Optimization as Standard Practice
 
 ## Stakeholder Communication & Influence
 
@@ -417,8 +417,8 @@ Getting product, design, engineering, marketing and sales working as one.
 - Stakeholder · Moderate: Recognition and Continuous Learning
 - Stakeholder · Lots of: A Shared Vision Is the Starting Point
 - Stakeholder · Lots of: Working Well With Engineering and Design
-- Stakeholder · Lots of: Building a Customer-Centric Culture Across Teams
-- Stakeholder · Advanced: Building an Aligned Cross-Functional Culture
+- Stakeholder · Lots of: Building a Customer Centric Culture Across Teams
+- Stakeholder · Advanced: Building an Aligned Cross Functional Culture
 - Stakeholder · Advanced: Product, Marketing, and Sales as One Motion
 - Stakeholder · Advanced: Making It Stick
 
@@ -455,9 +455,9 @@ Using AI to synthesize research, run experiments and generate hypotheses.
 
 **Built by 5 lessons** (9 practice questions count toward it):
 
-- AI · Moderate: Research and Experiments as Always-On Engines
+- AI · Moderate: Research and Experiments as Always On Engines
 - AI · Moderate: Turn KPI Reviews Into Decision Meetings
-- AI · Lots of: Start With Human-Led Conversations
+- AI · Lots of: Start With Human Led Conversations
 - AI · Lots of: Use Agents to Synthesize, Not Interpret
 - AI · Lots of: Use AI to Generate and Challenge Hypotheses
 
@@ -476,7 +476,7 @@ Judging and verifying AI output: editing instead of trusting.
 
 - AI · Lots of: AI Earned a Seat, Not the Head of the Table
 - AI · Lots of: Use Agents to Synthesize, Not Interpret
-- AI · Lots of: Let Humans Do the Sense-Making
+- AI · Lots of: Let Humans Do the Sense Making
 - AI · Lots of: Close the Loop, and Avoid the Most Common Failure
 - AI · Advanced: Midday, Catching What Would Have Slipped Through
 - AI · Advanced: Afternoon, Editing Instead of Authoring
@@ -562,7 +562,7 @@ Keeping AI safe and accountable: evaluation, governance and the case for change 
 **Built by 3 lessons** (7 practice questions count toward it):
 
 - AI · Limited: Plug It In, and Evaluate It Like a Product
-- AI · Moderate: The Governance and Change-Management Case
+- AI · Moderate: The Governance and Change Management Case
 - AI · Lots of: Product Rigor, Not IT Rigor
 
 ### Adoption & change
@@ -580,7 +580,7 @@ Getting AI into everyday use: small pilots, real feedback and staged rollout.
 
 - Product · Advanced: Embed the Agent in Real Product Moments
 - AI · Moderate: Contained Growth vs. Compounding Growth
-- AI · Moderate: A Practical Five-Step Path
+- AI · Moderate: A Practical Five Step Path
 - AI · Lots of: Pilot Small, Real, and Closely Watched
 - AI · Lots of: Feedback, Listening for Corrections Not Compliments
 - AI · Lots of: Iteration, Earning the Next Stage of Rollout

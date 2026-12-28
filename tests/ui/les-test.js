@@ -82,7 +82,7 @@ async function blockTests(){
     t('moving the slider moves the marker and changes the advice', /1 person.*31%/.test(cv.querySelector('.lb-readout').textContent) && /Too few/.test(cv.querySelector('.lb-readout').textContent));
     t('the chart has a data table for screen readers', cv.querySelectorAll('table.lb-sr tbody tr').length === 15);
     const mx = document.querySelector('[data-block="matrix"]');
-    t('the competitor grid highlights the gap column and spells out each mark', mx.querySelectorAll('thead .is-gap').length === 1 && /Part-payments/.test(mx.querySelector('thead .is-gap').textContent) && /Does not/.test(mx.querySelector('tbody td').textContent + mx.textContent));
+    t('the competitor grid highlights the gap column and spells out each mark', mx.querySelectorAll('thead .is-gap').length === 1 && /Part payments/.test(mx.querySelector('thead .is-gap').textContent) && /Does not/.test(mx.querySelector('tbody td').textContent + mx.textContent));
     t('the page does not scroll sideways', document.documentElement.scrollWidth <= innerWidth);
   }
   if (lesson === 4){
@@ -92,7 +92,7 @@ async function blockTests(){
     t('fictional numbers are labelled as such', /Fictional numbers/.test(bars.textContent));
     rows[3].focus(); await sleep(20);
     const tip = document.querySelector('.lb-tip');
-    t('a bar shows its value and detail on hover or focus', !!tip && !tip.hidden && /50%/.test(tip.textContent) && /part-payments/.test(tip.textContent));
+    t('a bar shows its value and detail on hover or focus', !!tip && !tip.hidden && /50%/.test(tip.textContent) && /part payments/.test(tip.textContent));
     rows[3].blur();
     t('lesson 4 shows the ways to test an idea in order', all('.lb-step', document.querySelector('[data-block="flow"]')).length === 4);
   }

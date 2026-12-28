@@ -1,11 +1,11 @@
 /* ================================================================
    COURSE CONTENT: Customer & Market Discovery, Advanced Experience
    Source: "The Product Manager's Playbook: A Strategic Guide to
-   Building, Scaling, and Optimizing Products" by Robert Merrell —
-   Chapter 10, "Building User-Centric Products: Balancing Empathy and
+   Building, Scaling, and Optimizing Products" by Robert Merrell:
+   Chapter 10, "Building User Centric Products: Balancing Empathy and
    Innovation" (with Chapter 5, Section 4, "Creating a Culture of
    Continuous Improvement")
-   Generalized from the book's healthcare-SaaS framing to a broad
+   Generalized from the book's healthcare SaaS framing to a broad
    SaaS/product audience.
    ================================================================
    This file only needs to be edited if you're changing THIS
@@ -18,10 +18,10 @@ window.CONTENT_OVERRIDES["discovery-advanced"] = {
   sourceUrl: "",
   recap: [
     "Empathy is immersing yourself in the user's context (their day, constraints, and emotions), not just recording their stated opinions.",
-    "Use empathy maps (says / thinks / does / feels) and personas that stay alive, updated as you learn rather than a one-time slide.",
+    "Use empathy maps (says / thinks / does / feels) and personas that stay alive, updated as you learn rather than a one time slide.",
     "Advanced discovery is a continuous system: KPIs for user success, learning from failures as much as wins, small validated changes.",
-    "Make user understanding an org-wide habit: real user stories in meetings, cross-functional research, and recognition for empathy-driven work.",
-    "In high-stakes work, discovery also de-risks: controlled pilots, continuous expert validation, an ethical check before shipping."
+    "Make user understanding an org wide habit: real user stories in meetings, cross functional research, and recognition for empathy driven work.",
+    "In high stakes work, discovery also derisks: controlled pilots, continuous expert validation, an ethical check before shipping."
   ],
   lessons: [
     {
@@ -29,7 +29,7 @@ window.CONTENT_OVERRIDES["discovery-advanced"] = {
       title: "Lesson 1: Empathy Beyond Feedback",
       preCheck: {
         label: "Before you read on, predict",
-        question: "At an advanced level, what separates real user understanding from a well-run feedback program?",
+        question: "At an advanced level, what separates real user understanding from a well run feedback program?",
         options: [
           "Collecting feedback more frequently and from more people",
           "Immersing yourself in the user's actual context (their day, their constraints, their emotions), not just their reported opinions",
@@ -68,7 +68,7 @@ window.CONTENT_OVERRIDES["discovery-advanced"] = {
             "Their needs are similar enough to treat as one group"
           ],
           correct: 1,
-          explanation: "Averaging conflicting stakeholders produces a product that half-serves everyone. Deep discovery keeps the tensions visible so they can be designed for deliberately."
+          explanation: "Averaging conflicting stakeholders produces a product that half serves everyone. Deep discovery keeps the tensions visible so they can be designed for deliberately."
         }
       ]
     },
@@ -98,7 +98,7 @@ window.CONTENT_OVERRIDES["discovery-advanced"] = {
         },
         "map-filled": {
           "type": "empathy",
-          "title": "A filled-in empathy map",
+          "title": "A filled in empathy map",
           "sub": "Read across the quadrants, not down them.",
           "center": {
             "title": "The customer"
@@ -126,9 +126,9 @@ window.CONTENT_OVERRIDES["discovery-advanced"] = {
       body: `
         <p>An <strong>empathy map</strong> organizes what you learn into four quadrants: what the user <em>says</em>, <em>thinks</em>, <em>does</em>, and <em>feels</em>. The gaps between quadrants are often the most revealing part: what someone says versus what they actually do, or what they do versus how they feel about it.</p>
         <div data-fig="map"></div>
-        <p>Here's one filled in for a real person, an operations manager at a mid-market customer:</p>
+        <p>Here's one filled in for a real person, an operations manager at a midmarket customer:</p>
         <div data-fig="map-filled"></div>
-        <p>Build empathy maps from interviews and direct observation, then turn them into <strong>personas that stay alive</strong>: not a one-time slide, but a living description of each group's daily experience, goals, pain points, and technical comfort, updated as you learn more.</p>
+        <p>Build empathy maps from interviews and direct observation, then turn them into <strong>personas that stay alive</strong>: not a one time slide, but a living description of each group's daily experience, goals, pain points, and technical comfort, updated as you learn more.</p>
       `,
       checks: [
         {
@@ -139,13 +139,13 @@ window.CONTENT_OVERRIDES["discovery-advanced"] = {
             "Nothing yet; wait until they file a formal complaint"
           ],
           correct: 1,
-          explanation: "Says / thinks / does / feels exists to surface exactly this contradiction. \"Fine\" plus a hand-built workaround plus resentment is an account you're about to lose."
+          explanation: "Says / thinks / does / feels exists to surface exactly this contradiction. \"Fine\" plus a hand built workaround plus resentment is an account you're about to lose."
         },
         {
           question: "Why does the lesson call for personas that \"stay alive\"?",
           options: [
             "So they can be reused across every project unchanged",
-            "Because a one-time persona slide goes stale; a living description gets updated as you learn, so it keeps guiding decisions accurately",
+            "Because a one time persona slide goes stale; a living description gets updated as you learn, so it keeps guiding decisions accurately",
             "Because stakeholders like to see them refreshed"
           ],
           correct: 1,
@@ -181,7 +181,7 @@ window.CONTENT_OVERRIDES["discovery-advanced"] = {
         }
       },
       body: `
-        <p>At an advanced level, a user-centric product is never "finished." The work shifts from running discovery <em>projects</em> to maintaining a <strong>continuous improvement loop</strong> that refines the product against evolving user needs, without anyone having to schedule it.</p>
+        <p>At an advanced level, a user centric product is never "finished." The work shifts from running discovery <em>projects</em> to maintaining a <strong>continuous improvement loop</strong> that refines the product against evolving user needs, without anyone having to schedule it.</p>
         <div data-fig="system"></div>
         <p>Three things make the loop run on its own:</p>
         <ul>
@@ -221,8 +221,8 @@ window.CONTENT_OVERRIDES["discovery-advanced"] = {
       `,
       steps: [
         { title: "Open meetings with a real user story", detail: "Start team meetings with an actual account of a user's experience, good or bad. It keeps the human impact of the work in the room, not abstracted into a ticket." },
-        { title: "Make discovery cross-functional", detail: "Pull product, design, engineering, and domain experts into the same research and synthesis sessions. Empathy that only lives in the PM's head doesn't change what gets built." },
-        { title: "Recognize empathy-driven work", detail: "When someone proposes a strong solution rooted in deep user understanding, name it and reward it. What gets recognized gets repeated." },
+        { title: "Make discovery cross functional", detail: "Pull product, design, engineering, and domain experts into the same research and synthesis sessions. Empathy that only lives in the PM's head doesn't change what gets built." },
+        { title: "Recognize empathy driven work", detail: "When someone proposes a strong solution rooted in deep user understanding, name it and reward it. What gets recognized gets repeated." },
         { title: "Treat discovery as a competitive advantage", detail: "Frame it internally as an edge, not a checkbox. Teams that consistently understand users better than competitors ship the right things more often, and that compounds." }
       ],
       checks: [
@@ -252,20 +252,20 @@ window.CONTENT_OVERRIDES["discovery-advanced"] = {
       id: 5,
       title: "Lesson 5: Responsible Discovery When the Stakes Are High",
       body: `
-        <p>In high-stakes domains, discovery also has to <strong>de-risk</strong>. When a feature touches decisions, safety, money, or compliance, understanding the user isn't enough on its own. You validate carefully before it ships.</p>
+        <p>In high stakes domains, discovery also has to <strong>derisk</strong>. When a feature touches decisions, safety, money, or compliance, understanding the user isn't enough on its own. You validate carefully before it ships.</p>
         <ul>
           <li><strong>Pilot in controlled environments.</strong> Introduce new capability incrementally, to a small representative group, so a wrong assumption fails small.</li>
-          <li><strong>Validate continuously with domain experts.</strong> Involve the people who know the real-world consequences throughout design and build, not just at the end.</li>
-          <li><strong>Run an ethical check.</strong> Confirm the change prioritizes user well-being over convenience or engagement, especially where the two conflict.</li>
+          <li><strong>Validate continuously with domain experts.</strong> Involve the people who know the real world consequences throughout design and build, not just at the end.</li>
+          <li><strong>Run an ethical check.</strong> Confirm the change prioritizes user wellbeing over convenience or engagement, especially where the two conflict.</li>
         </ul>
         <p>This is what "discovery as a system" looks like at the top of the scale: not just knowing your users, but building the guardrails that let you move fast without breaking the things that matter.</p>
       `,
       checks: [
         {
-          question: "In a high-stakes domain, what extra job does discovery take on?",
+          question: "In a high stakes domain, what extra job does discovery take on?",
           options: [
             "Producing more documentation for auditors",
-            "De-risking: validating carefully before a consequential feature ships, so a wrong assumption fails small",
+            "Derisking: validating carefully before a consequential feature ships, so a wrong assumption fails small",
             "Slowing the team down to reduce mistakes"
           ],
           correct: 1,
@@ -273,18 +273,18 @@ window.CONTENT_OVERRIDES["discovery-advanced"] = {
         },
         {
           label: "Bringing it together",
-          question: "You're the most senior product person on a team that already runs solid user interviews. Based on this course, where's the highest-leverage improvement?",
+          question: "You're the most senior product person on a team that already runs solid user interviews. Based on this course, where's the highest leverage improvement?",
           options: [
             "Increase the number of interviews per month",
-            "Turn discovery into a standing system (continuous KPIs, org-wide user-centric habits, and validation guardrails) so understanding users doesn't depend on any one person doing interviews",
+            "Turn discovery into a standing system (continuous KPIs, org wide user centric habits, and validation guardrails) so understanding users doesn't depend on any one person doing interviews",
             "Switch from interviews to a large quarterly survey"
           ],
           correct: 1,
-          explanation: "More interviews is a linear gain. Making discovery a system the whole org runs on, one that also de-risks high-stakes work, is what compounds and what the advanced level is about."
+          explanation: "More interviews is a linear gain. Making discovery a system the whole org runs on, one that also derisks high stakes work, is what compounds and what the advanced level is about."
         }
       ],
       reflection: {
-        prompt: "Name one user-understanding practice on your team that lives only in one person's head. What would it take to turn it into a system (a KPI, a recurring cross-functional session, a ritual) that runs without them?"
+        prompt: "Name one user understanding practice on your team that lives only in one person's head. What would it take to turn it into a system (a KPI, a recurring cross functional session, a ritual) that runs without them?"
       }
     }
   ]
