@@ -255,6 +255,7 @@ const OwnerLogic = (function(){
           <a class="owner-link" id="reportsLink" href="/reports">Reports</a>
           <a class="owner-link" id="toolRoadmapLink" href="/owner-tools">Tool roadmap</a>
           <a class="owner-link" id="coachAccessLink" href="/owner-coach">Compass Pro access</a>
+          <a class="owner-link" id="guideAdminLink" href="https://guide.productadvisory.co/admin" target="_blank" rel="noopener" title="Edit the master LMS and Product Advisory branding, and see the Style Guide">Guided LMS Admin and Style Guide ↗</a>
           <a class="owner-link" id="demoLink" href="/lms-dashboard?demo=1" title="A fictional learner, for showing buyers. Nothing is saved.">Demo mode</a>
         </nav>
         <div class="notice" id="listNotice"></div>
@@ -943,6 +944,9 @@ async function loadDetail(){
     detail.guides = !!(f.exists() && f.data().guides === true);
     detail.cv = !!(f.exists() && f.data().cv === true);
     detail.mcp = !!(f.exists() && f.data().mcp === true);
+    // White Label and HIPAA: paid upcharges for the guide site, off unless switched on here
+    detail.whiteLabel = !!(f.exists() && f.data().whiteLabel === true);
+    detail.hipaa = !!(f.exists() && f.data().hipaa === true);
     // on unless switched off
     detail.whatsNew = !(f.exists() && f.data().whatsNew === false);
     detail.assistant = !(f.exists() && f.data().assistant === false);
@@ -1117,6 +1121,17 @@ function renderDetail(){
   const mcpBtn = paidSwitch('mcpBtn', 'MCP access', !!detail.mcp);
   mcpBtn.addEventListener('click', () => setPaidFeature('mcp', 'MCP access', !detail.mcp));
   feature('MCP access for Teams and Organizations', el('span', { class: 'ws-ask' }, el('span', { id: 'mcpState', text: detail.wsAskError ? 'Unknown ' : detail.mcp ? 'On ' : 'Off ' }), mcpBtn));
+  // White Label and HIPAA for the guide site: paid upcharges, off by default. White Label unlocks the company's own
+  // logo, colors, font and domain, the white label editor and the embed.js and branded PDF SOP template downloads.
+  const wlBtn = paidSwitch('whiteLabelBtn', 'White Label', !!detail.whiteLabel);
+  wlBtn.addEventListener('click', () => setPaidFeature('whiteLabel', 'White Label', !detail.whiteLabel));
+  feature('White Label (paid upcharge)', el('span', { class: 'ws-ask' }, el('span', { id: 'whiteLabelState', text: detail.wsAskError ? 'Unknown ' : detail.whiteLabel ? 'On ' : 'Off ' }), wlBtn));
+  const hpBtn = paidSwitch('hipaaBtn', 'HIPAA mode', !!detail.hipaa);
+  hpBtn.addEventListener('click', () => {
+    if (!detail.hipaa && !window.confirm('Turn HIPAA mode on for ' + ((currentOrg() || {}).name || 'this company') + '? Only do this once a signed BAA is in place.')) return;
+    setPaidFeature('hipaa', 'HIPAA mode', !detail.hipaa);
+  });
+  feature('HIPAA mode (paid upcharge)', el('span', { class: 'ws-ask' }, el('span', { id: 'hipaaState', text: detail.wsAskError ? 'Unknown ' : detail.hipaa ? 'On ' : 'Off ' }), hpBtn));
   // What's new and the grounded Assistant: included for every company, on unless switched off here
   const wnBtn = paidSwitch('whatsNewBtn', 'What’s new', !!detail.whatsNew);
   wnBtn.addEventListener('click', () => setPaidFeature('whatsNew', 'What’s new', !detail.whatsNew));

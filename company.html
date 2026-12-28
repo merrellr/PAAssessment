@@ -253,6 +253,10 @@
   table.hm.sh-hm{ width: auto; }
   .sh-hm td.sh-c, .sh-hm thead th:not(.hm-person){ width: 104px; min-width: 104px; }
   .sh-hm .hm-person{ min-width: 220px; }
+  .guide-addons{ display:grid; gap:10px; margin:0 0 16px; }
+  .guide-addon{ border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .guide-addon[data-on="0"]{ border-left:4px solid #f2a900; }
+  .guide-addon[data-on="1"]{ border-left:4px solid var(--accent, #0b7a64); }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
 <link rel="stylesheet" href="admin-tables.css">
@@ -619,6 +623,7 @@
           <div class="hint" style="margin:4px 0 0;" id="guidesHint">Step by step guides for your own tools and processes. Guide Admins build them on the guide site; your people follow them in Learning, and you see who has finished each one. Only completion is recorded, never what anyone typed.</div>
         </div>
       </div>
+      <div id="guideAddOns" class="guide-addons"></div>
       <div id="guidesOff" style="display:none;">
         <p class="empty" style="margin-bottom:12px;">Guides isn't switched on for your company yet. Ask us and we'll set it up with you.</p>
         <a class="btn btn-primary btn-small" id="guidesRequest" href="/request-info?src=guides&amp;who=org">Request Guides</a>
@@ -877,6 +882,9 @@ async function loadAll(){
   try {
     const f = await getDoc(doc(db, 'orgFeatures', id));
     data.guides.on = !!(f.exists() && f.data().guides === true);
+    // Paid upcharges for the guide site, switched on by Product Advisory in the Owner Console
+    data.guides.whiteLabel = !!(f.exists() && f.data().whiteLabel === true);
+    data.guides.hipaa = !!(f.exists() && f.data().hipaa === true);
   } catch (err){
     console.error('Could not read whether Guides is on:', err);
   }
@@ -1348,11 +1356,40 @@ function renderGuideAssignments(box, today){
 }
 
 // Company guides: off (a Request Guides button), or on: the company's Guide Admins, and per published guide who has finished it
+/* What the company's plan includes on the guide site. Guides, previews and the standard PDF are included; White Label
+   and HIPAA mode are paid upcharges that unlock only when Product Advisory switches them on. */
+const GUIDE_SITE = 'https://guide.productadvisory.co';
+function renderGuideAddOns(g){
+  const box = $('guideAddOns');
+  box.innerHTML = '';
+  const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener', text });
+  const ask = (name) => el('a', { class: 'btn btn-ghost btn-small', href: '/request-info?src=guides&who=' + (name === 'HIPAA' ? 'hipaa' : 'whitelabel'), text: 'Ask about ' + name });
+  box.appendChild(el('p', { class: 'hint', style: 'margin:12px 0 8px;', text: 'Included for every company: guides, previews and the standard PDF export.' }));
+  const wl = el('div', { class: 'guide-addon', id: 'whiteLabelAddOn', 'data-on': g.whiteLabel ? '1' : '0' },
+    el('h3', { style: 'margin:0 0 4px;', text: 'White Label' + (g.whiteLabel ? ' (on)' : '') }));
+  if (g.whiteLabel){
+    wl.appendChild(el('p', { class: 'hint', style: 'margin:0 0 6px;', text: 'Use your own logo, colors, font and domain on the guide site, Guided Live and your PDFs.' }));
+    wl.appendChild(el('div', { class: 'btn-row' },
+      link(GUIDE_SITE + '/admin', 'Open the white label editor ↗'),
+      link(GUIDE_SITE + '/embed.js', 'Get embed.js ↗'),
+      link(GUIDE_SITE + '/pdf-builder', 'Branded PDF SOP templates ↗')));
+  } else {
+    wl.appendChild(el('p', { class: 'hint', style: 'margin:0 0 6px;', text: 'White Label is a paid upcharge. It adds your own logo, colors, font and domain, the white label editor, and downloads of the embed.js script and branded PDF SOP templates.' }));
+    wl.appendChild(ask('White Label'));
+  }
+  const hp = el('div', { class: 'guide-addon', id: 'hipaaAddOn', 'data-on': g.hipaa ? '1' : '0' },
+    el('h3', { style: 'margin:0 0 4px;', text: 'HIPAA mode' + (g.hipaa ? ' (on)' : '') }),
+    el('p', { class: 'hint', style: 'margin:0 0 6px;', text: g.hipaa ? 'Covered data stays in BAA covered storage only, never in static hosting.' : 'HIPAA mode is a paid upcharge, switched on once a signed BAA is in place.' }));
+  if (!g.hipaa) hp.appendChild(ask('HIPAA'));
+  box.append(wl, hp);
+}
+
 function renderGuides(){
   const g = data.guides || { on: false, admins: {}, list: [], progress: {}, error: false };
   $('guidesCard').style.display = 'block';
   $('guidesOff').style.display = g.on ? 'none' : 'block';
   $('guidesOn').style.display = g.on ? 'block' : 'none';
+  renderGuideAddOns(g);
   if (!g.on) return;
   const people = activeRows().map(r => ({ uid: r.id, name: r.name || r.email || 'Someone', email: r.email || '' }));
   const ro = isArchived();

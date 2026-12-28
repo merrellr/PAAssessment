@@ -429,6 +429,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       t('a company admin sees "Company dashboard" under Profile, pointing at the company dashboard', companyLink.style.display === 'block' && companyLink.getAttribute('href') === '/company');
       t('and still gets their own shared record like any member', !!share);
       t('but not the Owner Console link', ownerLink.style.display === 'none');
+      { const ga = document.getElementById('guideAdminMenuItem');
+        t('the Org Admin menu links to the Guided LMS Admin and Style Guide', document.getElementById('manageMenuGroup').style.display === 'block' && ga && ga.getAttribute('href') === 'https://guide.productadvisory.co/admin' && ga.style.display !== 'none', ga && ga.outerHTML); }
     } else {
       t('everyone else (member, no company, former member, owner) does not see "Company dashboard"', companyLink.style.display === 'none');
     }
@@ -459,6 +461,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     }
     if (window.__scn === 'owner'){
       t('the platform owner sees the Owner Console link under Profile', ownerLink.style.display === 'block');
+      t('and the Guided LMS Admin and Style Guide link', document.getElementById('manageMenuGroup').style.display === 'block' && document.getElementById('guideAdminMenuItem').getAttribute('href') === 'https://guide.productadvisory.co/admin');
     }
   } catch (e) { out.push('FAIL crashed: ' + (e && e.stack ? e.stack.split('\n').slice(0, 2).join(' / ') : e)); }
   (window.__errs || []).forEach(e => out.push('PAGE-ERROR [' + window.__scn + '] ' + e));

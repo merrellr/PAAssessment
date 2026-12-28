@@ -479,7 +479,7 @@ service cloud.firestore {
     match /orgFeatures/{orgId} {
       allow get: if isPlatformOwner() || isActiveMemberOf(orgId);
       allow create, update: if isPlatformOwner()
-        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'weeklyHabit', 'mcp', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'weeklyHabit', 'mcp', 'whiteLabel', 'hipaa', 'updatedAt'])
         && request.resource.data.get('whatsNew', true) is bool
         && request.resource.data.get('assistant', true) is bool
         && request.resource.data.get('savedLibrary', true) is bool
@@ -494,6 +494,9 @@ service cloud.firestore {
         && request.resource.data.get('cv', false) is bool
         // MCP access for Teams and Organizations (guided-lms apps/mcp-server reads it); off unless switched on
         && request.resource.data.get('mcp', false) is bool
+        // White Label and HIPAA mode on the guide site (paid upcharges, read by guided-lms); off unless switched on
+        && request.resource.data.get('whiteLabel', false) is bool
+        && request.resource.data.get('hipaa', false) is bool
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }

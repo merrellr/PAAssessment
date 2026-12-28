@@ -306,6 +306,18 @@ function finish(){
     $('mcpBtn').click(); await sleep(150);
     t('and off again', Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).every(k => window.__store[k].mcp !== true) && $('mcpBtn').textContent === 'Turn on');
 
+    /* ---- White Label and HIPAA: paid upcharges, off until the owner switches them on ---- */
+    t('the Owner Console links to the Guided LMS Admin and Style Guide', $('guideAdminLink') && $('guideAdminLink').getAttribute('href') === 'https://guide.productadvisory.co/admin');
+    t('White Label and HIPAA mode are off for a company until switched on', $('whiteLabelBtn') && $('whiteLabelBtn').textContent === 'Turn on' && /Off/.test($('whiteLabelState').textContent)
+      && $('hipaaBtn') && $('hipaaBtn').textContent === 'Turn on' && /Off/.test($('hipaaState').textContent) && /White Label \(paid upcharge\)/.test(textOf($('detailFeatures'))) && /HIPAA mode \(paid upcharge\)/.test(textOf($('detailFeatures'))));
+    $('whiteLabelBtn').click(); await sleep(150);
+    $('hipaaBtn').click(); await sleep(150);
+    const wFeat = Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).map(k => window.__store[k]).find(f => f.whiteLabel === true && f.hipaa === true);
+    t('the owner switches White Label and HIPAA mode on for that company', !!wFeat && /HIPAA mode is now on/.test($('detailNotice').textContent) && $('whiteLabelBtn').getAttribute('aria-checked') === 'true' && $('hipaaBtn').getAttribute('aria-checked') === 'true', JSON.stringify(wFeat));
+    $('whiteLabelBtn').click(); await sleep(150);
+    $('hipaaBtn').click(); await sleep(150);
+    t('and off again', Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).every(k => window.__store[k].whiteLabel !== true && window.__store[k].hipaa !== true) && $('whiteLabelBtn').textContent === 'Turn on');
+
     /* ---- Guide Admins: the owner switches it on for one person ---- */
     const gaBtn = () => rowsIn('userTableWrap').find(r => /Jane Smith/.test(textOf(r))).querySelector('[data-guide-admin]');
     t('with Guides off for the company, nobody has a Guide Admin button', !gaBtn() && $('guidesBtn') && $('guidesBtn').textContent === 'Turn on' && /Off/.test($('guidesState').textContent));

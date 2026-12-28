@@ -136,6 +136,7 @@
     if (scn === 'assigndenied') window.__failGet = /^orgAssignments\//;
     // company guides: one published (Ben and Cy have finished it), one only shared with Guide Admins
     if (scn === 'guides' || scn === 'guidesdenied') store['orgFeatures/orgA'] = { guides: true };
+    if (scn === 'guides') store['orgFeatures/orgA'].whiteLabel = true;   // White Label on, HIPAA mode still off
     if (scn === 'guides'){
       store['guideAdmins/uCy'] = { orgId: 'orgA', orgName: 'Acme Health', email: 'cy@acme.com', name: 'Cy C', grantedBy: 'owner1' };
       const gd = (title) => JSON.stringify({ title: title, steps: [{ order: 1, title: 'Click New', action: 'click' }, { order: 2, title: 'Type it', action: 'input', syntheticSampleValue: 'Example' }] });

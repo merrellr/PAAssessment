@@ -614,6 +614,12 @@ await allow('its members can read the MCP switch', async () => { const s = await
 await deny('MCP access must be true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { mcp: 'teams', updatedAt: serverTimestamp() }, { merge: true }));
 await deny('a company admin cannot switch MCP access on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { mcp: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('a member cannot switch MCP access on', () => setDoc(doc(memberA, 'orgFeatures/orgA'), { mcp: true, updatedAt: serverTimestamp() }, { merge: true }));
+await allow('the owner switches White Label and HIPAA on for a company', () => setDoc(doc(owner, 'orgFeatures/orgA'), { whiteLabel: true, hipaa: true, updatedAt: serverTimestamp() }, { merge: true }));
+await allow('its members can read the White Label and HIPAA switches', async () => { const s = await getDoc(doc(memberA, 'orgFeatures/orgA')); if (s.data().whiteLabel !== true || s.data().hipaa !== true) throw new Error('not on'); });
+await deny('White Label must be true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { whiteLabel: 'yes', updatedAt: serverTimestamp() }, { merge: true }));
+await deny('HIPAA mode must be true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { hipaa: 1, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot switch White Label on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { whiteLabel: true, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot switch HIPAA mode on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { hipaa: true, updatedAt: serverTimestamp() }, { merge: true }));
 await allow('the owner switches MCP access off again', () => setDoc(doc(owner, 'orgFeatures/orgA'), { mcp: false, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('a company admin cannot change them', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { savedLibrary: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('a company admin cannot switch the Assistant back on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { assistant: true, updatedAt: serverTimestamp() }, { merge: true }));

@@ -164,6 +164,10 @@ async function readBlob(d){ return await d.blob.text(); }
         const tb = document.querySelector('#teamWrap table.data');
         t('the People table is labelled for phones (each cell has its column name)', tb && tb.classList.contains('stackable') && tb.querySelector('tbody td:nth-child(2)').getAttribute('data-label') === 'Role', tb && tb.className); }
       t('Guides not switched on: the card offers Request Guides, and nothing else', vis('guidesCard') && vis('guidesOff') && !vis('guidesOn') && /request-info\?src=guides/.test($('guidesRequest').getAttribute('href')));
+      { const wl = $('whiteLabelAddOn'), hp = $('hipaaAddOn');
+        t('general guide use is included; White Label and HIPAA show upgrade prompts until switched on', /Included for every company: guides, previews and the standard PDF export/.test(textOf($('guideAddOns')))
+          && wl && wl.getAttribute('data-on') === '0' && /paid upcharge/.test(textOf(wl)) && /who=whitelabel/.test(wl.querySelector('a').getAttribute('href')) && !/embed\.js/.test(wl.innerHTML.replace(/embed\.js script/g, ''))
+          && hp && hp.getAttribute('data-on') === '0' && /who=hipaa/.test(hp.querySelector('a').getAttribute('href')), textOf($('guideAddOns'))); }
       t('no owner banner for a real admin', !vis('ownerBanner') && $('ownerBackLink').style.display === 'none');
       t('company name and plan', txt('orgName') === 'Acme Health' && /10 seats/.test(txt('orgPills')), txt('orgPills'));
       t('seat use counts every active person including admins, and waiting invitations', /6 of 10 seats in use, 2 invitations waiting/.test(txt('orgSummary')), txt('orgSummary'));
@@ -509,6 +513,9 @@ async function readBlob(d){ return await d.blob.text(); }
     } else if (scn === 'guides'){
       const items = Array.prototype.slice.call($('guidesList').querySelectorAll('.assign-item'));
       t('the Company guides card lists the published guides only', vis('guidesCard') && items.length === 1 && /Submit an expense/.test(textOf(items[0])) && !/Draft guide/.test(textOf($('guidesList'))), textOf($('guidesList')));
+      { const wl = $('whiteLabelAddOn'), hrefs = Array.prototype.map.call(wl.querySelectorAll('a'), a => a.getAttribute('href'));
+        t('with White Label on, the editor, embed.js and branded PDF SOP templates unlock', wl.getAttribute('data-on') === '1' && hrefs.join() === 'https://guide.productadvisory.co/admin,https://guide.productadvisory.co/embed.js,https://guide.productadvisory.co/pdf-builder', hrefs.join());
+        t('HIPAA mode stays locked with its own prompt', $('hipaaAddOn').getAttribute('data-on') === '0' && /who=hipaa/.test($('hipaaAddOn').querySelector('a').getAttribute('href'))); }
       t('it counts who has finished among the active people (a removed person does not count)', /2\/6/.test(textOf(items[0])), textOf(items[0]));
       const behind = items[0].querySelector('details');
       t('and lists who hasn\'t finished', behind && /Who hasn't finished \(4\)/.test(textOf(behind)) && /Ann Admin/.test(textOf(behind)) && !/Ben B|Cy C|Old Timer/.test(textOf(behind)), behind && textOf(behind));
