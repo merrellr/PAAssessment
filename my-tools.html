@@ -470,8 +470,8 @@ Object.keys(C.TOOLS).forEach(k => {
     el('h3', {}, t.name),
     el('p', {}, t.blurb),
     el('div', { class: 'start-go' },
-      el('a', { class: 'new', href: newHref(k), onclick: linkTo(newHref(k)), 'aria-label': 'Start a new ' + t.noun }, 'Start new →'),
-      t.example === false ? null : el('a', { class: 'ex', href: newHref(k, true), onclick: linkTo(newHref(k, true)), 'aria-label': 'Try the ' + t.noun + ' example' }, 'Try the example'))));
+      el('a', { class: 'new', href: newHref(k), onclick: linkTo(newHref(k)), 'aria-label': 'Start new ' + t.noun }, 'Start new →'),
+      t.example === false ? null : el('a', { class: 'ex', href: newHref(k, true), onclick: linkTo(newHref(k, true)), 'aria-label': 'Try the example ' + t.noun }, 'Try the example'))));
 });
 
 /* ---------------------------------------------------------------- loading */

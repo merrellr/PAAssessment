@@ -40,7 +40,7 @@
   .pd-view dd.empty{ color: var(--gray); font-weight: 400; font-style: italic; }
   .pd-form{ margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
   .pd-actions{ display:flex; gap: 10px; flex-wrap: wrap; }
-  @media (max-width: 560px){ .pd-edit span{ display:none; } }
+  @media (max-width: 560px){ .pd-edit span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } }
   .profile-layout{ display:grid; grid-template-columns: 1fr; gap: 0 28px; }
   .profile-main{ min-width: 0; }
   .profile-main > .card{ margin-bottom: 18px; }
@@ -525,7 +525,7 @@
     <p><a href="/" style="color:var(--navy);">Back to the assessment →</a></p>
   </div>
 
-  <div style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
+  <div class="site-foot" style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
     © <span id="footerYear"></span> Product Advisory, LLC. All rights reserved. &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Privacy Policy</a> &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Terms of Use</a> &nbsp;·&nbsp;

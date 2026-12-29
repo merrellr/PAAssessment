@@ -155,7 +155,7 @@ function renderAreas(){
   const r = C.readiness({ areas: AREAS, pct, log });
   $('prAreas').innerHTML = '<p class="pr-area-hint">Choose an area to practise it instead.</p>' + r.map(a => a.key === area
     ? '<div class="pr-area-row cur" aria-current="true"><span>' + esc(a.name) + ' <span class="cc-muted">· now</span></span><span class="cc-chip cc-' + a.status + '"><i aria-hidden="true"></i>' + esc(a.label) + '</span></div>'
-    : '<a class="pr-area-row" href="/practice?area=' + encodeURIComponent(a.key) + '" aria-label="Practise ' + esc(a.name) + ' instead"><span>' + esc(a.name) + '</span><span class="cc-chip cc-' + a.status + '"><i aria-hidden="true"></i>' + esc(a.label) + '</span></a>').join('');
+    : '<a class="pr-area-row" href="/practice?area=' + encodeURIComponent(a.key) + '" ><span>' + esc(a.name) + '</span><span class="cc-chip cc-' + a.status + '"><i aria-hidden="true"></i>' + esc(a.label) + '</span><span class="sr-only">: practise this area instead</span></a>').join('');
 }
 function renderPips(){
   $('prPips').innerHTML = '<span>' + Math.min(results.length + 1, total) + ' of ' + total + '</span>' +

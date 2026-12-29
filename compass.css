@@ -20,7 +20,7 @@ html.cp-full-open { overflow: hidden; }
 .cp-id { flex: 1; min-width: 0; }
 .cp-id b { display: block; font: 700 1.02rem var(--display, var(--sans)); color: var(--navy-deep, #12305e); }
 /* What Compass sees: one line, cut short in the narrow header; click to see all of it */
-.cp-sees { display: block; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; font-size: .75rem; color: var(--gray, #9AA3AD); text-align: left;
+.cp-sees { display: block; max-width: 100%; padding: 4px 0; min-height: 24px; border: 0; background: none; font: inherit; font-size: .75rem; color: var(--gray, #9AA3AD); text-align: left;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; border-radius: 4px; }
 .cp-sees.cp-cut { cursor: pointer; }
 .cp-sees.cp-cut:hover { color: var(--ink-soft, #4B5768); }

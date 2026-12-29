@@ -80,7 +80,7 @@ async function blockTests(){
     t('the curve starts at five people with the sweet-spot readout', input.value === '4' && /5 people.*84%/.test(cv.querySelector('.lb-readout').textContent), cv.querySelector('.lb-readout').textContent);
     input.value = '0'; input.dispatchEvent(new Event('input'));
     t('moving the slider moves the marker and changes the advice', /1 person.*31%/.test(cv.querySelector('.lb-readout').textContent) && /Too few/.test(cv.querySelector('.lb-readout').textContent));
-    t('the chart has a data table for screen readers', cv.querySelectorAll('table.lb-sr tbody tr').length === 15);
+    t('the chart has a data table for screen readers', cv.querySelectorAll('.lb-sr table tbody tr').length === 15);
     const mx = document.querySelector('[data-block="matrix"]');
     t('the competitor grid highlights the gap column and spells out each mark', mx.querySelectorAll('thead .is-gap').length === 1 && /Part payments/.test(mx.querySelector('thead .is-gap').textContent) && /Does not/.test(mx.querySelector('tbody td').textContent + mx.textContent));
     t('the page does not scroll sideways', document.documentElement.scrollWidth <= innerWidth);

@@ -52,7 +52,7 @@
         esc(l[1]) + (ext ? '<span aria-hidden="true"> ↗</span>' + NEW_TAB : "") + "</a>";
     }).join("");
     return '<header class="pa-nav" id="paNav"><div class="pa-nav-in">' +
-      '<a class="pa-brand" href="/lms-dashboard" aria-label="Product Advisory Learning, my dashboard">' + WORDMARK + '<span class="pa-app">Learning</span></a>' +
+      '<a class="pa-brand" href="/lms-dashboard"><span class="sr-only">Product Advisory Learning, my dashboard</span><span class="pa-brand-art" aria-hidden="true">' + WORDMARK + '<span class="pa-app">Learning</span></span></a>' +
       '<nav class="pa-links" aria-label="Main">' + links + '<button type="button" class="pa-m-only pa-help-m" data-pa="help" data-help-label="Help">Help<span class="pa-news-count" data-pa-newscount hidden></span></button><button type="button" class="pa-m-only" data-pa="prefs">Make it yours</button></nav>' +
       '<div class="pa-tools">' +
       // Help holds What's new (its count shows as a small dot here) and Search (Ctrl K or Command K works anywhere)
@@ -730,7 +730,10 @@
     }
     document.querySelectorAll("[data-pa-news]").forEach(function (a) {
       a.hidden = !on;
-      a.setAttribute("aria-label", "What\u2019s new" + (n ? ", " + W.badgeLabel(n) : ""));
+      // named by its own text; the count (shown as a badge, hidden from screen readers) is said here
+      var sr = a.querySelector(".pa-news-sr");
+      if (!sr) { sr = document.createElement("span"); sr.className = "sr-only pa-news-sr"; a.appendChild(sr); }
+      sr.textContent = n ? ", " + W.badgeLabel(n) : "";
     });
     document.querySelectorAll("[data-pa-newscount]").forEach(function (c) { c.textContent = W && n ? W.badge(n) : ""; c.hidden = !n; c.setAttribute("aria-hidden", "true"); });
     document.querySelectorAll("[data-pa-newsdot]").forEach(function (c) { c.hidden = !n; });
@@ -754,7 +757,7 @@
 
   /* ---------------------------------------------------------------- Compass, the assistant (compass-ui.js)
      Loaded the first time it's opened, and again on the next page if it was left open there. */
-  var compassLoading = null, COMPASS_V = "?v=20261230";   // change this when compass-*.js change, so browsers fetch the new copy at once
+  var compassLoading = null, COMPASS_V = "?v=20261230b";   // change this when compass-*.js change, so browsers fetch the new copy at once
   function loadCompass() {
     if (window.PACompass) return Promise.resolve();
     if (compassLoading) return compassLoading;

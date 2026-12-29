@@ -515,7 +515,7 @@
       </div>
     </a>
     <div class="profile-menu-wrap" id="profileMenuWrap" style="display:none;">
-      <button class="profile-avatar-btn" id="profileAvatarBtn" onclick="toggleProfileMenu()" aria-label="Account menu">
+      <button class="profile-avatar-btn" id="profileAvatarBtn" onclick="toggleProfileMenu()" aria-label="Profile, account menu">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
         Profile
       </button>
@@ -981,7 +981,7 @@
     </div>
   </div>
 
-  <div style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
+  <div class="site-foot" style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
     © <span id="footerYear"></span> Product Advisory, LLC. All rights reserved. &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Privacy Policy</a> &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Terms of Use</a>
@@ -1866,11 +1866,11 @@ function renderBadges(user, progress, assessmentResult){
   dashBadges = list;
   const tile = document.getElementById('badgeTile'), sum = B.summary(list);
   tile.innerHTML = BadgesUI.tile(list);
-  tile.setAttribute('aria-label', 'My Badges: ' + sum.have + ' of ' + sum.total + ' earned. View all.');
+  // its own text names it (Your badges, My Badges, View all, 9 of 28 badges...)
   tile.hidden = false;
   // Role targets: where the learner stands against their role (or an invitation to pick one).
   const tt = document.getElementById('targetTile');
-  if (tt && window.RolesUI){ tt.innerHTML = RolesUI.tile(targets); tt.setAttribute('aria-label', targets ? 'Role targets: ' + targets.met + ' of ' + targets.total + ' on target. Edit on My Profile.' : 'Set your role targets on My Profile'); tt.hidden = false; }
+  if (tt && window.RolesUI){ tt.innerHTML = RolesUI.tile(targets); tt.removeAttribute('aria-label'); tt.hidden = false; }   // its own text names it
 
   const won = list.filter(b => fresh[b.id]);
   if (won.length) showBadgeToast(won);

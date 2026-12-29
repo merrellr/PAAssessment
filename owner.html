@@ -267,7 +267,7 @@ const OwnerLogic = (function(){
             <option value="modified">Recently modified</option>
           </select>
         </div>
-        <div class="table-wrap" id="orgTableWrap"><p class="empty">Loading…</p></div>
+        <div class="table-wrap" id="orgTableWrap" tabindex="0" role="region" aria-label="Companies"><p class="empty">Loading…</p></div>
       </div>
 
       <div class="card" id="formCard" style="order:1; display:none;">
@@ -413,7 +413,7 @@ const OwnerLogic = (function(){
             <button class="btn btn-ghost btn-small" id="downloadCsvBtn" type="button">Download as spreadsheet (CSV)</button>
           </div>
           <div class="result-line" id="sendStatus" style="margin-top:10px;"></div>
-          <div class="table-wrap" style="margin-top:12px;"><table class="data" id="linksTable"></table></div>
+          <div class="table-wrap" style="margin-top:12px;" tabindex="0" role="region" aria-label="Invitation links"><table class="data" id="linksTable"></table></div>
         </div>
       </div>
 
@@ -450,7 +450,7 @@ const OwnerLogic = (function(){
             <button class="btn btn-ghost btn-small" id="adminCancelBtn" type="button">Cancel</button>
           </div>
         </div>
-        <div class="table-wrap" id="adminTableWrap"></div>
+        <div class="table-wrap" id="adminTableWrap" tabindex="0" role="region" aria-label="Admins"></div>
       </div>
 
       <div class="card">
@@ -494,7 +494,7 @@ const OwnerLogic = (function(){
         <div class="toolbar">
           <input class="text-input search" type="search" id="userSearch" placeholder="Search users by name or email…" autocomplete="off">
         </div>
-        <div class="table-wrap" id="userTableWrap"></div>
+        <div class="table-wrap" id="userTableWrap" tabindex="0" role="region" aria-label="People"></div>
       </div>
     </div>
   </div>

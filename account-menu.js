@@ -127,7 +127,7 @@ if (window.self === window.top) {
     btn.id = 'paAccountBtn';
     btn.setAttribute('aria-haspopup', 'true');
     btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', 'Account menu');
+    btn.setAttribute('aria-label', 'Profile, account menu');   // starts with what it shows
     btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
     btn.appendChild(document.createTextNode('Profile'));
 
