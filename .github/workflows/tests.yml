@@ -68,3 +68,5 @@ jobs:
         run: node tests/ui/mobile-bnav.mjs
       - name: Accessibility (axe-core, WCAG 2.1 AA, light and dark)
         run: node tests/ui/a11y-contrast.mjs --dark
+      - name: Phone and desktop (sideways scroll, page errors, axe WCAG 2.2 AA with 24px tap targets)
+        run: node tests/ui/phone-a11y.mjs
