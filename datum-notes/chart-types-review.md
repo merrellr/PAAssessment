@@ -104,3 +104,21 @@ reference lines. Those are backlog items 61 to 70.
   gauge for progress) matches the rules Datum's AI follows, with scatter still to come (61).
 - **Google Analytics "Insights and recommendations" cards.** The best idea in this set, and a
   good fit: Datum already finds unusual values with an expected range. That's items 77 and 78.
+
+## Third set (AI insight panels and the Metabase chart guides)
+
+- **AI insight panels (Metabase Interpretation, Xero key findings, a tile's AI popover,
+  ThoughtSpot AI Highlights, Tableau Pulse, Ask AI).** Datum now has nearly all of this: the
+  dashboard AI summary with thumbs, insight cards with the expected range and "What drove it"
+  (77, 78), and Looking ahead (80). Two ideas are new. Ask AI's "Add summary as widget" keeps a
+  written answer on the dashboard (84). ThoughtSpot puts the top contributors on the card and
+  shows expected changes next to the unexpected ones (86).
+- **Metabase custom visualizations.** Cohort heat map (Datum has cohorts; the shaded grid is 66),
+  forecast line with a range (built), Gantt (76). Skip the strike zone, which is a sports chart,
+  and radar (see the table above).
+- **Metabase "Which chart should you use?" guide.** Already in Datum: table, pivot, line, number,
+  number with change, goal progress, bars, sideways bars, area, donut, funnel, stacked bars,
+  region map. In the backlog: scatter and bubbles (61), stacked and 100% stacked (62), waterfall
+  (63), histogram (72), pin and grid maps (73), compact progress against a target instead of a
+  gauge. New: bars with a line on the same axis (85). Skip the combo chart's second y-axis.
+
