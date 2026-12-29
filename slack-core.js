@@ -171,7 +171,8 @@
   function link(url, text) { return '<' + url + '|' + esc(text).replace(/\|/g, '-') + '>'; }
   function courseTitle(id) { return C.prettyCourseId(id); }
   function section(text) { return { type: 'section', text: { type: 'mrkdwn', text: text } }; }
-  function button(text, url, primary) { const b = { type: 'button', text: { type: 'plain_text', text: text }, url: url }; if (primary) b.style = 'primary'; return b; }
+  // a bold link on its own line, not a Block Kit button: a button press makes Slack call the app, which has no interactivity address
+  function button(text, url) { return section('*' + link(url, text + ' →') + '*'); }
   function footer(text) { return { type: 'context', elements: [{ type: 'mrkdwn', text: text }] }; }
 
   function lineFor(e, site) {
@@ -191,7 +192,7 @@
     const text = (first ? 'Hi ' + first + '. ' : '') + lines.join(' ').replace(/[*_]|:[a-z_]+:\s?/g, '').replace(/<[^|>]+\|([^>]+)>/g, '$1');
     return {
       text: text.slice(0, 300),
-      blocks: [section((first ? 'Hi ' + esc(first) + ',\n' : '') + lines.join('\n')), { type: 'actions', elements: [go] },
+      blocks: [section((first ? 'Hi ' + esc(first) + ',\n' : '') + lines.join('\n')), go,
         footer(link(opts.settingsUrl, 'Notification settings') + ' · Product Advisory Learning')]
     };
   }
@@ -237,7 +238,7 @@
     if (report.headline) blocks.push(section(esc(report.headline)));
     if (tiles.length) blocks.push({ type: 'section', fields: tiles });
     (report.highlights || []).slice(0, 2).forEach(h => blocks.push(section('• ' + esc(h.text))));
-    blocks.push({ type: 'actions', elements: [button('Open the company dashboard', report.url, true)] });
+    blocks.push(button('Open the company dashboard', report.url));
     return { text: (report.orgName || 'Your team') + ': the week in learning. ' + (report.headline || ''), blocks: blocks };
   }
   function digestDue(nowMs, offsetMin, lastIso) {

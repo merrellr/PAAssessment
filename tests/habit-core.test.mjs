@@ -43,7 +43,7 @@ const sl = H.slackHabit(now, 'https://evil.example/');
 t('the Slack block links only to the site', sl.url === 'https://assessment.productadvisory.co/lms-dashboard#weeklyHabit' && sl.t === H.challengeFor(now).title);
 
 const pay = globalThis.CommunityCore.payload(globalThis.CommunityCore.promptFor(now), 'https://assessment.productadvisory.co/topics', sl);
-t('the weekly Slack message carries the challenge with a button to the card', JSON.stringify(pay).includes(sl.t) && pay.blocks.some((b) => b.accessory && b.accessory.url === sl.url));
+t('the weekly Slack message carries the challenge with a link to the card', JSON.stringify(pay).includes(sl.t) && pay.blocks.some((b) => b.text && b.text.text.includes('<' + sl.url + '|Open the challenge')) && !JSON.stringify(pay).includes('"button"'));
 t('without a challenge (habit switched off) the message is unchanged', !JSON.stringify(globalThis.CommunityCore.payload(globalThis.CommunityCore.promptFor(now), '', null)).includes('micro challenge'));
 t('a challenge linking off the site is dropped', !JSON.stringify(globalThis.CommunityCore.payload(globalThis.CommunityCore.promptFor(now), '', { t: 'x', url: 'https://evil.example/' })).includes('evil'));
 

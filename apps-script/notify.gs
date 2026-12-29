@@ -1630,7 +1630,8 @@
   function link(url, text) { return '<' + url + '|' + esc(text).replace(/\|/g, '-') + '>'; }
   function courseTitle(id) { return C.prettyCourseId(id); }
   function section(text) { return { type: 'section', text: { type: 'mrkdwn', text: text } }; }
-  function button(text, url, primary) { const b = { type: 'button', text: { type: 'plain_text', text: text }, url: url }; if (primary) b.style = 'primary'; return b; }
+  // a bold link on its own line, not a Block Kit button: a button press makes Slack call the app, which has no interactivity address
+  function button(text, url) { return section('*' + link(url, text + ' →') + '*'); }
   function footer(text) { return { type: 'context', elements: [{ type: 'mrkdwn', text: text }] }; }
 
   function lineFor(e, site) {
@@ -1650,7 +1651,7 @@
     const text = (first ? 'Hi ' + first + '. ' : '') + lines.join(' ').replace(/[*_]|:[a-z_]+:\s?/g, '').replace(/<[^|>]+\|([^>]+)>/g, '$1');
     return {
       text: text.slice(0, 300),
-      blocks: [section((first ? 'Hi ' + esc(first) + ',\n' : '') + lines.join('\n')), { type: 'actions', elements: [go] },
+      blocks: [section((first ? 'Hi ' + esc(first) + ',\n' : '') + lines.join('\n')), go,
         footer(link(opts.settingsUrl, 'Notification settings') + ' · Product Advisory Learning')]
     };
   }
@@ -1696,7 +1697,7 @@
     if (report.headline) blocks.push(section(esc(report.headline)));
     if (tiles.length) blocks.push({ type: 'section', fields: tiles });
     (report.highlights || []).slice(0, 2).forEach(h => blocks.push(section('• ' + esc(h.text))));
-    blocks.push({ type: 'actions', elements: [button('Open the company dashboard', report.url, true)] });
+    blocks.push(button('Open the company dashboard', report.url));
     return { text: (report.orgName || 'Your team') + ': the week in learning. ' + (report.headline || ''), blocks: blocks };
   }
   function digestDue(nowMs, offsetMin, lastIso) {
@@ -1770,12 +1771,12 @@
       { type: 'context', elements: [{ type: 'mrkdwn', text: 'Reply in this thread. Your answers stay in your Slack workspace.' }] }
     ];
     if (learnUrl && /^https:\/\/assessment\.productadvisory\.co\/[A-Za-z0-9/?=&_.%-]*(#[A-Za-z0-9_-]+)?$/.test(learnUrl)) {
-      blocks.push({ type: 'actions', elements: [{ type: 'button', text: { type: 'plain_text', text: 'Open Topics in Learning' }, url: learnUrl }] });
+      // links, not buttons: a button press makes Slack call the app, which has no interactivity address
+      blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '*<' + learnUrl + '|Open Topics in Learning \u2192>*' } });
     }
     if (habit && habit.t && /^https:\/\/assessment\.productadvisory\.co\/[A-Za-z0-9/?=&_.%-]*(#[A-Za-z0-9_-]+)?$/.test(habit.url || '')) {
       blocks.push({ type: 'divider' });
-      blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '*This week\u2019s micro challenge*\n' + habit.t + (habit.body ? '\n' + habit.body : '') },
-        accessory: { type: 'button', text: { type: 'plain_text', text: 'Open the challenge' }, url: habit.url } });
+      blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '*This week\u2019s micro challenge*\n' + habit.t + (habit.body ? '\n' + habit.body : '') + '\n*<' + habit.url + '|Open the challenge \u2192>*' } });
     }
     return { text: text, blocks: blocks, unfurl_links: false };
   }

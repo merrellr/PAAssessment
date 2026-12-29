@@ -82,8 +82,8 @@ t('nothing when the company has used today\'s allowance', S.pickForPerson([{ kin
 /* ---------------- messages */
 const m = S.dmMessage(r.events, { site: 'https://assessment.productadvisory.co/', name: 'Dana Lee', settingsUrl: 'https://assessment.productadvisory.co/email-settings?u=x&k=y' });
 const js = JSON.stringify(m);
-t('one message with a greeting, every item, a button and the settings link',
-  m.blocks[0].text.text.startsWith('Hi Dana,') && /finished \*Product Strategy/.test(js) && /due in 3 days/.test(js) && m.blocks[1].elements[0].url.includes('lesson?course=execution-novice') && js.includes('Notification settings'));
+t('one message with a greeting, every item, a link and the settings link',
+  m.blocks[0].text.text.startsWith('Hi Dana,') && /finished \*Product Strategy/.test(js) && /due in 3 days/.test(js) && m.blocks[1].text.text.includes('lesson?course=execution-novice') && !js.includes('"button"') && js.includes('Notification settings'));
 t('the fallback text has no Slack markup', !/[*<>]|:[a-z_]+:/.test(m.text), m.text);
 t('links point at the learning site', !/productadvisory\.co\/(?!email-settings|lesson|my-learning|lms-dashboard)/.test(js.replace(/assessment\.productadvisory\.co/g, 'A')) && js.includes('assessment.productadvisory.co'));
 t('names are escaped', JSON.stringify(S.dmMessage([{ kind: 'assigned', course: 'discovery-novice', due: '', note: '<b>&' }], { site: '/', name: '<x>', settingsUrl: '/s' })).includes('&lt;b&gt;&amp;'));
@@ -97,7 +97,7 @@ t('and only once', S.teamEvents({ assignments: [{ id: 'a1', course: 'execution-n
 const cm = S.channelMessage(te.events, { site: '/', companyUrl: '/company?org=o1' });
 t('one channel post', /Ana finished/.test(cm.blocks[0].text.text) && /1 of 3 have finished/.test(cm.blocks[0].text.text));
 const dg = S.digestMessage({ orgName: 'Acme', headline: 'Steady week', tiles: [{ label: 'People', n: 8 }], highlights: [{ text: 'Two finished' }], url: '/company?org=o1#reportCard' });
-t('the weekly digest has a header, numbers and a button', dg.blocks[0].type === 'header' && dg.blocks.some(b => b.fields) && dg.blocks.some(b => b.type === 'actions'));
+t('the weekly digest has a header, numbers and a dashboard link (no buttons)', dg.blocks[0].type === 'header' && dg.blocks.some(b => b.fields) && dg.blocks.some(b => b.text && b.text.text.includes('company?org=o1#reportCard|Open the company dashboard')) && !JSON.stringify(dg).includes('"button"'));
 t('the digest goes on Mondays, once', S.digestDue(NOW, -480, '') && !S.digestDue(NOW, -480, '2026-11-30') && !S.digestDue(NOW + DAY, -480, ''));
 
 /* ---------------- connecting */
