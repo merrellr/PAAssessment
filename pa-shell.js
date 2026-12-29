@@ -20,7 +20,8 @@
   var LINKS = [
     ["/lms-dashboard", "Home"],
     ["/my-learning", "My Learning"],
-    ["/my-tools", "My Toolkits"]
+    ["/my-tools", "My Toolkits"],
+    ["/topics", "Topics"]
   ];
 
   // This page's clean address (/lms-dashboard, / for the assessment), whether it was opened as /lms-dashboard or /lms-dashboard.html.
