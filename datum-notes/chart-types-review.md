@@ -122,3 +122,10 @@ reference lines. Those are backlog items 61 to 70.
   (63), histogram (72), pin and grid maps (73), compact progress against a target instead of a
   gauge. New: bars with a line on the same axis (85). Skip the combo chart's second y-axis.
 
+## Still missing (added December 29)
+
+Checked against everything Datum has and the backlog. The useful ones not listed before:
+small multiples (87), a trend line in each table row (88), Pareto charts with the 80% mark as
+labels, not a second axis (89), and rank over time, also called a bump chart (90). Still left
+out on purpose: radar, word clouds, 3D and exploded pies, two y-axes, and smoothed curves.
+
