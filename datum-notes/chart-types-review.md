@@ -13,29 +13,31 @@ before relying on it. "Add-on" means it comes from a marketplace or custom visua
 | Single number with change and sparkline | Yes | Yes (trend) | Yes (card, KPI) | Yes | Yes | Yes |
 | Gauge, progress to goal | Yes | Yes | Yes | Add-on | Yes | Yes |
 | Table, pivot with shading | Yes | Yes | Yes (matrix) | Yes | Yes | Yes |
-| Map by state, country or ZIP | Yes | Yes | Yes | Yes | Yes | Yes |
+| Map by state, country or ZIP | Yes, plus counties, Canada and cities | Yes | Yes | Yes | Yes | Yes |
 | Funnel, cohort grid | Yes (Analyze) | Funnel | Funnel | Built by hand | Funnel | Funnel |
-| Scatter and bubble | Notebooks only | Yes | Yes | Yes | Yes | Yes |
-| Stacked and 100% stacked bars | Notebooks only | Yes | Yes | Yes | Yes | Yes |
-| Bar and line together (combo) | No | Yes | Yes | Yes | Yes | Yes |
-| Waterfall (start, ups and downs, end) | No | Yes | Yes | Built by hand | Yes | Yes |
-| Sankey (flows between groups) | No | Yes (newer) | Add-on | Add-on | Yes | Yes |
-| Treemap | No | No | Yes | Yes | Yes | Yes |
-| Sunburst | No | Yes (newer) | Add-on | Add-on | Add-on | Yes |
-| Heat map grid, calendar heat map | No (pivot shading is close) | Pivot shading | Matrix shading | Yes | Yes | Yes |
-| Rules that color table cells | No | Yes | Yes | Yes | Yes | Some |
-| Bars and sparklines inside table cells | No | Bars | Yes | Yes | Some | Some |
-| Reference line (average, target) | Forecast only | Goal line | Yes | Yes | Yes | Some |
-| Bullet chart | No | No | Add-on | Yes | Add-on | Yes |
-| Histogram, box plot | No | Histogram (by binning) | Add-on | Yes | Box plot | Yes |
-| City dots, latitude and longitude points | ZIP dots only | Yes (pin map) | Yes | Yes | Yes | Yes |
-| Gantt or timeline | No | No | Add-on | Yes | Timeline | Yes |
+| Scatter and bubble | Yes | Yes | Yes | Yes | Yes | Yes |
+| Stacked and 100% stacked bars | Yes | Yes | Yes | Yes | Yes | Yes |
+| Bar and line together (combo) | Yes (same axis) | Yes | Yes | Yes | Yes | Yes |
+| Waterfall (start, ups and downs, end) | Yes | Yes | Yes | Built by hand | Yes | Yes |
+| Sankey (flows between groups) | Yes | Yes (newer) | Add-on | Add-on | Yes | Yes |
+| Treemap | Yes | No | Yes | Yes | Yes | Yes |
+| Sunburst | Yes | Yes (newer) | Add-on | Add-on | Add-on | Yes |
+| Heat map grid, calendar heat map | Yes | Pivot shading | Matrix shading | Yes | Yes | Yes |
+| Rules that color table cells | Yes | Yes | Yes | Yes | Yes | Some |
+| Bars and sparklines inside table cells | Yes | Bars | Yes | Yes | Some | Some |
+| Reference line (average, target) | Yes, plus shaded bands | Goal line | Yes | Yes | Yes | Some |
+| Bullet chart | Yes | No | Add-on | Yes | Add-on | Yes |
+| Histogram, box plot | Yes | Histogram (by binning) | Add-on | Yes | Box plot | Yes |
+| City dots, latitude and longitude points | Yes, plus flow lines | Yes (pin map) | Yes | Yes | Yes | Yes |
+| Gantt or timeline | Yes | No | Add-on | Yes | Timeline | Yes |
 | Radar | No | No | Add-on | No | Add-on | Yes |
 | Chord diagram | No | No | Add-on | No | Add-on | Yes |
 
-Datum already matches the core set everyone shares. The gaps that matter most for business
-reporting are scatter, stacked bars, combo, waterfall, Sankey, treemap, colored tables and
-reference lines. Those are backlog items 61 to 70.
+Datum already matched the core set everyone shares. As of December 2026 it also covers the
+gaps that mattered most for business reporting (backlog 61 to 76): scatter, stacked bars, combo,
+waterfall, Sankey, treemap, colored tables, reference lines, more maps, and charts that filter
+each other. Radar and chord diagrams stay out on purpose: a bar or a Sankey shows the same
+numbers more plainly.
 
 ## What the example pictures show, and what to take from each
 
