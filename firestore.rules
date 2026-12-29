@@ -7,7 +7,7 @@
 // (validTool), the orgFeatures "mcp" switch with the mcpKeys section, and the MCP
 // OAuth section (mcpOAuthClients, mcpOAuthCodes, mcpOAuthTokens, mcpOAuthGrants,
 // all closed), and the orgFeatures "weeklyHabit" switch with the Weekly Product Habit Loop section (orgHabits),
-// was published on 2026-12-27. NOT YET PUBLISHED: the Chess section (chessTags, chessGames), added 2026-12-29.
+// was published on 2026-12-27. The Chess section (chessTags, chessGames) was published on 2026-12-29.
 // Update this line whenever a new section is added and when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
