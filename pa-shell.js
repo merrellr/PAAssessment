@@ -692,8 +692,13 @@
       else if (a === "theme") toggleTheme();
       else if (a === "help") openHelp();
       else if (a === "compass") openCompass();
-      else if (a === "menu") { var open = nav.classList.toggle("open"); b.setAttribute("aria-expanded", open ? "true" : "false"); }
+      else if (a === "menu") { var open = nav.classList.toggle("open"); b.setAttribute("aria-expanded", open ? "true" : "false"); var first = open && Array.prototype.find.call(nav.querySelectorAll(".pa-links a, .pa-links button"), function (x) { return x.offsetParent !== null; }); if (first) first.focus(); }   // the links come before the button: start at the first one shown
     });
+    // keyboard: Escape closes the open menu and returns to the Menu button; tabbing out of it closes it too
+    var menuBtn = nav.querySelector('[data-pa="menu"]');
+    var closeMenu = function (back) { if (!nav.classList.contains("open")) return; nav.classList.remove("open"); if (menuBtn) { menuBtn.setAttribute("aria-expanded", "false"); if (back) menuBtn.focus(); } };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) closeMenu(true); });
+    nav.addEventListener("focusout", function (e) { if (e.relatedTarget && !nav.contains(e.relatedTarget)) closeMenu(false); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 
