@@ -127,5 +127,4 @@ reference lines. Those are backlog items 61 to 70.
 Checked against everything Datum has and the backlog. The useful ones not listed before:
 small multiples (87), a trend line in each table row (88), Pareto charts with the 80% mark as
 labels, not a second axis (89), and rank over time, also called a bump chart (90). Still left
-out on purpose: radar, word clouds, 3D and exploded pies, two y-axes, and smoothed curves.
-
+out on purpose: radar, word clouds, 3D and exploded pies, two y-axes, and smoothed curves. All four were built the same day.
