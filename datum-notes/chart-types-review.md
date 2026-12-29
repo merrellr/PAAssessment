@@ -83,3 +83,24 @@ reference lines. Those are backlog items 61 to 70.
 | Chord diagram | Sankey | Chords cross and are hard to follow |
 | Word cloud | Sideways bars | Word size is hard to judge, and long words look bigger |
 | Two y-axes | Two charts, or both indexed to 100 | Two scales make any line look like it tracks any other |
+
+## Second set of examples (AI insights and more chart types)
+
+- **Grid of 15 chart types.** Already in Datum or the backlog: bars, scatter (61), sideways
+  bars, lines, stacked areas (62), Gantt (76), bubbles (61), bars with a trend arrow (68),
+  gains and losses below zero (63), donut. New: candlestick or range (83) and Venn (81). Skip:
+  exploded pie and radar. The pyramid is a funnel drawn as a triangle, where the shape makes the
+  bottom step look bigger than it is. Datum's funnel bars are clearer.
+- **Neon dashboards (smooth curves, slider gauges, glowing rings, blobs, people icons).**
+  Mostly decoration. Two things worth taking: people icons for a count (part of item 75), and
+  labels on the peaks only (82). Smoothed curves can show highs and lows that aren't in the
+  data, so Datum keeps straight lines between points.
+- **AI Insights and Reporting dashboard (Odoo, Power BI).** A written "Predictive summary", a
+  revenue forecast as bars, and churn with a dashed forecast line. That's items 79 and 80, and
+  Datum already has the AI summary tile and line forecasts to build them on.
+- **"Create visualizations with your AI agent" guide.** It's the same idea Datum is built on:
+  ask a question and the AI picks the right chart. Datum does this without anyone writing
+  Python. Its chart-choice table (bar to compare, line for trends, scatter for relationships,
+  gauge for progress) matches the rules Datum's AI follows, with scatter still to come (61).
+- **Google Analytics "Insights and recommendations" cards.** The best idea in this set, and a
+  good fit: Datum already finds unusual values with an expected range. That's items 77 and 78.
