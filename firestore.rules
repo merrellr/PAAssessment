@@ -7,7 +7,8 @@
 // (validTool), the orgFeatures "mcp" switch with the mcpKeys section, and the MCP
 // OAuth section (mcpOAuthClients, mcpOAuthCodes, mcpOAuthTokens, mcpOAuthGrants,
 // all closed), and the orgFeatures "weeklyHabit" switch with the Weekly Product Habit Loop section (orgHabits),
-// was published on 2026-12-27. Update this line whenever a new section is added and when it is published.
+// was published on 2026-12-27. NOT YET PUBLISHED: the Chess section (chessTags, chessGames), added 2026-12-29.
+// Update this line whenever a new section is added and when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
 // the console Rules tab and click Publish, so the two stay identical. These
@@ -1457,6 +1458,110 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time
           && getAfter(/databases/$(database)/documents/gameRatings/$(uid)).data.c == c;
       }
+    }
+
+    // ============================================================ Chess (games.productadvisory.co/#chess)
+    // Tags: an easy code the site makes up, like BRAVE-OWL-42, so friends invite each other without sharing an email
+    // or a real name. The tag is the document id, so no two players hold the same one. Anyone signed in can look up
+    // one tag (to see its nickname before inviting); only its owner lists theirs. ok: whether it takes invites.
+    function chessTag(t) { return t is string && t.matches('^[A-Z]{3,8}-[A-Z]{3,8}-[0-9]{2}$'); }
+    match /chessTags/{tag} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && resource.data.u == request.auth.uid;
+      allow create: if isSignedIn() && chessTag(tag)
+        && request.resource.data.keys().hasOnly(['u', 'n', 'ok', 't'])
+        && request.resource.data.u == request.auth.uid && gameName(request.resource.data.n)
+        && request.resource.data.ok is bool && request.resource.data.t == request.time;
+      allow update: if isSignedIn() && resource.data.u == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'ok', 't'])
+        && gameName(request.resource.data.n) && request.resource.data.ok is bool && request.resource.data.t == request.time;
+      allow delete: if isSignedIn() && resource.data.u == request.auth.uid;
+    }
+    // A game between two players. Whoever starts it takes white or black, and either invites a player by their tag
+    // (only if that tag takes invites) or leaves the other seat open for whoever opens the invite link first, or asks
+    // the same player for a rematch. Only the
+    // two players read it; an open seat can also be read by anyone signed in who has the link (its id is long and
+    // random). Moves are numbered, like {"0": "e2e4", "1": "e7e5"}: each player adds exactly one, on their turn, and
+    // never changes the earlier ones. Messages are numbers from a fixed list of friendly phrases, so no typed text is ever stored.
+    function chessSide(d) { return isSignedIn() && (d.w == request.auth.uid || d.b == request.auth.uid); }
+    function chessMine(d) { return d.w == request.auth.uid ? 'w' : 'b'; }
+    function chessMove(m) { return m is string && m.matches('^[a-h][1-8][a-h][1-8][qrbn]?$'); }
+    // moves are numbered from "0": a move adds exactly the next number and leaves every earlier one as it was
+    function chessNext(o, x) {
+      return x is map && x.size() == o.size() + 1 && x.size() <= 600
+        && x.diff(o).affectedKeys() == [string(o.size())].toSet() && chessMove(x[string(o.size())]);
+    }
+    function chessSay(o, x) { return x is map && x.keys().hasOnly(['k', 'n']) && x.k is int && x.k >= 0 && x.k < 16 && x.n == o.n + 1; }
+    function chessSeat(uid, n) { return (uid == '' && n == '') || (uid is string && uid.size() > 0 && uid.size() <= 128 && gameName(n)); }
+    function chessKeys() { return ['w', 'b', 'wn', 'bn', 'by', 'tg', 'pv', 'st', 'mv', 'res', 'why', 'dr', 'mw', 'mb', 't', 'lt']; }
+    // a rematch (pv: the finished game it follows) names the same two players, in either colour
+    function chessRematch(d) {
+      let p = get(/databases/$(database)/documents/chessGames/$(d.pv)).data;
+      return d.pv is string && d.pv.size() > 0 && d.pv.size() <= 128 && d.w != '' && d.b != '' && p.st == 'done'
+        && ((p.w == d.w && p.b == d.b) || (p.w == d.b && p.b == d.w));
+    }
+    function chessChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    match /chessGames/{id} {
+      allow get: if isSignedIn() && (chessSide(resource.data) || (resource.data.st == 'open' && resource.data.tg == '' && resource.data.pv == '' && (resource.data.w == '' || resource.data.b == '')));
+      allow list: if isSignedIn() && (resource.data.w == request.auth.uid || resource.data.b == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(chessKeys()) && request.resource.data.keys().hasAll(chessKeys())
+        && request.resource.data.by == request.auth.uid
+        && (request.resource.data.w == request.auth.uid || request.resource.data.b == request.auth.uid)
+        && request.resource.data.w != request.resource.data.b
+        && chessSeat(request.resource.data.w, request.resource.data.wn) && chessSeat(request.resource.data.b, request.resource.data.bn)
+        && (request.resource.data.tg == ''
+          ? (request.resource.data.pv == '' ? (request.resource.data.w == '' || request.resource.data.b == '') : chessRematch(request.resource.data))
+          : (request.resource.data.pv == '' && chessTag(request.resource.data.tg)
+            && get(/databases/$(database)/documents/chessTags/$(request.resource.data.tg)).data.ok == true
+            && get(/databases/$(database)/documents/chessTags/$(request.resource.data.tg)).data.u
+               == (request.resource.data.w == request.auth.uid ? request.resource.data.b : request.resource.data.w)))
+        && request.resource.data.st == 'open' && request.resource.data.mv == {}
+        && request.resource.data.res == '' && request.resource.data.why == '' && request.resource.data.dr == ''
+        && request.resource.data.mw == {'k': -1, 'n': 0} && request.resource.data.mb == {'k': -1, 'n': 0}
+        && request.resource.data.t == request.time && request.resource.data.lt == request.time;
+      allow update: if isSignedIn() && request.resource.data.lt == request.time && (
+        // the invited player (by tag, or for a rematch) accepts or declines; the one who sent it can take it back
+        (resource.data.st == 'open' && (resource.data.tg != '' || resource.data.pv != '') && chessSide(resource.data) && resource.data.by != request.auth.uid
+          && request.resource.data.st in ['play', 'declined'] && chessChanged(['st', 'lt']))
+        || (resource.data.st == 'open' && resource.data.by == request.auth.uid
+          && request.resource.data.st == 'cancelled' && chessChanged(['st', 'lt']))
+        // whoever opens the link first takes the open seat
+        || (resource.data.st == 'open' && resource.data.tg == '' && resource.data.pv == '' && resource.data.by != request.auth.uid
+          && request.resource.data.st == 'play'
+          && ((resource.data.w == '' && request.resource.data.w == request.auth.uid && gameName(request.resource.data.wn) && chessChanged(['w', 'wn', 'st', 'lt']))
+            || (resource.data.b == '' && request.resource.data.b == request.auth.uid && gameName(request.resource.data.bn) && chessChanged(['b', 'bn', 'st', 'lt']))))
+        // a move: the next number, on your turn, earlier ones unchanged. It also answers any draw offer, and can
+        // end the game when it mates or draws.
+        || (resource.data.st == 'play' && chessSide(resource.data)
+          && (resource.data.mv.size() % 2 == 0 ? resource.data.w : resource.data.b) == request.auth.uid
+          && chessNext(resource.data.mv, request.resource.data.mv)
+          && request.resource.data.dr == ''
+          && (request.resource.data.st == 'play'
+            ? request.resource.data.res == '' && request.resource.data.why == ''
+            : request.resource.data.st == 'done' && request.resource.data.res in ['w', 'b', 'd']
+              && request.resource.data.why in ['mate', 'stalemate', 'fifty', 'repetition', 'material'])
+          && chessChanged(['mv', 'dr', 'st', 'res', 'why', 'lt']))
+        // resign: the other side wins
+        || (resource.data.st == 'play' && chessSide(resource.data)
+          && request.resource.data.st == 'done' && request.resource.data.why == 'resign'
+          && request.resource.data.res == (chessMine(resource.data) == 'w' ? 'b' : 'w')
+          && chessChanged(['st', 'res', 'why', 'dr', 'lt']))
+        // offer a draw, or take back your offer; the other player accepts it
+        || (resource.data.st == 'play' && chessSide(resource.data)
+          && ((resource.data.dr == '' && request.resource.data.dr == chessMine(resource.data))
+            || (resource.data.dr == chessMine(resource.data) && request.resource.data.dr == ''))
+          && chessChanged(['dr', 'lt']))
+        || (resource.data.st == 'play' && chessSide(resource.data) && resource.data.dr != '' && resource.data.dr != chessMine(resource.data)
+          && request.resource.data.st == 'done' && request.resource.data.res == 'd' && request.resource.data.why == 'agreed'
+          && request.resource.data.dr == '' && chessChanged(['st', 'res', 'why', 'dr', 'lt']))
+        // a message: a number from the fixed list, on your own side only
+        || (resource.data.st in ['play', 'done'] && chessSide(resource.data)
+          && (chessMine(resource.data) == 'w'
+            ? chessSay(resource.data.mw, request.resource.data.mw) && chessChanged(['mw', 'lt'])
+            : chessSay(resource.data.mb, request.resource.data.mb) && chessChanged(['mb', 'lt']))));
+      // a declined or cancelled invite can be cleared away (a finished game stays, for both players' history)
+      allow delete: if chessSide(resource.data) && resource.data.st in ['declined', 'cancelled'];
     }
 
     // ============================================================ BuildNest (buildnest.productadvisory.co)

@@ -1432,6 +1432,114 @@ console.log('\n--- Off the Clock games (gameBoards, gamePlayers) ---');
   await deny('rating: nobody deletes a rating', () => deleteDoc(doc(alice, 'gameRatings/gAlice')));
 }
 
+console.log('\n--- Off the Clock chess (chessTags, chessGames) ---');
+{
+  const kid = asUser('cKid', 'kid@example.test'), pal = asUser('cPal', 'pal@example.test'), sis = asUser('cSis', 'sis@example.test');
+  const stranger = asUser('cStranger', 'stranger@example.test'), anonC = env.unauthenticatedContext().firestore();
+  const tag = (u, over = {}) => Object.assign({ u, n: 'Knight', ok: true, t: serverTimestamp() }, over);
+  await allow('chess: a player takes an easy tag', () => setDoc(doc(kid, 'chessTags/BRAVE-OWL-42'), tag('cKid')));
+  await allow('chess: a friend takes another', () => setDoc(doc(pal, 'chessTags/QUICK-FOX-07'), tag('cPal', { n: 'Pal' })));
+  await allow('chess: one who turns invites off', () => setDoc(doc(sis, 'chessTags/CALM-BEAR-11'), tag('cSis', { n: 'Sis', ok: false })));
+  await deny('chess: a tag nobody else holds', () => setDoc(doc(stranger, 'chessTags/BRAVE-OWL-42'), tag('cStranger')));
+  await deny('chess: tags are made up by the site, not typed', () => setDoc(doc(stranger, 'chessTags/call me at 555'), tag('cStranger')));
+  await deny('chess: not in someone else\'s name', () => setDoc(doc(stranger, 'chessTags/SLY-CAT-01'), tag('cKid')));
+  await deny('chess: no extra fields on a tag', () => setDoc(doc(stranger, 'chessTags/SLY-CAT-01'), tag('cStranger', { email: 'a@example.test' })));
+  await deny('chess: the nickname is filtered', () => setDoc(doc(stranger, 'chessTags/SLY-CAT-01'), tag('cStranger', { n: '<b>hi</b>' })));
+  await allow('chess: anyone signed in looks up a tag', () => getDoc(doc(pal, 'chessTags/BRAVE-OWL-42')));
+  await deny('chess: but not signed out', () => getDoc(doc(anonC, 'chessTags/BRAVE-OWL-42')));
+  await deny('chess: and nobody lists everyone\'s tags', () => getDocs(collection(pal, 'chessTags')));
+  await allow('chess: a player finds their own tag', () => getDocs(query(collection(kid, 'chessTags'), where('u', '==', 'cKid'))));
+  await allow('chess: and turns invites off', () => updateDoc(doc(kid, 'chessTags/BRAVE-OWL-42'), { ok: false, t: serverTimestamp() }));
+  await allow('chess: and on again', () => updateDoc(doc(kid, 'chessTags/BRAVE-OWL-42'), { ok: true, t: serverTimestamp() }));
+  await deny('chess: nobody else changes it', () => updateDoc(doc(pal, 'chessTags/BRAVE-OWL-42'), { ok: false, t: serverTimestamp() }));
+  await deny('chess: a tag can\'t be handed to someone else', () => updateDoc(doc(kid, 'chessTags/BRAVE-OWL-42'), { u: 'cStranger', t: serverTimestamp() }));
+
+  const game = (over = {}) => Object.assign({ w: 'cKid', b: 'cPal', wn: 'Knight', bn: 'Pal', by: 'cKid', tg: 'QUICK-FOX-07', pv: '', st: 'open', mv: {}, res: '', why: '', dr: '',
+    mw: { k: -1, n: 0 }, mb: { k: -1, n: 0 }, t: serverTimestamp(), lt: serverTimestamp() }, over);
+  const open = (over = {}) => game(Object.assign({ b: '', bn: '', tg: '' }, over));
+  const up = (db, id, d) => updateDoc(doc(db, 'chessGames/' + id), Object.assign({ lt: serverTimestamp() }, d));
+  await allow('chess: invite a friend by their tag', () => setDoc(doc(kid, 'chessGames/g1'), game()));
+  await allow('chess: or playing black', () => setDoc(doc(kid, 'chessGames/g1b'), game({ w: 'cPal', wn: 'Pal', b: 'cKid', bn: 'Knight' })));
+  await deny('chess: not a player who turned invites off', () => setDoc(doc(kid, 'chessGames/g2'), game({ b: 'cSis', bn: 'Sis', tg: 'CALM-BEAR-11' })));
+  await deny('chess: the tag must belong to the invited player', () => setDoc(doc(kid, 'chessGames/g2'), game({ b: 'cStranger', bn: 'Who' })));
+  await deny('chess: not a game for two other people', () => setDoc(doc(stranger, 'chessGames/g2'), game({ by: 'cStranger' })));
+  await deny('chess: not against yourself', () => setDoc(doc(kid, 'chessGames/g2'), open({ b: 'cKid', bn: 'Knight' })));
+  await deny('chess: a new game has no moves yet', () => setDoc(doc(kid, 'chessGames/g2'), game({ mv: { '0': 'e2e4' } })));
+  await deny('chess: no typed text anywhere', () => setDoc(doc(kid, 'chessGames/g2'), game({ note: 'my address is...' })));
+  await deny('chess: every field is there', () => { const g = game(); delete g.dr; return setDoc(doc(kid, 'chessGames/g2'), g); });
+  await allow('chess: or an invite link with an open seat', () => setDoc(doc(kid, 'chessGames/g3'), open()));
+  await deny('chess: an open seat has no tag', () => setDoc(doc(kid, 'chessGames/g4'), open({ tg: 'QUICK-FOX-07' })));
+
+  await allow('chess: the invited friend sees the invite', () => getDoc(doc(pal, 'chessGames/g1')));
+  await allow('chess: and finds it in their list', () => getDocs(query(collection(pal, 'chessGames'), where('b', '==', 'cPal'))));
+  await deny('chess: a stranger can\'t read it', () => getDoc(doc(stranger, 'chessGames/g1')));
+  await deny('chess: or list other people\'s games', () => getDocs(collection(stranger, 'chessGames')));
+  await deny('chess: the sender can\'t accept for them', () => up(kid, 'g1', { st: 'play' }));
+  await deny('chess: no moves before it is accepted', () => up(kid, 'g1', { mv: { '0': 'e2e4' } }));
+  await allow('chess: the friend accepts', () => up(pal, 'g1', { st: 'play' }));
+
+  await deny('chess: black can\'t move first', () => up(pal, 'g1', { mv: { '0': 'e7e5' } }));
+  await allow('chess: white moves', () => up(kid, 'g1', { mv: { '0': 'e2e4' } }));
+  await deny('chess: and can\'t move twice', () => up(kid, 'g1', { mv: { '0': 'e2e4', '1': 'd2d4' } }));
+  await deny('chess: a move is in move form', () => up(pal, 'g1', { mv: { '0': 'e2e4', '1': 'hello' } }));
+  await deny('chess: one move at a time', () => up(pal, 'g1', { mv: { '0': 'e2e4', '1': 'e7e5', '2': 'g1f3' } }));
+  await deny('chess: a move takes the next number', () => up(pal, 'g1', { mv: { '0': 'e2e4', '5': 'e7e5' } }));
+  await deny('chess: earlier moves can\'t be changed', () => up(pal, 'g1', { mv: { '0': 'd2d4', '1': 'e7e5' } }));
+  await allow('chess: black answers', () => up(pal, 'g1', { mv: { '0': 'e2e4', '1': 'e7e5' } }));
+  await deny('chess: a stranger can\'t move', () => up(stranger, 'g1', { mv: { '0': 'e2e4', '1': 'e7e5', '2': 'g1f3' } }));
+  await deny('chess: a move can\'t claim a win by resigning', () => up(kid, 'g1', { mv: { '0': 'e2e4', '1': 'e7e5', '2': 'g1f3' }, st: 'done', res: 'w', why: 'resign' }));
+
+  await allow('chess: a message from the fixed list', () => up(kid, 'g1', { mw: { k: 2, n: 1 } }));
+  await deny('chess: not typed text', () => up(kid, 'g1', { mw: { k: 'meet me at the park', n: 2 } }));
+  await deny('chess: not a number past the list', () => up(kid, 'g1', { mw: { k: 99, n: 2 } }));
+  await deny('chess: not on the other player\'s side', () => up(kid, 'g1', { mb: { k: 1, n: 1 } }));
+  await deny('chess: the count goes up by one', () => up(kid, 'g1', { mw: { k: 1, n: 5 } }));
+  await allow('chess: the friend answers with one', () => up(pal, 'g1', { mb: { k: 0, n: 1 } }));
+
+  await allow('chess: white offers a draw', () => up(kid, 'g1', { dr: 'w' }));
+  await deny('chess: white can\'t accept their own offer', () => up(kid, 'g1', { st: 'done', res: 'd', why: 'agreed', dr: '' }));
+  await allow('chess: black accepts it', () => up(pal, 'g1', { st: 'done', res: 'd', why: 'agreed', dr: '' }));
+  await deny('chess: no moves once it is over', () => up(kid, 'g1', { mv: { '0': 'e2e4', '1': 'e7e5', '2': 'g1f3' } }));
+  await allow('chess: a message still after the game', () => up(pal, 'g1', { mb: { k: 5, n: 2 } }));
+  await deny('chess: a finished game stays in both players\' history', () => deleteDoc(doc(kid, 'chessGames/g1')));
+
+  await allow('chess: a new game to finish', () => setDoc(doc(kid, 'chessGames/g5'), game()));
+  await up(pal, 'g5', { st: 'play' });
+  await up(kid, 'g5', { mv: { '0': 'f2f3' } }); await up(pal, 'g5', { mv: { '0': 'f2f3', '1': 'e7e5' } }); await up(kid, 'g5', { mv: { '0': 'f2f3', '1': 'e7e5', '2': 'g2g4' } });
+  await deny('chess: a draw offer is answered by a move', () => up(pal, 'g5', { mv: { '0': 'f2f3', '1': 'e7e5', '2': 'g2g4', '3': 'd8h4' }, dr: 'b' }));
+  await deny('chess: mate is only a known ending', () => up(pal, 'g5', { mv: { '0': 'f2f3', '1': 'e7e5', '2': 'g2g4', '3': 'd8h4' }, st: 'done', res: 'b', why: 'because' }));
+  await allow('chess: the mating move ends the game', () => up(pal, 'g5', { mv: { '0': 'f2f3', '1': 'e7e5', '2': 'g2g4', '3': 'd8h4' }, st: 'done', res: 'b', why: 'mate' }));
+
+  await allow('chess: another game', () => setDoc(doc(kid, 'chessGames/g6'), game()));
+  await up(pal, 'g6', { st: 'play' });
+  await deny('chess: resigning gives the other side the win', () => up(kid, 'g6', { st: 'done', res: 'w', why: 'resign' }));
+  await allow('chess: white resigns', () => up(kid, 'g6', { st: 'done', res: 'b', why: 'resign' }));
+
+  const re = (over = {}) => game(Object.assign({ w: 'cPal', wn: 'Pal', b: 'cKid', bn: 'Knight', tg: '', pv: 'g5' }, over));
+  await allow('chess: a rematch after a finished game, colours swapped', () => setDoc(doc(kid, 'chessGames/r1'), re()));
+  await allow('chess: the friend sees it', () => getDoc(doc(pal, 'chessGames/r1')));
+  await allow('chess: and accepts', () => up(pal, 'r1', { st: 'play' }));
+  await deny('chess: no rematch with someone else', () => setDoc(doc(kid, 'chessGames/r2'), re({ w: 'cSis', wn: 'Sis' })));
+  await deny('chess: no rematch of a game still being played', () => setDoc(doc(kid, 'chessGames/r2'), re({ pv: 'r1' })));
+  await deny('chess: a rematch names both players', () => setDoc(doc(kid, 'chessGames/r2'), re({ w: '', wn: '' })));
+  await deny('chess: a stranger can\'t start one from a game they weren\'t in', () => setDoc(doc(stranger, 'chessGames/r2'), re({ by: 'cStranger', w: 'cStranger', wn: 'Who' })));
+  await allow('chess: an invite the friend turns down', () => setDoc(doc(kid, 'chessGames/g7'), game()));
+  await allow('chess: they decline', () => up(pal, 'g7', { st: 'declined' }));
+  await allow('chess: and it can be cleared away', () => deleteDoc(doc(kid, 'chessGames/g7')));
+  await allow('chess: an invite the sender takes back', () => setDoc(doc(kid, 'chessGames/g8'), game()));
+  await deny('chess: the friend can\'t cancel it for them', () => up(pal, 'g8', { st: 'cancelled' }));
+  await allow('chess: the sender cancels', () => up(kid, 'g8', { st: 'cancelled' }));
+
+  await allow('chess: whoever opens the link sees the open seat', () => getDoc(doc(sis, 'chessGames/g3')));
+  await deny('chess: but only while it is signed in', () => getDoc(doc(anonC, 'chessGames/g3')));
+  await deny('chess: and can\'t take white\'s seat', () => up(sis, 'g3', { w: 'cSis', wn: 'Sis', st: 'play' }));
+  await deny('chess: or sit in it as someone else', () => up(sis, 'g3', { b: 'cStranger', bn: 'Sis', st: 'play' }));
+  await allow('chess: they take the open seat', () => up(sis, 'g3', { b: 'cSis', bn: 'Sis', st: 'play' }));
+  await deny('chess: and nobody else can after them', () => up(stranger, 'g3', { b: 'cStranger', bn: 'Who', st: 'play' }));
+  await deny('chess: a taken seat is private again', () => getDoc(doc(stranger, 'chessGames/g3')));
+  await allow('chess: and the game is on', () => up(kid, 'g3', { mv: { '0': 'd2d4' } }));
+}
+
 console.log('\n--- Off the Clock game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests) ---');
 {
   const idea = (over = {}) => Object.assign({ title: 'Pour', blurb: 'Sort the colors.', kind: 'game', status: 'backlog', order: 10, votes: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }, over);
