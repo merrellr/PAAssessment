@@ -52,7 +52,7 @@
     jump.parentNode.hidden = false;
     var all = D.filter(q.value, '', ''), packs = all.filter(function (x) { return x.kind === 'pack' || x.kind === 'kit'; });
     var secs = [{ id: 'packs', t: 'AI Plugin Packs', s: 'Command packs you set up once in an AI chat, then run week after week, and starter kits of ready files.', xs: packs, draw: function (x) { return x.kind === 'kit' ? kitCard(x) : packCard(x); } }].concat(COLS.map(function (c) {
-      return { id: 'col_' + c.id, t: c.t, s: 'Templates and playbooks for ' + c.t.toLowerCase() + '.', xs: all.filter(function (x) { return x.col === c.id && x.kind !== 'pack' && x.kind !== 'kit'; }), draw: card };
+      return { id: 'col_' + c.id, t: c.t, s: 'Templates and playbooks for ' + c.t.toLowerCase().replace(/\bai\b/g, 'AI') + '.', xs: all.filter(function (x) { return x.col === c.id && x.kind !== 'pack' && x.kind !== 'kit'; }), draw: card };
     }));
     jump.innerHTML = secs.map(function (s) { return '<a href="#' + s.id + '">' + esc(s.t) + '</a>'; }).join('');
     var shown = secs.filter(function (s) { return s.xs.length; });
