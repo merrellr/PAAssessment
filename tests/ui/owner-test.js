@@ -72,8 +72,8 @@ function finish(){
     click('saveBtn'); await sleep(60);
     t('saving with no name shows an error', /company name/i.test($('orgNameError').textContent));
     setVal('orgName', 'Acme Health'); setVal('orgPlan', 'seat'); click('saveBtn'); await sleep(60);
-    t('per-seat plan with no seats shows an error', /seats/i.test($('orgSeatsError').textContent));
-    t('seat box appears for per-seat plans', $('seatWrap').style.display === 'block');
+    t('per seat plan with no seats shows an error', /seats/i.test($('orgSeatsError').textContent));
+    t('seat box appears for per seat plans', $('seatWrap').style.display === 'block');
     setVal('orgSeats', '3'); setVal('contactEmail', 'not-an-email'); click('saveBtn'); await sleep(60);
     t('bad contact email is rejected', /invalid/i.test($('contactEmailError').textContent));
 
@@ -135,7 +135,7 @@ function finish(){
     setVal('usersText', 'email,name,phone\njane@acme.com, Jane Smith, 555-0111\nLee Park, lee@acme.com\nsam@acme.com, Dupe Of Admin\nnot-an-email\njane@acme.com, Listed twice\nbob@acme.com');
     await sleep(60);
     const prev = $('usersPreview').textContent;
-    t('preview counts ready, skipped and not-understood lines', /3 ready/.test(prev) && /1 skipped/.test(prev) && /2 line/.test(prev), prev);
+    t('preview counts ready, skipped and not understood lines', /3 ready/.test(prev) && /1 skipped/.test(prev) && /2 line/.test(prev), prev);
     click('usersCreateBtn');
     await until(() => rowsIn('userTableWrap').length === 3);
     await sleep(150);
@@ -157,12 +157,12 @@ function finish(){
     await until(() => /3 of 3 emails sent/.test($('sendStatus').textContent));
     const sentCalls = backendCalls.filter(c => c.action === 'sendInvite');
     t('one request per invite went to the email service', sentCalls.length === 3, String(sentCalls.length));
-    t('each request carries the invite token and the owner\'s sign-in token, nothing else about the recipient',
+    t('each request carries the invite token and the owner\'s sign in token, nothing else about the recipient',
       sentCalls.every(c => /^[0-9a-f]{32}$/.test(c.token) && c.idToken === 'fake-id-token' && !c.email && !c.to && !c.link));
     t('progress line reports 3 of 3 sent', /3 of 3 emails sent/.test($('sendStatus').textContent), $('sendStatus').textContent);
     t('links table marks each as emailed', $('linksTable').querySelectorAll('td').length > 0 && Array.prototype.every.call($('linksTable').querySelectorAll('tbody tr'), r => /Emailed/.test(r.textContent)));
     t('people list shows "Emailed" and the button now says Resend', rowsIn('userTableWrap').every(r => /Emailed/.test(textOf(r)) && /Resend email/.test(textOf(r))));
-    t('Send-all button is usable again afterwards', $('sendAllBtn').disabled === false);
+    t('Send all button is usable again afterwards', $('sendAllBtn').disabled === false);
 
     backendMode = 'daily';
     Array.prototype.slice.call($('userTableWrap').querySelectorAll('button')).find(b => b.textContent === 'Resend email').click();
@@ -237,7 +237,7 @@ function finish(){
     const listText = textOf($('orgTableWrap'));
     const c = cellsOf();
     t('list row shows company, seats, active user count, created, last modified, notes and a View button',
-      /Acme Health/.test(c[0]) && c[1] === '3' && c[2] === '3' && c[3] === '—' && /2026/.test(c[4]) && /2026/.test(c[5]) && /Pilot customer/.test(c[6]) && /Active/.test(c[7]) && /View/.test(c[8]), c.join(' | '));
+      /Acme Health/.test(c[0]) && c[1] === '3' && c[2] === '3' && c[3] === 'None' && /2026/.test(c[4]) && /2026/.test(c[5]) && /Pilot customer/.test(c[6]) && /Active/.test(c[7]) && /View/.test(c[8]), c.join(' | '));
     t('the list no longer shows the priority areas', !/Customer & Market|Priority|Discovery/.test(listText));
     if (stopAt === 4) return finish();
 
@@ -256,8 +256,8 @@ function finish(){
     t('both companies listed', $('orgTableWrap').querySelectorAll('tbody tr').length === 2);
     const acmeRow = Array.prototype.find.call($('orgTableWrap').querySelectorAll('tbody tr'), r => /Acme/.test(r.textContent));
     const zenRow = Array.prototype.find.call($('orgTableWrap').querySelectorAll('tbody tr'), r => /Zenith/.test(r.textContent));
-    t('a company with a pilot record shows its stage, and flags an overdue check-in', /Pilot running/.test(textOf(acmeRow)) && /Check-in overdue/.test(textOf(acmeRow)), textOf(acmeRow));
-    t('a company with none shows a dash', zenRow.querySelector('td[data-stage]').textContent.trim() === '—');
+    t('a company with a pilot record shows its stage, and flags an overdue check in', /Pilot running/.test(textOf(acmeRow)) && /Check in overdue/.test(textOf(acmeRow)), textOf(acmeRow));
+    t('a company with none shows None', zenRow.querySelector('td[data-stage]').textContent.trim() === 'None');
     setVal('orgSearch', 'zen'); await sleep(50);
     t('search narrows the list by company name', $('orgTableWrap').querySelectorAll('tbody tr').length === 1 && /Zenith/.test($('orgTableWrap').textContent));
     setVal('orgSearch', 'qqq'); await sleep(50);
@@ -278,7 +278,7 @@ function finish(){
     /* ---- what the company sees about each member (checkpoint 3) ---- */
     const janeRow = rowsIn('userTableWrap').find(r => /Jane Smith/.test(textOf(r)));
     const samRow = rowsIn('adminTableWrap').find(r => /Sam Admin/.test(textOf(r)));
-    t('an active member shows a one-line summary: tier and score, courses and lessons, last active',
+    t('an active member shows a one line summary: tier and score, courses and lessons, last active',
       /Lots of Experience \(72%\)/.test(textOf(janeRow)) && /2 courses, 3 lessons done/.test(textOf(janeRow)) && /Last active Oct 7, 2026/.test(textOf(janeRow)), textOf(janeRow));
     t('a member with nothing shared yet says so', samRow && /Nothing shared yet/.test(textOf(samRow)), textOf(samRow));
     t('a person who deleted their account still shows their results, with no name', (() => { const g = rowsIn('userTableWrap').find(r => /Moderate Experience \(48%\)/.test(textOf(r))); return !!g; })());
@@ -288,15 +288,35 @@ function finish(){
     const panel = $('userTableWrap').querySelector('.share-box');
     const panelText = textOf(panel);
     t('Details opens the full shared record', !!panel && /Jane Smith · jane@acme\.com/.test(panelText));
-    t('it lists the assessment with each skill area and the date', /Lots of Experience · 72% overall · taken Oct 5, 2026/.test(panelText) && /Customer & Market Discovery 80%/.test(panelText) && /AI Fluency — Organizational 55%/.test(panelText), panelText.slice(0, 300));
+    t('it lists the assessment with each skill area and the date', /Lots of Experience · 72% overall · taken Oct 5, 2026/.test(panelText) && /Customer & Market Discovery 80%/.test(panelText) && /AI Fluency: Organizational 55%/.test(panelText), panelText.slice(0, 300));
     t('it lists the individual answers', /Individual answers/.test(panelText) && /How do you validate a new idea\?/.test(panelText) && /Structured discovery  \(2 pts\)|Structured discovery \(2 pts\)/.test(panelText));
-    t('it lists courses with readable names, lessons done and last lesson', /Customer & Market Discovery · Limited Experience — 2 lessons done, last lesson 2/.test(panelText) && /AI Fluency — Organizational · Moderate Experience — 1 lesson done/.test(panelText), panelText);
+    t('it lists courses with readable names, lessons done and last lesson', /Customer & Market Discovery · Limited Experience: 2 lessons done, last lesson 2/.test(panelText) && /AI Fluency: Organizational · Moderate Experience: 1 lesson done/.test(panelText), panelText);
     t('it shows when they were last active', /Last active: Oct 7, 2026/.test(panelText));
     t('nothing private appears (no reflections, templates, phone)', !/reflection|template|555-/i.test(panelText));
     Array.prototype.slice.call(janeRow.querySelectorAll('button')).find(b => b.textContent === 'Hide details') ;
     const hideBtn = Array.prototype.slice.call($('userTableWrap').querySelectorAll('button')).find(b => b.textContent === 'Hide details');
     hideBtn.click(); await sleep(60);
     t('Hide details closes it', !$('userTableWrap').querySelector('.share-box'));
+
+    /* ---- MCP access for Teams and Organizations: off until the owner switches it on ---- */
+    t('MCP access is off for a company until switched on', $('mcpBtn') && $('mcpBtn').textContent === 'Turn on' && /Off/.test($('mcpState').textContent) && /MCP access for Teams and Organizations/.test(textOf($('detailFeatures'))));
+    $('mcpBtn').click(); await sleep(150);
+    const mFeat = Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).map(k => window.__store[k]).find(f => f.mcp === true);
+    t('the owner switches MCP access on', !!mFeat && /MCP access is now on/.test($('detailNotice').textContent) && $('mcpBtn').getAttribute('aria-checked') === 'true', JSON.stringify(mFeat));
+    $('mcpBtn').click(); await sleep(150);
+    t('and off again', Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).every(k => window.__store[k].mcp !== true) && $('mcpBtn').textContent === 'Turn on');
+
+    /* ---- White Label and HIPAA: paid upcharges, off until the owner switches them on ---- */
+    t('the Owner Console links to the Guided LMS Admin and Style Guide', $('guideAdminLink') && $('guideAdminLink').getAttribute('href') === 'https://guide.productadvisory.co/admin');
+    t('White Label and HIPAA mode are off for a company until switched on', $('whiteLabelBtn') && $('whiteLabelBtn').textContent === 'Turn on' && /Off/.test($('whiteLabelState').textContent)
+      && $('hipaaBtn') && $('hipaaBtn').textContent === 'Turn on' && /Off/.test($('hipaaState').textContent) && /White Label \(paid upcharge\)/.test(textOf($('detailFeatures'))) && /HIPAA mode \(paid upcharge\)/.test(textOf($('detailFeatures'))));
+    $('whiteLabelBtn').click(); await sleep(150);
+    $('hipaaBtn').click(); await sleep(150);
+    const wFeat = Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).map(k => window.__store[k]).find(f => f.whiteLabel === true && f.hipaa === true);
+    t('the owner switches White Label and HIPAA mode on for that company', !!wFeat && /HIPAA mode is now on/.test($('detailNotice').textContent) && $('whiteLabelBtn').getAttribute('aria-checked') === 'true' && $('hipaaBtn').getAttribute('aria-checked') === 'true', JSON.stringify(wFeat));
+    $('whiteLabelBtn').click(); await sleep(150);
+    $('hipaaBtn').click(); await sleep(150);
+    t('and off again', Object.keys(window.__store).filter(k => /^orgFeatures\//.test(k)).every(k => window.__store[k].whiteLabel !== true && window.__store[k].hipaa !== true) && $('whiteLabelBtn').textContent === 'Turn on');
 
     /* ---- Guide Admins: the owner switches it on for one person ---- */
     const gaBtn = () => rowsIn('userTableWrap').find(r => /Jane Smith/.test(textOf(r))).querySelector('[data-guide-admin]');
@@ -434,7 +454,7 @@ function finish(){
     btnIn(row, 'Send email').click();
     await until(() => !!btnIn(rowFor('userTableWrap', 'quiet1@acme.com'), 'New link & email'));
     row = rowFor('userTableWrap', 'quiet1@acme.com');
-    t('after the 3-email limit the row offers "New link & email" instead of Resend', !!btnIn(row, 'New link & email') && !btnIn(row, 'Resend email') && !btnIn(row, 'Send email'));
+    t('after the 3 email limit the row offers "New link & email" instead of Resend', !!btnIn(row, 'New link & email') && !btnIn(row, 'Resend email') && !btnIn(row, 'Send email'));
     backendMode = 'ok';
     const quietBefore = invitesFor('quiet1@acme.com').length;
     btnIn(row, 'New link & email').click();

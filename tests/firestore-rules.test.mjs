@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, getDocs, collection, query, where,
-  writeBatch, serverTimestamp, Timestamp, increment
+  writeBatch, serverTimestamp, Timestamp, increment, orderBy, limit
 } from 'firebase/firestore';
 
 const rulesPath = process.env.RULES_PATH || './firestore.rules';
@@ -603,7 +603,65 @@ await deny('a switch is true or false', () => setDoc(doc(owner, 'orgFeatures/org
 await allow('the owner switches CV evidence on', () => setDoc(doc(owner, 'orgFeatures/orgA'), { cv: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('CV evidence is true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { cv: 'yes', updatedAt: serverTimestamp() }));
 await allow('the owner switches it off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { wsAsk: false, updatedAt: serverTimestamp() }));
+await allow("the owner switches What's new and the Assistant off for a company", () => setDoc(doc(owner, 'orgFeatures/orgA'), { whatsNew: false, assistant: false, updatedAt: serverTimestamp() }, { merge: true }));
+await deny("What's new is true or false", () => setDoc(doc(owner, 'orgFeatures/orgA'), { whatsNew: 'off', updatedAt: serverTimestamp() }, { merge: true }));
+await allow('the owner switches the Saved Library, Topics, Compass tailoring and Slack prompts off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { savedLibrary: false, topicMatrix: false, compassTailoring: false, slackPrompts: false, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('those switches are true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { slackPrompts: 'yes', updatedAt: serverTimestamp() }, { merge: true }));
+await allow('the owner switches AI downloads off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { aiDownloads: false, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('AI downloads must be true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { aiDownloads: 'off', updatedAt: serverTimestamp() }, { merge: true }));
+await allow('the owner switches MCP access on for a company', () => setDoc(doc(owner, 'orgFeatures/orgA'), { mcp: true, updatedAt: serverTimestamp() }, { merge: true }));
+await allow('its members can read the MCP switch', async () => { const s = await getDoc(doc(memberA, 'orgFeatures/orgA')); if (s.data().mcp !== true) throw new Error('mcp not on'); });
+await deny('MCP access must be true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { mcp: 'teams', updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot switch MCP access on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { mcp: true, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a member cannot switch MCP access on', () => setDoc(doc(memberA, 'orgFeatures/orgA'), { mcp: true, updatedAt: serverTimestamp() }, { merge: true }));
+await allow('the owner switches White Label and HIPAA on for a company', () => setDoc(doc(owner, 'orgFeatures/orgA'), { whiteLabel: true, hipaa: true, updatedAt: serverTimestamp() }, { merge: true }));
+await allow('its members can read the White Label and HIPAA switches', async () => { const s = await getDoc(doc(memberA, 'orgFeatures/orgA')); if (s.data().whiteLabel !== true || s.data().hipaa !== true) throw new Error('not on'); });
+await deny('White Label must be true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { whiteLabel: 'yes', updatedAt: serverTimestamp() }, { merge: true }));
+await deny('HIPAA mode must be true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { hipaa: 1, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot switch White Label on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { whiteLabel: true, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot switch HIPAA mode on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { hipaa: true, updatedAt: serverTimestamp() }, { merge: true }));
+await allow('the owner switches MCP access off again', () => setDoc(doc(owner, 'orgFeatures/orgA'), { mcp: false, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot change them', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { savedLibrary: true, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot switch the Assistant back on', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { assistant: true, updatedAt: serverTimestamp() }, { merge: true }));
 await deny('nobody deletes it', () => deleteDoc(doc(owner, 'orgFeatures/orgA')));
+
+console.log('\n--- MCP personal API keys (mcpKeys: the Cloud Function only) ---');
+await deny('a member cannot read a key record', () => getDoc(doc(memberA, 'mcpKeys/' + 'a'.repeat(64))));
+await deny('nobody can list the keys', () => getDocs(collection(memberA, 'mcpKeys')));
+await deny('a member cannot write a key', () => setDoc(doc(memberA, 'mcpKeys/' + 'b'.repeat(64)), { uid: 'memberA', keyId: 'abcdefabcdef', label: 'Fake', prefix: 'pamcp_abcd', createdAt: 1 }));
+await deny('not even the platform owner', () => getDocs(collection(owner, 'mcpKeys')));
+await deny('a stranger cannot either', () => setDoc(doc(stranger, 'mcpKeys/' + 'c'.repeat(64)), { uid: 'x' }));
+
+console.log('\n--- MCP OAuth (mcpOAuth*: the Cloud Function only) ---');
+for (const c of ['mcpOAuthClients', 'mcpOAuthCodes', 'mcpOAuthTokens', 'mcpOAuthGrants']) {
+  await deny(c + ': a member cannot read one', () => getDoc(doc(memberA, c + '/' + 'a'.repeat(64))));
+  await deny(c + ': a member cannot list them', () => getDocs(collection(memberA, c)));
+  await deny(c + ': a member cannot write one', () => setDoc(doc(memberA, c + '/' + 'b'.repeat(16)), { uid: 'memberA', clientId: 'pamcpcl_fake' }));
+  await deny(c + ': not even the platform owner', () => getDocs(collection(owner, c)));
+  await deny(c + ': a stranger cannot either', () => setDoc(doc(stranger, c + '/' + 'c'.repeat(16)), { uid: 'x' }));
+}
+
+await allow('the owner switches the Weekly Product Habit Loop off', () => setDoc(doc(owner, 'orgFeatures/orgA'), { weeklyHabit: false, updatedAt: serverTimestamp() }, { merge: true }));
+await deny('the habit switch is true or false', () => setDoc(doc(owner, 'orgFeatures/orgA'), { weeklyHabit: 'off', updatedAt: serverTimestamp() }, { merge: true }));
+await deny('a company admin cannot change the habit switch', () => setDoc(doc(adminA, 'orgFeatures/orgA'), { weeklyHabit: true, updatedAt: serverTimestamp() }, { merge: true }));
+
+console.log('\n--- Weekly Product Habit Loop (orgHabits) ---');
+const hab = (db, uid, week = '51', org = 'orgA') => doc(db, 'orgHabits/' + org + '/weeks/' + week + '/done/' + uid);
+await allow('a member marks this week complete for their company', () => setDoc(hab(memberA, 'memberA'), { at: serverTimestamp() }));
+await allow('and can read their own entry', () => getDoc(hab(memberA, 'memberA')));
+await deny('only the time is kept: no name or email', () => setDoc(hab(memberA, 'memberA', '52'), { at: serverTimestamp(), email: 'member@a.com' }));
+await deny('the time is the server time', () => setDoc(hab(memberA, 'memberA', '53'), { at: Timestamp.fromDate(new Date(2020, 0, 1)) }));
+await deny('a member cannot mark someone else complete', () => setDoc(hab(memberA, 'adminA'), { at: serverTimestamp() }));
+await deny('a member cannot write to another company', () => setDoc(hab(memberA, 'memberA', '51', 'orgB'), { at: serverTimestamp() }));
+await deny('a removed member cannot write', () => setDoc(hab(asUser('removedR', 'r@a.com'), 'removedR'), { at: serverTimestamp() }));
+await deny('a stranger cannot write', () => setDoc(hab(stranger, 'stranger'), { at: serverTimestamp() }));
+await deny('the week is a number', () => setDoc(hab(memberA, 'memberA', 'week51'), { at: serverTimestamp() }));
+await deny('an entry cannot be changed', () => setDoc(hab(memberA, 'memberA'), { at: serverTimestamp() }));
+await deny('or deleted', () => deleteDoc(hab(memberA, 'memberA')));
+await allow('the company admin counts who completed it', async () => { const s = await getDocs(collection(adminA, 'orgHabits/orgA/weeks/51/done')); if (s.size !== 1) throw new Error('count ' + s.size); });
+await deny('a member cannot list the team', () => getDocs(collection(memberA, 'orgHabits/orgA/weeks/51/done')));
+await deny('another company admin cannot list it', () => getDocs(collection(adminB, 'orgHabits/orgA/weeks/51/done')));
+await deny('a member cannot read another person entry', () => getDoc(hab(memberA, 'adminA')));
 
 console.log('\n--- DISC Work Styles, shared (orgStyleSettings, orgStyles, orgStyleViews) ---');
 const stRec = (name, over = {}) => Object.assign({ name, scores: { d: 75, i: 75, s: 50, c: 0 }, primary: 'd', secondary: 'i', at: serverTimestamp() }, over);
@@ -1038,6 +1096,13 @@ await deny('an unknown status is refused', () => setDoc(doc(owner, 'tools/new6')
 await deny('extra fields are refused', () => setDoc(doc(owner, 'tools/new7'), goodTool({ secret: 1 })));
 await deny('a launch link must be https', () => setDoc(doc(owner, 'tools/new8'), goodTool({ status: 'released', launchUrl: 'http://example.com' })));
 await allow('an https launch link is fine', () => setDoc(doc(owner, 'tools/new9'), goodTool({ status: 'released', launchUrl: 'https://example.com/tool' })));
+await allow('a tool can carry its topic lane and preferred format', () => setDoc(doc(owner, 'tools/new10'), goodTool({ topicLane: 'discovery', preferredFormat: 'csvPrimary' })));
+await allow('and each lane and format is accepted', async () => { for (const [l, f] of [['strategy', 'md'], ['growth', 'md'], ['careers', 'csvPrimary']]) await setDoc(doc(owner, 'tools/lane_' + l), goodTool({ topicLane: l, preferredFormat: f })); });
+await deny('an unknown topic lane is refused', () => setDoc(doc(owner, 'tools/new11'), goodTool({ topicLane: 'marketing' })));
+await deny('an unknown format is refused', () => setDoc(doc(owner, 'tools/new12'), goodTool({ preferredFormat: 'xlsx' })));
+await deny('a topic lane must be text', () => setDoc(doc(owner, 'tools/new13'), goodTool({ topicLane: 3 })));
+await allow('the owner sets the lane on an existing tool', () => updateDoc(doc(owner, 'tools/tB'), { topicLane: 'growth', preferredFormat: 'md', updatedAt: serverTimestamp() }));
+await deny('a voter cannot set the lane', () => updateDoc(doc(verified('v1'), 'tools/tA'), { topicLane: 'growth' }));
 await allow('the owner edits a tool', () => updateDoc(doc(owner, 'tools/tA'), { title: 'Renamed', updatedAt: serverTimestamp() }));
 await allow('the owner can mark a tool in progress', () => updateDoc(doc(owner, 'tools/tB'), { status: 'in_progress', updatedAt: serverTimestamp() }));
 await allow('the owner can repair a vote count (recount)', () => updateDoc(doc(owner, 'tools/tA'), { voteCount: 2, updatedAt: serverTimestamp() }));
@@ -1108,7 +1173,8 @@ await allow('a signed-in person saves a tool to their account', () => setDoc(doc
 await deny('not under somebody else\'s name', () => setDoc(doc(ann, 'savedTools/t2'), goodSaved('bob')));
 await deny('a signed-out visitor cannot save', () => setDoc(doc(anon, 'savedTools/t3'), goodSaved('ann')));
 await allow('the AI Readiness Checklist can be saved too', () => setDoc(doc(ann, 'savedTools/t5'), goodSaved('ann', { tool: 'ready' })));
-await deny('only the five tools', () => setDoc(doc(ann, 'savedTools/t4'), goodSaved('ann', { tool: 'other' })));
+await allow('and the Playbook Templates', () => setDoc(doc(ann, 'savedTools/t9'), goodSaved('ann', { tool: 'templates' })));
+await deny('only the six tools', () => setDoc(doc(ann, 'savedTools/t4'), goodSaved('ann', { tool: 'other' })));
 await deny('the data must be a share-link encoding', () => setDoc(doc(ann, 'savedTools/t5'), goodSaved('ann', { data: '<script>' })));
 await deny('and not too large', () => setDoc(doc(ann, 'savedTools/t6'), goodSaved('ann', { data: 'a'.repeat(20001) })));
 await deny('a title over 100 characters is refused', () => setDoc(doc(ann, 'savedTools/t7'), goodSaved('ann', { title: 'x'.repeat(101) })));
@@ -1223,6 +1289,399 @@ console.log('\n--- team mode (teamSessions) ---');
   await deny('a member cannot delete the session', () => deleteDoc(doc(pri, S)));
   await allow('a member removes their own scores', () => deleteDoc(doc(pri, S + '/scores/pri')));
   await allow('the facilitator deletes the session', () => deleteDoc(doc(fac, S)));
+}
+
+console.log('\n--- Off the Clock games (gameBoards, gamePlayers) ---');
+{
+  const pad = (n) => String(n).padStart(2, '0');
+  const dk = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const today = dk(new Date()), lastMonth = dk(new Date(Date.now() - 40 * day));
+  const alice = asUser('gAlice', 'alice@x.com'), bob = asUser('gBob', 'bob@x.com');
+  const row = (g, p, k, uid, s, n = 'Alice', extra = {}) => Object.assign({ g, p, k, uid, n, s, t: serverTimestamp() }, extra);
+  const at = (db, g, p, k, uid) => doc(db, 'gameBoards/' + g + '_' + p + '_' + k + '/rows/' + uid);
+
+  await allow('games: a player posts their own score for today', () => setDoc(at(alice, 'merge', 'd', today, 'gAlice'), row('merge', 'd', today, 'gAlice', 500)));
+  await allow('games: and for this week and all time, with a difficulty', async () => {
+    await setDoc(at(alice, 'merge', 'w', '2026-W50', 'gAlice'), row('merge', 'w', '2026-W50', 'gAlice', 500, 'Alice', { d: 'hard' }));
+    await setDoc(at(alice, 'merge', 'a', 'all', 'gAlice'), row('merge', 'a', 'all', 'gAlice', 500));
+  });
+  await allow('games: anyone, even signed out, reads a board', () => getDocs(query(collection(anon, 'gameBoards/merge_d_' + today + '/rows'), orderBy('s', 'desc'), limit(10))));
+  await allow('games: a score can go up', () => setDoc(at(alice, 'merge', 'd', today, 'gAlice'), row('merge', 'd', today, 'gAlice', 900)));
+  await deny('games: a score cannot go down', () => setDoc(at(alice, 'merge', 'd', today, 'gAlice'), row('merge', 'd', today, 'gAlice', 100)));
+  await allow('games: the nickname can change while the score stays', () => updateDoc(at(alice, 'merge', 'd', today, 'gAlice'), { n: 'Ali', t: serverTimestamp() }));
+  await deny('games: nobody posts as someone else', () => setDoc(at(bob, 'merge', 'd', today, 'gAlice'), row('merge', 'd', today, 'gAlice', 99999)));
+  await deny('games: nobody overwrites someone else\'s row', () => updateDoc(at(bob, 'merge', 'd', today, 'gAlice'), { s: 1000, t: serverTimestamp() }));
+  await deny('games: nobody deletes someone else\'s row', () => deleteDoc(at(bob, 'merge', 'd', today, 'gAlice')));
+  await allow('games: a player removes their own row', () => deleteDoc(at(alice, 'merge', 'w', '2026-W50', 'gAlice')));
+  await deny('games: signed-out visitors cannot post', () => setDoc(at(anon, 'merge', 'd', today, 'x'), row('merge', 'd', today, 'x', 5)));
+  await deny('games: the board must match the row', () => setDoc(at(alice, 'merge', 'a', 'all', 'gAlice'), row('stack', 'a', 'all', 'gAlice', 5)));
+  await deny('games: unknown games are refused', () => setDoc(at(alice, 'chess', 'a', 'all', 'gAlice'), row('chess', 'a', 'all', 'gAlice', 5)));
+  await deny('games: impossible scores are refused', () => setDoc(at(alice, 'flip', 'a', 'all', 'gAlice'), row('flip', 'a', 'all', 'gAlice', 5000)));
+  await deny('games: fractional scores are refused', () => setDoc(at(alice, 'strata', 'a', 'all', 'gAlice'), row('strata', 'a', 'all', 'gAlice', 2.5)));
+  await deny('games: zero scores are refused', () => setDoc(at(alice, 'strata', 'a', 'all', 'gAlice'), row('strata', 'a', 'all', 'gAlice', 0)));
+  await deny('games: an old day\'s board cannot be filled in later', () => setDoc(at(alice, 'stack', 'd', lastMonth, 'gAlice'), row('stack', 'd', lastMonth, 'gAlice', 10)));
+  await deny('games: names longer than 12 characters are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 10, 'ThirteenChars')));
+  await deny('games: names with markup are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 10, '<b>x</b>')));
+  await deny('games: unknown difficulties are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 10, 'Alice', { d: 'god' })));
+  await allow('games: a Donut row is tagged with its map', () => setDoc(at(alice, 'bloom', 'w', '2026-W50', 'gAlice'), row('bloom', 'w', '2026-W50', 'gAlice', 40, 'Alice', { m: 'donut' })));
+  await deny('games: unknown maps are refused', () => setDoc(at(alice, 'bloom', 'a', 'all', 'gAlice'), row('bloom', 'a', 'all', 'gAlice', 99, 'Alice', { m: 'moon' })));
+  await deny('games: extra fields are refused', () => setDoc(at(alice, 'roadmap', 'a', 'all', 'gAlice'), row('roadmap', 'a', 'all', 'gAlice', 10, 'Alice', { admin: true })));
+  await deny('games: the time must be the server\'s', () => setDoc(at(alice, 'roadmap', 'a', 'all', 'gAlice'), row('roadmap', 'a', 'all', 'gAlice', 10, 'Alice', { t: Timestamp.fromDate(new Date(0)) })));
+
+  await allow('games: a player keeps their own history', () => setDoc(doc(alice, 'gamePlayers/gAlice/runs/r1'), { g: 'merge', s: 120, t: Date.now(), day: today, week: '2026-W50', d: 'easy' }));
+  await allow('games: and reads it back', () => getDoc(doc(alice, 'gamePlayers/gAlice/runs/r1')));
+  await deny('games: nobody else reads a player\'s history', () => getDoc(doc(bob, 'gamePlayers/gAlice/runs/r1')));
+  await deny('games: nobody writes into someone else\'s history', () => setDoc(doc(bob, 'gamePlayers/gAlice/runs/r2'), { g: 'merge', s: 1, t: 1, day: today, week: '2026-W50' }));
+  await allow('games: a player saves a game in progress', () => setDoc(doc(alice, 'gamePlayers/gAlice/saves/stack'), { g: 'stack', t: Date.now(), day: today, score: 300, state: '{}' }));
+  await deny('games: nobody else reads a saved game', () => getDoc(doc(bob, 'gamePlayers/gAlice/saves/stack')));
+  await deny('games: nobody else changes a saved game', () => setDoc(doc(bob, 'gamePlayers/gAlice/saves/stack'), { g: 'stack', t: 1, day: today, score: 1, state: '{}' }));
+  await deny('games: a saved game\'s id must be its game', () => setDoc(doc(alice, 'gamePlayers/gAlice/saves/merge'), { g: 'stack', t: 1, day: today, score: 1, state: '{}' }));
+  await allow('games: a player sets their nickname', () => setDoc(doc(alice, 'gamePlayers/gAlice'), { n: 'Ali', t: Date.now() }));
+  await deny('games: nobody else reads it', () => getDoc(doc(bob, 'gamePlayers/gAlice')));
+  const snd = (over = {}) => Object.assign({ fx: true, music: 'theme', vol: 0.7, tips: true, t: Date.now() }, over);
+  await allow('games: a player saves their sound settings', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd()));
+  await allow('games: and changes them', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd({ fx: false, music: 'lofi', vol: 0, tips: false })));
+  await allow('games: and reads them on another device', () => getDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound')));
+  await deny('games: nobody else reads them', () => getDoc(doc(bob, 'gamePlayers/gAlice/prefs/sound')));
+  await deny('games: nobody else changes them', () => setDoc(doc(bob, 'gamePlayers/gAlice/prefs/sound'), snd()));
+  await deny('games: only the sound settings document', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/other'), snd()));
+  await deny('games: unknown music styles are refused', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd({ music: 'metal' })));
+  await deny('games: volume stays between 0 and 1', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd({ vol: 3 })));
+  await deny('games: extra fields are refused', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd({ admin: true })));
+  await deny('games: effects must be on or off', () => setDoc(doc(alice, 'gamePlayers/gAlice/prefs/sound'), snd({ fx: 'yes' })));
+
+  // live challenges
+  const carl = asUser('gCarl', 'carl@x.com');
+  const pres = (over = {}) => Object.assign({ n: 'Ali', st: 'idle', ok: true, g: 'merge', lv: { merge: 3, strata: 1, stack: 2, bloom: 1 }, t: serverTimestamp() }, over);
+  await allow('live: a player says they are online', () => setDoc(doc(alice, 'gamePresence/gAlice'), pres()));
+  await allow('live: anyone, even signed out, sees who is online', () => getDocs(collection(anon, 'gamePresence')));
+  await deny('live: nobody else writes your presence', () => setDoc(doc(bob, 'gamePresence/gAlice'), pres()));
+  await deny('live: unknown states are refused', () => setDoc(doc(alice, 'gamePresence/gAlice'), pres({ st: 'away' })));
+  await deny('live: levels stay 1 to 7', () => setDoc(doc(alice, 'gamePresence/gAlice'), pres({ lv: { merge: 9 } })));
+  await deny('live: levels only for challenge games', () => setDoc(doc(alice, 'gamePresence/gAlice'), pres({ lv: { flip: 2 } })));
+  await deny('live: the time must be the server time', () => setDoc(doc(alice, 'gamePresence/gAlice'), pres({ t: Timestamp.fromMillis(1) })));
+  await deny('live: no extra fields', () => setDoc(doc(alice, 'gamePresence/gAlice'), pres({ email: 'a@x.com' })));
+  await allow('live: a player goes offline', () => deleteDoc(doc(alice, 'gamePresence/gAlice')));
+  const ch = (over = {}) => Object.assign({ from: 'gAlice', fromN: 'Ali', to: 'gBob', g: 'merge', fmt: 'race', d: 'normal', lv: 3, st: 'open', t: serverTimestamp() }, over);
+  await allow('live: a player challenges another', () => setDoc(doc(alice, 'gameChallenges/c1'), ch()));
+  await deny('live: not in someone else\'s name', () => setDoc(doc(carl, 'gameChallenges/c2'), ch()));
+  await deny('live: not yourself', () => setDoc(doc(alice, 'gameChallenges/c3'), ch({ to: 'gAlice' })));
+  await deny('live: only challenge games', () => setDoc(doc(alice, 'gameChallenges/c4'), ch({ g: 'flip' })));
+  await deny('live: only known formats', () => setDoc(doc(alice, 'gameChallenges/c5'), ch({ fmt: 'marathon' })));
+  await deny('live: a challenge starts open', () => setDoc(doc(alice, 'gameChallenges/c6'), ch({ st: 'accepted' })));
+  await allow('live: the receiver sees challenges sent to them', () => getDocs(query(collection(bob, 'gameChallenges'), where('to', '==', 'gBob'), where('st', '==', 'open'))));
+  await deny('live: nobody else reads a challenge', () => getDoc(doc(carl, 'gameChallenges/c1')));
+  await deny('live: the sender cannot accept for them', () => updateDoc(doc(alice, 'gameChallenges/c1'), { st: 'accepted', at: serverTimestamp() }));
+  await deny('live: a stranger cannot accept', () => updateDoc(doc(carl, 'gameChallenges/c1'), { st: 'accepted', at: serverTimestamp() }));
+  await deny('live: nobody posts live scores before it is accepted', () => setDoc(doc(alice, 'gameChallenges/c1/live/gAlice'), { s: 0, h: 0, out: false, ot: 0, atk: 0, r: 1, fin: 0, left: false, t: serverTimestamp() }));
+  await deny('live: accepting cannot change the game', () => updateDoc(doc(bob, 'gameChallenges/c1'), { st: 'accepted', at: serverTimestamp(), g: 'stack' }));
+  await allow('live: the receiver accepts', () => updateDoc(doc(bob, 'gameChallenges/c1'), { st: 'accepted', at: serverTimestamp() }));
+  const lv = (over = {}) => Object.assign({ s: 120, h: 0.3, out: false, ot: 0, atk: 1, r: 1, fin: 0, left: false, t: serverTimestamp() }, over);
+  await allow('live: each player posts their own live state', () => setDoc(doc(alice, 'gameChallenges/c1/live/gAlice'), lv()));
+  await allow('live: and the other reads it', () => getDoc(doc(bob, 'gameChallenges/c1/live/gAlice')));
+  await deny('live: a stranger cannot read it', () => getDoc(doc(carl, 'gameChallenges/c1/live/gAlice')));
+  await deny('live: nobody posts the other player\'s state', () => setDoc(doc(bob, 'gameChallenges/c1/live/gAlice'), lv()));
+  await deny('live: a stranger cannot post', () => setDoc(doc(carl, 'gameChallenges/c1/live/gCarl'), lv()));
+  await deny('live: danger stays between 0 and 1', () => setDoc(doc(alice, 'gameChallenges/c1/live/gAlice'), lv({ h: 4 })));
+  await deny('live: attacks are a whole number', () => setDoc(doc(alice, 'gameChallenges/c1/live/gAlice'), lv({ atk: 1.5 })));
+  await allow('live: either player ends it', () => updateDoc(doc(bob, 'gameChallenges/c1'), { st: 'done' }));
+  await allow('live: and the last score still posts after', () => setDoc(doc(bob, 'gameChallenges/c1/live/gBob'), lv({ fin: 1 })));
+  await setDoc(doc(alice, 'gameChallenges/c7'), ch());
+  await deny('live: the receiver cannot cancel it', () => updateDoc(doc(bob, 'gameChallenges/c7'), { st: 'cancelled' }));
+  await allow('live: the sender withdraws it', () => updateDoc(doc(alice, 'gameChallenges/c7'), { st: 'cancelled' }));
+  await deny('live: a withdrawn challenge cannot be accepted', () => updateDoc(doc(bob, 'gameChallenges/c7'), { st: 'accepted', at: serverTimestamp() }));
+  await setDoc(doc(alice, 'gameChallenges/c8'), ch());
+  await allow('live: the receiver declines', () => updateDoc(doc(bob, 'gameChallenges/c8'), { st: 'declined' }));
+  await deny('live: nobody deletes a challenge', () => deleteDoc(doc(alice, 'gameChallenges/c8')));
+
+  // challenge ratings: one change per finished match, own rating only
+  const rate = (db, uid, c, g, x, opts = {}) => {
+    const b = writeBatch(db);
+    b.set(doc(db, 'gameRatings/' + uid), Object.assign({ n: 'Ali', c, t: serverTimestamp(), [g]: x }, opts.over || {}), { merge: true });
+    if (!opts.noMark) b.set(doc(db, 'gameRatings/' + uid + '/m/' + (opts.mark || c)), { t: serverTimestamp() });
+    return b.commit();
+  };
+  await deny('rating: not for a match still open', () => rate(alice, 'gAlice', 'c8', 'merge', { r: 1016, w: 1, l: 0, d: 0 }));
+  await deny('rating: not for a match you were not in', () => rate(carl, 'gCarl', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }));
+  await deny('rating: not for a match that does not exist', () => rate(alice, 'gAlice', 'nope', 'merge', { r: 1016, w: 1, l: 0, d: 0 }));
+  await deny('rating: only the match\'s game', () => rate(alice, 'gAlice', 'c1', 'stack', { r: 1016, w: 1, l: 0, d: 0 }));
+  await deny('rating: a win moves it up by at most 32', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1100, w: 1, l: 0, d: 0 }));
+  await deny('rating: a win cannot move it down', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 990, w: 1, l: 0, d: 0 }));
+  await deny('rating: one result per match', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 1, d: 0 }));
+  await deny('rating: whole numbers only', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016.5, w: 1, l: 0, d: 0 }));
+  await deny('rating: the match marker is needed', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }, { noMark: true }));
+  await deny('rating: the marker must be for the same match', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }, { mark: 'c8' }));
+  await deny('rating: no extra fields', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }, { over: { admin: true } }));
+  await deny('rating: names follow the name rules', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }, { over: { n: 'x'.repeat(40) } }));
+  await deny('rating: nobody else changes yours', () => rate(bob, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }));
+  await allow('rating: the winner records a win', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1016, w: 1, l: 0, d: 0 }));
+  await deny('rating: not twice for the same match', () => rate(alice, 'gAlice', 'c1', 'merge', { r: 1032, w: 2, l: 0, d: 0 }));
+  await allow('rating: the loser records a loss', () => rate(bob, 'gBob', 'c1', 'merge', { r: 984, w: 0, l: 1, d: 0 }, { over: { n: 'Bo' } }));
+  await allow('rating: anyone, even signed out, reads the ratings', () => getDocs(query(collection(anon, 'gameRatings'), orderBy('merge.r', 'desc'), limit(10))));
+  await deny('rating: nobody else reads your match markers', () => getDoc(doc(bob, 'gameRatings/gAlice/m/c1')));
+  await deny('rating: a marker alone is refused', () => setDoc(doc(alice, 'gameRatings/gAlice/m/c9'), { t: serverTimestamp() }));
+  await allow('rating: a player renames', () => updateDoc(doc(alice, 'gameRatings/gAlice'), { n: 'Alison', t: serverTimestamp() }));
+  await deny('rating: a rename cannot touch the rating', () => updateDoc(doc(alice, 'gameRatings/gAlice'), { n: 'Ali', t: serverTimestamp(), merge: { r: 1300, w: 1, l: 0, d: 0 } }));
+  await setDoc(doc(bob, 'gameChallenges/c9'), ch({ from: 'gBob', fromN: 'Bo', to: 'gAlice' }));
+  await updateDoc(doc(alice, 'gameChallenges/c9'), { st: 'accepted', at: serverTimestamp() });
+  await updateDoc(doc(alice, 'gameChallenges/c9'), { st: 'done' });
+  await deny('rating: a loss cannot move it up', () => rate(alice, 'gAlice', 'c9', 'merge', { r: 1020, w: 1, l: 1, d: 0 }));
+  await deny('rating: a loss moves it down by at most 32', () => rate(alice, 'gAlice', 'c9', 'merge', { r: 950, w: 1, l: 1, d: 0 }));
+  await deny('rating: a draw moves it by at most 16', () => rate(alice, 'gAlice', 'c9', 'merge', { r: 1040, w: 1, l: 0, d: 1 }));
+  await allow('rating: the next match counts on top', () => rate(alice, 'gAlice', 'c9', 'merge', { r: 1000, w: 1, l: 1, d: 0 }));
+  await deny('rating: nobody deletes a rating', () => deleteDoc(doc(alice, 'gameRatings/gAlice')));
+}
+
+console.log('\n--- Off the Clock chess (chessTags, chessGames) ---');
+{
+  const kid = asUser('cKid', 'kid@example.test'), pal = asUser('cPal', 'pal@example.test'), sis = asUser('cSis', 'sis@example.test');
+  const stranger = asUser('cStranger', 'stranger@example.test'), anonC = env.unauthenticatedContext().firestore();
+  const tag = (u, over = {}) => Object.assign({ u, n: 'Knight', ok: true, t: serverTimestamp() }, over);
+  await allow('chess: a player takes an easy tag', () => setDoc(doc(kid, 'chessTags/BRAVE-OWL-42'), tag('cKid')));
+  await allow('chess: a friend takes another', () => setDoc(doc(pal, 'chessTags/QUICK-FOX-07'), tag('cPal', { n: 'Pal' })));
+  await allow('chess: one who turns invites off', () => setDoc(doc(sis, 'chessTags/CALM-BEAR-11'), tag('cSis', { n: 'Sis', ok: false })));
+  await deny('chess: a tag nobody else holds', () => setDoc(doc(stranger, 'chessTags/BRAVE-OWL-42'), tag('cStranger')));
+  await deny('chess: tags are made up by the site, not typed', () => setDoc(doc(stranger, 'chessTags/call me at 555'), tag('cStranger')));
+  await deny('chess: not in someone else\'s name', () => setDoc(doc(stranger, 'chessTags/SLY-CAT-01'), tag('cKid')));
+  await deny('chess: no extra fields on a tag', () => setDoc(doc(stranger, 'chessTags/SLY-CAT-01'), tag('cStranger', { email: 'a@example.test' })));
+  await deny('chess: the nickname is filtered', () => setDoc(doc(stranger, 'chessTags/SLY-CAT-01'), tag('cStranger', { n: '<b>hi</b>' })));
+  await allow('chess: anyone signed in looks up a tag', () => getDoc(doc(pal, 'chessTags/BRAVE-OWL-42')));
+  await deny('chess: but not signed out', () => getDoc(doc(anonC, 'chessTags/BRAVE-OWL-42')));
+  await deny('chess: and nobody lists everyone\'s tags', () => getDocs(collection(pal, 'chessTags')));
+  await allow('chess: a player finds their own tag', () => getDocs(query(collection(kid, 'chessTags'), where('u', '==', 'cKid'))));
+  await allow('chess: and turns invites off', () => updateDoc(doc(kid, 'chessTags/BRAVE-OWL-42'), { ok: false, t: serverTimestamp() }));
+  await allow('chess: and on again', () => updateDoc(doc(kid, 'chessTags/BRAVE-OWL-42'), { ok: true, t: serverTimestamp() }));
+  await deny('chess: nobody else changes it', () => updateDoc(doc(pal, 'chessTags/BRAVE-OWL-42'), { ok: false, t: serverTimestamp() }));
+  await deny('chess: a tag can\'t be handed to someone else', () => updateDoc(doc(kid, 'chessTags/BRAVE-OWL-42'), { u: 'cStranger', t: serverTimestamp() }));
+
+  const game = (over = {}) => Object.assign({ w: 'cKid', b: 'cPal', wn: 'Knight', bn: 'Pal', by: 'cKid', tg: 'QUICK-FOX-07', pv: '', st: 'open', mv: {}, res: '', why: '', dr: '',
+    mw: { k: -1, n: 0 }, mb: { k: -1, n: 0 }, t: serverTimestamp(), lt: serverTimestamp() }, over);
+  const open = (over = {}) => game(Object.assign({ b: '', bn: '', tg: '' }, over));
+  const up = (db, id, d) => updateDoc(doc(db, 'chessGames/' + id), Object.assign({ lt: serverTimestamp() }, d));
+  await allow('chess: invite a friend by their tag', () => setDoc(doc(kid, 'chessGames/g1'), game()));
+  await allow('chess: or playing black', () => setDoc(doc(kid, 'chessGames/g1b'), game({ w: 'cPal', wn: 'Pal', b: 'cKid', bn: 'Knight' })));
+  await deny('chess: not a player who turned invites off', () => setDoc(doc(kid, 'chessGames/g2'), game({ b: 'cSis', bn: 'Sis', tg: 'CALM-BEAR-11' })));
+  await deny('chess: the tag must belong to the invited player', () => setDoc(doc(kid, 'chessGames/g2'), game({ b: 'cStranger', bn: 'Who' })));
+  await deny('chess: not a game for two other people', () => setDoc(doc(stranger, 'chessGames/g2'), game({ by: 'cStranger' })));
+  await deny('chess: not against yourself', () => setDoc(doc(kid, 'chessGames/g2'), open({ b: 'cKid', bn: 'Knight' })));
+  await deny('chess: a new game has no moves yet', () => setDoc(doc(kid, 'chessGames/g2'), game({ mv: { '0': 'e2e4' } })));
+  await deny('chess: no typed text anywhere', () => setDoc(doc(kid, 'chessGames/g2'), game({ note: 'my address is...' })));
+  await deny('chess: every field is there', () => { const g = game(); delete g.dr; return setDoc(doc(kid, 'chessGames/g2'), g); });
+  await allow('chess: or an invite link with an open seat', () => setDoc(doc(kid, 'chessGames/g3'), open()));
+  await deny('chess: an open seat has no tag', () => setDoc(doc(kid, 'chessGames/g4'), open({ tg: 'QUICK-FOX-07' })));
+
+  await allow('chess: the invited friend sees the invite', () => getDoc(doc(pal, 'chessGames/g1')));
+  await allow('chess: and finds it in their list', () => getDocs(query(collection(pal, 'chessGames'), where('b', '==', 'cPal'))));
+  await deny('chess: a stranger can\'t read it', () => getDoc(doc(stranger, 'chessGames/g1')));
+  await deny('chess: or list other people\'s games', () => getDocs(collection(stranger, 'chessGames')));
+  await deny('chess: the sender can\'t accept for them', () => up(kid, 'g1', { st: 'play' }));
+  await deny('chess: no moves before it is accepted', () => up(kid, 'g1', { mv: { '0': 'e2e4' } }));
+  await allow('chess: the friend accepts', () => up(pal, 'g1', { st: 'play' }));
+
+  await deny('chess: black can\'t move first', () => up(pal, 'g1', { mv: { '0': 'e7e5' } }));
+  await allow('chess: white moves', () => up(kid, 'g1', { mv: { '0': 'e2e4' } }));
+  await deny('chess: and can\'t move twice', () => up(kid, 'g1', { mv: { '0': 'e2e4', '1': 'd2d4' } }));
+  await deny('chess: a move is in move form', () => up(pal, 'g1', { mv: { '0': 'e2e4', '1': 'hello' } }));
+  await deny('chess: one move at a time', () => up(pal, 'g1', { mv: { '0': 'e2e4', '1': 'e7e5', '2': 'g1f3' } }));
+  await deny('chess: a move takes the next number', () => up(pal, 'g1', { mv: { '0': 'e2e4', '5': 'e7e5' } }));
+  await deny('chess: earlier moves can\'t be changed', () => up(pal, 'g1', { mv: { '0': 'd2d4', '1': 'e7e5' } }));
+  await allow('chess: black answers', () => up(pal, 'g1', { mv: { '0': 'e2e4', '1': 'e7e5' } }));
+  await deny('chess: a stranger can\'t move', () => up(stranger, 'g1', { mv: { '0': 'e2e4', '1': 'e7e5', '2': 'g1f3' } }));
+  await deny('chess: a move can\'t claim a win by resigning', () => up(kid, 'g1', { mv: { '0': 'e2e4', '1': 'e7e5', '2': 'g1f3' }, st: 'done', res: 'w', why: 'resign' }));
+
+  await allow('chess: a message from the fixed list', () => up(kid, 'g1', { mw: { k: 2, n: 1 } }));
+  await deny('chess: not typed text', () => up(kid, 'g1', { mw: { k: 'meet me at the park', n: 2 } }));
+  await deny('chess: not a number past the list', () => up(kid, 'g1', { mw: { k: 99, n: 2 } }));
+  await deny('chess: not on the other player\'s side', () => up(kid, 'g1', { mb: { k: 1, n: 1 } }));
+  await deny('chess: the count goes up by one', () => up(kid, 'g1', { mw: { k: 1, n: 5 } }));
+  await allow('chess: the friend answers with one', () => up(pal, 'g1', { mb: { k: 0, n: 1 } }));
+
+  await allow('chess: white offers a draw', () => up(kid, 'g1', { dr: 'w' }));
+  await deny('chess: white can\'t accept their own offer', () => up(kid, 'g1', { st: 'done', res: 'd', why: 'agreed', dr: '' }));
+  await allow('chess: black accepts it', () => up(pal, 'g1', { st: 'done', res: 'd', why: 'agreed', dr: '' }));
+  await deny('chess: no moves once it is over', () => up(kid, 'g1', { mv: { '0': 'e2e4', '1': 'e7e5', '2': 'g1f3' } }));
+  await allow('chess: a message still after the game', () => up(pal, 'g1', { mb: { k: 5, n: 2 } }));
+  await deny('chess: a finished game stays in both players\' history', () => deleteDoc(doc(kid, 'chessGames/g1')));
+
+  await allow('chess: a new game to finish', () => setDoc(doc(kid, 'chessGames/g5'), game()));
+  await up(pal, 'g5', { st: 'play' });
+  await up(kid, 'g5', { mv: { '0': 'f2f3' } }); await up(pal, 'g5', { mv: { '0': 'f2f3', '1': 'e7e5' } }); await up(kid, 'g5', { mv: { '0': 'f2f3', '1': 'e7e5', '2': 'g2g4' } });
+  await deny('chess: a draw offer is answered by a move', () => up(pal, 'g5', { mv: { '0': 'f2f3', '1': 'e7e5', '2': 'g2g4', '3': 'd8h4' }, dr: 'b' }));
+  await deny('chess: mate is only a known ending', () => up(pal, 'g5', { mv: { '0': 'f2f3', '1': 'e7e5', '2': 'g2g4', '3': 'd8h4' }, st: 'done', res: 'b', why: 'because' }));
+  await allow('chess: the mating move ends the game', () => up(pal, 'g5', { mv: { '0': 'f2f3', '1': 'e7e5', '2': 'g2g4', '3': 'd8h4' }, st: 'done', res: 'b', why: 'mate' }));
+
+  await allow('chess: another game', () => setDoc(doc(kid, 'chessGames/g6'), game()));
+  await up(pal, 'g6', { st: 'play' });
+  await deny('chess: resigning gives the other side the win', () => up(kid, 'g6', { st: 'done', res: 'w', why: 'resign' }));
+  await allow('chess: white resigns', () => up(kid, 'g6', { st: 'done', res: 'b', why: 'resign' }));
+
+  const re = (over = {}) => game(Object.assign({ w: 'cPal', wn: 'Pal', b: 'cKid', bn: 'Knight', tg: '', pv: 'g5' }, over));
+  await allow('chess: a rematch after a finished game, colours swapped', () => setDoc(doc(kid, 'chessGames/r1'), re()));
+  await allow('chess: the friend sees it', () => getDoc(doc(pal, 'chessGames/r1')));
+  await allow('chess: and accepts', () => up(pal, 'r1', { st: 'play' }));
+  await deny('chess: no rematch with someone else', () => setDoc(doc(kid, 'chessGames/r2'), re({ w: 'cSis', wn: 'Sis' })));
+  await deny('chess: no rematch of a game still being played', () => setDoc(doc(kid, 'chessGames/r2'), re({ pv: 'r1' })));
+  await deny('chess: a rematch names both players', () => setDoc(doc(kid, 'chessGames/r2'), re({ w: '', wn: '' })));
+  await deny('chess: a stranger can\'t start one from a game they weren\'t in', () => setDoc(doc(stranger, 'chessGames/r2'), re({ by: 'cStranger', w: 'cStranger', wn: 'Who' })));
+  await allow('chess: an invite the friend turns down', () => setDoc(doc(kid, 'chessGames/g7'), game()));
+  await allow('chess: they decline', () => up(pal, 'g7', { st: 'declined' }));
+  await allow('chess: and it can be cleared away', () => deleteDoc(doc(kid, 'chessGames/g7')));
+  await allow('chess: an invite the sender takes back', () => setDoc(doc(kid, 'chessGames/g8'), game()));
+  await deny('chess: the friend can\'t cancel it for them', () => up(pal, 'g8', { st: 'cancelled' }));
+  await allow('chess: the sender cancels', () => up(kid, 'g8', { st: 'cancelled' }));
+
+  await allow('chess: whoever opens the link sees the open seat', () => getDoc(doc(sis, 'chessGames/g3')));
+  await deny('chess: but only while it is signed in', () => getDoc(doc(anonC, 'chessGames/g3')));
+  await deny('chess: and can\'t take white\'s seat', () => up(sis, 'g3', { w: 'cSis', wn: 'Sis', st: 'play' }));
+  await deny('chess: or sit in it as someone else', () => up(sis, 'g3', { b: 'cStranger', bn: 'Sis', st: 'play' }));
+  await allow('chess: they take the open seat', () => up(sis, 'g3', { b: 'cSis', bn: 'Sis', st: 'play' }));
+  await deny('chess: and nobody else can after them', () => up(stranger, 'g3', { b: 'cStranger', bn: 'Who', st: 'play' }));
+  await deny('chess: a taken seat is private again', () => getDoc(doc(stranger, 'chessGames/g3')));
+  await allow('chess: and the game is on', () => up(kid, 'g3', { mv: { '0': 'd2d4' } }));
+}
+
+console.log('\n--- Off the Clock game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests) ---');
+{
+  const idea = (over = {}) => Object.assign({ title: 'Pour', blurb: 'Sort the colors.', kind: 'game', status: 'backlog', order: 10, votes: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }, over);
+  await allow('ideas: the owner adds an idea', () => setDoc(doc(owner, 'gameIdeas/pour'), idea()));
+  await allow('ideas: and one that is coming soon', () => setDoc(doc(owner, 'gameIdeas/orbit'), idea({ title: 'Orbit', status: 'soon' })));
+  await allow('ideas: and one already released', () => setDoc(doc(owner, 'gameIdeas/done'), idea({ title: 'Done', status: 'released' })));
+  await deny('ideas: a player cannot add an idea', () => setDoc(doc(verified('p1'), 'gameIdeas/mine'), idea()));
+  await deny('ideas: the owner cannot start an idea with votes', () => setDoc(doc(owner, 'gameIdeas/stuffed'), idea({ votes: 50 })));
+  await deny('ideas: unknown statuses are refused', () => setDoc(doc(owner, 'gameIdeas/odd'), idea({ status: 'maybe' })));
+  await allow('ideas: anyone, even signed out, reads the list', () => getDocs(collection(anon, 'gameIdeas')));
+
+  const vote = (db, uid, id, over = {}, opts = {}) => {
+    const b = writeBatch(db);
+    b.set(doc(db, 'gameIdeaVotes/' + (opts.id || uid + '_' + id)), Object.assign({ uid, idea: id, t: serverTimestamp() }, over));
+    if (!opts.noCount) b.update(doc(db, 'gameIdeas/' + id), { votes: increment(opts.delta === undefined ? 1 : opts.delta) });
+    return b.commit();
+  };
+  const unvote = (db, uid, id, opts = {}) => {
+    const b = writeBatch(db);
+    b.delete(doc(db, 'gameIdeaVotes/' + uid + '_' + id));
+    if (!opts.noCount) b.update(doc(db, 'gameIdeas/' + id), { votes: increment(-1) });
+    return b.commit();
+  };
+  await allow('ideas: a verified player votes: their vote and +1, together', () => vote(verified('p1'), 'p1', 'pour'));
+  await allow('ideas: and for something coming soon', () => vote(verified('p1'), 'p1', 'orbit'));
+  await deny('ideas: not twice for the same idea', () => vote(verified('p1'), 'p1', 'pour'));
+  await deny('ideas: not for a released one', () => vote(verified('p1'), 'p1', 'done'));
+  await deny('ideas: a vote without the +1 is refused', () => vote(verified('p2'), 'p2', 'pour', {}, { noCount: true }));
+  await deny('ideas: a +1 without a vote is refused', () => updateDoc(doc(verified('p2'), 'gameIdeas/pour'), { votes: increment(1) }));
+  await deny('ideas: a +2 is refused', () => vote(verified('p2'), 'p2', 'pour', {}, { delta: 2 }));
+  await deny('ideas: an unverified account cannot vote', () => vote(unverified('p3'), 'p3', 'pour'));
+  await deny('ideas: a signed-out visitor cannot vote', () => vote(anon, 'anon', 'pour'));
+  await deny('ideas: nobody votes as somebody else', () => vote(verified('p2'), 'p2', 'pour', { uid: 'p9' }));
+  await deny('ideas: nor under somebody else\'s id', () => vote(verified('p2'), 'p2', 'pour', {}, { id: 'p9_pour' }));
+  await deny('ideas: extra fields on a vote are refused', () => vote(verified('p2'), 'p2', 'pour', { email: 'p2@x.com' }));
+  await deny('ideas: a voter cannot change the title along with the count', () => {
+    const db = verified('p2'), b = writeBatch(db);
+    b.set(doc(db, 'gameIdeaVotes/p2_pour'), { uid: 'p2', idea: 'pour', t: serverTimestamp() });
+    b.update(doc(db, 'gameIdeas/pour'), { votes: increment(1), title: 'Hacked' });
+    return b.commit();
+  });
+  await allow('ideas: a player reads their own votes', () => getDocs(query(collection(verified('p1'), 'gameIdeaVotes'), where('uid', '==', 'p1'))));
+  await deny('ideas: but not somebody else\'s', () => getDoc(doc(verified('p2'), 'gameIdeaVotes/p1_pour')));
+  await allow('ideas: a player takes a vote back: delete and -1, together', () => unvote(verified('p1'), 'p1', 'pour'));
+  await deny('ideas: a -1 without a vote to delete is refused', () => updateDoc(doc(verified('p1'), 'gameIdeas/pour'), { votes: increment(-1) }));
+  await allow('ideas: the owner moves an idea to coming soon', () => updateDoc(doc(owner, 'gameIdeas/pour'), { status: 'soon', updatedAt: serverTimestamp() }));
+
+  const req = (uid, over = {}) => Object.assign({ uid, n: 'Kiddo', text: 'A game with dragons', status: 'pending', t: serverTimestamp() }, over);
+  await allow('ideas: a verified player requests a game', () => setDoc(doc(verified('p1'), 'gameIdeaRequests/p1'), req('p1')));
+  await allow('ideas: and can send a new one in its place', () => setDoc(doc(verified('p1'), 'gameIdeaRequests/p1'), req('p1', { text: 'A racing game please' })));
+  await allow('ideas: and reads it back', () => getDoc(doc(verified('p1'), 'gameIdeaRequests/p1')));
+  await deny('ideas: a request must be at least 5 characters', () => setDoc(doc(verified('p2'), 'gameIdeaRequests/p2'), req('p2', { text: 'hi' })));
+  await deny('ideas: or under 300', () => setDoc(doc(verified('p2'), 'gameIdeaRequests/p2'), req('p2', { text: 'x'.repeat(301) })));
+  await deny('ideas: a player cannot mark their own request as added', () => setDoc(doc(verified('p2'), 'gameIdeaRequests/p2'), req('p2', { status: 'added' })));
+  await deny('ideas: nobody requests as somebody else', () => setDoc(doc(verified('p2'), 'gameIdeaRequests/p9'), req('p9')));
+  await deny('ideas: an unverified account cannot request', () => setDoc(doc(unverified('p3'), 'gameIdeaRequests/p3'), req('p3')));
+  await deny('ideas: players cannot read other requests', () => getDoc(doc(verified('p2'), 'gameIdeaRequests/p1')));
+  await deny('ideas: or list them', () => getDocs(collection(verified('p2'), 'gameIdeaRequests')));
+  await allow('ideas: the owner lists every request', () => getDocs(collection(owner, 'gameIdeaRequests')));
+  await allow('ideas: and marks one as added', () => updateDoc(doc(owner, 'gameIdeaRequests/p1'), { status: 'added' }));
+  await deny('ideas: but cannot change its words', () => updateDoc(doc(owner, 'gameIdeaRequests/p1'), { text: 'Something else' }));
+}
+
+/* ---------------------------------------------------------------- Compass chats (users/{uid}/compassConversations) */
+{
+  const cara = asUser('cara', 'cara@x.com'), dev = asUser('dev', 'dev@x.com');
+  const anonC = env.unauthenticatedContext().firestore();
+  const chatRef = (db, uid, id) => doc(db, 'users/' + uid + '/compassConversations/' + id);
+  const msgRef = (db, uid, id, m) => doc(db, 'users/' + uid + '/compassConversations/' + id + '/messages/' + m);
+  const chat = (extra = {}) => Object.assign({ title: 'How do I write a problem statement', tags: ['area:discovery'], createdAt: serverTimestamp(), updatedAt: serverTimestamp(), messageCount: 2 }, extra);
+  const msg = (n, extra = {}) => Object.assign({ r: n % 2 ? 'a' : 'u', t: 'Fake words ' + n, n, at: serverTimestamp() }, n % 2 ? { src: [{ t: 'Lesson: Fake', u: '/lesson?course=fake' }], cited: [1], local: true } : {}, extra);
+  const first = (db, uid, id) => { const b = writeBatch(db); b.set(chatRef(db, uid, id), chat()); b.set(msgRef(db, uid, id, 'm000'), msg(0)); b.set(msgRef(db, uid, id, 'm001'), msg(1)); return b.commit(); };
+
+  await allow('compass: a learner saves a new chat with its first question and answer', () => first(cara, 'cara', 'chatAAAA1111'));
+  await allow('compass: and lists their chats, newest first', () => getDocs(query(collection(cara, 'users/cara/compassConversations'), orderBy('updatedAt', 'desc'), limit(50))));
+  await allow('compass: and reads the messages in order', () => getDocs(query(collection(cara, 'users/cara/compassConversations/chatAAAA1111/messages'), orderBy('n'))));
+  await allow('compass: adds the next question and answer', () => { const b = writeBatch(cara); b.update(chatRef(cara, 'cara', 'chatAAAA1111'), { updatedAt: serverTimestamp(), messageCount: 4, title: 'How do I write a problem statement' }); b.set(msgRef(cara, 'cara', 'chatAAAA1111', 'm002'), msg(2)); b.set(msgRef(cara, 'cara', 'chatAAAA1111', 'm003'), msg(3)); return b.commit(); });
+  await allow('compass: renames a chat', () => updateDoc(chatRef(cara, 'cara', 'chatAAAA1111'), { title: 'Problem statements', updatedAt: serverTimestamp() }));
+  await deny('compass: a rename cannot be empty', () => updateDoc(chatRef(cara, 'cara', 'chatAAAA1111'), { title: '', updatedAt: serverTimestamp() }));
+  await deny('compass: or longer than 80 characters', () => updateDoc(chatRef(cara, 'cara', 'chatAAAA1111'), { title: 'x'.repeat(81), updatedAt: serverTimestamp() }));
+  await deny('compass: the start time cannot change', () => updateDoc(chatRef(cara, 'cara', 'chatAAAA1111'), { createdAt: Timestamp.fromDate(new Date(2020, 0, 1)), updatedAt: serverTimestamp() }));
+  await deny('compass: no extra fields on a chat', () => updateDoc(chatRef(cara, 'cara', 'chatAAAA1111'), { email: 'cara@x.com', updatedAt: serverTimestamp() }));
+  await deny('compass: a message cannot be edited after it is saved', () => updateDoc(msgRef(cara, 'cara', 'chatAAAA1111', 'm000'), { t: 'Changed' }));
+  await deny('compass: a message needs a chat to belong to', () => setDoc(msgRef(cara, 'cara', 'noChatHere1', 'm000'), msg(0)));
+  await deny('compass: message ids follow the order (m000 to m399)', () => { const b = writeBatch(cara); b.update(chatRef(cara, 'cara', 'chatAAAA1111'), { updatedAt: serverTimestamp(), messageCount: 5 }); b.set(msgRef(cara, 'cara', 'chatAAAA1111', 'other'), msg(4)); return b.commit(); });
+  await deny('compass: no extra fields on a message', () => setDoc(msgRef(cara, 'cara', 'chatAAAA1111', 'm004'), msg(4, { email: 'cara@x.com' })));
+  await deny('compass: a chat id must look like one', () => setDoc(chatRef(cara, 'cara', 'bad/id'.replace('/', '')), chat()));
+  await deny('compass: at most 400 messages', () => setDoc(chatRef(cara, 'cara', 'chatBBBB2222'), chat({ messageCount: 401 })));
+
+  await deny('compass: another learner cannot read the chat', () => getDoc(chatRef(dev, 'cara', 'chatAAAA1111')));
+  await deny('compass: or list someone else\'s chats', () => getDocs(collection(dev, 'users/cara/compassConversations')));
+  await deny('compass: or read their messages', () => getDocs(collection(dev, 'users/cara/compassConversations/chatAAAA1111/messages')));
+  await deny('compass: or add a message to them', () => setDoc(msgRef(dev, 'cara', 'chatAAAA1111', 'm004'), msg(4)));
+  await deny('compass: or rename them', () => updateDoc(chatRef(dev, 'cara', 'chatAAAA1111'), { title: 'Mine now', updatedAt: serverTimestamp() }));
+  await deny('compass: or delete them', () => deleteDoc(chatRef(dev, 'cara', 'chatAAAA1111')));
+  await deny('compass: or save a chat under their name', () => first(dev, 'cara', 'chatCCCC3333'));
+  await deny('compass: the platform owner cannot read them either', () => getDoc(chatRef(asUser('owner1', 'owner@x.com'), 'cara', 'chatAAAA1111')));
+  await deny('compass: a signed-out visitor cannot save a chat', () => first(anonC, 'cara', 'chatDDDD4444'));
+  await deny('compass: or read one', () => getDoc(chatRef(anonC, 'cara', 'chatAAAA1111')));
+
+  await allow('compass: the learner deletes the messages, then the chat', async () => {
+    const b = writeBatch(cara);
+    (await getDocs(collection(cara, 'users/cara/compassConversations/chatAAAA1111/messages'))).docs.forEach((d) => b.delete(d.ref));
+    b.delete(chatRef(cara, 'cara', 'chatAAAA1111'));
+    return b.commit();
+  });
+}
+
+/* ---------------------------------------------------------------- Saved Library (users/{uid}/savedItems) */
+{
+  const cara = asUser('cara', 'cara@x.com'), dev = asUser('dev', 'dev@x.com');
+  const anonS = env.unauthenticatedContext().firestore();
+  const ref = (db, uid, id) => doc(db, 'users/' + uid + '/savedItems/' + id);
+  const item = (extra = {}) => Object.assign({ type: 'guide', ref: 'discovery-novice', title: 'Customer and Market Discovery', url: '/lesson?course=discovery-novice&lesson=1', note: 'Course', savedAt: serverTimestamp() }, extra);
+  console.log('\n--- Saved Library ---');
+  await allow('saved: a learner saves a guide', () => setDoc(ref(cara, 'cara', 'guide_discovery_novice'), item()));
+  await allow('saved: saving again keeps one copy', () => setDoc(ref(cara, 'cara', 'guide_discovery_novice'), item()));
+  await allow('saved: a toolkit, a framework area and a Compass chat', async () => {
+    await setDoc(ref(cara, 'cara', 'toolkit_scorecard'), item({ type: 'toolkit', ref: 'scorecard', title: 'Feature Prioritization Scorecard', url: '/my-tools?new=scorecard' }));
+    await setDoc(ref(cara, 'cara', 'framework_strategy'), item({ type: 'framework', ref: 'strategy', title: 'Product Strategy', url: '/framework#strategy' }));
+    await setDoc(ref(cara, 'cara', 'template_course_strategy_novice'), item({ type: 'template', ref: 'course_strategy_novice', title: 'AI downloads: Product Strategy', url: '/lesson?course=strategy-novice#aiCompanion', note: 'AI prompt and template' }));
+    await setDoc(ref(cara, 'cara', 'template_pack_ai_prd'), item({ type: 'template', ref: 'pack_ai_prd', title: 'AI PRD and Guardrail Builder', url: '/templates#pack_ai_prd', note: 'AI Plugin Pack' }));
+    return setDoc(ref(cara, 'cara', 'compass_chataaaa1111'), item({ type: 'compass', ref: 'chatAAAA1111', title: 'Problem statements', url: '/compass?c=chatAAAA1111' }));
+  });
+  await allow('saved: and lists them', () => getDocs(collection(cara, 'users/cara/savedItems')));
+  await allow('saved: and removes one', () => deleteDoc(ref(cara, 'cara', 'toolkit_scorecard')));
+  await deny('saved: the id must match the type', () => setDoc(ref(cara, 'cara', 'toolkit_discovery'), item()));
+  await deny('saved: only the five types', () => setDoc(ref(cara, 'cara', 'video_x'), item({ type: 'video' })));
+  await deny('saved: links stay inside Learning', () => setDoc(ref(cara, 'cara', 'guide_x'), item({ ref: 'x', url: 'https://evil.example/x' })));
+  await deny('saved: not a link to another site written as //', () => setDoc(ref(cara, 'cara', 'guide_y'), item({ ref: 'y', url: '//evil.example/y' })));
+  await deny('saved: not a path that climbs out', () => setDoc(ref(cara, 'cara', 'guide_z'), item({ ref: 'z', url: '/a/../b' })));
+  await deny('saved: a title is needed', () => setDoc(ref(cara, 'cara', 'guide_w'), item({ ref: 'w', title: '' })));
+  await deny('saved: and at most 120 characters', () => setDoc(ref(cara, 'cara', 'guide_w'), item({ ref: 'w', title: 'x'.repeat(121) })));
+  await deny('saved: no extra fields', () => setDoc(ref(cara, 'cara', 'guide_v'), item({ ref: 'v', email: 'cara@x.com' })));
+  await deny('saved: the time is the server time', () => setDoc(ref(cara, 'cara', 'guide_u'), item({ ref: 'u', savedAt: Timestamp.fromDate(new Date(2020, 0, 1)) })));
+  await deny('saved: another learner cannot read them', () => getDoc(ref(dev, 'cara', 'guide_discovery_novice')));
+  await deny('saved: or list them', () => getDocs(collection(dev, 'users/cara/savedItems')));
+  await deny('saved: or add to them', () => setDoc(ref(dev, 'cara', 'guide_t'), item({ ref: 't' })));
+  await deny('saved: or remove one', () => deleteDoc(ref(dev, 'cara', 'guide_discovery_novice')));
+  await deny('saved: the platform owner cannot read them either', () => getDoc(ref(asUser('owner1', 'owner@x.com'), 'cara', 'guide_discovery_novice')));
+  await deny('saved: a signed-out visitor cannot save', () => setDoc(ref(anonS, 'cara', 'guide_s'), item({ ref: 's' })));
+  await deny('saved: or read', () => getDoc(ref(anonS, 'cara', 'guide_discovery_novice')));
 }
 
 console.log('\n==============================');

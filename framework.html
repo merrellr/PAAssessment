@@ -3,25 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Training Framework — Product Advisory Learning</title>
+<title>Product and AI Skills Framework, Seven Domains | Product Advisory</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
-<meta name="description" content="The seven skill areas behind the Product Advisory assessment, from discovery to AI across the organization, and how the courses build at each of four levels.">
+<meta name="description" content="The seven skill domains behind the Product Advisory assessment, from discovery to AI across the organization, and how the courses build at each of four levels.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://assessment.productadvisory.co/framework">
 <meta property="og:site_name" content="Product Advisory Learning">
-<meta property="og:title" content="The Training Framework · Product Advisory Learning">
-<meta property="og:description" content="The seven skill areas behind the assessment, from discovery to AI across the organization, and how the courses build at each level.">
+<meta property="og:title" content="Product and AI Skills Framework, Seven Domains | Product Advisory">
+<meta property="og:description" content="The seven skill domains behind the Product Advisory assessment, from discovery to AI across the organization, and how the courses build at each of four levels.">
 <meta property="og:image" content="https://assessment.productadvisory.co/images/og-assessment.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Product Advisory: How well-rounded is your product + AI practice? A free 14-question skill check.">
+<meta property="og:image:alt" content="Product Advisory: a free seven domain product and AI skill check.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://assessment.productadvisory.co/images/og-assessment.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The Training Framework: Seven Domains, Four Levels Each","url":"https://assessment.productadvisory.co/framework","description":"The seven skill areas behind the Product Advisory assessment, from discovery to AI across the organization, and how the courses build at each of four levels.","learningResourceType":"Framework","educationalLevel":["Limited Experience","Moderate Experience","Lots of Experience","Advanced Experience"],"isAccessibleForFree":true,"provider":{"@type":"Organization","name":"Product Advisory, LLC","url":"https://www.productadvisory.co/"},"teaches":["Customer & Market Discovery","Product Strategy & Roadmapping","Prioritization & Trade-offs","Execution & Delivery","Stakeholder Communication & Influence","AI Fluency: Individual","AI Fluency: Organizational"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Product and AI Skills Framework: Seven Domains, Four Levels", "url": "https://assessment.productadvisory.co/framework", "description": "The seven skill areas behind the Product Advisory assessment, from discovery to AI across the organization, and how the courses build at each of four levels.", "learningResourceType": "Framework", "educationalLevel": ["Limited Experience", "Moderate Experience", "Lots of Experience", "Advanced Experience"], "isAccessibleForFree": true, "teaches": ["Customer and Market Discovery", "Product Strategy and Roadmapping", "Prioritization and Trade offs", "Execution and Delivery", "Stakeholder Communication and Influence", "AI Fluency, Individual", "AI Fluency, Organizational"], "author": {"@type": "Person", "@id": "https://www.productadvisory.co/about#robert-merrell", "name": "Robert Merrell", "url": "https://www.productadvisory.co/about"}, "publisher": {"@id": "https://www.productadvisory.co/#org"}, "dateModified": "2026-12-28", "@id": "https://assessment.productadvisory.co/framework#item"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Learning", "item": "https://assessment.productadvisory.co/"}, {"@type": "ListItem", "position": 2, "name": "Framework", "item": "https://assessment.productadvisory.co/framework"}]}]}</script>
 <link rel="canonical" href="https://assessment.productadvisory.co/framework">
+<meta name="twitter:description" content="The seven skill domains behind the Product Advisory assessment, from discovery to AI across the organization, and how the courses build at each of four levels.">
+<meta name="twitter:title" content="Product and AI Skills Framework, Seven Domains | Product Advisory">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
 <script src="pa-prefs.js"></script>
 <style>
@@ -42,7 +45,7 @@
   h1{ font-family:var(--display); font-size:1.5rem; color:var(--navy-deep); margin:0 0 10px; }
   h2{ font-family:var(--display); font-size:1.0625rem; color:var(--navy-deep); margin:0; }
   p{ line-height:1.6; color:var(--ink-soft); font-size:0.9062rem; }
-  .eyebrow{ font-family:var(--display); font-weight:600; font-size:0.75rem; letter-spacing:0.06em; color:var(--cyan); text-transform:uppercase; }
+  .eyebrow{ font-family:var(--display); font-weight:600; font-size:0.75rem; letter-spacing:0.06em; color:var(--pa-cyan-ink, #086f93); text-transform:uppercase; }
   .domain-header{ display:flex; align-items:center; gap:12px; margin-bottom:10px; }
   .domain-badge{ width:48px; height:48px; border-radius:14px; background:var(--tint); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
   .fw-tile{ fill:var(--tint); }
@@ -68,6 +71,10 @@
   .tier-cell{ background:var(--bg); border-radius:10px; padding:14px 16px; border-top:3px solid var(--line); }
   .tier-cell-head{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
   .tier-cell-label{ font-family:var(--display); font-weight:700; font-size:0.7812rem; }
+  /* the label is the area's colour, darkened in light mode and lightened in dark mode to stay readable */
+  :root{ --tier-ink-mix: #000; }
+  :root[data-theme="dark"]{ --tier-ink-mix: #fff; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --tier-ink-mix: #fff; } }
   .tier-cell p{ font-size:0.8125rem; margin:0; line-height:1.55; }
 
   .overview-scroll{ overflow-x:auto; }
@@ -100,7 +107,9 @@
   .art-list{ display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 22px; }
   .art-area{ display:flex; gap: 10px; align-items:flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
   .art-area b{ display:block; font-size: 0.875rem; color: var(--navy-deep); margin-bottom: 4px; }
-  .art-area a{ display:block; font-size: 0.8125rem; color: var(--navy); margin: 3px 0; }
+  .art-area a{ display:block; font-size: 0.8125rem; color: var(--navy); margin: 0; padding: 4px 0; }
+  .fw-by{ font-size:.84rem; color:var(--ink-soft); margin:0 0 12px; }
+  .fw-by a{ color:var(--navy); font-weight:700; }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
 <link rel="stylesheet" href="framework-graphic.css">
@@ -128,6 +137,7 @@
   <div class="card">
     <span class="eyebrow">The Training Framework</span>
     <h1>Seven Domains, 28 Competencies, Four Levels</h1>
+    <p class="fw-by">By <a href="https://www.productadvisory.co/about">Robert Merrell</a> · Last reviewed <time datetime="2026-12-28">December 28, 2026</time> · Companion to <a href="https://www.productadvisory.co/books/product-managers-playbook">The Product Manager’s Playbook</a></p>
     <p>Everything in this program is organized around seven core skill areas that make up modern product management, three of them focused specifically on working with AI. Your assessment measures where you stand in each one today, and your course plan is built from that starting point, not a generic curriculum everyone gets.</p>
     <p>Within each domain, there are four levels: <strong>Limited Experience</strong>, <strong>Moderate Experience</strong>, <strong>Lots of Experience</strong>, and <strong>Advanced Experience</strong>. These aren't just labels, each one describes a genuinely different way of operating in that domain, not just "knows more facts."</p>
     <p>Under each domain sit <strong>four competencies</strong>, the specific skills that make up the domain, 28 in all. Each is described at the same four levels, so you can see exactly what "Lots of Experience" in, say, Problem framing looks like.</p>
@@ -164,7 +174,7 @@
     <a href="/" class="btn" id="assessmentCta">Take the Assessment →</a>
   </div>
 
-  <div style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
+  <div class="site-foot" style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
     © <span id="footerYear"></span> Product Advisory, LLC. All rights reserved. &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Privacy Policy</a> &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Terms of Use</a>
@@ -227,7 +237,7 @@ Object.keys(window.FRAMEWORK_DATA).forEach(domainKey => {
     <div class="tier-cell" style="border-top-color:${color};">
       <div class="tier-cell-head">
         ${tierDotsHtml(tierKey, color)}
-        <span class="tier-cell-label" style="color:${color};">${tierLabel}</span>
+        <span class="tier-cell-label" style="color:color-mix(in srgb, ${color} 62%, var(--tier-ink-mix, #000));">${tierLabel}</span>
       </div>
       <p>${domain.tiers[tierKey]}</p>
     </div>
@@ -241,6 +251,7 @@ Object.keys(window.FRAMEWORK_DATA).forEach(domainKey => {
     <div class="domain-header">
       <div class="domain-badge">${domainIconSvg(domainKey, 28)}</div>
       <h2>${domain.label}</h2>
+      <button type="button" class="pa-save fw-save" data-save-type="framework" data-save-ref="${domainKey}" data-save-title="${domain.label}" data-save-url="/framework#${domainKey}" data-save-note="Framework area"></button>
     </div>
     <p>${domain.description}</p>
     <div class="tier-grid">${cells}</div>
@@ -303,7 +314,7 @@ document.getElementById('footerYear').textContent = new Date().getFullYear();
    - Signed in and already assessed  -> "Retake the Assessment", back to dashboard.
    - Signed in, not yet assessed     -> "Take the Assessment", back to dashboard.
    - Signed out                      -> "Take the Assessment", and "Back" points
-     at the assessment rather than the dashboard's bare sign-in screen. */
+     at the assessment rather than the dashboard's bare sign in screen. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 
@@ -318,7 +329,7 @@ const app = initializeApp({
 const auth = getAuth(app);
 const RESULTS_LOG_URL = "https://script.google.com/macros/s/AKfycbyMQnshyho2q3igshqZmIm6RyJCYl1WsRJbShHz2blCt81iVmlngeNlYfO0QltR7TjwHg/exec";
 
-// Their own latest result from the results sheet: the backend takes the email from the sign-in token.
+// Their own latest result from the results sheet: the backend takes the email from the sign in token.
 async function fetchAssessmentResult(user){
   const email = user.email, idToken = await user.getIdToken().catch(() => '');
   return new Promise((resolve) => {
@@ -344,6 +355,8 @@ onAuthStateChanged(auth, async (user) => {
   if (result && cta) cta.textContent = 'Retake the Assessment →';
 });
 </script>
+<script src="saved-core.js?v=20261230"></script>
+<script src="saved-ui.js?v=20261230"></script>
 <script type="module" src="account-menu.js"></script>
 </body>
 </html>

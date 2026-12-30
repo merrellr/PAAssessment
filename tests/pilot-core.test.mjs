@@ -82,7 +82,7 @@ console.log('--- the baseline and before-and-after ---');
   t('"started learning" counts learning and finished on both sides', by('Started learning').before === 0 && by('Started learning').after === 4);
   t('scores carry a % unit and a good/bad flag', by('Average overall score').unit === '%' && by('Average overall score').good === true);
   t('average plan complete compares the baseline with today\'s figure', by('Average plan complete').before === 0 && by('Average plan complete').after === now.plan_pct && by('Average plan complete').after !== null && by('Average plan complete').delta === now.plan_pct, JSON.stringify(by('Average plan complete')));
-  t('an area with no earlier score has no change, not a made-up one', by('Customer & Market Discovery').before === 40 && by('AI Fluency — Organizational').before === null && by('AI Fluency — Organizational').delta === null && by('AI Fluency — Organizational').good === null);
+  t('an area with no earlier score has no change, not a made-up one', by('Customer & Market Discovery').before === 40 && by('AI Fluency: Organizational').before === null && by('AI Fluency: Organizational').delta === null && by('AI Fluency: Organizational').good === null);
   t('no baseline: nothing to compare', P.beforeAfter(null, now).length === 0);
 }
 
@@ -101,7 +101,7 @@ console.log('--- the health of a customer ---');
   t('no one joined is red', mk({}, {}).level === 'red');
   t('few seats in use after 30 days is amber', mk({ learning: 8 }).reasons.join(' ').indexOf('8 of 20 seats') > -1 && mk({ learning: 8 }).level === 'amber');
   t('plenty of seats in use is fine', mk({ learning: 12 }).reasons.join(' ').indexOf('seats') === -1);
-  t('no next check-in set is amber', mk({ learning: 12 }, { nextCheckin: '' }).reasons.join(' ').indexOf('No next check-in is set') > -1);
+  t('no next check-in set is amber', mk({ learning: 12 }, { nextCheckin: '' }).reasons.join(' ').indexOf('No next check in is set') > -1);
   t('a check-in a few days late is amber, over two weeks late is red', mk({ learning: 12 }, { nextCheckin: dayStr(5) }).level === 'amber' && mk({ learning: 12 }, { nextCheckin: dayStr(20) }).level === 'red');
   t('no one new started learning for two weeks is amber', mk({ learning: 12 }, {}, { weeks: 3, started: { from: 12, to: 12 } }).reasons.join(' ').indexOf('No more people have started learning') > -1);
   t('a renewal soon with a low plan is amber', mk({ learning: 12 }, { renewalDate: dayStr(-30) }).reasons.join(' ').indexOf('Renewal is in 30 days') > -1);

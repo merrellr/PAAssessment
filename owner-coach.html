@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Compass Coach access — Product Advisory Learning</title>
+<title>Compass Pro access | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -31,7 +31,8 @@
   label{ display:block; font-size: .75rem; font-weight: 700; color: var(--pa-muted); margin: 0 0 4px; }
   input[type=text]{ width:100%; padding: 10px 12px; border: 1.5px solid var(--pa-line); border-radius: 9px; background: var(--pa-bg); color: var(--pa-ink); font: inherit; font-size: .875rem; }
   .notice{ font-size: .8125rem; margin-top: 8px; min-height: 1em; }
-  @media (max-width: 640px){ .grid{ grid-template-columns: 1fr; } }
+  #reqList, #grantList{ overflow-x: auto; }   /* a long email never pushes the buttons off the card */
+  @media (max-width: 640px){ .grid{ grid-template-columns: 1fr; } th, td{ padding: 10px 5px; } td:first-child{ overflow-wrap: anywhere; } }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
 <link rel="stylesheet" href="coach.css">
@@ -93,12 +94,12 @@ async function grant(uid, email, note){
 async function load(){
   const reqs = (await getDocs(collection(db, 'coachRequests'))).docs.map(d => d.data());
   $('reqList').innerHTML = reqs.length ? '<table><thead><tr><th>Name</th><th>Email</th><th>Asked</th><th></th></tr></thead><tbody>' + reqs.map(r =>
-    '<tr><td>' + esc(r.name || '—') + '</td><td>' + esc(r.email) + '</td><td>' + esc(when(r.createdAt)) + '</td><td><div class="acts">' +
+    '<tr><td>' + esc(r.name || 'None') + '</td><td>' + esc(r.email) + '</td><td>' + esc(when(r.createdAt)) + '</td><td><div class="acts">' +
     '<button type="button" class="cc-btn sm" data-grant="' + esc(r.uid) + '" data-email="' + esc(r.email) + '">Give access</button>' +
     '<button type="button" class="cc-btn ghost sm" data-dismiss="' + esc(r.uid) + '">Dismiss</button></div></td></tr>').join('') + '</tbody></table>' : '<p class="empty">No requests right now.</p>';
   const grants = (await getDocs(collection(db, 'coachAccess'))).docs.map(d => Object.assign({ uid: d.id }, d.data())).filter(g => g.plan === 'pro');
   $('grantList').innerHTML = grants.length ? '<table><thead><tr><th>Email</th><th>Since</th><th>Account ID</th><th></th></tr></thead><tbody>' + grants.map(g =>
-    '<tr><td>' + esc(g.email || '—') + '</td><td>' + esc(when(g.grantedAt)) + '</td><td><code>' + esc(g.uid) + '</code></td><td><div class="acts"><button type="button" class="cc-btn ghost sm" data-revoke="' + esc(g.uid) + '">Take away</button></div></td></tr>').join('') + '</tbody></table>'
+    '<tr><td>' + esc(g.email || 'None') + '</td><td>' + esc(when(g.grantedAt)) + '</td><td><code>' + esc(g.uid) + '</code></td><td><div class="acts"><button type="button" class="cc-btn ghost sm" data-revoke="' + esc(g.uid) + '">Take away</button></div></td></tr>').join('') + '</tbody></table>'
     : '<p class="empty">Nobody yet.</p>';
   // the owner's own account: one click to try Pro features (Compass Coach, CV reading)
   const me = auth.currentUser, mine = me && grants.some(g => g.uid === me.uid);
@@ -112,7 +113,7 @@ document.addEventListener('click', async (e) => {
   try {
     if (b.dataset.grant) await grant(b.dataset.grant, b.dataset.email, b.dataset.note || 'From a request');
     if (b.dataset.dismiss) await deleteDoc(doc(db, 'coachRequests', b.dataset.dismiss));
-    if (b.dataset.revoke && confirm('Take away Compass Coach access? They keep everything else.')) await deleteDoc(doc(db, 'coachAccess', b.dataset.revoke));
+    if (b.dataset.revoke && confirm('Take away Compass Pro access? They keep everything else.')) await deleteDoc(doc(db, 'coachAccess', b.dataset.revoke));
     await load();
   } catch (err) { b.disabled = false; alert('That didn\'t save. Check your connection and try again.'); }
 });

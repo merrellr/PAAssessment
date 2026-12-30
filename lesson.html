@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Lesson — Product Advisory Learning</title>
+<title>Lesson | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -63,9 +63,17 @@
   .rail-list a.done .rail-n{ background: var(--cyan); border-color: var(--cyan); color: #0a1526; }
   .rail-list a[aria-current="page"] .rail-n{ border-color: var(--navy); color: var(--navy); }
   .rail-recap{ margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
-  .rail-recap summary{ cursor:pointer; font-size: 0.8125rem; font-weight: 700; color: var(--navy); }
+  .rail-recap summary{ cursor:pointer; padding: 4px 0; font-size: 0.8125rem; font-weight: 700; color: var(--navy); }
   .rail-recap ul{ margin: 8px 0 0; padding-left: 18px; font-size: 0.8125rem; color: var(--ink-soft); line-height: 1.5; }
   .rail-recap li{ margin-bottom: 6px; }
+  /* the Playbook Templates that put this course's area to work (saved-tools-core.js) */
+  .rail-tpl{ margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .rail-tpl-h{ margin: 0 0 2px; font-size: 0.8125rem; font-weight: 700; color: var(--navy); }
+  .rail-tpl p{ margin: 0 0 6px; font-size: 0.75rem; color: var(--ink-soft); line-height: 1.45; }
+  .rail-tpl ul{ list-style: none; margin: 0; padding: 0; }
+  .rail-tpl a{ display: flex; gap: 8px; align-items: center; padding: 5px 0; font-size: 0.8125rem; font-weight: 600; color: var(--navy); text-decoration: none; }
+  .rail-tpl a:hover, .rail-tpl a:focus-visible{ text-decoration: underline; }
+  .rail-tpl a svg{ flex: none; color: var(--cyan); }
   .listen{ display:none; align-items:center; gap: 12px; margin: -4px 0 18px; padding: 10px 14px; border: 1px solid var(--pa-line); border-radius: 14px; background: var(--pa-band); }
   .listen.ready.open{ display:flex; }
   .listen.open.playing{ position: sticky; top: 76px; z-index: 5; box-shadow: 0 10px 24px rgba(18,48,94,.12); }
@@ -118,7 +126,7 @@
   .back-link{ font-size: 0.8125rem; color: var(--gray); text-decoration:none; display:inline-block; margin-bottom: 16px; }
   .back-link:hover{ color: var(--navy); }
   .card{ background: var(--surface); border-radius: 16px; border: 1px solid var(--line); padding: clamp(20px, 4vw, 40px); box-shadow: 0 1px 2px rgba(22,33,62,0.04), 0 12px 32px rgba(22,33,62,0.06); }
-  .eyebrow{ font-size: 0.75rem; font-weight:600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; display:block; }
+  .eyebrow{ font-size: 0.75rem; font-weight:600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cyan-ink); margin-bottom: 8px; display:block; }
   h1{ font-family:var(--display); font-size: clamp(1.375rem, 2.4vw, 1.75rem); line-height: 1.25; margin: 0 0 18px; color: var(--navy-deep); }
   p{ line-height:1.6; color: var(--ink-soft); }
   #lessonBody p:not(.pf p){ margin: 0 0 14px; }
@@ -127,7 +135,7 @@
   #lessonBody strong{ color: var(--ink); }
 
   .check-box{ background:var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 24px; }
-  .check-box .check-eyebrow{ font-size: 0.6875rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color: var(--cyan); display:block; margin-bottom: 8px; }
+  .check-box .check-eyebrow{ font-size: 0.6875rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color: var(--cyan-ink); display:block; margin-bottom: 8px; }
   .check-box .check-q{ font-family:var(--display); font-weight:600; font-size: 0.9062rem; color: var(--navy-deep); margin-bottom: 12px; }
   .check-option{ display:block; width:100%; text-align:left; padding: 10px 13px; margin-bottom: 8px; border: 1.5px solid var(--line); border-radius: 8px; background:var(--surface); font-family:var(--sans); font-size: 0.8438rem; color: var(--ink); cursor:pointer; }
   .check-option:hover{ border-color: var(--cyan); }
@@ -172,7 +180,7 @@
   .stepper-nav button:disabled{ opacity:0.35; cursor:not-allowed; }
 
   .reflection-box{ background:var(--bg); border-radius: 12px; padding: 16px 18px; margin-top: 20px; }
-  .reflection-box .rlabel{ font-size: 0.6875rem; font-weight:600; color: var(--cyan); text-transform:uppercase; letter-spacing:0.04em; margin-bottom: 8px; display:block; }
+  .reflection-box .rlabel{ font-size: 0.6875rem; font-weight:600; color: var(--pa-cyan-ink, #086f93); text-transform:uppercase; letter-spacing:0.04em; margin-bottom: 8px; display:block; }
   .reflection-box textarea{ width:100%; min-height: 80px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 9px; font-family:var(--sans); font-size: 0.8438rem; resize:vertical; }
   .reflection-box textarea:focus{ outline:none; border-color: var(--cyan); }
   .reflection-save-row{ display:flex; justify-content:space-between; align-items:center; margin-top: 10px; }
@@ -219,6 +227,7 @@
 <script src="demo.js"></script>
 <script src="lesson-figures.js"></script>
 <script src="notes-core.js"></script>
+<script src="saved-tools-core.js"></script>
 <script src="notes-ui.js"></script>
 </head>
 <body>
@@ -241,12 +250,13 @@
   <div class="lesson-layout" id="lessonLayout">
   <aside class="lesson-rail" id="lessonRail" aria-label="Course outline"></aside>
   <div class="card lesson-main">
-    <span class="eyebrow" id="courseTitle">Loading…</span>
+    <span class="eyebrow" id="courseTitle">Loading…</span> <button type="button" class="pa-save" id="courseSave" hidden></button>
     <h1 id="lessonTitle"></h1>
     <div class="lesson-meta" id="lessonMeta"></div>
     <div class="lesson-fmts" id="lessonFmts" hidden>
       <button type="button" class="fmt-pill" id="listenToggle" aria-controls="lessonListen" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg><b>Listen</b><span id="listenMins"></span></button>
     </div>
+    <div id="aiCompanion" hidden></div>
     <div class="listen" id="lessonListen" aria-label="Listen to this lesson" role="region">
       <audio preload="none"></audio>
       <button type="button" class="listen-play" aria-label="Play the lesson"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
@@ -287,7 +297,7 @@
   </div>
   </div>
 
-  <div style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
+  <div class="site-foot" style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
     © <span id="footerYear"></span> Product Advisory, LLC. All rights reserved. &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Privacy Policy</a> &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Terms of Use</a> &nbsp;·&nbsp;
@@ -352,11 +362,11 @@ const firebaseConfig = {
 const DOMAINS = {
   discovery: { label: "Customer & Market Discovery" },
   strategy: { label: "Product Strategy & Roadmapping" },
-  prioritization: { label: "Prioritization & Trade-offs" },
+  prioritization: { label: "Prioritization & Tradeoffs" },
   execution: { label: "Execution & Delivery" },
   stakeholder: { label: "Stakeholder Communication & Influence" },
-  aiIndividual: { label: "AI Fluency — Individual" },
-  aiOrg: { label: "AI Fluency — Organizational" }
+  aiIndividual: { label: "AI Fluency: Individual" },
+  aiOrg: { label: "AI Fluency: Organizational" }
 };
 const TIERS = [
   { slug: "novice", label: "Limited Experience" },
@@ -381,7 +391,7 @@ function buildCatalog(){
     TIERS.forEach(tier => {
       const courseId = domainKey + "-" + tier.slug;
       catalog[courseId] = {
-        title: DOMAINS[domainKey].label + " — " + tier.label,
+        title: DOMAINS[domainKey].label + " · " + tier.label,
         lessons: [
           { id: 1, title: "Lesson 1: Placeholder introduction", body: "<p>This is placeholder lesson content. Replace this whenever real material is ready — nothing else on this page needs to change.</p>" },
           { id: 2, title: "Lesson 2: Placeholder core concept", body: "<p>This is placeholder lesson content. Replace this whenever real material is ready — nothing else on this page needs to change.</p>" },
@@ -417,7 +427,7 @@ const db = getFirestore(app);
    RESULTS_LOG_URL in lms-dashboard.html and index.html. */
 const RESULTS_LOG_URL = "https://script.google.com/macros/s/AKfycbyMQnshyho2q3igshqZmIm6RyJCYl1WsRJbShHz2blCt81iVmlngeNlYfO0QltR7TjwHg/exec";
 
-// Their own latest result from the results sheet: the backend takes the email from the sign-in token.
+// Their own latest result from the results sheet: the backend takes the email from the sign in token.
 async function fetchAssessmentResult(user){
   const email = user.email, idToken = await user.getIdToken().catch(() => '');
   return new Promise((resolve) => {
@@ -476,6 +486,14 @@ if (!course){
   document.getElementById('lessonBody').innerHTML = '<p>This link is missing a valid course. Go back to the dashboard and click into a course from there rather than typing this URL directly.</p>';
 } else {
   document.getElementById('courseTitle').textContent = course.title;
+  // Save the course to the Saved Library (saved-ui.js picks the button up)
+  const sv = document.getElementById('courseSave');
+  Object.entries({ type: 'guide', ref: courseId, title: course.title, url: '/lesson?course=' + courseId + '&lesson=1', note: 'Course' })
+    .forEach(([k, v]) => sv.setAttribute('data-save-' + k, v));
+  if (window.PASaved) window.PASaved.refresh();
+  // the AI Companion bar: this course's AI prompt and tool template (downloads-ui.js)
+  document.getElementById('aiCompanion').setAttribute('data-ai-course', courseId);
+  if (window.PADownloads) window.PADownloads.paint();
 }
 
 onAuthStateChanged(auth, async (user) => {
@@ -742,6 +760,10 @@ function renderRail(lesson, complete){
       '<span class="rail-n" aria-hidden="true">' + (isDone ? '✓' : l.id) + '</span><span>' + escapeText(lessonName(l)) + '<small>' + lessonMinutes(l) + ' min' + (isDone ? ' · done' : '') + '</small></span></a></li>';
   }).join('');
   const recap = (course.recap || []).length ? '<details class="rail-recap"><summary>Key takeaways</summary><ul>' + course.recap.map(r => '<li>' + escapeText(r) + '</li>').join('') + '</ul></details>' : '';
+  const tpls = window.SavedToolsCore ? SavedToolsCore.templateLinks(courseId) : [];
+  const doc = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+  const toWork = tpls.length ? '<div class="rail-tpl"><p class="rail-tpl-h">Put it to work</p><p>Fill in a template from <i>The Product Manager\'s Playbook</i>. It saves to My Toolkits.</p><ul>' +
+    tpls.map(x => '<li><a href="' + x.href + '" data-tpl="' + x.id + '">' + doc + '<span>' + escapeText(x.title) + ' template</span></a></li>').join('') + '</ul></div>' : '';
   const chev = (d) => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6') + '"/></svg>';
   const mini = '<div class="rail-mini">' +
     '<button type="button" class="rail-toggle" data-rail="open" aria-expanded="false" aria-controls="lessonRail" aria-label="Show the course outline" title="Show the course outline">' + chev(1) + '</button>' +
@@ -756,7 +778,7 @@ function renderRail(lesson, complete){
     '<button type="button" class="rail-toggle" data-rail="close" aria-expanded="true" aria-controls="lessonRail" aria-label="Hide the course outline" title="Hide the course outline">' + chev(-1) + '</button></div>' +
     '<div class="rail-progress"><svg class="rail-ring" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle class="track" cx="21" cy="21" r="17" fill="none" stroke-width="4"/><circle class="fill" cx="21" cy="21" r="17" fill="none" stroke-width="4" stroke-linecap="round" transform="rotate(-90 21 21)" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(2) + '"/></svg>' +
     '<span><b>' + done + ' of ' + course.lessons.length + ' lessons</b>' + (done === course.lessons.length ? 'Course complete' : 'done') + '</span></div>' +
-    '<ol class="rail-list">' + items + '</ol>' + recap + '<div class="rail-tour" id="railTour"></div><div class="rail-notes" id="railNotes"></div></div>';
+    '<ol class="rail-list">' + items + '</ol>' + recap + toWork + '<div class="rail-tour" id="railTour"></div><div class="rail-notes" id="railNotes"></div></div>';
   placeTour();
 }
 // "How lessons work" sits in the course outline when it's open on a wide screen, otherwise beside "Back to My Learning".
@@ -1084,7 +1106,7 @@ function renderReflection(reflection, lessonId){
       box.querySelector('#reflectionSavedNote').textContent = 'Saved just now';
     } catch (err){
       console.error('Saving reflection failed:', err);
-      box.querySelector('#reflectionSavedNote').textContent = 'Could not save — try again';
+      box.querySelector('#reflectionSavedNote').textContent = 'Could not save. Try again';
     }
   };
 }
@@ -1226,7 +1248,7 @@ function wireCourseTemplate(tmpl){
       note.textContent = 'Saved just now';
     } catch (err){
       console.error('Saving template failed:', err);
-      note.textContent = 'Could not save — try again';
+      note.textContent = 'Could not save. Try again';
     }
   };
 
@@ -1236,7 +1258,7 @@ function wireCourseTemplate(tmpl){
       await navigator.clipboard.writeText(text);
       note.textContent = 'Copied to clipboard';
     } catch (err){
-      note.textContent = 'Could not copy — select and copy manually';
+      note.textContent = 'Could not copy. Select and copy manually';
     }
   };
 
@@ -1346,7 +1368,7 @@ window.markCompleteAndContinue = async function(){
     updatedAt: new Date().toISOString(),
     reflections: existingCourseData.reflections || reflections
   };
-  // Lessons finished per day (the learner's own calendar), for the weekly goal and the check-in emails.
+  // Lessons finished per day (the learner's own calendar), for the weekly goal and the check in emails.
   if (firstTime && window.NotifyCore) data.lessonLog = NotifyCore.logLesson(data.lessonLog, Date.now(), -new Date().getTimezoneOffset());
   await setDoc(progressRef, data);
   // If this person belongs to a company, refresh the copy their company sees.
@@ -1367,6 +1389,10 @@ window.markCompleteAndContinue = async function(){
 };
 </script>
 <script>document.getElementById("footerYear").textContent = new Date().getFullYear();</script>
+<script src="downloads-core.js?v=20261230"></script>
+<script src="downloads-ui.js?v=20261230"></script>
+<script src="saved-core.js?v=20261230"></script>
+<script src="saved-ui.js?v=20261230"></script>
 <script type="module" src="account-menu.js"></script>
 <script src="coach-core.js"></script>
 <script src="lesson-script.js"></script>

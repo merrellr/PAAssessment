@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Company Guides — Product Advisory Learning</title>
+<title>Company Guides | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -57,6 +57,8 @@
 </style>
 <link rel="stylesheet" href="pa-theme.css">
 <script src="guides-core.js"></script>
+<script src="artifact-core.js?v=20261227"></script>
+<script src="artifact-card.js?v=20261227" defer></script>
 </head>
 <body>
 <script src="pa-shell.js"></script>
@@ -83,6 +85,7 @@
     </div>
     <div class="glist" id="glist"></div>
     <div class="card" id="emptyCard" hidden><p style="margin:0;">Nothing here yet. When your company publishes a guide, it shows up here.</p></div>
+    <div data-next-artifact data-where="guides"></div>
   </div>
 
   <div id="guideView" hidden>
@@ -90,6 +93,7 @@
     <div class="card" style="padding:18px 22px;">
       <span class="eyebrow" id="gEyebrow">Company guide</span>
       <h1 id="gTitle" tabindex="-1"></h1>
+      <button type="button" class="pa-save" id="gSave" data-save-type="guide"></button>
       <p id="gDesc" style="margin:0;"></p>
     </div>
     <div class="viewer" id="stepView">
@@ -112,6 +116,7 @@
       <h2 id="doneTitle" tabindex="-1">You've finished this guide</h2>
       <p id="doneText">It's marked as done, so your company can see you've completed it.</p>
       <div class="nav" style="justify-content:center;"><button class="btn" id="doneBack" type="button">Back to company guides</button><button class="btn ghost" id="again" type="button">Go through it again</button></div>
+      <div data-next-artifact data-where="guide-done" style="text-align:left;"></div>
     </div>
   </div>
 </div>
@@ -162,6 +167,10 @@ async function openGuide(id, push){
   if (push !== false) history.pushState(null, '', '/guides?g=' + encodeURIComponent(id));
   at = 0;
   $('gTitle').textContent = open.title; $('gDesc').textContent = open.description; $('gDesc').hidden = !open.description;
+  const sv = $('gSave');
+  sv.setAttribute('data-save-ref', 'company ' + open.id); sv.setAttribute('data-save-title', open.title);
+  sv.setAttribute('data-save-url', '/guides?g=' + encodeURIComponent(open.id)); sv.setAttribute('data-save-note', 'Company guide');
+  if (window.PASaved) window.PASaved.refresh();
   $('stepView').hidden = false; $('doneView').hidden = true;
   show('guideView'); renderStep(); $('gTitle').focus();
   await loadShots(open); renderStep();
@@ -237,6 +246,8 @@ onAuthStateChanged(auth, async (user) => {
   else { renderList(); show('listView'); }
 });
 </script>
+<script src="saved-core.js?v=20261230"></script>
+<script src="saved-ui.js?v=20261230"></script>
 <script type="module" src="account-menu.js"></script>
 </body>
 </html>

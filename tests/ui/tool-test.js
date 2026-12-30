@@ -29,18 +29,31 @@ function done(){
     await until(() => !/Loading the roadmap/.test($('toolList').textContent));
     await sleep(200);
 
+    if (scn === 'lanes'){
+      const g = card('growth-metrics-cheat-sheet'), v = card('product-vision-board'), plain = card('t1');
+      const DASH = /[-\u2010-\u2015\u2212]/;
+      t('a card shows its topic lane and preferred format', /Growth and Markets/.test(textOf(g)) && /CSV with Copy as Markdown/.test(textOf(g)), textOf(g));
+      t('an older card without them takes them from the catalog', /Strategy and Delivery/.test(textOf(v)) && /Markdown/.test(textOf(v)), textOf(v));
+      t('a tool outside the catalog shows no lane or format', !plain.querySelector('.p-lane') && !plain.querySelector('.p-fmt'));
+      const tryLink = g.querySelector('a.tool-try');
+      t('an entry with a Learning template links to it', tryLink && tryLink.getAttribute('href') === '/templates#growth_metrics' && tryLink.textContent === 'Try the Learning version' && !v.querySelector('a.tool-try'));
+      const save = g.querySelector('button.pa-save');
+      t('every card has a Save button for the Saved Library, with the same title, link and lane', save && save.getAttribute('data-save-type') === 'toolkit' && save.getAttribute('data-save-url') === '/tool-requests?tool=growth-metrics-cheat-sheet' && save.getAttribute('data-save-title') === 'Product Growth Metrics Cheat Sheet' && /Growth and Markets/.test(save.getAttribute('data-save-note')) && cards().every(c => c.querySelector('button.pa-save')));
+      const labels = Array.prototype.map.call(document.querySelectorAll('#toolList .pill, #toolList a, #toolList button'), e => e.textContent + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || ''));
+      t('no pill, link or button on the cards uses a hyphen or dash', labels.every(l => !DASH.test(l)), labels.filter(l => DASH.test(l)).join(' | '));
+    }
     if (scn === 'anon'){
       t('the roadmap is visible without signing in', cards().length === 5);
       t('voting blind: before voting nobody sees the totals or bars, and the note says why', !document.querySelector('#toolList .count') && !document.querySelector('#toolList .bar') && !$('blindNote').hidden && $('toolList').classList.contains('blind'));
       t('the list follows the roadmap order, released last, so the order gives no totals away', order() === 't1,t2,t3,t4,t5', order());
       t('status and category are shown in plain words', /Under consideration/.test(textOf(card('t2'))) && /Planned/.test(textOf(card('t1'))) && /In progress/.test(textOf(card('t3'))) && /Released/.test(textOf(card('t5'))));
-      t('the sign-in card is shown, and the signed-in bar is not', vis('authCard') && !vis('statusBar') && !vis('nextCard'));
+      t('the sign in card is shown, and the signed in bar is not', vis('authCard') && !vis('statusBar') && !vis('nextCard'));
       t('the request box is there for everyone, and says sending needs an account', vis('suggestCard') && $('suggestBtn').textContent === 'Sign in to send' && !$('suggestBtn').disabled && !$('suggestHint').hidden);
       try { sessionStorage.removeItem('pa_tool_request_draft'); } catch (e) {}
-      setVal('suggestText', 'A churn early-warning checklist');
+      setVal('suggestText', 'A churn early warning checklist');
       const before = Object.keys(window.__store).filter(k => /^toolSuggestions\//.test(k)).length;
       $('suggestBtn').click(); await sleep(80);
-      t('"Sign in to send" keeps the request and moves to sign-in, sending nothing yet', sessionStorage.getItem('pa_tool_request_draft') === 'A churn early-warning checklist' && /Saved/.test(txt('suggestStatus')) && document.activeElement === $('authTitle') && Object.keys(window.__store).filter(k => /^toolSuggestions\//.test(k)).length === before, txt('suggestStatus'));
+      t('"Sign in to send" keeps the request and moves to sign in, sending nothing yet', sessionStorage.getItem('pa_tool_request_draft') === 'A churn early warning checklist' && /Saved/.test(txt('suggestStatus')) && document.activeElement === $('authTitle') && Object.keys(window.__store).filter(k => /^toolSuggestions\//.test(k)).length === before, txt('suggestStatus'));
       t('every open tool says "Sign in to vote"', ['t1', 't2', 't3', 't4'].every(id => !!btn(card(id), 'Sign in to vote')));
       t('a released tool links to it and offers no vote', card('t5').querySelector('a').getAttribute('href') === 'https://example.com/epsilon' && !btn(card('t5'), 'Sign in to vote'));
       t('nothing was written by looking at the page', window.__writeLog.length === 0);
@@ -50,8 +63,8 @@ function done(){
       t('Create account reveals name, confirm password and terms', $('authName').style.display === 'block' && $('termsRow').style.display === 'flex');
       {
         const links = Array.prototype.map.call(document.querySelectorAll('#termsRow a'), a => a.textContent + '=' + a.getAttribute('href'));
-        t('the sign-up notice says "By creating an account you agree to the Terms of Use and Privacy Policy", both linked', /By creating an account you agree to the Terms of Use and Privacy Policy/.test($('termsRow').textContent.replace(/\s+/g, ' ')) && links.join() === 'Terms of Use=https://www.productadvisory.co/terms-of-use,Privacy Policy=https://www.productadvisory.co/privacy-policy', links.join());
-        const g = Array.prototype.find.call(document.querySelectorAll('#authCard .small'), p => /continuing with account creation/.test(p.textContent)); t('the notice under the buttons covers both password and Google sign-up, both linked, and explains why we use the email', !!g && /By continuing with account creation, you agree to the Terms of Use and Privacy Policy\. We use your email address to make sure each person votes once and, only if you tick the box on a tool, to tell you when it launches\./.test(g.textContent.replace(/\s+/g, ' ')) && g.querySelectorAll('a').length === 2);
+        t('the sign up notice says "By creating an account you agree to the Terms of Use and Privacy Policy", both linked', /By creating an account you agree to the Terms of Use and Privacy Policy/.test($('termsRow').textContent.replace(/\s+/g, ' ')) && links.join() === 'Terms of Use=https://www.productadvisory.co/terms-of-use,Privacy Policy=https://www.productadvisory.co/privacy-policy', links.join());
+        const g = Array.prototype.find.call(document.querySelectorAll('#authCard .small'), p => /continuing with account creation/.test(p.textContent)); t('the notice under the buttons covers both password and Google sign up, both linked, and explains why we use the email', !!g && /By continuing with account creation, you agree to the Terms of Use and Privacy Policy\. We use your email address to make sure each person votes once and, only if you tick the box on a tool, to tell you when it launches\./.test(g.textContent.replace(/\s+/g, ' ')) && g.querySelectorAll('a').length === 2);
       }
       setVal('authEmail', 'new@person.com'); setVal('authPassword', 'longenough1');
       $('authSubmit').click(); await sleep(60);
@@ -66,14 +79,14 @@ function done(){
     }
 
     if (scn === 'draft'){
-      t('a request typed before signing in is back in the box, ready to send', $('suggestText').value === 'A churn early-warning checklist' && /ready/.test(txt('suggestStatus')) && $('suggestBtn').textContent === 'Send request' && !sessionStorage.getItem('pa_tool_request_draft'), txt('suggestStatus'));
+      t('a request typed before signing in is back in the box, ready to send', $('suggestText').value === 'A churn early warning checklist' && /ready/.test(txt('suggestStatus')) && $('suggestBtn').textContent === 'Send request' && !sessionStorage.getItem('pa_tool_request_draft'), txt('suggestStatus'));
       $('suggestBtn').click(); await sleep(150);
-      t('and sending it saves it for review', !!window.__store['toolSuggestions/uFresh'] && window.__store['toolSuggestions/uFresh'].text === 'A churn early-warning checklist' && /waiting for review/.test(txt('suggestStatus')));
+      t('and sending it saves it for review', !!window.__store['toolSuggestions/uFresh'] && window.__store['toolSuggestions/uFresh'].text === 'A churn early warning checklist' && /waiting for review/.test(txt('suggestStatus')));
     }
 
     if (scn === 'fresh'){
-      t('signed-in bar shows who they are and their votes', vis('statusBar') && /ufresh@Example\.com/i.test(txt('signedInAs')) && txt('votesLeft') === '3 votes left', txt('votesLeft'));
-      t('the sign-in card is hidden and the suggestion box is shown', !vis('authCard') && vis('suggestCard'));
+      t('signed in bar shows who they are and their votes', vis('statusBar') && /ufresh@Example\.com/i.test(txt('signedInAs')) && txt('votesLeft') === '3 votes left', txt('votesLeft'));
+      t('the sign in card is hidden and the suggestion box is shown', !vis('authCard') && vis('suggestCard'));
       t('no verify banner for a verified person', !vis('verifyBanner'));
       t('they are pointed at the assessment, because they have not taken it', vis('nextCard') && /take the assessment/i.test(txt('nextTitle')) && $('nextLink').getAttribute('href') === '/', txt('nextTitle'));
       t('open tools offer "Vote for this"', ['t1', 't2', 't3', 't4'].every(id => !!btn(card(id), 'Vote for this')));
@@ -123,7 +136,7 @@ function done(){
       t('it does not appear on the public list', !/pricing and packaging/.test($('toolList').textContent));
 
       $('signOutBtn').click(); await sleep(200);
-      t('signing out brings back the sign-in card, hides their votes and goes back to voting blind', vis('authCard') && !vis('statusBar') && !card('t2').classList.contains('voted') && !document.querySelector('#toolList .count') && !$('blindNote').hidden);
+      t('signing out brings back the sign in card, hides their votes and goes back to voting blind', vis('authCard') && !vis('statusBar') && !card('t2').classList.contains('voted') && !document.querySelector('#toolList .count') && !$('blindNote').hidden);
     }
 
     if (scn === 'unverified'){
@@ -135,7 +148,7 @@ function done(){
       window.__fakeUser.__willVerify = true;
       $('verifiedBtn').click(); await sleep(250);
       t('once verified the banner goes and voting opens', !vis('verifyBanner') && ['t1', 't2', 't3', 't4'].every(id => !!btn(card(id), 'Vote for this')) && vis('suggestCard') && !$('suggestBtn').disabled && $('suggestBtn').textContent === 'Send request');
-      t('they were asked for a fresh sign-in token so the vote rules see the verified flag', /Email verified/.test(txt('notice')), txt('notice'));
+      t('they were asked for a fresh sign in token so the vote rules see the verified flag', /Email verified/.test(txt('notice')), txt('notice'));
       $('verifiedBtn');
     }
 

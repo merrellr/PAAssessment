@@ -1,5 +1,5 @@
 /* ================================================================
-   COURSE CONTENT: AI Fluency — Organizational, Moderate Experience
+   COURSE CONTENT: AI Fluency: Organizational, Moderate Experience
    Source article: "Stop enabling individuals. Start enabling the
    organization." (Robert Merrell, LinkedIn)
    ================================================================
@@ -13,14 +13,14 @@
      framed as a prediction. The body right below then reveals the
      real answer, so reading becomes checking a guess rather than
      passively absorbing information.
-   - "checks": an array (not just one) of quick-check questions per
+   - "checks": an array (not just one) of quick check questions per
      lesson, so each idea in a lesson gets its own retrieval check
      instead of one question trying to cover everything.
-   - The final lesson's last check is a "capstone" — labeled
+   - The final lesson's last check is a "capstone", labeled
      differently and requiring ideas from more than one earlier
      lesson to answer, since that's what actually distinguishes
      "read five lessons" from "understood the course."
-   None of these block progress — every one is answerable and
+   None of these block progress: every one is answerable and
    skippable, same as before.
    ================================================================ */
 window.CONTENT_OVERRIDES = window.CONTENT_OVERRIDES || {};
@@ -30,8 +30,8 @@ window.CONTENT_OVERRIDES["aiOrg-moderate"] = {
   recap: [
     "Know where your organization actually stands. Scattered individual use is not organizational capability.",
     "Contained growth is one person's habit; compounding growth is a shared capability a whole team relies on.",
-    "The governance and change-management case: durable AI needs shared processes, not just enthusiastic individuals.",
-    "A practical five-step path takes you from individual experimentation to organizational capability.",
+    "The governance and change management case: durable AI needs shared processes, not just enthusiastic individuals.",
+    "A practical five step path takes you from individual experimentation to organizational capability.",
     "The bigger picture: build the capability that survives beyond any one person."
   ],
   lessons: [
@@ -88,7 +88,7 @@ window.CONTENT_OVERRIDES["aiOrg-moderate"] = {
       `,
       checks: [
         {
-          question: "Priya on the marketing team has become the go-to person for AI-written first drafts, but nobody else on the team really uses these tools yet. What stage is this?",
+          question: "Priya on the marketing team has become the go to person for AI written first drafts, but nobody else on the team really uses these tools yet. What stage is this?",
           options: [
             "Novice",
             "Individual enablement",
@@ -105,7 +105,7 @@ window.CONTENT_OVERRIDES["aiOrg-moderate"] = {
             "There's no real difference, just scale"
           ],
           correct: 1,
-          explanation: "The root-system metaphor captures it well: individual enablement has shallow, contained roots. Organizational enablement has a wide, shared root system that doesn't depend on any one person."
+          explanation: "The root system metaphor captures it well: individual enablement has shallow, contained roots. Organizational enablement has a wide, shared root system that doesn't depend on any one person."
         }
       ]
     },
@@ -181,15 +181,15 @@ window.CONTENT_OVERRIDES["aiOrg-moderate"] = {
     },
     {
       id: 3,
-      title: "Lesson 3: The Governance and Change-Management Case",
+      title: "Lesson 3: The Governance and Change Management Case",
       body: `
         <p>There's a governance angle that's easy to miss. Individual AI use is invisible to the organization: nobody knows what prompts are being run or what decisions are being informed by an ungoverned tool. Organizational tools live inside managed systems, where they can be monitored, versioned, and improved like any other piece of software.</p>
-        <p>There's also a change-management angle. When AI capability lives in individual habits, adoption is fragile and uneven. Some people embrace it, some ignore it, and leadership has little visibility into which is happening. When it lives in shared tools, adoption becomes something you can roll out, measure, and support, the same way you'd roll out any other piece of enterprise software.</p>
+        <p>There's also a change management angle. When AI capability lives in individual habits, adoption is fragile and uneven. Some people embrace it, some ignore it, and leadership has little visibility into which is happening. When it lives in shared tools, adoption becomes something you can roll out, measure, and support, the same way you'd roll out any other piece of enterprise software.</p>
         <p>None of this means individual enablement doesn't matter. People still need to build comfort with these tools, and that comfort often generates the ideas that eventually become organizational tools. But if individual enablement is where you stop, you're leaving most of the value on the table.</p>
       `,
       checks: [
         {
-          question: "Why is individual-only AI use a governance concern, specifically?",
+          question: "Why is individual only AI use a governance concern, specifically?",
           options: [
             "Because individual tools are always less accurate",
             "Because nobody in the organization can see what prompts are run or what decisions an ungoverned tool is quietly informing",
@@ -212,12 +212,12 @@ window.CONTENT_OVERRIDES["aiOrg-moderate"] = {
     },
     {
       id: 4,
-      title: "Lesson 4: A Practical Five-Step Path",
+      title: "Lesson 4: A Practical Five Step Path",
       preCheck: {
         label: "Before you read on, predict",
-        question: "When picking your organization's first AI-powered process to build, should you start with something ambitious and high-visibility, or something narrow and boring?",
+        question: "When picking your organization's first AI powered process to build, should you start with something ambitious and high visibility, or something narrow and boring?",
         options: [
-          "Ambitious and high-visibility, to prove it's worth the investment",
+          "Ambitious and high visibility, to prove it's worth the investment",
           "Narrow and boring, to maximize the odds of an actual first win"
         ],
         correct: 1,
@@ -226,7 +226,7 @@ window.CONTENT_OVERRIDES["aiOrg-moderate"] = {
       figures: {
         "path": {
           "type": "chain",
-          "title": "A practical five-step path",
+          "title": "A practical five step path",
           "lanes": [
             {
               "tone": "teal",
@@ -284,7 +284,7 @@ window.CONTENT_OVERRIDES["aiOrg-moderate"] = {
           question: "Why does the lesson recommend starting with a \"boring\" process rather than an ambitious one?",
           options: [
             "Ambitious processes are technically impossible to automate",
-            "A narrow, well-understood process is more likely to actually succeed and prove the concept",
+            "A narrow, well understood process is more likely to actually succeed and prove the concept",
             "Boring processes are the only ones leadership will approve"
           ],
           correct: 1,
@@ -343,11 +343,11 @@ window.CONTENT_OVERRIDES["aiOrg-moderate"] = {
             "It guarantees every future project will be easier"
           ],
           correct: 1,
-          explanation: "One proven win is a seed, not a finish line. Its biggest value is the credibility and know-how it creates for everything that follows."
+          explanation: "One proven win is a seed, not a finish line. Its biggest value is the credibility and know how it creates for everything that follows."
         },
         {
           label: "Bringing it together",
-          question: "Your team just successfully piloted one narrow, well-owned AI tool for routing support tickets. Based on everything in this course, what should happen next?",
+          question: "Your team just successfully piloted one narrow, well owned AI tool for routing support tickets. Based on everything in this course, what should happen next?",
           options: [
             "Nothing. One successful process means the mission is accomplished",
             "Use this proof point to build credibility and deliberately expand to a second and third process, since durable capability compounds rather than being a single event",

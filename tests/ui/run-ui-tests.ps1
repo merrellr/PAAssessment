@@ -38,6 +38,33 @@ Copy-Item "$repo\notes-ui.js" $site
 Copy-Item "$repo\notes-ui.css" $site
 Copy-Item "$repo\compass-core.js" $site
 Copy-Item "$repo\compass-ui.js" $site
+Copy-Item "$repo\artifact-core.js" $site
+Copy-Item "$repo\artifact-card.js" $site
+Copy-Item "$repo\assistant-core.js" $site
+Copy-Item "$repo\compass-history-core.js" $site
+Copy-Item "$repo\compass-limit-pop.js" $site
+Copy-Item "$repo\funnel-telemetry.js" $site
+Copy-Item "$repo\next-moves-core.js" $site
+Copy-Item "$repo\next-moves-ui.js" $site
+Copy-Item "$repo\habit-core.js" $site
+Copy-Item "$repo\habit-ui.js" $site
+Copy-Item "$repo\snapshot-core.js" $site
+Copy-Item "$repo\snapshot-page.js" $site
+Copy-Item "$repo\saved-core.js" $site
+Copy-Item "$repo\saved-ui.js" $site
+Copy-Item "$repo\saved-page.js" $site
+Copy-Item "$repo\topics-core.js" $site
+Copy-Item "$repo\topics-page.js" $site
+Copy-Item "$repo\tailor-core.js" $site
+Copy-Item "$repo\community-core.js" $site
+Copy-Item "$repo\community-ui.js" $site
+Copy-Item "$repo\downloads-core.js" $site
+Copy-Item "$repo\downloads-ui.js" $site
+Copy-Item "$repo\templates-page.js" $site
+Copy-Item "$repo\case-index.js" $site
+Copy-Item "$repo\whats-new-core.js" $site
+Copy-Item "$repo\whats-new-data.js" $site
+Copy-Item "$repo\whats-new-ui.js" $site
 Copy-Item "$repo\guides-core.js" $site
 Copy-Item "$repo\compass.css" $site
 Copy-Item "$repo\learning-home-core.js" $site
@@ -90,6 +117,7 @@ Copy-Item "$repo\pa-theme.css" $site
 Copy-Item "$repo\admin-tables.css" $site
 Copy-Item "$repo\admin-tables.js" $site
 Copy-Item "$repo\search-index.js" $site
+Copy-Item "$repo\ask-index.js" $site
 Copy-Item "$repo\pa-icons.js" $site
 Copy-Item "$repo\vendor" "$site\vendor" -Recurse
 Copy-Item "$repo\content" "$site\content" -Recurse
@@ -137,6 +165,7 @@ Build-Page 'reports.html' 'reports-test.html' 'reports-seed.js' 'reports-test.js
 Build-Page 'owner-pilot.html' 'pilot-test.html' 'pilot-seed.js' 'pilot-test.js'
 Build-Page 'index.html' 'index-test.html' 'index-seed.js' 'index-test.js'
 Build-Page 'feedback.html' 'feedback-test.html' 'feedback-seed.js' 'feedback-test.js'
+Build-Page 'topics.html' 'shell-test.html' 'shell-seed.js' 'shell-test.js'
 Build-Page 'email-settings.html' 'es-test.html' 'es-seed.js' 'es-test.js'
 $menuPage = "<!doctype html><html><head><script src=`"menu-seed.js`"></script></head><body><div class=`"wrap`"><p>A page</p></div><script type=`"module`" src=`"account-menu.js`"></script><script type=`"module`" src=`"menu-test.js`"></script></body></html>"
 [System.IO.File]::WriteAllText("$site\menu-test.html", $menuPage)
@@ -236,12 +265,13 @@ try {
     $org = if ($s -eq 'owner') { '&org=orgA' } else { '' }
     $results += Run-Page "company dashboard: $s" "$base/company-test.html?scn=$s$org" 40000
   }
-  foreach ($s in 'anon', 'fresh', 'unverified', 'voter', 'suggested', 'approved', 'empty', 'loaderror', 'draft') {
+  foreach ($s in 'anon', 'fresh', 'unverified', 'voter', 'suggested', 'approved', 'empty', 'loaderror', 'draft', 'lanes') {
     $results += Run-Page "tool roadmap: $s" "$base/tool-requests-test.html?scn=$s" 40000
   }
   $results += Run-Page 'tool roadmap: deeplink' "$base/tool-requests-test.html?scn=deeplink&tool=t4" 40000
   foreach ($s in 'handoff', 'update', 'list', 'empty', 'bad', 'open', 'new', 'legacy', 'filter', 'signedout') { $results += Run-Page "my saved tools: $s" "$base/mytools-test.html?scn=$s" 25000 }
   foreach ($s in 'signedin', 'signedout', 'limit') { $results += Run-Page "feedback form: $s" "$base/feedback-test.html?scn=$s" 20000 }
+  foreach ($s in 'signedin', 'signedout') { $results += Run-Page "header, Help and Compass: $s" "$base/shell-test.html?scn=$s" 25000 }
   $results += Run-Page 'feedback form: about' "$base/feedback-test.html?scn=about&about=idea" 20000
   foreach ($s in 'plain', 'monthly', 'savefail', 'badlink', 'down', 'slack') { $results += Run-Page "email settings: $s" "$base/es-test.html?scn=$s&u=uLearn&k=goodsig" 20000 }
   $results += Run-Page 'email settings: nolink' "$base/es-test.html?scn=nolink" 20000
@@ -249,7 +279,7 @@ try {
   $results += Run-Page 'email settings: adminoff' "$base/es-test.html?scn=adminoff&u=uLearn&k=goodsig&off=orgReport" 20000
   $results += Run-Page 'email settings: notadminoff' "$base/es-test.html?scn=notadminoff&u=uLearn&k=goodsig&off=orgReport" 20000
   $results += Run-Page 'compass pro access' "$base/owner-coach-test.html" 20000
-  foreach ($s in 'main', 'empty', 'notowner', 'signedout', 'launch') {
+  foreach ($s in 'main', 'empty', 'notowner', 'signedout', 'launch', 'sync') {
     $results += Run-Page "tool roadmap admin: $s" "$base/owner-tools-test.html?scn=$s" 40000
   }
   foreach ($s in 'org', 'individual', 'back', 'signedin', 'nobackend', 'fail', 'unconfirmed', 'ratelimit', 'rejected') {

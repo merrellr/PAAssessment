@@ -14,7 +14,7 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
   recap: [
     "Build around the customer's actual workflow, not the founding vision. The workflow is where adoption is won or lost.",
     "Narrow focus is a strategic advantage: solve one painful problem for one clearly defined group before expanding.",
-    "Integration and compliance are discovery inputs, not later-stage cleanup. Surface them while the design is still cheap to change.",
+    "Integration and compliance are discovery inputs, not later stage cleanup. Surface them while the design is still cheap to change.",
     "The buyer is often not the user; you have to understand and sell to both, with different messages.",
     "Design pilots and implementations with discipline: clear success criteria, a representative cohort, a defined end.",
     "Credibility is earned through depth on a real problem, not presented in a pitch."
@@ -25,7 +25,7 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
       title: "Lesson 1: Build Around the Workflow, Not the Vision",
       preCheck: {
         label: "Before you read on, predict",
-        question: "A clinician gets excited about a new tool idea in a discovery interview. Is that excitement itself reliable evidence of real product-market fit?",
+        question: "A clinician gets excited about a new tool idea in a discovery interview. Is that excitement itself reliable evidence of real product market fit?",
         options: [
           "Yes. Enthusiasm from a real user is the strongest signal you can get",
           "Not on its own. Enthusiasm in an interview doesn't guarantee the tool fits how work actually gets done day to day"
@@ -96,7 +96,7 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
                   "icon": "dollar"
                 }
               ],
-              "result": "Feels like the job, not an add-on: nothing new to remember",
+              "result": "Feels like the job, not an add on: nothing new to remember",
               "mark": "check"
             }
           ],
@@ -135,9 +135,9 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
       id: 2,
       title: "Lesson 2: Focus Is a Strategic Advantage",
       body: `
-        <p>Healthcare startups often feel pressure to appear enterprise-ready from day one, building bloated products packed with features for every use case a prospect mentions. The result is usually complicated, expensive to maintain, and unclear in its core value.</p>
+        <p>Healthcare startups often feel pressure to appear enterprise ready from day one, building bloated products packed with features for every use case a prospect mentions. The result is usually complicated, expensive to maintain, and unclear in its core value.</p>
         <p>The strongest healthcare SaaS products begin by solving one painful problem for one clearly defined user group, establishing credibility through depth before expanding through breadth. A narrow scope also eases implementation and gives cleaner signals about what the market actually values.</p>
-        <p>This connects directly to another common failure: not proving measurable value quickly enough. Broad promises like "improving care quality" or "enhancing patient engagement" aren't enough. They need to translate into outcomes a buyer can track and defend internally: reduced administrative time, faster patient throughput, lower no-show rates, higher collections.</p>
+        <p>This connects directly to another common failure: not proving measurable value quickly enough. Broad promises like "improving care quality" or "enhancing patient engagement" aren't enough. They need to translate into outcomes a buyer can track and defend internally: reduced administrative time, faster patient throughput, lower no show rates, higher collections.</p>
       `,
       checks: [
         {
@@ -154,7 +154,7 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
           question: "A founder says their product \"improves care quality.\" What's missing, according to this lesson?",
           options: [
             "Nothing. That's a sufficient value proposition on its own",
-            "A specific, trackable outcome, like reduced administrative time or lower no-show rates, that a buyer can measure and defend internally",
+            "A specific, trackable outcome, like reduced administrative time or lower no show rates, that a buyer can measure and defend internally",
             "A broader claim covering even more use cases"
           ],
           correct: 1,
@@ -164,7 +164,7 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
     },
     {
       id: 3,
-      title: "Lesson 3: Integration and Compliance Aren't Later-Stage Problems",
+      title: "Lesson 3: Integration and Compliance Aren't Later Stage Problems",
       figures: {
         "integration": {
           "type": "track",
@@ -247,11 +247,11 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
           question: "What does \"trust is part of the product itself\" mean in the security and compliance context?",
           options: [
             "Every startup needs full HIPAA certification before writing their first line of code",
-            "Compliance-aware habits, like access controls and clear data handling, need to be built in from the start rather than bolted on once traction appears",
+            "Compliance aware habits, like access controls and clear data handling, need to be built in from the start rather than bolted on once traction appears",
             "Security only matters once a company reaches enterprise scale"
           ],
           correct: 1,
-          explanation: "The lesson is explicit that this doesn't mean over-engineering every policy up front. It means building with compliance-aware habits early, not treating trust as a finishing touch."
+          explanation: "The lesson is explicit that this doesn't mean overengineering every policy up front. It means building with compliance aware habits early, not treating trust as a finishing touch."
         }
       ]
     },
@@ -303,7 +303,7 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
       body: `
         <div data-fig="buyers"></div>
         <p>In healthcare organizations, the person who loves a product is often not the one who approves the budget, signs the contract, or clears procurement. A clinician may strongly support a tool that improves their workflow, but the final decision can depend on department leadership, finance, IT, legal, or compliance. Startups that build based only on user enthusiasm can end up with a product people want but organizations still won't buy.</p>
-        <p>Successful teams map the full buying journey early: who benefits, who influences the decision, who owns the budget, and what objections each stakeholder is likely to raise. That shapes not just the product, but implementation plans, ROI messaging, and security documentation too. In healthcare SaaS, product development and go-to-market are tightly linked.</p>
+        <p>Successful teams map the full buying journey early: who benefits, who influences the decision, who owns the budget, and what objections each stakeholder is likely to raise. That shapes not just the product, but implementation plans, ROI messaging, and security documentation too. In healthcare SaaS, product development and go to market are tightly linked.</p>
       `,
       checks: [
         {
@@ -317,7 +317,7 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
           explanation: "This is the exact failure mode the lesson describes: a real user's love for the product doesn't guarantee the organization's buying process will clear it."
         },
         {
-          question: "Why does the lesson say product development and go-to-market are \"tightly linked\" in healthcare SaaS specifically?",
+          question: "Why does the lesson say product development and go to market are \"tightly linked\" in healthcare SaaS specifically?",
           options: [
             "Because marketing budgets are unusually large in healthcare",
             "Because understanding the full buying journey shapes real product decisions, like what security documentation or ROI messaging needs to exist, not just how to sell what's already built",
@@ -337,7 +337,7 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
       steps: [
         { title: "Agree on goals upfront", detail: "Before the pilot starts, agree on what question it's actually meant to answer. A pilot without a defined goal can run indefinitely without ever producing a real decision." },
         { title: "Define the user group", detail: "Decide exactly who will participate and why they represent the broader rollout. This keeps the pilot's results meaningful beyond just one enthusiastic team." },
-        { title: "Set a clear duration", detail: "An open-ended pilot invites indefinite delay. A fixed timeline forces both sides toward an actual decision point." },
+        { title: "Set a clear duration", detail: "An open ended pilot invites indefinite delay. A fixed timeline forces both sides toward an actual decision point." },
         { title: "Choose metrics in advance", detail: "Decide what \"success\" looks like numerically before you start, not after you see how things went. This prevents retroactively redefining success to match the outcome." },
         { title: "Minimize setup complexity", detail: "The customer should be able to experience real value quickly. A pilot that requires heavy configuration before anyone sees a benefit undermines its own purpose." }
       ],
@@ -350,7 +350,7 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
             "Four months is a normal and healthy pilot length"
           ],
           correct: 1,
-          explanation: "An undefined pilot can drift indefinitely. Discipline (goals, duration, metrics, decision points) is what turns a pilot into an actual answer rather than an open-ended trial."
+          explanation: "An undefined pilot can drift indefinitely. Discipline (goals, duration, metrics, decision points) is what turns a pilot into an actual answer rather than an open ended trial."
         }
       ]
     },
@@ -374,9 +374,9 @@ window.CONTENT_OVERRIDES["discovery-experienced"] = {
         },
         {
           label: "Bringing it together",
-          question: "A healthcare startup has a broad feature set, polished branding, one enthusiastic clinician champion, and an open-ended pilot with no clear metrics. Based on this whole course, what's the most likely underlying problem?",
+          question: "A healthcare startup has a broad feature set, polished branding, one enthusiastic clinician champion, and an open ended pilot with no clear metrics. Based on this whole course, what's the most likely underlying problem?",
           options: [
-            "Nothing is wrong. This is a strong go-to-market position",
+            "Nothing is wrong. This is a strong go to market position",
             "Several pitfalls are compounding: unfocused scope (Lesson 2), a stakeholder gap beyond the one champion (Lesson 4), and an undisciplined pilot (Lesson 5), all wrapped in presentation rather than evidence (this lesson)",
             "The branding needs to be even more polished to close the deal"
           ],

@@ -6,7 +6,7 @@
      courses          every lesson finished in either; for each note (reflection), the main account's,
                       or the other's where the main one has none; the newest updatedAt; lastLesson and
                       the rest from whichever account touched the course last
-     assessmentResult the most recent one (submittedAt), with the first-ever attempt (firstSubmittedAt,
+     assessmentResult the most recent one (submittedAt), with the first ever attempt (firstSubmittedAt,
                       firstOverallPct, firstTier) from whichever account took it first
      assessmentHistory every assessment either account took (assessment-history.js, when loaded)
      badges           every badge either earned, with the earliest date
@@ -15,7 +15,7 @@
      totalActiveMs    added together
      profile          the main account's, with blanks filled in from the other's
      agreedToTermsAt  the earliest; hasSeenWelcome if either has
-     everything else  (goals, check-in emails, company list, settings) the main account's, or the
+     everything else  (goals, check in emails, company list, settings) the main account's, or the
                       other's where the main one has none */
 (function (root) {
   'use strict';

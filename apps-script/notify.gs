@@ -2,7 +2,7 @@
    notify.gs: GENERATED, do not edit here.
    ------------------------------------------------------------------
    The check-in and company-report logic, shared with the website:
-   company-core.js, company-report.js, notify-core.js, assessment-history.js, assignments-core.js, slack-core.js.
+   company-core.js, company-report.js, notify-core.js, assessment-history.js, assignments-core.js, slack-core.js, community-core.js, habit-core.js.
    Rebuild with: node tools/build-notify-gs.mjs
    In the Apps Script editor this is a second file next to Code.gs
    (Files > + > Script, name it "notify"). Paste the whole file.
@@ -24,11 +24,11 @@
   const DOMAINS = [
     ['discovery', 'Customer & Market Discovery'],
     ['strategy', 'Product Strategy & Roadmapping'],
-    ['prioritization', 'Prioritization & Trade-offs'],
+    ['prioritization', 'Prioritization & Tradeoffs'],
     ['execution', 'Execution & Delivery'],
     ['stakeholder', 'Stakeholder Communication & Influence'],
-    ['aiIndividual', 'AI Fluency — Individual'],
-    ['aiOrg', 'AI Fluency — Organizational']
+    ['aiIndividual', 'AI Fluency: Individual'],
+    ['aiOrg', 'AI Fluency: Organizational']
   ];
   const labels = {};
   DOMAINS.forEach(d => { labels[d[0]] = d[1]; });
@@ -352,7 +352,7 @@
   }
   function setOf(p) { return (p && p.questionSet) || 'v1'; }
 
-  /* ----------------------------------------------------------- the roll-up */
+  /* ----------------------------------------------------------- the roll up */
   // Numbers for the top of the dashboard. `rows` are the ACTIVE people only.
   function rollup(rows) {
     const out = {
@@ -818,7 +818,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 
 /* ----- notify-core.js ----- */
-/* Email check-ins: the learner's own check-in and the company admin's report.
+/* Email check-ins: the learner's own check in and the company admin's report.
    Pure logic (no Firebase, no Google services) so it can be tested on its own
    (tests/notify-core.test.mjs) and run unchanged inside Apps Script, where
    apps-script/notify.gs is built from this file, company-core.js and
@@ -828,7 +828,7 @@
    What a person's progress document holds for this:
      notify:    { checkin: 'daily' | 'weekly' | 'monthly' | 'off', orgReport: same }
                 (missing means weekly: everyone gets the weekly email until they change it)
-     goals:     { weeklyLessons: 1-10, focus: up to 3 skill-area keys }
+     goals:     { weeklyLessons: 1 to 10, focus: up to 3 skill-area keys }
      lessonLog: { 'YYYY-MM-DD': lessons finished that day }, written by lesson.html
      studyPlan: the Compass study plan (plan-core.js): { start, weeks, list: [{ d, items: [{ k, course, lesson, title, href }] }] }
 
@@ -903,7 +903,7 @@
   }
 
   // Is an email of this frequency due now? lastMs is when the last one went
-  // out, or when the account was made (so a brand-new account waits for the
+  // out, or when the account was made (so a brand new account waits for the
   // next period instead of getting one straight away).
   function isDue(freq, lastMs, nowMs, offsetMin, sendHour) {
     if (FREQS.indexOf(freq) === -1 || freq === 'off') return false;
@@ -962,13 +962,13 @@
     return { courseId: pick.id, lesson: lesson, lessons: pick.lessons, resume: !!started[0], title: C.prettyCourseId(pick.id) };
   }
 
-  /* --------------------------------------------------- the learner check-in */
+  /* --------------------------------------------------- the learner check in */
   /* input: {
        name, progress (the progress document), assessment ({ categoryPct } or null),
        freq, nowMs, offsetMin,
        links: { site, settings, unsubscribe }   (site ends with '/')
      } */
-  /* The study plan's current week, for the check-in: which week, its area, the lessons done and the next thing to do.
+  /* The study plan's current week, for the check in: which week, its area, the lessons done and the next thing to do.
      Practice is left out here (the answers aren't read for emails); My Learning shows it. */
   function planWeek(plan, courses, nowMs, site) {
     if (!plan || !Array.isArray(plan.list) || !plan.list.length || !plan.start) return null;
@@ -1031,7 +1031,7 @@
       headline = 'No lessons ' + win.label + '. One 10-minute lesson ' + win.next + ' gets you moving again.';
     }
 
-    const subjectBits = { daily: 'Your daily check-in', weekly: 'Your weekly check-in', monthly: 'Your monthly check-in' };
+    const subjectBits = { daily: 'Your daily check in', weekly: 'Your weekly check in', monthly: 'Your monthly check in' };
     const subject = subjectBits[freq] + ': ' + (status === 'not_assessed' ? 'start with the assessment'
       : status === 'finished' ? 'plan complete'
       : done + ' of ' + plural(target, 'lesson') + ' ' + win.label);
@@ -1082,7 +1082,7 @@
     const name = org.name || 'Your company';
     const word = { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' }[freq];
     return {
-      freq: freq, orgName: name, subject: name + ' — ' + word.toLowerCase() + ' learning report: ' + plural(activeInWindow, 'person', 'people') + ' active ' + win.label,
+      freq: freq, orgName: name, subject: name + ': ' + word.toLowerCase() + ' learning report: ' + plural(activeInWindow, 'person', 'people') + ' active ' + win.label,
       title: word + ' learning report', greeting: first ? 'Hi ' + first + ',' : 'Hi,',
       headline: report.headline, window: win, tiles: tiles,
       seats: C.seatCounts(org, active, pending),
@@ -1139,7 +1139,7 @@
         '<td width="4%" style="font-size:0;">&nbsp;</td>' +
         '<td width="48%" style="padding:14px 16px;background:' + TINT + ';border-radius:10px;vertical-align:top;">' +
         '<div style="font-size:12px;color:' + MUTED + ';text-transform:uppercase;letter-spacing:.06em;font-weight:bold;">Your plan</div>' +
-        '<div style="font-size:26px;font-weight:bold;color:' + NAVY + ';margin:4px 0 8px;">' + (m.planPct === null ? '—' : m.planPct + '%') + ' <span style="font-size:15px;color:' + SOFT + ';font-weight:normal;">' + m.planDone + ' of ' + m.planTotal + ' lessons</span></div>' + bar(m.planPct, NAVY) + '</td>' +
+        '<div style="font-size:26px;font-weight:bold;color:' + NAVY + ';margin:4px 0 8px;">' + (m.planPct === null ? 'None' : m.planPct + '%') + ' <span style="font-size:15px;color:' + SOFT + ';font-weight:normal;">' + m.planDone + ' of ' + m.planTotal + ' lessons</span></div>' + bar(m.planPct, NAVY) + '</td>' +
         '</tr></table>';
     }
     if (m.focus.length) {
@@ -1147,7 +1147,7 @@
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 6px;">' +
         m.focus.map(f => '<tr><td style="padding:6px 0 2px;font-size:14px;">' + esc(f.label) + '</td><td style="padding:6px 0 2px;font-size:13px;color:' + SOFT + ';text-align:right;white-space:nowrap;">' + (f.total ? f.done + ' of ' + f.total : 'tested out') + '</td></tr>' +
           '<tr><td colspan="2" style="padding:0 0 6px;">' + bar(f.total ? f.pct : 100, CYAN) + '</td></tr>').join('') + '</table>';
-      if (m.focusSuggested) h += '<p style="margin:0 0 14px;font-size:13px;color:' + SOFT + ';">These are your two lowest-scoring areas. <a href="' + esc(m.links.goals) + '" style="color:' + NAVY + ';">Choose your own focus areas</a>.</p>';
+      if (m.focusSuggested) h += '<p style="margin:0 0 14px;font-size:13px;color:' + SOFT + ';">These are your two lowest scoring areas. <a href="' + esc(m.links.goals) + '" style="color:' + NAVY + ';">Choose your own focus areas</a>.</p>';
     }
     const sp = m.studyPlan;
     if (sp) {
@@ -1196,7 +1196,7 @@
     }
     if (m.focus.length) {
       h += '<h2 style="margin:14px 0 8px;font-size:15px;color:' + DEEP + ';">Focus areas</h2><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">' +
-        m.focus.map(f => '<tr><td style="padding:5px 0 2px;font-size:14px;">' + esc(f.label) + '</td><td style="padding:5px 0 2px;font-size:13px;color:' + SOFT + ';text-align:right;">' + (f.pct === null || f.pct === undefined ? '—' : f.pct + '%') + '</td></tr><tr><td colspan="2" style="padding:0 0 5px;">' + bar(f.pct || 0, CYAN) + '</td></tr>').join('') + '</table>';
+        m.focus.map(f => '<tr><td style="padding:5px 0 2px;font-size:14px;">' + esc(f.label) + '</td><td style="padding:5px 0 2px;font-size:13px;color:' + SOFT + ';text-align:right;">' + (f.pct === null || f.pct === undefined ? 'None' : f.pct + '%') + '</td></tr><tr><td colspan="2" style="padding:0 0 5px;">' + bar(f.pct || 0, CYAN) + '</td></tr>').join('') + '</table>';
     }
     h += '<p style="margin:20px 0 4px;">' + button('See the full report', m.url) + '</p>' +
       '<p style="margin:8px 0 0;font-size:13px;color:' + SOFT + ';">The full report has the adoption funnel, how your team compares, each person\'s progress and "Explain with AI".</p>';
@@ -1630,7 +1630,8 @@
   function link(url, text) { return '<' + url + '|' + esc(text).replace(/\|/g, '-') + '>'; }
   function courseTitle(id) { return C.prettyCourseId(id); }
   function section(text) { return { type: 'section', text: { type: 'mrkdwn', text: text } }; }
-  function button(text, url, primary) { const b = { type: 'button', text: { type: 'plain_text', text: text }, url: url }; if (primary) b.style = 'primary'; return b; }
+  // a bold link on its own line, not a Block Kit button: a button press makes Slack call the app, which has no interactivity address
+  function button(text, url) { return section('*' + link(url, text + ' →') + '*'); }
   function footer(text) { return { type: 'context', elements: [{ type: 'mrkdwn', text: text }] }; }
 
   function lineFor(e, site) {
@@ -1650,7 +1651,7 @@
     const text = (first ? 'Hi ' + first + '. ' : '') + lines.join(' ').replace(/[*_]|:[a-z_]+:\s?/g, '').replace(/<[^|>]+\|([^>]+)>/g, '$1');
     return {
       text: text.slice(0, 300),
-      blocks: [section((first ? 'Hi ' + esc(first) + ',\n' : '') + lines.join('\n')), { type: 'actions', elements: [go] },
+      blocks: [section((first ? 'Hi ' + esc(first) + ',\n' : '') + lines.join('\n')), go,
         footer(link(opts.settingsUrl, 'Notification settings') + ' · Product Advisory Learning')]
     };
   }
@@ -1696,7 +1697,7 @@
     if (report.headline) blocks.push(section(esc(report.headline)));
     if (tiles.length) blocks.push({ type: 'section', fields: tiles });
     (report.highlights || []).slice(0, 2).forEach(h => blocks.push(section('• ' + esc(h.text))));
-    blocks.push({ type: 'actions', elements: [button('Open the company dashboard', report.url, true)] });
+    blocks.push(button('Open the company dashboard', report.url));
     return { text: (report.orgName || 'Your team') + ': the week in learning. ' + (report.headline || ''), blocks: blocks };
   }
   function digestDue(nowMs, offsetMin, lastIso) {
@@ -1727,3 +1728,157 @@
     authorizeUrl, packState, stateOk
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/* ----- community-core.js ----- */
+/* community-core.js: the weekly community prompt. Discussion happens in the company's Slack, never on this site:
+   the card (community-ui.js) shows this week's prompt and links out to the Slack thread (or channel), and
+   payload() builds the Slack message (its button opens Topics in Learning) the hourly Slack run posts to each company's channel once a week
+   (Code.gs section 21, through notify.gs). Pure:
+   tests/community-core.test.mjs. Prompts are general product questions, no client or real company details.
+   Visible words use no hyphens or dashes. */
+(function (root) {
+  'use strict';
+  var PROMPTS = [
+    { area: 'discovery', t: 'What is one assumption about your users you tested this month, and what did you learn?' },
+    { area: 'prioritization', t: 'What did your team say no to recently, and how did you explain it?' },
+    { area: 'strategy', t: 'If your roadmap lost a third of its items tomorrow, which would you keep and why?' },
+    { area: 'execution', t: 'What is the smallest release you shipped that taught you the most?' },
+    { area: 'stakeholder', t: 'Share a time a stakeholder changed your mind. What convinced you?' },
+    { area: 'aiIndividual', t: 'Where has AI saved you real time at work, and where did you have to check it twice?' },
+    { area: 'aiOrg', t: 'What is one guardrail you would set before your team ships an AI feature?' },
+    { area: 'discovery', t: 'Which customer conversation surprised you most this quarter?' }
+  ];
+  /** Week number since a fixed Monday (5 Jan 2026), so every learner sees the same prompt in the same week. */
+  function weekIndex(now) {
+    var ms = (now instanceof Date ? now : new Date(now || Date.now())).getTime();
+    return Math.floor((ms - Date.UTC(2026, 0, 5)) / (7 * 86400000));
+  }
+  function promptFor(now) { var n = weekIndex(now), i = ((n % PROMPTS.length) + PROMPTS.length) % PROMPTS.length; return { week: n, area: PROMPTS[i].area, t: PROMPTS[i].t }; }
+  var TEAM = /^[TE][A-Z0-9]{6,20}$/, CHAN = /^[CG][A-Z0-9]{6,20}$/, TS = /^[0-9]{9,11}\.[0-9]{6}$/;
+  /** The Slack link: the thread when the script recorded one, else the channel. null without a valid connection. */
+  function slackLink(s) {
+    if (!s || !TEAM.test(s.teamId || '') || !CHAN.test(s.channelId || '')) return null;
+    var base = 'https://app.slack.com/client/' + s.teamId + '/' + s.channelId;
+    return TS.test(s.promptThread || '') ? base + '/thread/' + s.channelId + '-' + s.promptThread : base;
+  }
+  function linkLabel(s) { return s && TS.test(s.promptThread || '') ? 'Join the thread in Slack' : 'Discuss it in Slack'; }
+  /** The Slack message for this week's prompt (Block Kit). learnUrl is where the related course lives. habit, when
+      given, is this week's micro challenge (HabitCore.slackHabit), added unless the company switched the habit off. */
+  function payload(p, learnUrl, habit) {
+    var text = 'This week\u2019s product prompt: ' + p.t;
+    var blocks = [
+      { type: 'section', text: { type: 'mrkdwn', text: '*This week\u2019s product prompt*\n' + p.t } },
+      { type: 'context', elements: [{ type: 'mrkdwn', text: 'Reply in this thread. Your answers stay in your Slack workspace.' }] }
+    ];
+    if (learnUrl && /^https:\/\/assessment\.productadvisory\.co\/[A-Za-z0-9/?=&_.%-]*(#[A-Za-z0-9_-]+)?$/.test(learnUrl)) {
+      // links, not buttons: a button press makes Slack call the app, which has no interactivity address
+      blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '*<' + learnUrl + '|Open Topics in Learning \u2192>*' } });
+    }
+    if (habit && habit.t && /^https:\/\/assessment\.productadvisory\.co\/[A-Za-z0-9/?=&_.%-]*(#[A-Za-z0-9_-]+)?$/.test(habit.url || '')) {
+      blocks.push({ type: 'divider' });
+      blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '*This week\u2019s micro challenge*\n' + habit.t + (habit.body ? '\n' + habit.body : '') + '\n*<' + habit.url + '|Open the challenge \u2192>*' } });
+    }
+    return { text: text, blocks: blocks, unfurl_links: false };
+  }
+  /** This week's prompt when it has not been posted yet (lastWeek is the week last posted), else null. */
+  function promptDue(now, lastWeek) { var p = promptFor(now); return p.week >= 0 && p.week !== Number(lastWeek) ? p : null; }
+  /** The thread to remember after a post: Slack's ts for the message, or null when it is not one. */
+  function threadOf(reply) { return reply && reply.ok && TS.test(String(reply.ts || '')) ? String(reply.ts) : null; }
+  root.CommunityCore = { PROMPTS: PROMPTS, weekIndex: weekIndex, promptFor: promptFor, slackLink: slackLink, linkLabel: linkLabel, payload: payload, promptDue: promptDue, threadOf: threadOf };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ----- habit-core.js ----- */
+/* habit-core.js: the Weekly Product Habit Loop. Every Monday a small challenge tied to a tool, an article or an AI
+   Plugin Pack; a Complete button keeps a personal streak, and a company admin sees how many on the team completed it.
+   Pure, no DOM: habit-ui.js draws the card on Home, the Slack run (Code.gs section 21, through notify.gs) adds the
+   week's challenge to the weekly Slack message, and tests/habit-core.test.mjs checks it.
+
+   Weeks are CommunityCore's: counted from Monday 5 January 2026 (UTC), so everyone sees the same challenge in the same
+   week and it changes on Monday. Completion is stored as { <week>: <ISO time> } on the learner's own progress record
+   (progress/{uid}.habits); the team count is one empty entry per person (orgHabits/{orgId}/weeks/{week}/done/{uid}).
+   Nothing a person types is stored or sent. Visible words use no hyphens or dashes. */
+(function (root) {
+  'use strict';
+  var EPOCH = Date.UTC(2026, 0, 5), WEEK = 7 * 86400000;
+  var MAX_WEEKS = 60;   // completions kept on the progress record
+
+  var CHALLENGES = [
+    { id: 'score_three', kind: 'tool', title: 'Score three features before Friday', body: 'Open the Feature Prioritization Scorecard and score three things on your list. Share the top one with your team.', url: '/my-tools?new=scorecard', label: 'Open the Scorecard' },
+    { id: 'one_assumption', kind: 'article', title: 'Name one risky assumption', body: 'Read the lesson on problem statements, then write down the one assumption about your users you are least sure of.', url: '/lesson?course=discovery-novice&lesson=1', label: 'Read the lesson' },
+    { id: 'ai_prd_pass', kind: 'pack', title: 'Run one AI PRD check', body: 'Download the AI PRD and Guardrail Builder and run its risk check on one feature you are planning.', url: '/templates#pack_ai_prd', label: 'Get the pack' },
+    { id: 'kpi_link', kind: 'tool', title: 'Tie one initiative to a KPI', body: 'Use the Organizational Impact Score on one initiative and note the KPI it moves most.', url: '/my-tools?new=impact', label: 'Open the Impact Score' },
+    { id: 'say_no', kind: 'article', title: 'Say no with a reason', body: 'Read the lesson on saying no, then write a two line note for one request you will not take on this quarter.', url: '/lesson?course=prioritization-novice&lesson=5', label: 'Read the lesson' },
+    { id: 'ai_ready', kind: 'tool', title: 'Check your AI readiness', body: 'Run the AI Readiness Checklist for your team and pick the one gap to close this month.', url: '/my-tools?new=ready', label: 'Open the checklist' },
+    { id: 'feedback_themes', kind: 'pack', title: 'Find three feedback themes', body: 'Use the Clinical and Customer Feedback Intelligence pack on last month\u2019s feedback and name the top three themes.', url: '/templates#pack_feedback_intel', label: 'Get the pack' },
+    { id: 'launch_check', kind: 'tool', title: 'Check your next launch', body: 'Open the launch readiness checklist for your next release and close one open item today.', url: '/my-tools?new=templates&pick=launch-readiness-checklist', label: 'Open the checklist' }
+  ];
+
+  function weekIndex(now) {
+    var ms = now instanceof Date ? now.getTime() : typeof now === 'number' ? now : Date.now();
+    return Math.floor((ms - EPOCH) / WEEK);
+  }
+  function weekStart(week) { return new Date(EPOCH + week * WEEK).toISOString().slice(0, 10); }
+  /** This week's challenge: { week, id, kind, title, body, url, label, starts }. */
+  function challengeFor(now) {
+    var w = weekIndex(now), c = CHALLENGES[((w % CHALLENGES.length) + CHALLENGES.length) % CHALLENGES.length];
+    return { week: w, id: c.id, kind: c.kind, title: c.title, body: c.body, url: c.url, label: c.label, starts: weekStart(w) };
+  }
+
+  /** The completions map, cleaned: only whole week numbers with an ISO time, newest MAX_WEEKS kept. */
+  function clean(habits) {
+    var out = {};
+    if (!habits || typeof habits !== 'object') return out;
+    Object.keys(habits).filter(function (k) { return /^\d{1,4}$/.test(k) && typeof habits[k] === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(habits[k]); })
+      .map(Number).sort(function (a, b) { return b - a; }).slice(0, MAX_WEEKS)
+      .forEach(function (k) { out[k] = habits[k].slice(0, 30); });
+    return out;
+  }
+  function isDone(habits, week) { return Object.prototype.hasOwnProperty.call(clean(habits), String(week)); }
+  /** The patch to merge into progress/{uid} when this week is completed (or null if it already is). */
+  function complete(habits, now) {
+    var w = weekIndex(now);
+    if (w < 0 || isDone(habits, w)) return null;
+    var h = {}; h[w] = new Date(now instanceof Date ? now.getTime() : now || Date.now()).toISOString();
+    return { habits: h };
+  }
+  /** Weeks in a row completed, ending this week, or last week while this week is still open. */
+  function streak(habits, now) {
+    var h = clean(habits), w = weekIndex(now), n = 0;
+    if (!h[w]) w -= 1;
+    while (w >= 0 && h[w]) { n++; w--; }
+    return n;
+  }
+  /** The card's state: { challenge, done, streak, total }. */
+  function state(habits, now) {
+    var c = challengeFor(now), h = clean(habits);
+    return { challenge: c, done: !!h[c.week], streak: streak(h, now), total: Object.keys(h).length };
+  }
+  /** The team line for an admin: count is how many completed this week, of size people. */
+  function teamLine(count, size) {
+    var c = Math.max(0, count | 0), s = Math.max(0, size | 0);
+    if (!c) return 'No one on your team has completed this week\u2019s challenge yet.';
+    if (s) return c + ' of ' + s + ' people on your team ' + (c === 1 ? 'has' : 'have') + ' completed this week\u2019s challenge.';
+    return c + (c === 1 ? ' person on your team has' : ' people on your team have') + ' completed this week\u2019s challenge.';
+  }
+  function streakLine(n) { return n ? n + (n === 1 ? ' week' : ' weeks') + ' in a row' : 'Start a streak this week'; }
+
+  /** The Slack block for this week's challenge, added to the weekly prompt message (CommunityCore.payload). */
+  function slackHabit(now, site) {
+    var c = challengeFor(now), base = /^https:\/\/assessment\.productadvisory\.co\/$/.test(site || '') ? site : 'https://assessment.productadvisory.co/';
+    return { t: c.title, body: c.body, url: base + 'lms-dashboard#weeklyHabit' };
+  }
+
+  var TEXT = {
+    eyebrow: 'Monday micro challenge',
+    complete: 'Mark it complete',
+    completed: 'Completed this week',
+    undoNote: 'Nice work. A new challenge arrives on Monday.',
+    signIn: 'Sign in to keep a streak.',
+    kind: { tool: 'Tool', article: 'Lesson', pack: 'AI Plugin Pack' }
+  };
+
+  var api = { CHALLENGES: CHALLENGES, EPOCH: EPOCH, MAX_WEEKS: MAX_WEEKS, TEXT: TEXT, weekIndex: weekIndex, weekStart: weekStart, challengeFor: challengeFor,
+    clean: clean, isDone: isDone, complete: complete, streak: streak, state: state, teamLine: teamLine, streakLine: streakLine, slackHabit: slackHabit };
+  root.HabitCore = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

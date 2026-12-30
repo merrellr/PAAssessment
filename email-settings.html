@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Notification Settings — Product Advisory Learning</title>
+<title>Notification Settings | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -67,10 +67,10 @@
       <p><b id="offTitle">You're unsubscribed.</b> <span id="offText"></span> <button type="button" class="linkbtn" id="undoBtn">Undo</button></p>
     </div>
     <h1 id="readyTitle" tabindex="-1">How often should we contact you?</h1>
-    <p>Changes save as soon as you choose. No sign-in needed from this link.</p>
+    <p>Changes save as soon as you choose. No sign in needed from this link.</p>
 
     <div class="setting">
-      <span class="flabel" id="checkinLabel">Your check-in email</span>
+      <span class="flabel" id="checkinLabel">Your check in email</span>
       <div class="seg" role="radiogroup" aria-labelledby="checkinLabel" data-kind="checkin"></div>
       <p class="hint" id="checkinHint"></p>
     </div>
@@ -108,14 +108,14 @@
   const q = new URLSearchParams(location.search);
   const link = { u: q.get('u') || '', k: q.get('k') || '' };
   const offKind = q.get('off');
-  const NAMES = { checkin: 'check-in emails', orgReport: 'company report emails', slack: 'Slack messages', slackNudge: 'Slack nudges' };
+  const NAMES = { checkin: 'check in emails', orgReport: 'company report emails', slack: 'Slack messages', slackNudge: 'Slack nudges' };
   // The choices for each setting, and their labels
   const CHOICES = { checkin: N.FREQS, orgReport: N.FREQS, slack: ['all', 'important', 'off'], slackNudge: ['weekly', 'off'] };
   const DEFAULTS = { checkin: N.DEFAULT_FREQ, orgReport: N.DEFAULT_FREQ, slack: 'all', slackNudge: 'weekly' };
   const LABELS = Object.assign({}, N.FREQ_LABELS, { all: 'Everything', important: 'Important only' });
   const HINTS = {
     checkin: { daily: 'Every morning: yesterday, your plan and your next lesson.', weekly: "Every Monday morning: last week's progress, your plan and your next lesson.",
-      monthly: 'On the 1st: last month, your plan and your next lesson.', off: 'No check-in emails.' },
+      monthly: 'On the 1st: last month, your plan and your next lesson.', off: 'No check in emails.' },
     orgReport: { daily: "Every morning: your team's numbers and a link to the full report.", weekly: "Every Monday morning: your team's week and a link to the full report.",
       monthly: "On the 1st: your team's month and a link to the full report.", off: 'No report emails. The full report is always on your company dashboard.' },
     slack: { all: 'Finished courses, skill check results, assignments and due dates, at most twice a day.', important: 'Only courses your company assigns you and their due dates.', off: 'No Slack messages.' },

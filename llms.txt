@@ -1,0 +1,57 @@
+# Product Advisory Learning
+
+> Free product management and AI skill check, courses, templates, playbooks and AI Plugin Packs from Product Advisory, by Robert Merrell. Part of the Product Advisory ecosystem with https://www.productadvisory.co (advisory services, toolkits and the free book) and https://guide.productadvisory.co (Guided LMS for step by step workflow guides).
+
+Everything listed here is public and free. Account pages, team dashboards and admin pages are private and not listed.
+
+## Pages
+
+- [Seven Domain Product and AI Skill Assessment](https://assessment.productadvisory.co/): A free 14 question check across seven skill domains, with a first step, a 90 day plan and courses matched to your level.
+- [Product and AI Skills Framework](https://assessment.productadvisory.co/framework): Seven domains, 28 competencies and four levels, and how the courses build at each level.
+- [How Compass Works](https://assessment.productadvisory.co/why): The coach behind the learning: a skill check first, evidence shown, practice that adapts.
+- [Templates and AI Plugin Packs](https://assessment.productadvisory.co/templates): Every free template, playbook, AI Plugin Pack and the Governance Starter Kit, to download or copy into an AI chat.
+- [Learning by topic](https://assessment.productadvisory.co/topics): Guides, toolkits and skill areas in four columns: strategy, discovery and AI, growth, careers.
+- [AI Evaluation and Guardrails Kit](https://assessment.productadvisory.co/ai-guardrails-kit): Define good, test real cases and set guardrails before an AI feature ships.
+- [Tool roadmap](https://assessment.productadvisory.co/tool-requests): Vote for the next product management toolkit.
+- [What’s new](https://assessment.productadvisory.co/whats-new): Recent changes to the learning platform.
+
+## AI Plugin Packs
+
+- [Clinical and Customer Feedback Intelligence](https://assessment.productadvisory.co/clinical-and-customer-feedback-intelligence): Weekly briefings, emerging risk alerts and launch audits from feedback you have already masked.
+- [AI PRD and Guardrail Builder](https://assessment.productadvisory.co/ai-prd-and-guardrail-builder): Draft a PRD together with its risk register, eval criteria and fallback states.
+- [Executive Portfolio Health and ROI Pack](https://assessment.productadvisory.co/executive-portfolio-health-and-roi-pack): Board ready portfolio checks and initiative ROI scorecards in one set of commands.
+
+## Starter Kits
+
+- [Healthcare and Regulated AI Governance Starter Kit](https://assessment.productadvisory.co/healthcare-and-regulated-ai-governance-starter-kit): A risk and governance register, a vendor security and BAA readiness checklist, and an escalation flow for AI in healthcare and other regulated work.
+  - [Clinical AI Risk and Governance Register](https://assessment.productadvisory.co/clinical-ai-risk-and-governance-register): A spreadsheet to log, score and own each AI risk, from the Healthcare and Regulated AI Governance Starter Kit.
+  - [Vendor Security and BAA Readiness Checklist](https://assessment.productadvisory.co/vendor-security-and-baa-readiness-checklist): A checklist to run with every AI vendor before protected data is shared, from the Healthcare and Regulated AI Governance Starter Kit.
+  - [FDA and Compliance Escalation Flow](https://assessment.productadvisory.co/fda-and-compliance-escalation-flow): A step by step flow for deciding when an AI feature needs compliance, legal or regulatory review, from the Healthcare and Regulated AI Governance Starter Kit.
+
+## Playbooks
+
+- [When Agile Stops Being Agile](https://assessment.productadvisory.co/when-agile-stops-being-agile): Spot ceremony without learning, then reset the team’s rhythm around outcomes and real feedback.
+- [Turning AI Doubt into AI Strategy](https://assessment.productadvisory.co/turning-ai-doubt-into-ai-strategy): Take the team’s worries about AI seriously and turn them into a strategy with clear bets and guardrails.
+
+## Guides
+
+- [Uniting People and AI in Healthcare](https://assessment.productadvisory.co/uniting-people-and-ai-in-healthcare): Plan an AI rollout in a care setting with clinicians in the loop and patient data kept out of the tools.
+
+## Templates
+
+- [Portfolio Health Check](https://assessment.productadvisory.co/portfolio-health-check): Rate every initiative on value, risk, delivery and fit, then decide what to keep, fix or stop.
+- [Initiative ROI Scorecard](https://assessment.productadvisory.co/initiative-roi-scorecard): Estimate return, cost and confidence for each initiative so the ranking holds up in a budget review.
+- [Opportunity Solution Tree](https://assessment.productadvisory.co/opportunity-solution-tree): Link one outcome to the opportunities behind it, the solutions worth testing and the experiments that test them.
+- [AI User Flow and Human Oversight Map](https://assessment.productadvisory.co/ai-user-flow-and-human-oversight-map): Map every step where AI acts, where a person checks it, and what happens when the AI is wrong.
+- [Prompt and Eval Sheet](https://assessment.productadvisory.co/prompt-and-eval-sheet): Test a prompt against real cases with clear pass criteria before anyone relies on it.
+- [AI Driven Growth Loops Canvas](https://assessment.productadvisory.co/ai-driven-growth-loops-canvas): Design a loop where each new user or use makes the product better and brings the next user in.
+- [Product Growth Metrics Cheat Sheet](https://assessment.productadvisory.co/product-growth-metrics-cheat-sheet): Track acquisition, activation, retention, revenue and referral with a definition and owner for each.
+- [Executive Product Interview Prep Kit](https://assessment.productadvisory.co/executive-product-interview-prep-kit): Prepare stories, a point of view and sharp questions for senior product interviews.
+- [First 90 Days Plan](https://assessment.productadvisory.co/first-90-days-plan): Listen, learn and land early wins in a new product leadership role, one month at a time.
+
+## Across Product Advisory
+
+- [Product Advisory](https://www.productadvisory.co/): Product management consulting, coaching and fractional product leadership.
+- [Toolkits](https://www.productadvisory.co/toolkits): Free scorecards, decision matrices and playbook templates.
+- [The Product Manager’s Playbook](https://www.productadvisory.co/books/product-managers-playbook): The free book behind the skills framework.
+- [Guided LMS](https://guide.productadvisory.co/): Turn a workflow into a live walkthrough, practice sandbox and branded PDF.

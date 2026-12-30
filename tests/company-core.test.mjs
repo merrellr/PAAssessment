@@ -221,7 +221,7 @@ console.log('--- invite helpers (moved here from the owner console) ---');
     t('over the limit is flagged', over[0].warn && /over the limit/.test(over[0].label) && over[2].n === 0 && over[2].warn);
     t('a flat plan has no seat ceiling', C.seatCounts({ plan: 'flat' }, 5, 1)[2].n === '∞');
   }
-  t('course names read well', C.prettyCourseId('aiOrg-moderate') === 'AI Fluency — Organizational · Moderate Experience');
+  t('course names read well', C.prettyCourseId('aiOrg-moderate') === 'AI Fluency: Organizational · Moderate Experience');
   t('tokens are 32 hex characters and differ', /^[0-9a-f]{32}$/.test(C.randomToken()) && C.randomToken() !== C.randomToken());
 }
 

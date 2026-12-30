@@ -24,7 +24,7 @@
       funnel: { worst: 2, steps: [{ key: 'started', label: 'Started the assessment', count: 20, conv: null }, { key: 'viewed', label: 'Saw their results', count: 12, conv: 60 },
         { key: 'account', label: 'Created an account', count: 4, conv: 33 }, { key: 'learning', label: 'Started learning', count: 3, conv: 75 }, { key: 'course', label: 'Finished a course', count: 1, conv: 33 }] },
       skills: { n: 12, tiers: [{ label: 'Moderate Experience', count: 8 }, { label: 'Limited Experience', count: 4 }],
-        areas: [{ key: 'discovery', label: 'Customer & Market Discovery', n: 12, avg: 50 }, { key: 'strategy', label: 'Product Strategy & Roadmapping', n: 12, avg: 40 }, { key: 'prioritization', label: 'Prioritization & Trade-offs', n: 12, avg: 60 },
+        areas: [{ key: 'discovery', label: 'Customer & Market Discovery', n: 12, avg: 50 }, { key: 'strategy', label: 'Product Strategy & Roadmapping', n: 12, avg: 40 }, { key: 'prioritization', label: 'Prioritization & Tradeoffs', n: 12, avg: 60 },
           { key: 'execution', label: 'Execution & Delivery', n: 12, avg: 55 }, { key: 'stakeholder', label: 'Stakeholder Communication & Influence', n: 12, avg: 70 }, { key: 'aiIndividual', label: 'AI Fluency (Individual)', n: 12, avg: 30 }, { key: 'aiOrg', label: 'AI Fluency (Organizational)', n: 0, avg: null }],
         followUps: [{ id: 'p2', ask: 'What usually gets in the way?', asked: 5, skipped: 1, ownWords: 1,
           choices: [{ label: 'Leadership overrides it', count: 3 }, { label: 'Something else', count: 1 }] }] },

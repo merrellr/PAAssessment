@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Super Admin — Product Advisory Learning</title>
+<title>Super Admin | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -255,18 +255,19 @@ const OwnerLogic = (function(){
           <a class="owner-link" id="reportsLink" href="/reports">Reports</a>
           <a class="owner-link" id="toolRoadmapLink" href="/owner-tools">Tool roadmap</a>
           <a class="owner-link" id="coachAccessLink" href="/owner-coach">Compass Pro access</a>
+          <a class="owner-link" id="guideAdminLink" href="https://guide.productadvisory.co/admin" target="_blank" rel="noopener" title="Edit the master LMS and Product Advisory branding, and see the Style Guide">Guided LMS Admin and Style Guide ↗</a>
           <a class="owner-link" id="demoLink" href="/lms-dashboard?demo=1" title="A fictional learner, for showing buyers. Nothing is saved.">Demo mode</a>
         </nav>
         <div class="notice" id="listNotice"></div>
         <div class="toolbar" id="listToolbar">
           <input class="text-input search" type="search" id="orgSearch" placeholder="Search by company name…" autocomplete="off">
           <select class="text-input" id="orgSort" aria-label="Sort companies">
-            <option value="name">Name (A–Z)</option>
+            <option value="name">Name (A to Z)</option>
             <option value="newest">Newest first</option>
             <option value="modified">Recently modified</option>
           </select>
         </div>
-        <div class="table-wrap" id="orgTableWrap"><p class="empty">Loading…</p></div>
+        <div class="table-wrap" id="orgTableWrap" tabindex="0" role="region" aria-label="Companies"><p class="empty">Loading…</p></div>
       </div>
 
       <div class="card" id="formCard" style="order:1; display:none;">
@@ -412,7 +413,7 @@ const OwnerLogic = (function(){
             <button class="btn btn-ghost btn-small" id="downloadCsvBtn" type="button">Download as spreadsheet (CSV)</button>
           </div>
           <div class="result-line" id="sendStatus" style="margin-top:10px;"></div>
-          <div class="table-wrap" style="margin-top:12px;"><table class="data" id="linksTable"></table></div>
+          <div class="table-wrap" style="margin-top:12px;" tabindex="0" role="region" aria-label="Invitation links"><table class="data" id="linksTable"></table></div>
         </div>
       </div>
 
@@ -449,7 +450,7 @@ const OwnerLogic = (function(){
             <button class="btn btn-ghost btn-small" id="adminCancelBtn" type="button">Cancel</button>
           </div>
         </div>
-        <div class="table-wrap" id="adminTableWrap"></div>
+        <div class="table-wrap" id="adminTableWrap" tabindex="0" role="region" aria-label="Admins"></div>
       </div>
 
       <div class="card">
@@ -493,7 +494,7 @@ const OwnerLogic = (function(){
         <div class="toolbar">
           <input class="text-input search" type="search" id="userSearch" placeholder="Search users by name or email…" autocomplete="off">
         </div>
-        <div class="table-wrap" id="userTableWrap"></div>
+        <div class="table-wrap" id="userTableWrap" tabindex="0" role="region" aria-label="People"></div>
       </div>
     </div>
   </div>
@@ -565,7 +566,7 @@ function showOnly(id){
 
 const msOf = (ts) => (ts && ts.toMillis) ? ts.toMillis() : 0;
 function fmtDate(ms){
-  if (!ms) return '—';
+  if (!ms) return 'None';
   return new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 function fmtDateTime(ms){
@@ -588,7 +589,7 @@ let detail = { memberships: [], invites: [], shares: {}, sharesError: false };
 let expandedShares = {};   // uid -> true while the "Details" panel is open
 let newLinks = [];
 
-/* ---------------------------------------------------------------- sign-in */
+/* ---------------------------------------------------------------- sign in */
 onAuthStateChanged(auth, async (user) => {
   if (!user){ showOnly('stateSignedOut'); return; }
   currentUser = user;
@@ -710,13 +711,13 @@ async function moveNotesToPrivate(o){
   }
 }
 
-// The company's stage in the sale, and a flag when its next check-in has passed.
+// The company's stage in the sale, and a flag when its next check in has passed.
 function stageCell(o){
-  if (!o.pilot || !o.pilot.stage) return el('td', { class: 'nowrap', 'data-stage': '', text: '—' });
+  if (!o.pilot || !o.pilot.stage) return el('td', { class: 'nowrap', 'data-stage': '', text: 'None' });
   const s = PilotCore.stageOf(o.pilot.stage);
   const late = o.pilot.nextCheckin && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(o.pilot.nextCheckin) && o.pilot.nextCheckin < new Date().toISOString().slice(0, 10) && s.phase !== 'closed';
   return el('td', { class: 'nowrap', 'data-stage': s.key }, el('span', { class: 'pill', text: s.label }),
-    late ? el('div', { class: 'cell-sub', style: 'color:var(--warn);', text: 'Check-in overdue' }) : null);
+    late ? el('div', { class: 'cell-sub', style: 'color:var(--warn);', text: 'Check in overdue' }) : null);
 }
 
 function renderOrgList(){
@@ -942,6 +943,14 @@ async function loadDetail(){
     detail.styles = !!(f.exists() && f.data().styles === true);
     detail.guides = !!(f.exists() && f.data().guides === true);
     detail.cv = !!(f.exists() && f.data().cv === true);
+    detail.mcp = !!(f.exists() && f.data().mcp === true);
+    // White Label and HIPAA: paid upcharges for the guide site, off unless switched on here
+    detail.whiteLabel = !!(f.exists() && f.data().whiteLabel === true);
+    detail.hipaa = !!(f.exists() && f.data().hipaa === true);
+    // on unless switched off
+    detail.whatsNew = !(f.exists() && f.data().whatsNew === false);
+    detail.assistant = !(f.exists() && f.data().assistant === false);
+    ['savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'weeklyHabit'].forEach(k => { detail[k] = !(f.exists() && f.data()[k] === false); });
   } catch (err){
     console.error('Could not read paid features:', err);
     detail.wsAskError = true;
@@ -1081,11 +1090,11 @@ function renderDetail(){
   summary.innerHTML = '';
   const item = (label, node) => { summary.appendChild(el('div', null, el('dt', { text: label }), el('dd', null, node))); };
   item('Seats', seatsText + (seat.wouldExceed ? ' (over the limit)' : ''));
-  item('Created', fmtDateTime(org.createdAtMs) || '—');
-  item('Last modified', fmtDateTime(org.updatedAtMs) || '—');
-  item('Point of contact', contactLines || '—');
-  item('Billing address', org.billingAddress || '—');
-  item('Notes', org.notes || '—');
+  item('Created', fmtDateTime(org.createdAtMs) || 'None');
+  item('Last modified', fmtDateTime(org.updatedAtMs) || 'None');
+  item('Point of contact', contactLines || 'None');
+  item('Billing address', org.billingAddress || 'None');
+  item('Notes', org.notes || 'None');
   item('Focus areas, in priority order', focusChips);
   // Paid features stay visible (not under "More details"), so they are easy to switch on
   const features = $('detailFeatures');
@@ -1108,6 +1117,39 @@ function renderDetail(){
   const cvBtn = paidSwitch('cvBtn', 'CV evidence', !!detail.cv);
   cvBtn.addEventListener('click', () => setPaidFeature('cv', 'CV evidence', !detail.cv));
   feature('CV evidence', el('span', { class: 'ws-ask' }, el('span', { id: 'cvState', text: detail.wsAskError ? 'Unknown ' : detail.cv ? 'On ' : 'Off ' }), cvBtn));
+  // MCP access for Teams and Organizations: the company's members can use the guide site's MCP server (off by default)
+  const mcpBtn = paidSwitch('mcpBtn', 'MCP access', !!detail.mcp);
+  mcpBtn.addEventListener('click', () => setPaidFeature('mcp', 'MCP access', !detail.mcp));
+  feature('MCP access for Teams and Organizations', el('span', { class: 'ws-ask' }, el('span', { id: 'mcpState', text: detail.wsAskError ? 'Unknown ' : detail.mcp ? 'On ' : 'Off ' }), mcpBtn));
+  // White Label and HIPAA for the guide site: paid upcharges, off by default. White Label unlocks the company's own
+  // logo, colors, font and domain, the white label editor and the embed.js and branded PDF SOP template downloads.
+  const wlBtn = paidSwitch('whiteLabelBtn', 'White Label', !!detail.whiteLabel);
+  wlBtn.addEventListener('click', () => setPaidFeature('whiteLabel', 'White Label', !detail.whiteLabel));
+  feature('White Label (paid upcharge)', el('span', { class: 'ws-ask' }, el('span', { id: 'whiteLabelState', text: detail.wsAskError ? 'Unknown ' : detail.whiteLabel ? 'On ' : 'Off ' }), wlBtn));
+  const hpBtn = paidSwitch('hipaaBtn', 'HIPAA mode', !!detail.hipaa);
+  hpBtn.addEventListener('click', () => {
+    if (!detail.hipaa && !window.confirm('Turn HIPAA mode on for ' + ((currentOrg() || {}).name || 'this company') + '? Only do this once a signed BAA is in place.')) return;
+    setPaidFeature('hipaa', 'HIPAA mode', !detail.hipaa);
+  });
+  feature('HIPAA mode (paid upcharge)', el('span', { class: 'ws-ask' }, el('span', { id: 'hipaaState', text: detail.wsAskError ? 'Unknown ' : detail.hipaa ? 'On ' : 'Off ' }), hpBtn));
+  // What's new and the grounded Assistant: included for every company, on unless switched off here
+  const wnBtn = paidSwitch('whatsNewBtn', 'What’s new', !!detail.whatsNew);
+  wnBtn.addEventListener('click', () => setPaidFeature('whatsNew', 'What’s new', !detail.whatsNew));
+  feature('What’s new', el('span', { class: 'ws-ask' }, el('span', { id: 'whatsNewState', text: detail.wsAskError ? 'Unknown ' : detail.whatsNew ? 'On ' : 'Off ' }), wnBtn));
+  const asBtn = paidSwitch('assistantBtn', 'Assistant', !!detail.assistant);
+  asBtn.addEventListener('click', () => setPaidFeature('assistant', 'The Assistant', !detail.assistant));
+  feature('Assistant starters and local answers', el('span', { class: 'ws-ask' }, el('span', { id: 'assistantState', text: detail.wsAskError ? 'Unknown ' : detail.assistant ? 'On ' : 'Off ' }), asBtn));
+  // Saved Library, Topics, Compass tailoring, the weekly Slack prompt, AI downloads and the weekly habit: on unless switched off here
+  [['savedLibrary', 'Saved Library', 'Saved Library: Save buttons and the Saved page'],
+   ['topicMatrix', 'Topic matrix', 'Topic and role matrix'],
+   ['compassTailoring', 'Compass tailoring', 'Compass tailored to scores, level and focus areas'],
+   ['slackPrompts', 'Slack community prompts', 'Weekly Slack community prompt card'],
+   ['aiDownloads', 'AI downloads', 'AI prompts, tool templates and AI Plugin Packs'],
+   ['weeklyHabit', 'Weekly habit', 'Monday micro challenge, streaks and team count']].forEach(([key, label, row]) => {
+    const b = paidSwitch(key + 'Btn', label, !!detail[key]);
+    b.addEventListener('click', () => setPaidFeature(key, label, !detail[key]));
+    feature(row, el('span', { class: 'ws-ask' }, el('span', { id: key + 'State', text: detail.wsAskError ? 'Unknown ' : detail[key] ? 'On ' : 'Off ' }), b));
+  });
 
   $('usersHint').textContent = (org.plan === 'seat' ? 'Every active person, including admins, uses one seat. ' : '') + 'People join with their own invite link.';
   renderPeople();
@@ -1141,7 +1183,7 @@ function personRow(p){
       actions.appendChild(el('button', { class: 'btn btn-primary btn-small', type: 'button', text: sentBefore ? 'Resend email' : 'Send email',
         onclick: (e) => sendOneEmail(p.token, p.email, e.currentTarget, true) }));
     }
-    // An expired invite, or one already emailed three times, gets a brand-new link in one click.
+    // An expired invite, or one already emailed three times, gets a brand new link in one click.
     if (p.status === 'expired' || tooMany){
       actions.appendChild(el('button', { class: 'btn btn-primary btn-small', type: 'button', text: p.status === 'expired' ? 'Renew & email' : 'New link & email',
         onclick: (e) => renewInvite(p, e.currentTarget) }));
@@ -1166,8 +1208,8 @@ function personRow(p){
     }
   }
   return el('tr', null,
-    el('td', null, el('div', { class: 'cell-name', text: p.name || '—' })),
-    el('td', { text: p.email || '—' }), el('td', { class: 'nowrap', text: p.phone || '—' }),
+    el('td', null, el('div', { class: 'cell-name', text: p.name || 'None' })),
+    el('td', { text: p.email || 'None' }), el('td', { class: 'nowrap', text: p.phone || 'None' }),
     el('td', null, status, el('div', { class: 'cell-sub', text: when }), emailLine, shareSummaryLine(p)), el('td', null, actions));
 }
 
@@ -1242,7 +1284,7 @@ function shareDetailRow(p){
     if (!a){
       box.appendChild(el('div', { text: 'Not taken yet.' }));
     } else {
-      box.appendChild(el('div', { text: (a.tier || '—') + (typeof a.overallPct === 'number' ? ' · ' + Math.round(a.overallPct) + '% overall' : '') +
+      box.appendChild(el('div', { text: (a.tier || 'None') + (typeof a.overallPct === 'number' ? ' · ' + Math.round(a.overallPct) + '% overall' : '') +
         (a.submittedAt ? ' · taken ' + fmtDate(Date.parse(a.submittedAt)) : '') }));
       if (a.categoryPct){
         box.appendChild(el('div', { class: 'chips', style: 'margin-top:6px;' },
@@ -1251,7 +1293,7 @@ function shareDetailRow(p){
       if (Array.isArray(a.answers) && a.answers.length){
         box.appendChild(el('h4', { text: 'Individual answers' }));
         box.appendChild(el('ol', { class: 'answer-list' }, ...a.answers.map(x =>
-          el('li', null, el('div', { class: 'cell-name', text: x.question || ('Question ' + x.n) }), el('div', { text: (x.answer || '—') + (typeof x.points === 'number' ? '  (' + x.points + ' pts)' : '') })))));
+          el('li', null, el('div', { class: 'cell-name', text: x.question || ('Question ' + x.n) }), el('div', { text: (x.answer || 'None') + (typeof x.points === 'number' ? '  (' + x.points + ' pts)' : '') })))));
       } else {
         box.appendChild(el('div', { class: 'cell-sub', text: 'No individual answers recorded for this assessment (taken before answers were saved).' }));
       }
@@ -1264,7 +1306,7 @@ function shareDetailRow(p){
       box.appendChild(el('ul', { class: 'answer-list' }, ...ids.map(id => {
         const c = share.courses[id];
         return el('li', null, el('span', { class: 'cell-name', text: L.prettyCourseId(id) }),
-          ' — ' + (c.completed || []).length + ' lesson' + ((c.completed || []).length === 1 ? '' : 's') + ' done' +
+          ': ' + (c.completed || []).length + ' lesson' + ((c.completed || []).length === 1 ? '' : 's') + ' done' +
           (c.lastLesson ? ', last lesson ' + c.lastLesson : '') + (c.updatedAt ? ', updated ' + fmtDate(Date.parse(c.updatedAt)) : ''));
       })));
     }
@@ -1384,8 +1426,8 @@ function renderNewLinks(){
 }
 
 /* ------------------------------------------------------------- invite emails */
-// Asks the Apps Script backend to email one invite. The backend re-reads the
-// invite as the signed-in person and only sends invites that person created.
+// Asks the Apps Script backend to email one invite. The backend re reads the
+// invite as the signed in person and only sends invites that person created.
 function callBackend(params){
   return new Promise((resolve) => {
     const cb = 'ownerCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
@@ -1408,7 +1450,7 @@ function callBackend(params){
 }
 
 const EMAIL_ERRORS = {
-  not_verified: 'Your sign-in could not be confirmed. Reload the page and try again.',
+  not_verified: 'Your sign in could not be confirmed. Reload the page and try again.',
   invite_not_found: 'That invite could not be found.',
   not_your_invite: 'Only the person who created an invite can email it. Copy the link instead.',
   invite_not_open: 'That invite is no longer open (used, revoked or expired).',

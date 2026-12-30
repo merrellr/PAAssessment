@@ -3,23 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tool Roadmap — Product Advisory Learning</title>
+<title>Product Management Tool Roadmap and Votes | Product Advisory</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://assessment.productadvisory.co/tool-requests">
 <meta property="og:site_name" content="Product Advisory Learning">
-<meta property="og:title" content="Tool Roadmap · Product Advisory Learning">
+<meta property="og:title" content="Product Management Tool Roadmap and Votes | Product Advisory">
 <meta property="og:description" content="Vote for the next product management toolkit we build, see how others voted, and suggest your own.">
 <meta property="og:image" content="https://assessment.productadvisory.co/images/og-assessment.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Product Advisory: How well-rounded is your product + AI practice? A free 14-question skill check.">
+<meta property="og:image:alt" content="Product Advisory: a free seven domain product and AI skill check.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://assessment.productadvisory.co/images/og-assessment.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Tool Roadmap","url":"https://assessment.productadvisory.co/tool-requests","description":"Vote for the next product management toolkit Product Advisory builds, see how others voted, and suggest your own.","publisher":{"@type":"Organization","name":"Product Advisory, LLC","url":"https://www.productadvisory.co/"}}</script>
 <link rel="canonical" href="https://assessment.productadvisory.co/tool-requests">
+<meta name="twitter:description" content="Vote for the next product management toolkit we build, see how others voted, and suggest your own.">
+<meta name="twitter:title" content="Product Management Tool Roadmap and Votes | Product Advisory">
 <meta name="description" content="Vote for the next product management toolkit we build, see how others voted, and suggest your own.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +36,7 @@
   *{ box-sizing: border-box; }
   body{ margin:0; background: var(--bg); font-family:var(--sans); color: var(--ink); }
   .wrap{ max-width: 1180px; margin: 0 auto; padding: 24px 16px 56px; }
-  /* Laptop and wider: a compact grid of tools beside a column (sign-in, Request a tool) that stays in view, so the
+  /* Laptop and wider: a compact grid of tools beside a column (sign in, Request a tool) that stays in view, so the
      whole list fits on a 13-inch screen. Narrower: one column, the tools first. */
   .board{ display:grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
   .board-side{ position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; }
@@ -46,7 +48,8 @@
   .hero .status-bar{ grid-column: 1 / -1; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
   @media (max-width: 760px){ .hero{ grid-template-columns: 1fr; } .hero .hero-actions{ margin-top: 14px; } }
   .tool-desc{ display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .tool-actions{ flex-wrap: nowrap !important; justify-content: space-between; }
+  .tool-actions{ flex-wrap: wrap !important; justify-content: space-between; row-gap: 8px; }
+  .tool-actions .pa-save{ margin-left: auto; }
   .tool-actions .btn{ white-space: nowrap; }
   /* the vote count sits in the card's corner, so the title, status and description use the full width */
   .tool{ position: relative; }
@@ -74,7 +77,7 @@
   .hero-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin: 4px 0 14px; }
   .btn-out{ display:inline-flex; align-items:center; font-family:var(--display); font-weight:600; font-size:0.875rem; border-radius: 8px; padding: 9.5px 16px; border: 1.5px solid var(--line); background:var(--surface); color: var(--navy); text-decoration:none; }
   .btn-out:hover{ border-color: var(--cyan); }
-  .eyebrow{ display:block; font-size:0.6875rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color: var(--cyan); margin-bottom: 6px; }
+  .eyebrow{ display:block; font-size:0.6875rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color: var(--cyan-ink); margin-bottom: 6px; }
   h1{ font-family:var(--display); font-size: 1.5rem; margin: 0 0 8px; color: var(--navy-deep); line-height: 1.2; }
   h2{ font-family:var(--display); font-size: 1rem; margin: 0 0 6px; color: var(--navy-deep); }
   p{ line-height:1.55; color: var(--ink-soft); font-size: 0.875rem; margin: 0 0 10px; }
@@ -83,7 +86,7 @@
 
   .status-bar{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-size: 0.8125rem; color: var(--ink-soft); margin-bottom: 16px; }
   .votes-left{ font-family:var(--display); font-weight:600; color: var(--navy); }
-  .linklike{ background:none; border:none; padding:0; font:inherit; color: var(--navy); text-decoration: underline; cursor:pointer; }
+  .linklike{ background:none; border:none; padding:4px 2px; margin:-4px -2px; font:inherit; color: var(--navy); text-decoration: underline; cursor:pointer; }
 
   .tabs{ display:flex; border-bottom: 1.5px solid var(--line); margin: 14px 0 16px; }
   .tab{ flex:1; text-align:center; padding: 9px 0; font-family:var(--display); font-weight:600; font-size:0.875rem; color: var(--gray); cursor:pointer; border:none; background:none; border-bottom: 2.5px solid transparent; }
@@ -112,7 +115,8 @@
   .banner p{ color: inherit; font-size: 0.8125rem; }
   .banner .row{ display:flex; gap:10px; flex-wrap:wrap; margin-top: 8px; }
   .cta{ border:1px solid var(--tint-2); background:var(--tint); border-radius: 12px; padding: 16px 18px; margin-bottom: 20px; }
-  .cta h2{ margin-bottom: 4px; }
+  .cta h2{ margin-bottom: 6px; line-height: 1.3; }
+  .tool-actions a.btn-link{ padding: 7px 11px; font-size: 0.8125rem; }
 
   .tool{ background: var(--surface); border:1px solid var(--line); border-radius: 14px; padding: 14px 16px; display:flex; flex-direction:column; }
   .tool.voted{ border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; }
@@ -125,6 +129,8 @@
   .pill.s-planned{ background:var(--tint); color:var(--cyan-ink); }
   .pill.s-in_progress{ background:var(--note-bg); color:var(--note-ink); }
   .pill.s-released{ background:var(--ok-bg); color: var(--ok); }
+  .pill.p-lane{ background:var(--bg); color: var(--navy); border: 1px solid var(--line); }
+  .pill.p-fmt{ background:var(--bg); color: var(--ink-soft); border: 1px dashed var(--line); }
   .pill.s-considering{ background:var(--bg); color: var(--ink-soft); }
   .tool-desc{ margin: 0; font-size: 0.8438rem; }
   .count{ text-align:right; min-width: 74px; }
@@ -140,7 +146,9 @@
   @media (max-width: 480px){ .tool-top{ flex-direction: column; } .count{ text-align:left; } }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
-<script src="tool-core.js"></script>
+<script src="tool-core.js?v=20261230"></script>
+<script src="saved-core.js?v=20261230"></script>
+<script src="saved-ui.js?v=20261230"></script>
 <script src="analytics.js"></script>
 </head>
 <body>
@@ -177,7 +185,7 @@
   <div class="notice" id="notice" role="status"></div>
   <div class="field-error" id="errorLine" role="alert" style="margin:0 0 12px;"></div>
 
-  <!-- On a laptop or wider: the tools on the left, sign-in and "Request a tool" in a column that stays in view -->
+  <!-- On a laptop or wider: the tools on the left, sign in and "Request a tool" in a column that stays in view -->
   <div class="board">
     <div class="board-main">
       <p class="blind-note" id="blindNote" hidden>Totals are hidden until you vote, so everyone picks what they would really use. Vote, and you will see how every tool is doing.</p>
@@ -328,6 +336,7 @@ async function loadMyVotes(){
   }
 }
 
+let gateSeen = false;
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
   $('notice').textContent = '';
@@ -335,11 +344,12 @@ onAuthStateChanged(auth, async (user) => {
   await Promise.all([loadTools(), loadMyVotes()]);
   render();
   if (user) { loadSuggestion(); loadNextStep(); }
+  else if (!gateSeen && window.PAFunnel) { gateSeen = true; window.PAFunnel.gateView('tool_requests'); }   // the sign in card is showing
 });
 
 /* -------------------------------------------------------------- "Request a tool" */
 // The button at the top, and tool-requests.html#suggest (the Profile menu's "Request tools"), go to the request form,
-// or to the sign-in or verify step that comes before it.
+// or to the sign in or verify step that comes before it.
 function goToRequest(){
   const target = $('suggestCard').style.display === 'block' ? 'suggestCard' : $('verifyBanner').style.display === 'block' ? 'verifyBanner' : 'authCard';
   $(target).scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -431,13 +441,19 @@ function toolCard(tool, max, blind){
       onclick: () => vote(tool) }));
   }
 
+  // a free version already in Learning's template catalog, and a Save button for the Saved Library
+  if (TC.learningUrl(tool)) actions.appendChild(el('a', { class: 'btn-link tool-try', href: TC.learningUrl(tool), text: 'Try the Learning version' }));
+  if (window.PASaved && window.SavedCore) actions.appendChild(window.PASaved.button(TC.saveItem(tool)));
+
   return el('div', { class: 'tool' + (mine ? ' voted' : '') + (released ? ' released' : '') + (tool.id === REQUESTED ? ' requested' : ''), 'data-tool': tool.id },
     el('div', { class: 'tool-top' },
       el('div', null,
         el('h2', { class: 'tool-title', text: tool.title }),
         el('div', { class: 'tool-meta' },
           el('span', { class: 'pill s-' + tool.status, text: TC.STATUS_LABELS[tool.status] || tool.status }),
-          tool.category ? el('span', { class: 'pill', text: tool.category }) : null),
+          tool.category ? el('span', { class: 'pill', text: tool.category }) : null,
+          TC.laneOf(tool) ? el('span', { class: 'pill p-lane', text: TC.LANE_LABELS[TC.laneOf(tool)] }) : null,
+          TC.formatOf(tool) ? el('span', { class: 'pill p-fmt', text: TC.FORMAT_LABELS[TC.formatOf(tool)], title: 'Preferred download format' }) : null),
         el('p', { class: 'tool-desc', text: tool.description || '', title: tool.description || '' })),
       blind ? null : el('div', { class: 'count' }, el('div', { class: 'num', text: String(count) }), el('div', { class: 'lbl', text: count === 1 ? 'vote' : 'votes' }))),
     blind ? el('div', { class: 'bar-space' }) : el('div', { class: 'bar', role: 'img', 'aria-label': plural(count, 'vote') }, el('span', { style: 'width:' + (count / max * 100) + '%;' })),
@@ -511,7 +527,7 @@ async function setNotify(tool, on){
 
 /* ------------------------------------------------------------ suggestions */
 // Signed out, the box still takes a request: "Sign in to send" keeps the text (this tab only) and moves to the
-// sign-in card; once they are signed in and verified, the text is back in the box, ready to send.
+// sign in card; once they are signed in and verified, the text is back in the box, ready to send.
 const DRAFT_KEY = 'pa_tool_request_draft';
 let draftRestored = false;   // then the note about it stays, rather than the last suggestion's status
 function draft(v){ try { if (v === undefined) return sessionStorage.getItem(DRAFT_KEY) || ''; if (v) sessionStorage.setItem(DRAFT_KEY, v); else sessionStorage.removeItem(DRAFT_KEY); } catch (e) { return ''; } }
@@ -644,6 +660,7 @@ $('authSubmit').addEventListener('click', async () => {
       await updateProfile(cred.user, { displayName: name });
       sendEmailVerification(cred.user).catch(() => {});
       await setDoc(doc(db, 'progress', cred.user.uid), { courses: {}, agreedToTermsAt: new Date().toISOString() }, { merge: true });
+      try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'email', from: 'tool_requests' }); } catch (e) { /* no analytics */ }
     } else {
       await withTwoStep(auth, () => signInWithEmailAndPassword(auth, email, password));
     }
@@ -659,6 +676,7 @@ $('googleBtn').addEventListener('click', async () => {
     const result = await withTwoStep(auth, () => signInWithPopup(auth, new GoogleAuthProvider()));
     if (getAdditionalUserInfo(result)?.isNewUser){
       await setDoc(doc(db, 'progress', result.user.uid), { agreedToTermsAt: new Date().toISOString() }, { merge: true });
+      try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'google', from: 'tool_requests' }); } catch (e) { /* no analytics */ }
     }
   } catch (err){
     $('authError').textContent = twoStepError(err.code) || friendlyAuthError(err.code);

@@ -27,7 +27,9 @@
   function row(x) {
     return '<li class="lb-row' + (x.done ? ' done' : '') + '">' + ico(x.kind) + '<a href="' + esc(x.href) + '" data-lib-go="row-' + x.kind + '"' + (x.ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(x.title) + (x.ext ? '<span class="sr-only"> (opens in a new tab)</span> <span aria-hidden="true">↗</span>' : '') + '</a>' +
       '<span class="lb-meta">' + meta(x) + (x.done ? ' · <span class="lb-done">Done</span>' : '') +
-      (x.kind === 'lesson' && state.kind === 'all' && listenOf[x.href] ? ' · <a class="lb-listen" href="' + esc(listenOf[x.href].href) + '" data-lib-go="row-listen">Listen, ' + listenOf[x.href].min + ' min</a>' : '') + '</span></li>';
+      (x.kind === 'lesson' && state.kind === 'all' && listenOf[x.href] ? ' · <a class="lb-listen" href="' + esc(listenOf[x.href].href) + '" data-lib-go="row-listen">Listen, ' + listenOf[x.href].min + ' min</a>' : '') +
+      // a companion article: its course's AI prompt and template (downloads-ui.js), unless the company switched them off
+      (x.kind === 'article' && x.course && !(root.PAFeatures && root.PAFeatures.aiDownloads === false) ? ' · <a class="lb-ai" href="/lesson?course=' + esc(x.course) + '&amp;lesson=1#aiCompanion" data-lib-go="row-ai" aria-label="AI prompt and template for this article">AI prompt and template</a>' : '') + '</span></li>';
   }
   function browse() {
     var list = L.filter(all, state), more;

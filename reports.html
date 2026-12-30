@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Reports — Product Advisory Learning</title>
+<title>Reports | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -32,7 +32,7 @@
   p{ line-height:1.55; color: var(--ink-soft); font-size: 0.8438rem; margin: 0 0 10px; }
   .hint{ font-size: 0.7812rem; color: var(--gray); }
   .fu-block{ margin-top:14px; } .fu-ask{ font-weight:600; margin:0 0 2px; }
-  details.more summary{ cursor:pointer; font-family:var(--display); font-weight:600; font-size: 0.875rem; color: var(--navy); }
+  details.more summary{ cursor:pointer; padding: 4px 0; font-family:var(--display); font-weight:600; font-size: 0.875rem; color: var(--navy); }
   .row{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
 
   .segmented{ display:inline-flex; border:1.5px solid var(--line); border-radius: 10px; overflow:hidden; background:var(--surface); }
@@ -154,8 +154,8 @@
         <h2 style="margin-top:22px;">Average score by skill area</h2>
         <p class="hint" id="skillsHint"></p>
         <div id="chartSkills"></div>
-        <h2 style="margin-top:22px;">Follow-up answers</h2>
-        <p class="hint">What people chose when the skill check asked a follow-up question, on the current question set. Replies in their own words are counted here; the words stay in the Responses sheet.</p>
+        <h2 style="margin-top:22px;">Follow up answers</h2>
+        <p class="hint">What people chose when the skill check asked a follow up question, on the current question set. Replies in their own words are counted here; the words stay in the Responses sheet.</p>
         <div id="followUps"></div>
         <details class="more" style="margin-top:18px;">
           <summary id="insightsSummary">All observations</summary>
@@ -261,7 +261,7 @@ try {
 } catch (e){ /* start with the defaults */ }
 function remember(){ try { localStorage.setItem(SAVED, JSON.stringify({ period: period, tab: tab })); } catch (e){ /* ignore */ } }
 
-/* ---------------------------------------------------------------- sign-in */
+/* ---------------------------------------------------------------- sign in */
 onAuthStateChanged(auth, async (user) => {
   if (!user){ show('stateSignedOut'); return; }
   currentUser = user;
@@ -294,7 +294,7 @@ function callBackend(params){
 }
 
 const ERRORS = {
-  not_verified: 'Your sign-in could not be confirmed. Reload the page and try again.',
+  not_verified: 'Your sign in could not be confirmed. Reload the page and try again.',
   not_owner: "Your account isn't the platform owner, so the server refused.",
   server_error: 'The report could not be built just now. Please try again.',
   no_key: 'AI explanations are not switched on yet (no Groq key is set in the script).',
@@ -344,7 +344,7 @@ function tiles(id, list){
 }
 
 /* Daily counts are mostly zeros over a long period, which draws as a saw-tooth. Over 30 days and more they are
-   added up by week, and over a year by 30-day block. Blocks are counted back from today and the oldest days that
+   added up by week, and over a year by 30 day block. Blocks are counted back from today and the oldest days that
    do not fill a whole block are left out, so the last point is never a part-week that looks like a drop. */
 function bucketed(series, days){
   const size = days <= 14 ? 1 : days <= 90 ? 7 : 30;
@@ -397,11 +397,11 @@ function render(){
 
 /* ---------------------------------------------------------------- controls */
 
-// Follow-up answers (skills.followUps): one block per question, with the choices as bars. Counts only.
+// Follow up answers (skills.followUps): one block per question, with the choices as bars. Counts only.
 function renderFollowUps(list){
   const box = $('followUps');
   box.innerHTML = '';
-  if (!list.length){ box.appendChild(h('p', { class: 'chart-empty', text: 'No follow-up questions were answered in this period yet.' })); return; }
+  if (!list.length){ box.appendChild(h('p', { class: 'chart-empty', text: 'No follow up questions were answered in this period yet.' })); return; }
   list.forEach(g => {
     const answered = g.asked - g.skipped;
     const block = h('div', { class: 'fu-block' },
@@ -476,13 +476,13 @@ function drawLeads(){
     const tr = h('tr', { 'data-lead': l.id },
       h('td', { text: new Date(l.ms).toLocaleDateString() }),
       h('td', null, h('div', { text: l.name, style: 'font-weight:600;' }), h('div', { class: 'hint', text: l.company })),
-      h('td', { text: l.who }), h('td', null, h('span', { class: 'pill ' + l.fit, text: l.fit || '—' }), ' ', String(l.score || '')),
-      h('td', { text: l.source || '—' }), h('td', { text: l.timeline }), h('td', { text: l.status }),
+      h('td', { text: l.who }), h('td', null, h('span', { class: 'pill ' + l.fit, text: l.fit || 'None' }), ' ', String(l.score || '')),
+      h('td', { text: l.source || 'None' }), h('td', { text: l.timeline }), h('td', { text: l.status }),
       h('td', null, h('button', { class: 'linklike', type: 'button', text: 'Details', onclick: () => { const x = tr.nextSibling; x.hidden = !x.hidden; } })));
     const detail = h('tr', { class: 'expand', hidden: true }, h('td', { colspan: '8' },
       h('div', null, h('strong', { text: 'Email: ' }), l.email), h('div', null, h('strong', { text: 'Interested in: ' }), l.interests),
-      h('div', null, h('strong', { text: 'Team size: ' }), l.size || '—', '  ', h('strong', { text: 'Who decides: ' }), l.role || '—'),
-      h('div', null, h('strong', { text: 'Why this fit: ' }), l.why || '—'), h('div', null, h('strong', { text: 'Message: ' }), l.message || '—')));
+      h('div', null, h('strong', { text: 'Team size: ' }), l.size || 'None', '  ', h('strong', { text: 'Who decides: ' }), l.role || 'None'),
+      h('div', null, h('strong', { text: 'Why this fit: ' }), l.why || 'None'), h('div', null, h('strong', { text: 'Message: ' }), l.message || 'None')));
     body.push(tr, detail);
   });
   wrap.appendChild(h('table', { class: 'data' },

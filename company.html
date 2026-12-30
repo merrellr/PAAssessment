@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Company Dashboard — Product Advisory Learning</title>
+<title>Company Dashboard | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -70,9 +70,18 @@
   /* "Jump to" bar: the page is long, so its sections are one click away (built by the script at the end) */
   .jump{ position:sticky; z-index:20; display:flex; gap:6px; overflow-x:auto; padding:8px 10px; margin:-8px 0 18px; background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:999px; scrollbar-width:none; }
   .jump::-webkit-scrollbar{ display:none; }
+  /* first run: three steps for a new company admin */
+  .setup-steps{ list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; counter-reset:st; }
+  .setup-steps li{ counter-increment:st; border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:6px; }
+  .setup-steps li::before{ content:counter(st); display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--navy); color:var(--btn-ink); font-weight:800; font-size:.8125rem; }
+  .setup-steps li.done::before{ content:"✓"; background:var(--ok-bg); color:var(--ok); }
+  .setup-steps b{ font-size:.9375rem; color:var(--ink); }
+  .setup-steps p{ margin:0; font-size:.8125rem; color:var(--gray); flex:1; }
+  .setup-steps .btn, .setup-steps a.btn{ align-self:flex-start; }
+  @media (max-width:760px){ .setup-steps{ grid-template-columns:1fr; } }
   .jump a{ flex:none; padding:5px 12px; border-radius:999px; font-family:var(--display); font-weight:600; font-size:.78rem; color:var(--ink-soft); text-decoration:none; white-space:nowrap; }
   .jump a:hover, .jump a:focus-visible{ background:var(--surface); color:var(--navy); }
-  .jump a[aria-current="true"]{ background:var(--navy); color:#fff; }
+  .jump a[aria-current="true"]{ background:var(--navy); color:var(--btn-ink); }
   [id$="Card"]{ scroll-margin-top:130px; }
   /* row buttons stay on one line on wider screens (admin-tables.css lays rows out as cards on phones) */
   @media (min-width: 900px){ table.data td:last-child > .btn-row{ flex-wrap:nowrap; gap:8px; } }
@@ -113,7 +122,7 @@
   .summary dd{ margin: 0; font-size: 0.875rem; line-height: 1.5; white-space: pre-line; }
   .chips{ display:flex; gap:6px; flex-wrap:wrap; }
 
-  /* roll-up */
+  /* roll up */
   .tiles{ display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 8px; }
   @media (max-width: 640px){ .tiles{ grid-template-columns: 1fr 1fr; gap: 10px; } .tile{ padding: 12px 14px; } .tile .num{ font-size: 1.5rem; } }
   .tile{ border:1px solid var(--line); border-radius: 12px; padding: 14px 16px; background:var(--bg); }
@@ -183,7 +192,7 @@
   .hm-call p{ margin: 0 0 8px; font-size: 0.8125rem; color: var(--ink-soft); line-height: 1.5; }
   .seg-toggle{ display:inline-flex; gap: 3px; background: var(--bg); border-radius: 20px; padding: 3px; }
   .seg-toggle button{ min-height: 36px; padding: 0 14px; border: 0; border-radius: 17px; background: transparent; font: 700 0.75rem var(--sans); color: var(--ink-soft); cursor: pointer; }
-  .seg-toggle button[aria-pressed="true"]{ background: var(--navy); color: #ffffff; }
+  .seg-toggle button[aria-pressed="true"]{ background: var(--navy); color: var(--btn-ink); }
   .assign-item{ border-top: 1px solid var(--line); padding: 14px 0 4px; }
   .assign-item:first-child{ border-top: 0; padding-top: 4px; }
   .assign-head{ display:flex; flex-wrap:wrap; align-items:center; gap: 8px 10px; margin-bottom: 8px; }
@@ -221,7 +230,7 @@
   .report-headline{ font-size: 0.9375rem; font-weight: 500; color: var(--ink); line-height: 1.5; margin: 0 0 4px; }
   .report-sub{ font-size: 0.7812rem; color: var(--gray); margin: 0 0 8px; line-height: 1.5; }
   details.more{ margin-top: 18px; }
-  details.more summary{ cursor:pointer; font-family:var(--display); font-weight:600; font-size: 0.8125rem; color: var(--navy); }
+  details.more summary{ cursor:pointer; padding: 4px 0; font-family:var(--display); font-weight:600; font-size: 0.8125rem; color: var(--navy); }
   .insights{ margin-top: 8px; }
   @media print{
     body{ background:var(--surface); }
@@ -244,6 +253,10 @@
   table.hm.sh-hm{ width: auto; }
   .sh-hm td.sh-c, .sh-hm thead th:not(.hm-person){ width: 104px; min-width: 104px; }
   .sh-hm .hm-person{ min-width: 220px; }
+  .guide-addons{ display:grid; gap:10px; margin:0 0 16px; }
+  .guide-addon{ border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .guide-addon[data-on="0"]{ border-left:4px solid #f2a900; }
+  .guide-addon[data-on="1"]{ border-left:4px solid var(--accent, #0b7a64); }
 </style>
 <link rel="stylesheet" href="pa-theme.css">
 <link rel="stylesheet" href="admin-tables.css">
@@ -311,7 +324,7 @@
       </div>
       <div class="notice" id="notice" role="status"></div>
       <div class="error-line" id="errorLine" role="alert"></div>
-      <div class="banner" id="archivedBanner" style="display:none;">This company is archived, so the dashboard is read-only. You can still see everything it holds. New invitations are switched off.</div>
+      <div class="banner" id="archivedBanner" style="display:none;">This company is archived, so the dashboard is read only. You can still see everything it holds. New invitations are switched off.</div>
       <div class="banner info" id="ownerBanner" style="display:none;">You are looking at this company as the platform owner.</div>
       <details class="pa-more" id="orgMore">
         <summary>More details</summary>
@@ -320,6 +333,16 @@
           <dl class="summary" id="orgSummary"></dl>
         </div>
       </details>
+    </div>
+
+    <div class="card" id="setupCard" hidden>
+      <h2>Set up your company in three steps</h2>
+      <div class="hint" style="margin:4px 0 0;">The report, team skills and focus progress fill in as people join and take the skill check.</div>
+      <ol class="setup-steps">
+        <li id="setupInvite"><b>Invite your team</b><p>Add people by email. Each gets their own link to join.</p><button class="btn btn-primary btn-small" id="setupInviteBtn" type="button">Add people</button></li>
+        <li id="setupFocus"><b>Choose what matters most</b><p>Put the skill areas in priority order. It shapes what each person is recommended next.</p><a class="btn btn-ghost btn-small" href="#focusCard">Set your focus</a></li>
+        <li id="setupCheck"><b>Take the skill check yourself</b><p>About 4 minutes. You'll see what your team sees, and get your own plan.</p><a class="btn btn-ghost btn-small" href="/">Take the skill check</a></li>
+      </ol>
     </div>
 
     <nav class="jump" id="jumpNav" aria-label="Sections on this page" hidden></nav>
@@ -553,7 +576,7 @@
 
       <div id="focusEditor" style="display:none; margin-top:18px;">
         <h3 style="margin-top:0;">Priority order</h3>
-        <div class="hint">Drag skill areas into <strong>Priority order</strong>, most important at the top, or use the arrow and + buttons. When two areas are equally good next steps for someone, the higher-ranked one is recommended first. It never hides a person's other gaps.</div>
+        <div class="hint">Drag skill areas into <strong>Priority order</strong>, most important at the top, or use the arrow and + buttons. When two areas are equally good next steps for someone, the higher ranked one is recommended first. It never hides a person's other gaps.</div>
         <div class="focus-board">
           <div class="focus-col">
             <div class="focus-col-title">Priority order</div>
@@ -600,6 +623,7 @@
           <div class="hint" style="margin:4px 0 0;" id="guidesHint">Step by step guides for your own tools and processes. Guide Admins build them on the guide site; your people follow them in Learning, and you see who has finished each one. Only completion is recorded, never what anyone typed.</div>
         </div>
       </div>
+      <div id="guideAddOns" class="guide-addons"></div>
       <div id="guidesOff" style="display:none;">
         <p class="empty" style="margin-bottom:12px;">Guides isn't switched on for your company yet. Ask us and we'll set it up with you.</p>
         <a class="btn btn-primary btn-small" id="guidesRequest" href="/request-info?src=guides&amp;who=org">Request Guides</a>
@@ -701,7 +725,7 @@ function showOnly(id){
 
 const msOf = (ts) => (ts && ts.toMillis) ? ts.toMillis() : 0;
 function fmtDate(ms){
-  if (!ms) return '—';
+  if (!ms) return 'None';
   return new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 function fmtDateTime(ms){
@@ -730,7 +754,7 @@ let expanded = {};          // uid -> true while the "Details" panel is open
 let newLinks = [];
 let emailState = {};        // invite token -> { sent, error, code }
 
-/* ---------------------------------------------------------------- sign-in */
+/* ---------------------------------------------------------------- sign in */
 function noAccess(title, message, linkText, linkHref){
   $('noAccessTitle').textContent = title;
   $('noAccessMessage').textContent = message;
@@ -858,6 +882,9 @@ async function loadAll(){
   try {
     const f = await getDoc(doc(db, 'orgFeatures', id));
     data.guides.on = !!(f.exists() && f.data().guides === true);
+    // Paid upcharges for the guide site, switched on by Product Advisory in the Owner Console
+    data.guides.whiteLabel = !!(f.exists() && f.data().whiteLabel === true);
+    data.guides.hipaa = !!(f.exists() && f.data().hipaa === true);
   } catch (err){
     console.error('Could not read whether Guides is on:', err);
   }
@@ -943,7 +970,7 @@ function renderAll(){
 
 function renderHeader(){
   $('orgName').textContent = org.name;
-  document.title = org.name + ' — Company Dashboard';
+  document.title = org.name + ' | Company Dashboard';
   $('archivedBanner').style.display = isArchived() ? 'block' : 'none';
 
   const pills = $('orgPills');
@@ -960,6 +987,9 @@ function renderHeader(){
     : plural(active, 'active person', 'active people') + pendingText;
 
   renderSeatCounts($('orgSeats'), C.seatCounts(org, active, pending));
+  // first run: a new company (just the admin, nobody invited yet) gets three setup steps at the top
+  $('setupCard').hidden = isArchived() || active > 1 || pending > 0;
+  $('setupFocus').classList.toggle('done', !!(org.focusAreas && org.focusAreas.length));
 
   const focus = el('div', { class: 'chips' });
   if (org.focusAreas && org.focusAreas.length){
@@ -971,7 +1001,7 @@ function renderHeader(){
   summary.innerHTML = '';
   const item = (label, node) => summary.appendChild(el('div', null, el('dt', { text: label }), el('dd', null, node)));
   item('Seats', seatsText);
-  item('Point of contact', [org.contactName, org.contactEmail, org.contactPhone].filter(Boolean).join('\n') || '—');
+  item('Point of contact', [org.contactName, org.contactEmail, org.contactPhone].filter(Boolean).join('\n') || 'None');
   item('Focus areas, in priority order', focus);
 }
 
@@ -1040,7 +1070,7 @@ function renderRollup(){
         el('div', null, d.label, tag ? el('span', { class: 'tag', text: tag }) : null),
         el('div', { class: 'track', role: 'img', 'aria-label': d.label + ': ' + (d.avg === null ? 'no scores' : d.avg + ' percent') },
           el('span', { class: 'fill', style: 'width:' + (d.avg || 0) + '%;' })),
-        el('div', { class: 'val', text: d.avg === null ? '—' : d.avg + '%' })));
+        el('div', { class: 'val', text: d.avg === null ? 'None' : d.avg + '%' })));
     });
     if (r.earlierSet) areas.appendChild(el('p', { class: 'hint', style: 'margin-top:10px;', text: plural(r.earlierSet, 'person', 'people') + ' took an earlier question set, so the averages leave them out until they retake it.' }));
   }
@@ -1128,7 +1158,7 @@ async function maybeSnapshot(){
 }
 
 const AI_ERRORS = {
-  not_verified: 'Your sign-in could not be confirmed. Reload the page and try again.',
+  not_verified: 'Your sign in could not be confirmed. Reload the page and try again.',
   not_admin: "Only this company's admins can ask for an explanation.",
   no_key: 'AI explanations are not switched on yet.',
   daily_limit: "Today's AI explanations have been used up. Try again tomorrow.",
@@ -1177,7 +1207,7 @@ function renderActivity(){
     el('thead', null, el('tr', null, el('th', { text: 'When' }), el('th', { text: 'Who' }), el('th', { text: 'What' }))),
     el('tbody', null, ...data.audit.map(e => el('tr', null,
       el('td', { class: 'nowrap', text: fmtDateTime(e.atMs) || 'just now' }),
-      el('td', { text: e.actorEmail || '—' }),
+      el('td', { text: e.actorEmail || 'None' }),
       el('td', { text: C.describeAudit(e) }))))));
 }
 
@@ -1225,7 +1255,7 @@ function renderFocus(){
   } else {
     const names = fp.top.keys.map(C.domainLabel).join(', ');
     box.appendChild(el('p', { style: 'margin:0 0 12px;' },
-      el('strong', { text: fp.top.pct === null ? 'Progress on our focus: —' : 'Progress on our focus: ' + fp.top.pct + '%' }),
+      el('strong', { text: fp.top.pct === null ? 'Progress on our focus: none yet' : 'Progress on our focus: ' + fp.top.pct + '%' }),
       el('span', { class: 'cell-sub', style: 'display:block;',
         text: fp.top.pct === null
           ? 'Appears once people have taken the assessment.'
@@ -1235,7 +1265,7 @@ function renderFocus(){
         el('div', null, a.rank + '. ' + a.label, a.rank <= C.FOCUS_TOP ? el('span', { class: 'tag', text: 'Counts towards our focus' }) : null),
         el('div', { class: 'track', role: 'img', 'aria-label': a.label + ': ' + (a.pct === null ? 'no data yet' : a.pct + ' percent of assigned lessons done') },
           el('span', { class: 'fill', style: 'width:' + (a.pct || 0) + '%;' })),
-        el('div', { class: 'val', text: a.pct === null ? '—' : a.pct + '%' })));
+        el('div', { class: 'val', text: a.pct === null ? 'None' : a.pct + '%' })));
     });
   }
   $('focusEditor').style.display = editingFocus ? 'block' : 'none';
@@ -1326,11 +1356,40 @@ function renderGuideAssignments(box, today){
 }
 
 // Company guides: off (a Request Guides button), or on: the company's Guide Admins, and per published guide who has finished it
+/* What the company's plan includes on the guide site. Guides, previews and the standard PDF are included; White Label
+   and HIPAA mode are paid upcharges that unlock only when Product Advisory switches them on. */
+const GUIDE_SITE = 'https://guide.productadvisory.co';
+function renderGuideAddOns(g){
+  const box = $('guideAddOns');
+  box.innerHTML = '';
+  const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener', text });
+  const ask = (name) => el('a', { class: 'btn btn-ghost btn-small', href: '/request-info?src=guides&who=' + (name === 'HIPAA' ? 'hipaa' : 'whitelabel'), text: 'Ask about ' + name });
+  box.appendChild(el('p', { class: 'hint', style: 'margin:12px 0 8px;', text: 'Included for every company: guides, previews and the standard PDF export.' }));
+  const wl = el('div', { class: 'guide-addon', id: 'whiteLabelAddOn', 'data-on': g.whiteLabel ? '1' : '0' },
+    el('h3', { style: 'margin:0 0 4px;', text: 'White Label' + (g.whiteLabel ? ' (on)' : '') }));
+  if (g.whiteLabel){
+    wl.appendChild(el('p', { class: 'hint', style: 'margin:0 0 6px;', text: 'Use your own logo, colors, font and domain on the guide site, Guided Live and your PDFs.' }));
+    wl.appendChild(el('div', { class: 'btn-row' },
+      link(GUIDE_SITE + '/admin', 'Open the white label editor ↗'),
+      link(GUIDE_SITE + '/embed.js', 'Get embed.js ↗'),
+      link(GUIDE_SITE + '/pdf-builder', 'Branded PDF SOP templates ↗')));
+  } else {
+    wl.appendChild(el('p', { class: 'hint', style: 'margin:0 0 6px;', text: 'White Label is a paid upcharge. It adds your own logo, colors, font and domain, the white label editor, and downloads of the embed.js script and branded PDF SOP templates.' }));
+    wl.appendChild(ask('White Label'));
+  }
+  const hp = el('div', { class: 'guide-addon', id: 'hipaaAddOn', 'data-on': g.hipaa ? '1' : '0' },
+    el('h3', { style: 'margin:0 0 4px;', text: 'HIPAA mode' + (g.hipaa ? ' (on)' : '') }),
+    el('p', { class: 'hint', style: 'margin:0 0 6px;', text: g.hipaa ? 'Covered data stays in BAA covered storage only, never in static hosting.' : 'HIPAA mode is a paid upcharge, switched on once a signed BAA is in place.' }));
+  if (!g.hipaa) hp.appendChild(ask('HIPAA'));
+  box.append(wl, hp);
+}
+
 function renderGuides(){
   const g = data.guides || { on: false, admins: {}, list: [], progress: {}, error: false };
   $('guidesCard').style.display = 'block';
   $('guidesOff').style.display = g.on ? 'none' : 'block';
   $('guidesOn').style.display = g.on ? 'block' : 'none';
+  renderGuideAddOns(g);
   if (!g.on) return;
   const people = activeRows().map(r => ({ uid: r.id, name: r.name || r.email || 'Someone', email: r.email || '' }));
   const ro = isArchived();
@@ -1463,7 +1522,7 @@ function renderSkillsGrid(){
     box.appendChild(el('p', { class: 'empty', text: 'This fills in as people take the assessment.' }));
     return;
   }
-  const cell = (v) => el('td', { class: v === null ? 'hm-none' : 'hm-b' + C.scoreBand(v), text: v === null ? '—' : String(v) });
+  const cell = (v) => el('td', { class: v === null ? 'hm-none' : 'hm-b' + C.scoreBand(v), text: v === null ? 'None' : String(v) });
   const table = el('table', { class: 'hm' });
   if (gridView === 'person'){
     const head = el('tr', null, el('th', { scope: 'col', class: 'hm-person', text: 'Person' }));
@@ -1479,12 +1538,12 @@ function renderSkillsGrid(){
     g.people.forEach(p => {
       const tr = el('tr', null, el('th', { scope: 'row', class: 'hm-person' }, p.name, p.earlierSet ? el('small', { class: 'hm-older', text: ' earlier question set' }) : null));
       p.scores.forEach(v => tr.appendChild(cell(v)));
-      tr.appendChild(el('td', { class: 'hm-plain', text: p.overall === null || p.overall === undefined ? '—' : String(p.overall) }));
+      tr.appendChild(el('td', { class: 'hm-plain', text: p.overall === null || p.overall === undefined ? 'None' : String(p.overall) }));
       body.appendChild(tr);
     });
     const avg = el('tr', { class: 'hm-avg' }, el('th', { scope: 'row', class: 'hm-person', text: 'Team average' }));
-    g.areas.forEach(a => avg.appendChild(el('td', { class: 'hm-plain', text: a.avg === null ? '—' : String(a.avg) })));
-    avg.appendChild(el('td', { class: 'hm-plain', text: g.overallAvg === null ? '—' : String(g.overallAvg) }));
+    g.areas.forEach(a => avg.appendChild(el('td', { class: 'hm-plain', text: a.avg === null ? 'None' : String(a.avg) })));
+    avg.appendChild(el('td', { class: 'hm-plain', text: g.overallAvg === null ? 'None' : String(g.overallAvg) }));
     body.appendChild(avg);
     table.appendChild(body);
   } else {
@@ -1515,7 +1574,7 @@ function renderSkillsGrid(){
       el('p', { text: 'Team average ' + g.strength.avg + '.' + (gridView === 'person' && g.mentors.length ? ' ' + g.mentors.join(' and ') + ' could help others here.' : '') })));
   }
   side.appendChild(el('div', { class: 'hm-call' }, el('strong', { text: 'Reading the grid' }),
-    el('p', { text: 'Look down a column for a team-wide gap (a course for everyone), and across a row for one person\'s plan (a one-to-one conversation).' })));
+    el('p', { text: 'Look down a column for a team wide gap (a course for everyone), and across a row for one person\'s plan (a one to one conversation).' })));
 }
 $('gridByPerson').addEventListener('click', () => { gridView = 'person'; renderSkillsGrid(); });
 $('gridTeamOnly').addEventListener('click', () => { gridView = 'team'; renderSkillsGrid(); });
@@ -1640,7 +1699,7 @@ function statusPills(r){
 }
 
 function nameCell(r){
-  const label = r.name || r.email || (r.removedIdentity ? 'Account deleted' : '—');
+  const label = r.name || r.email || (r.removedIdentity ? 'Account deleted' : 'None');
   const sub = r.name && r.email ? r.email : (r.removedIdentity ? (r.status === 'active' ? 'Name and email removed. Remove them to free the seat.' : 'Name and email removed.') : '');
   return el('td', null,
     el('div', { class: 'cell-name' }, label, r.role === 'admin' ? el('span', { class: 'role-tag', text: 'Admin' }) : null),
@@ -1655,12 +1714,12 @@ function progressCell(p){
 }
 
 function levelCell(p){
-  if (!p.assessed) return el('td', { text: '—' });
-  return el('td', null, el('div', { text: p.tierLabel || '—' }), p.overallPct !== null ? el('div', { class: 'cell-sub', text: p.overallPct + '% overall' }) : null);
+  if (!p.assessed) return el('td', { text: 'None' });
+  return el('td', null, el('div', { text: p.tierLabel || 'None' }), p.overallPct !== null ? el('div', { class: 'cell-sub', text: p.overallPct + '% overall' }) : null);
 }
 
 function lastActiveCell(p){
-  return el('td', { class: 'nowrap', text: p.lastActiveAt ? fmtDate(Date.parse(p.lastActiveAt)) : '—' });
+  return el('td', { class: 'nowrap', text: p.lastActiveAt ? fmtDate(Date.parse(p.lastActiveAt)) : 'None' });
 }
 
 /* ---------------------------------------------- roles and skills shapes (C4) */
@@ -1684,7 +1743,7 @@ function personShape(r){
 }
 function roleCell(r){
   const roles = companyRoles(), cur = data.roles[r.id] || '';
-  if (isArchived() || data.rolesError) return el('td', { text: cur ? roleTitle(cur) : '—' });
+  if (isArchived() || data.rolesError) return el('td', { text: cur ? roleTitle(cur) : 'None' });
   const sel = el('select', { class: 'role-pick', 'aria-label': 'Role for ' + (r.name || r.email || 'this person') });
   sel.appendChild(el('option', { value: '', text: 'No role' }));
   const groups = {};
@@ -1740,7 +1799,7 @@ function shapeDetail(r){
       const taken = data.assignments.some(x => x.course === course);
       const btn = isArchived() ? null : el('button', { class: 'btn btn-ghost btn-small', type: 'button', text: taken ? 'Course assigned' : 'Assign a course' });
       if (btn){ if (taken) btn.disabled = true; else btn.addEventListener('click', () => openAssignForm(course)); }
-      list.appendChild(el('li', null, el('span', { class: 'cell-name', text: g.name }), ' — ' + (g.level ? SH_LEVEL[Math.max(1, Math.round(g.level))] : 'not yet known') + ', role asks ' + SH_LEVEL[g.target] + ' ', btn));
+      list.appendChild(el('li', null, el('span', { class: 'cell-name', text: g.name }), ': ' + (g.level ? SH_LEVEL[Math.max(1, Math.round(g.level))] : 'not yet known') + ', role asks ' + SH_LEVEL[g.target] + ' ', btn));
     });
     side.appendChild(list);
   }
@@ -1776,7 +1835,7 @@ function renderStyles(){
     '<div class="st-foot">' + (canEdit ? '<button type="button" class="btn btn-primary btn-small" id="stSave">Save sharing settings</button>' : '<span class="hint">Only this company\'s admins can change these.</span>') +
       '<span class="hint" id="stMsg" role="status"></span></div>' +
     '<p class="hint" style="margin:12px 0 0;">' + (data.styles.settings.mode === 'none' ? 'Nothing is shared right now.' : data.styles.shared + ' ' + (data.styles.shared === 1 ? 'person has' : 'people have') + ' a work style shared with the company.') + ' ' +
-      (data.styles.teamView ? 'The team view is on: people see the styles they\'re allowed to on their DISC Work Styles page.' : 'Seeing teammates\' styles (the team view) is a paid add-on: <a href="/request-info">ask us about it</a>. Until then, only you as admins can see shared styles here.') + '</p>' +
+      (data.styles.teamView ? 'The team view is on: people see the styles they\'re allowed to on their DISC Work Styles page.' : 'Seeing teammates\' styles (the team view) is a paid add on: <a href="/request-info">ask us about it</a>. Until then, only you as admins can see shared styles here.') + '</p>' +
     (data.styles.settings.mode !== 'none' && data.styles.shared ? '<button type="button" class="btn btn-ghost btn-small" id="stShowPeople" style="margin-top:8px;">Show shared work styles</button><div id="stPeople"></div>' : '') +
     styleRequestsHtml(canEdit);
   box.querySelectorAll('input[name=stMode]').forEach(x => x.addEventListener('change', () => { styleDraft.mode = x.value; renderStyles(); }));
@@ -1907,7 +1966,7 @@ function renderShapeTeam(){
         const row = p.sh.rows.find(x => x.key === c.key) || {};
         if (row.status === 'below') below[c.key] = (below[c.key] || 0) + 1;
         tr.appendChild(el('td', { class: 'sh-c st-' + (row.status || 'none'), title: c.name + ': ' + (row.level ? SH_LEVEL[Math.max(1, Math.round(row.level))] : 'not yet known') + (row.target ? ', role asks ' + SH_LEVEL[row.target] : ''),
-          text: row.level ? row.level.toFixed(1) : '—' }));
+          text: row.level ? row.level.toFixed(1) : 'None' }));
       });
       body.appendChild(tr);
     });
@@ -1982,7 +2041,7 @@ function detailRow(r, cols){
     if (!p.assessed){
       box.appendChild(el('div', { text: 'Not taken yet.' }));
     } else {
-      box.appendChild(el('div', { text: (p.tierLabel || '—') + (p.overallPct !== null ? ' · ' + p.overallPct + '% overall' : '') +
+      box.appendChild(el('div', { text: (p.tierLabel || 'None') + (p.overallPct !== null ? ' · ' + p.overallPct + '% overall' : '') +
         (p.takenAt ? ' · taken ' + fmtDate(Date.parse(p.takenAt)) : '') }));
       if (p.categoryPct){
         box.appendChild(el('div', { class: 'chips', style: 'margin-top:6px;' },
@@ -1992,7 +2051,7 @@ function detailRow(r, cols){
       if (p.answers.length){
         box.appendChild(el('ol', { class: 'answer-list' }, ...p.answers.map(x =>
           el('li', null, el('div', { class: 'cell-name', text: x.question || ('Question ' + x.n) }),
-            el('div', { text: (x.answer || '—') + (typeof x.points === 'number' ? '  (' + x.points + ' pts)' : '') })))));
+            el('div', { text: (x.answer || 'None') + (typeof x.points === 'number' ? '  (' + x.points + ' pts)' : '') })))));
       } else {
         box.appendChild(el('div', { class: 'cell-sub', text: 'No individual answers were recorded for this assessment (it was taken before answers were saved).' }));
       }
@@ -2010,14 +2069,14 @@ function detailRow(r, cols){
       p.planCourses.forEach(c => {
         if (!c.done && !courses[c.id]) return;
         items.push(el('li', null, el('span', { class: 'cell-name', text: C.prettyCourseId(c.id) }),
-          ' — ' + c.done + ' of ' + c.lessons + ' lessons' + (c.finished ? ' ✓ finished' : '')));
+          ': ' + c.done + ' of ' + c.lessons + ' lessons' + (c.finished ? ' ✓ finished' : '')));
       });
       ids.filter(id => !assigned[id]).forEach(id => {
         const total = C.LESSON_COUNTS[id] || 0;
         const done = C.lessonsDone(courses, id);
         if (!done && !(courses[id] && courses[id].completed && courses[id].completed.length)) return;
         items.push(el('li', null, el('span', { class: 'cell-name', text: C.prettyCourseId(id) }),
-          ' — ' + done + (total ? ' of ' + total : '') + ' lessons (not in their current plan)'));
+          ': ' + done + (total ? ' of ' + total : '') + ' lessons (not in their current plan)'));
       });
       box.appendChild(items.length ? el('ul', { class: 'answer-list' }, ...items) : el('div', { text: 'No lessons finished yet.' }));
       box.appendChild(el('div', { class: 'cell-sub', style: 'margin-top:6px;', text: 'Their plan: ' + p.planDone + ' of ' + p.planTotal + ' lessons across ' + plural(p.coursesAssigned, 'course') + '.' }));
@@ -2138,7 +2197,7 @@ function inviteRow(p){
         onclick: (e) => sendOneEmail(p.token, p.email, e.currentTarget, true) }));
     }
     // An expired invite, one already emailed three times, or one somebody else created
-    // gets a brand-new link made (and emailed) in one click.
+    // gets a brand new link made (and emailed) in one click.
     if (p.status === 'expired' || tooMany || (p.status === 'invited' && !p.mine)){
       actions.appendChild(el('button', { class: 'btn btn-primary btn-small', type: 'button',
         text: p.status === 'expired' ? 'Renew & email' : 'New link & email',
@@ -2149,8 +2208,8 @@ function inviteRow(p){
   }
   const status = el('span', { class: 'pill ' + (p.status === 'invited' ? 'invited' : 'expired'), text: p.status === 'invited' ? 'Invited' : 'Invite expired' });
   return el('tr', null,
-    el('td', null, el('div', { class: 'cell-name', text: p.name || '—' })),
-    el('td', { text: p.email || '—' }),
+    el('td', null, el('div', { class: 'cell-name', text: p.name || 'None' })),
+    el('td', { text: p.email || 'None' }),
     el('td', { text: p.role === 'admin' ? 'Admin' : 'User' }),
     el('td', null, status, el('div', { class: 'cell-sub', text: (p.status === 'expired' ? 'Expired ' : 'Expires ') + fmtDate(p.expiresAtMs) }),
       es.sent ? el('div', { class: 'cell-sub', text: 'Emailed ✓' + (es.sent > 1 ? ' (' + es.sent + ' times)' : '') }) : null),
@@ -2310,8 +2369,8 @@ async function slackDisconnect(){
 }
 
 /* ------------------------------------------------------------ invite emails */
-// Asks the Apps Script backend to email one invite. The backend re-reads the
-// invite as the signed-in person and only sends invites that person created.
+// Asks the Apps Script backend to email one invite. The backend re reads the
+// invite as the signed in person and only sends invites that person created.
 function callBackend(params){
   return new Promise((resolve) => {
     const cb = 'companyCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
@@ -2334,7 +2393,7 @@ function callBackend(params){
 }
 
 const EMAIL_ERRORS = {
-  not_verified: 'Your sign-in could not be confirmed. Reload the page and try again.',
+  not_verified: 'Your sign in could not be confirmed. Reload the page and try again.',
   invite_not_found: 'That invite could not be found.',
   not_your_invite: 'Only the person who created an invite can email it. Use "New link & email" or copy the link.',
   invite_not_open: 'That invite is no longer open (used, revoked or expired).',
@@ -2526,6 +2585,7 @@ $('usersFile').addEventListener('change', async () => {
   $('usersText').value = await f.text();
   previewUsers();
 });
+$('setupInviteBtn').addEventListener('click', () => { $('inviteCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('addUsersBtn').click(); });
 $('addUsersBtn').addEventListener('click', () => {
   $('adminForm').style.display = 'none';
   $('usersForm').style.display = 'block';

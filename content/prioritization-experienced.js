@@ -1,5 +1,5 @@
 /* ================================================================
-   COURSE CONTENT: Prioritization & Trade-offs, Lots of Experience
+   COURSE CONTENT: Prioritization & Tradeoffs, Lots of Experience
    Source article: "The Feature Fallacy: Why Shipping More Isn't
    Helping Your Users (and What To Do Instead)" (Robert Merrell,
    LinkedIn)
@@ -36,10 +36,10 @@ window.CONTENT_OVERRIDES["prioritization-experienced"] = {
       },
       body: `
         <p>If you measure progress by how many features ship, you'll eventually ship yourself into irrelevance. The teams that win aren't the ones with the longest release notes. They're the ones with the shortest path to a meaningful outcome.</p>
-        <p>This isn't anti-shipping. It's pro <strong>value density</strong>: the ratio of outcome created to effort required. When value density goes up, adoption, retention, and trust follow. When it goes down, your backlog grows faster than your business.</p>
+        <p>This isn't anti shipping. It's pro <strong>value density</strong>: the ratio of outcome created to effort required. When value density goes up, adoption, retention, and trust follow. When it goes down, your backlog grows faster than your business.</p>
         <p>Every feature you add quietly charges three taxes:</p>
         <ul>
-          <li><strong>Context-switch tax.</strong> Every new feature branches the mental model, for users and for teams. Users pay with cognitive load; teams pay with QA, docs, analytics events, and support scripts.</li>
+          <li><strong>Context switch tax.</strong> Every new feature branches the mental model, for users and for teams. Users pay with cognitive load; teams pay with QA, docs, analytics events, and support scripts.</li>
           <li><strong>Adoption tax.</strong> Features don't adopt themselves. They need activation points, enablement, and discoverability. Shipping without an adoption path is just inventory.</li>
           <li><strong>Quality tax.</strong> More surface area means more edge cases. In regulated spaces the quality debt compounds with safety and compliance risk. It's quiet, until it isn't.</li>
         </ul>
@@ -79,7 +79,7 @@ window.CONTENT_OVERRIDES["prioritization-experienced"] = {
         {
           question: "A team ships a feature and moves on without an activation path, enablement, or discoverability work. Which \"tax\" are they ignoring?",
           options: [
-            "The context-switch tax",
+            "The context switch tax",
             "The adoption tax",
             "The quality tax"
           ],
@@ -129,13 +129,13 @@ window.CONTENT_OVERRIDES["prioritization-experienced"] = {
       body: `
         <p>Here's a simple loop that travels well across domains. Think <strong>OEM</strong>.</p>
         <div data-fig="oem"></div>
-        <p><strong>Outcome-first.</strong> Define the end state in observable terms: "reduce median prescription time from 4:30 to 2:00." Not "improve the orders experience."</p>
-        <p><strong>Evidence-backed.</strong> Tie the bet to a falsifiable hypothesis and a minimum viable measurement plan. If nothing could prove you wrong, it's not a bet. It's a wish.</p>
+        <p><strong>Outcome first.</strong> Define the end state in observable terms: "reduce median prescription time from 4:30 to 2:00." Not "improve the orders experience."</p>
+        <p><strong>Evidence backed.</strong> Tie the bet to a falsifiable hypothesis and a minimum viable measurement plan. If nothing could prove you wrong, it's not a bet. It's a wish.</p>
         <p><strong>Minimally sufficient.</strong> Ship the smallest intervention that can move the outcome for a narrow segment. Then scale.</p>
       `,
       checks: [
         {
-          question: "Which of these is an \"outcome-first\" statement in the sense this lesson means?",
+          question: "Which of these is an \"outcome first\" statement in the sense this lesson means?",
           options: [
             "\"Redesign the orders screen with templates and bulk actions\"",
             "\"Raise orders completion from 38% to 70% and cut median time from 3:10 to 1:45\"",
@@ -145,7 +145,7 @@ window.CONTENT_OVERRIDES["prioritization-experienced"] = {
           explanation: "An outcome is stated in observable, measurable terms. The other two describe a solution or a vibe, neither of which tells you whether you succeeded."
         },
         {
-          question: "What makes a bet \"evidence-backed\" here?",
+          question: "What makes a bet \"evidence backed\" here?",
           options: [
             "A senior leader has signed off on it",
             "It's tied to a falsifiable hypothesis and a plan to measure whether it moved the outcome",
@@ -163,7 +163,7 @@ window.CONTENT_OVERRIDES["prioritization-experienced"] = {
         "bet": {
           "type": "record",
           "title": "A bet, written down",
-          "heading": "Bet: auto-attach patient context for charge nurses at shift change",
+          "heading": "Bet: attach automatically patient context for charge nurses at shift change",
           "rows": [
             [
               "Belief",
@@ -175,12 +175,12 @@ window.CONTENT_OVERRIDES["prioritization-experienced"] = {
             ],
             [
               "Leading indicator",
-              "Step-3 (code search) drop-off rate",
+              "Step 3 (code search) drop off rate",
               "teal"
             ],
             [
               "Kill criteria",
-              "Drop-off not down 10 points in 3 weeks, so stop",
+              "Drop off not down 10 points in 3 weeks, so stop",
               "coral"
             ],
             [
@@ -221,13 +221,13 @@ window.CONTENT_OVERRIDES["prioritization-experienced"] = {
             "It's a vanity metric included to make reviews look good"
           ],
           correct: 1,
-          explanation: "The outcome metric is often slow. A leading indicator gives you a read weeks earlier, which is what makes a monthly kill-or-double-down review possible."
+          explanation: "The outcome metric is often slow. A leading indicator gives you a read weeks earlier, which is what makes a monthly kill or double down review possible."
         },
         {
-          question: "Three weeks in, the leading indicator hasn't moved and the pre-written kill criteria were met at the last review. The team is confident results are \"about to land.\" What does the bet map say?",
+          question: "Three weeks in, the leading indicator hasn't moved and the prewritten kill criteria were met at the last review. The team is confident results are \"about to land.\" What does the bet map say?",
           options: [
             "Extend the timeline. Conviction from the people closest to the work is a strong signal",
-            "Honor the criteria: stop, or make an explicit, visible re-decision. The number was set precisely so it couldn't be argued away later",
+            "Honor the criteria: stop, or make an explicit, visible new decision. The number was set precisely so it couldn't be argued away later",
             "Quietly drop the kill criteria and keep the bet running until the next review"
           ],
           correct: 1,
@@ -242,18 +242,18 @@ window.CONTENT_OVERRIDES["prioritization-experienced"] = {
         <p>Concrete ways to raise value density on a real critical path. Step through them.</p>
       `,
       steps: [
-        { title: "Segment before you scale", detail: "Design for one high-value workflow first (\"charge nurse during shift change,\" not \"all clinicians\"). Optimize locally, then generalize. You get cleaner UX and a much clearer causal signal about what actually worked." },
-        { title: "Default to workflow, not widgets", detail: "Ask \"what steps disappear?\" not \"what screens can we add?\" Inline actions, automation hooks, and smart defaults usually beat net-new features on value density." },
-        { title: "Measure the path, not the page", detail: "Instrument end to end: start rate, completion rate, time-to-complete, drop-offs. Report \"time-to-outcome\" the way you report uptime. The latency that matters is the user's time-to-value." },
-        { title: "Design for reversibility", detail: "Feature flags, shadow modes, opt-in cohorts. Make wrong bets cheap and reversible; make irreversible bets rare and deliberate." },
-        { title: "Run a weekly Outcomes Review", detail: "One standing ritual with Engineering. What did we learn this week? What can we ship next week to learn faster? Product owns problem definition and kill criteria; Engineering owns collapsing time-to-learning." }
+        { title: "Segment before you scale", detail: "Design for one high value workflow first (\"charge nurse during shift change,\" not \"all clinicians\"). Optimize locally, then generalize. You get cleaner UX and a much clearer causal signal about what actually worked." },
+        { title: "Default to workflow, not widgets", detail: "Ask \"what steps disappear?\" not \"what screens can we add?\" Inline actions, automation hooks, and smart defaults usually beat net new features on value density." },
+        { title: "Measure the path, not the page", detail: "Instrument end to end: start rate, completion rate, time to complete, drop offs. Report \"time to outcome\" the way you report uptime. The latency that matters is the user's time to value." },
+        { title: "Design for reversibility", detail: "Feature flags, shadow modes, opt in cohorts. Make wrong bets cheap and reversible; make irreversible bets rare and deliberate." },
+        { title: "Run a weekly Outcomes Review", detail: "One standing ritual with Engineering. What did we learn this week? What can we ship next week to learn faster? Product owns problem definition and kill criteria; Engineering owns collapsing time to learning." }
       ],
       checks: [
         {
           question: "\"Default to workflow, not widgets\" is mainly a prompt to ask which question?",
           options: [
             "\"What screens or controls can we add to cover this need?\"",
-            "\"What steps can we remove, automate, or pre-fill so the user does less?\"",
+            "\"What steps can we remove, automate, or prefill so the user does less?\"",
             "\"Which competitor features are we missing?\""
           ],
           correct: 1,
@@ -281,17 +281,17 @@ window.CONTENT_OVERRIDES["prioritization-experienced"] = {
         <p>The OEM approach instead:</p>
         <ul>
           <li><strong>Outcome:</strong> raise completion to 70%, cut median time from 3:10 to 1:45.</li>
-          <li><strong>Evidence:</strong> session replays and path analysis showed friction on patient-context switching and code search.</li>
-          <li><strong>Minimum:</strong> auto-attach patient context, pre-populate three likely order codes by unit and shift, add keyboard-first quick search.</li>
+          <li><strong>Evidence:</strong> session replays and path analysis showed friction on patient context switching and code search.</li>
+          <li><strong>Minimum:</strong> attach automatically patient context, prefill three likely order codes by unit and shift, add keyboard first quick search.</li>
         </ul>
-        <p>Result after six weeks: 74% completion, 1:41 median time, and zero net-new "features." Massive value density.</p>
+        <p>Result after six weeks: 74% completion, 1:41 median time, and zero net new "features." Massive value density.</p>
       `,
       checks: [
         {
-          question: "The Orders example moved completion from 38% to 74% with \"zero net-new features.\" What does that illustrate about prioritization?",
+          question: "The Orders example moved completion from 38% to 74% with \"zero net new features.\" What does that illustrate about prioritization?",
           options: [
             "Rebuilds are usually the fastest path to a better number",
-            "The highest-value move is often removing friction on the existing path, not adding capability, and it's found by looking at evidence, not by guessing at a redesign",
+            "The highest value move is often removing friction on the existing path, not adding capability, and it's found by looking at evidence, not by guessing at a redesign",
             "Completion rate is a vanity metric that shouldn't drive decisions"
           ],
           correct: 1,
@@ -306,7 +306,7 @@ window.CONTENT_OVERRIDES["prioritization-experienced"] = {
             "Ship the top 10 by stakeholder request count to build goodwill, then reassess"
           ],
           correct: 1,
-          explanation: "That's OEM applied to a real path, plus working the denominator. Effort-ranking and request-counting both optimize for shipping volume, which is the fallacy this course is about."
+          explanation: "That's OEM applied to a real path, plus working the denominator. Effort ranking and request counting both optimize for shipping volume, which is the fallacy this course is about."
         }
       ],
       reflection: {

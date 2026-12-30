@@ -11,7 +11,7 @@ const ask = async (q) => { $('chInput').value = q; $('chForm').dispatchEvent(new
   try {
     await until(() => $('chThread').children.length > 0 && $('chAccess').textContent);
     if (window.__scn === 'free') {
-      t('the coach opens with what it would do next, and suggested questions', /Hi Casey/.test($('chThread').textContent) && /Targeted Prioritization & Trade-offs session/.test($('chThread').textContent) && $('chThread').querySelectorAll('.cc-sg').length === 5);
+      t('the coach opens with what it would do next, and suggested questions', /Hi Casey/.test($('chThread').textContent) && /Targeted Prioritization & Tradeoffs session/.test($('chThread').textContent) && $('chThread').querySelectorAll('.cc-sg').length === 5);
       t('a free account sees how many messages are left', /Free chat · 10 messages left/.test($('chAccess').textContent), $('chAccess').textContent);
       t('the side panel shows what the coach is using: areas and recent answers', $('chUsing').children.length === 7 && /Missed/.test($('chRecent').textContent));
       await ask('How do I prioritize requests?');

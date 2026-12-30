@@ -16,7 +16,7 @@
     store['workspaces/orgA/notes/noteOther01'] = { kind: 'note', title: 'Harbor call', body: 'Harbor asked about route planning again.', links: ['acct000001'], source: 'Call, 3 Jun', authorId: 'uOther', authorName: 'Olive', createdAt: { toMillis: function(){ return Date.now() - 3 * 864e5; } }, updatedAt: ts };
     store['workspaces/orgA'] = { valueMode: scn === 'admin' ? 'either' : 'bands', areas: ['Scheduling', 'Mobile'] };
     var it = function (o) { return Object.assign({ note: '', area: '', status: '', date: '', links: [], band: '', value: null, tier: 0, votes: 0, createdBy: 'uOther', createdAt: ts, updatedBy: 'uOther', updatedAt: ts }, o); };
-    store['workspaces/orgA/items/goal000001'] = it({ type: 'goal', title: 'Grow mid-market', status: 'on_track', date: '2027-12-31' });
+    store['workspaces/orgA/items/goal000001'] = it({ type: 'goal', title: 'Grow mid market', status: 'on_track', date: '2027-12-31' });
     store['workspaces/orgA/items/rel0000001'] = it({ type: 'release', title: 'Summer release', date: '2027-06-20', links: ['goal000001'] });
     store['workspaces/orgA/items/acct000001'] = it({ type: 'account', title: 'Harbor Plumbing', band: 'b4', value: 380000, tier: 3 });
     store['workspaces/orgA/items/idea000001'] = it({ type: 'idea', title: 'Route planning', area: 'Scheduling', status: 'new', votes: 12, links: ['acct000001'], createdBy: uid });

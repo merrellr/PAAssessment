@@ -13,11 +13,11 @@
   const DOMAINS = [
     ['discovery', 'Customer & Market Discovery'],
     ['strategy', 'Product Strategy & Roadmapping'],
-    ['prioritization', 'Prioritization & Trade-offs'],
+    ['prioritization', 'Prioritization & Tradeoffs'],
     ['execution', 'Execution & Delivery'],
     ['stakeholder', 'Stakeholder Communication & Influence'],
-    ['aiIndividual', 'AI Fluency — Individual'],
-    ['aiOrg', 'AI Fluency — Organizational']
+    ['aiIndividual', 'AI Fluency: Individual'],
+    ['aiOrg', 'AI Fluency: Organizational']
   ];
   const labels = {};
   DOMAINS.forEach(d => { labels[d[0]] = d[1]; });
@@ -341,7 +341,7 @@
   }
   function setOf(p) { return (p && p.questionSet) || 'v1'; }
 
-  /* ----------------------------------------------------------- the roll-up */
+  /* ----------------------------------------------------------- the roll up */
   // Numbers for the top of the dashboard. `rows` are the ACTIVE people only.
   function rollup(rows) {
     const out = {

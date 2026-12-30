@@ -1,6 +1,6 @@
 /* The pilot and customer tracker (owner-pilot.html): where a company is in the
    journey from prospect to active customer, the run book of things to do at each
-   stage, the goals agreed for a pilot and whether they are met, a before-and-after
+   stage, the goals agreed for a pilot and whether they are met, a before and after
    comparison from the weekly snapshots, and a simple health check once someone is
    a customer. Pure logic (no Firebase, no page code), tested in
    tests/pilot-core.test.mjs. Needs company-core.js and company-report.js first. */
@@ -43,10 +43,10 @@
       { id: 'baseline', text: 'Save the baseline (a snapshot of where they start)', auto: 'baseline', hint: 'Do this once most people have taken the assessment.' },
       { id: 'joined', text: 'At least 80% of the people you invited have joined', auto: 'joined80' },
       { id: 'assessed', text: 'At least 90% of the people have taken the assessment', auto: 'assessed90' },
-      { id: 'check1', text: 'Check-in call after week 1: remove blockers' },
+      { id: 'check1', text: 'Check in call after week 1: remove blockers' },
       { id: 'remind', text: 'Remind anyone who has not started (the report lists who is quiet)' },
       { id: 'started', text: 'At least 60% of the people have started learning', auto: 'started60' },
-      { id: 'check2', text: 'Mid-pilot check-in: share progress with the sponsor' },
+      { id: 'check2', text: 'Mid pilot check in: share progress with the sponsor' },
       { id: 'feedback', text: 'Ask two or three people for a sentence of feedback' }
     ] },
     review: { title: 'The pilot review', items: [
@@ -61,12 +61,12 @@
       { id: 'invite_all', text: 'Invite everyone covered by the contract' },
       { id: 'admin_train', text: 'Walk the admin through the dashboard and the report' },
       { id: 'announce', text: 'Help them announce it to the team (a short email they can send)' },
-      { id: 'cadence', text: 'Set the next check-in date and the review dates (30, 60 and 90 days)' },
-      { id: 'd30', text: '30-day review held' }
+      { id: 'cadence', text: 'Set the next check in date and the review dates (30, 60 and 90 days)' },
+      { id: 'd30', text: '30 day review held' }
     ] },
     grow: { title: 'Keeping a customer', items: [
-      { id: 'd60', text: '60-day review held' },
-      { id: 'd90', text: '90-day review held, results shared with the sponsor' },
+      { id: 'd60', text: '60 day review held' },
+      { id: 'd90', text: '90 day review held, results shared with the sponsor' },
       { id: 'renewal', text: 'Renewal date set, with a reminder two months before' },
       { id: 'expand', text: 'Asked whether other teams could use it' },
       { id: 'proof', text: 'Asked for a testimonial or a short case study (with their permission)' }
@@ -189,10 +189,10 @@
     const due = input.pilot.nextCheckin;
     if (due && DAY_RE.test(due)) {
       const late = Math.floor((nowMs - Date.parse(due + 'T00:00:00Z')) / DAY);
-      if (late > 14) bump('red', 'The next check-in is ' + late + ' days overdue.');
-      else if (late > 0) bump('amber', 'The next check-in was due ' + plural(late, 'day') + ' ago.');
+      if (late > 14) bump('red', 'The next check in is ' + late + ' days overdue.');
+      else if (late > 0) bump('amber', 'The next check in was due ' + plural(late, 'day') + ' ago.');
     } else {
-      bump('amber', 'No next check-in is set.');
+      bump('amber', 'No next check in is set.');
     }
     const renew = input.pilot.renewalDate;
     if (renew && DAY_RE.test(renew)) {
@@ -289,7 +289,7 @@
     }
     if (stage.phase === 'onboard' || stage.phase === 'grow') {
       if (ctx.health && ctx.health.level !== 'green') ctx.health.reasons.slice(0, 2).forEach(add);
-      if (!p.nextCheckin) add('Set the next check-in date.');
+      if (!p.nextCheckin) add('Set the next check in date.');
       if (!p.renewalDate) add('Set the renewal date.');
     }
     return out;

@@ -5,7 +5,7 @@
    before </body>:   <script type="module" src="account-menu.js"></script>        */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit, where, writeBatch, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { hasTwoStep, twoStepOffered } from "./two-step.js";
 
 const firebaseConfig = {
@@ -28,7 +28,7 @@ if (window.self === window.top) {
   const db = getFirestore(app);
   let wrap = null;
   let placer = null;   // the function that keeps the button level with the logo
-  let token = 0;   // a newer sign-in or sign-out makes an older, slower lookup stop
+  let token = 0;   // a newer sign in or sign-out makes an older, slower lookup stop
 
   const STYLE = [
     '.pa-acct{position:absolute;z-index:40;font-family:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;}',
@@ -127,7 +127,7 @@ if (window.self === window.top) {
     btn.id = 'paAccountBtn';
     btn.setAttribute('aria-haspopup', 'true');
     btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', 'Account menu');
+    btn.setAttribute('aria-label', 'Profile, account menu');   // starts with what it shows
     btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
     btn.appendChild(document.createTextNode('Profile'));
 
@@ -152,6 +152,7 @@ if (window.self === window.top) {
     menu.appendChild(link('My Learning', '/my-learning', /^\/my-learning/.test(location.pathname) || /view=learning/.test(location.search)));
     menu.appendChild(link('My Toolkits', '/my-tools', page === 'my-tools.html'));
     menu.appendChild(link('My notes', '/my-notes', page === 'my-notes.html'));
+    menu.appendChild(link('Progress snapshot', '/snapshot', page === 'snapshot.html'));
     // Company guides: step by step guides an active member's company has published (guides.html)
     if (flags.member && flags.guidesOn) menu.appendChild(link('Company guides', '/guides', page === 'guides.html'));
     // Guide Studio: people the owner made Guide Admins (owner console), and the owner
@@ -210,6 +211,13 @@ if (window.self === window.top) {
     if (e.key === 'Escape' && wrap && !wrap.querySelector('.pa-acct-menu').hidden) close(true);
   });
 
+  // The switches that are on unless the company switched them off (orgFeatures, owner.html).
+  const OPEN_FEATURES = ['whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'weeklyHabit'];
+  function featuresOf(f){ const out = {}; OPEN_FEATURES.forEach(k => { out[k] = f[k] !== false; }); return out; }
+  function shareFeatures(f){
+    window.PAFeatures = f;
+    try { window.dispatchEvent(new CustomEvent('pa-features', { detail: f })); } catch (e) { /* old browser */ }
+  }
   async function lookUp(user){
     const flags = { owner: false, companyAdmin: false, guideAdmin: false, member: false, guidesOn: false };
     await Promise.all([
@@ -224,12 +232,18 @@ if (window.self === window.top) {
       }).catch(() => { /* no company */ })
     ]);
     // Company guides and Guide Studio need Guides switched on for the company (orgFeatures.guides)
-    if (flags.member) flags.guidesOn = await getDoc(doc(db, 'orgFeatures', flags.orgId)).then(s => s.exists() && s.data().guides === true).catch(() => false);
+    // and What's new and the grounded Assistant, which are on unless the company switched them off (orgFeatures.whatsNew,
+    // orgFeatures.assistant === false). Shared with the page as window.PAFeatures and a "pa-features" event (pa-shell.js).
+    if (flags.member) {
+      const f = await getDoc(doc(db, 'orgFeatures', flags.orgId)).then(s => (s.exists() ? s.data() : {})).catch(() => ({}));
+      flags.guidesOn = f.guides === true;
+      shareFeatures(featuresOf(f));
+    } else shareFeatures(featuresOf({}));
     return flags;
   }
 
-  /* The welcome email. A brand-new account (made in the last two days) asks the email script, once, to send it.
-     The script checks the sign-in token, sends only to that account's own address, and remembers who has had one,
+  /* The welcome email. A brand new account (made in the last two days) asks the email script, once, to send it.
+     The script checks the sign in token, sends only to that account's own address, and remembers who has had one,
      so asking again is harmless. If it fails (script busy, Gmail limit) the page simply asks again next time. */
   const BACKEND = "https://script.google.com/macros/s/AKfycbyMQnshyho2q3igshqZmIm6RyJCYl1WsRJbShHz2blCt81iVmlngeNlYfO0QltR7TjwHg/exec";
   const WELCOME_WITHIN_MS = 2 * 86400000;
@@ -247,13 +261,112 @@ if (window.self === window.top) {
       (window.PAJsonp || function (s) { document.body.appendChild(s); })(script);
     });
   }
-  // For the search menu's "Ask AI" (pa-shell.js) and the feedback form: the signed-in person's token, and the same
+  // For the search menu's "Ask AI" (pa-shell.js) and the feedback form: the signed in person's token, and the same
   // JSONP call to the script.
   window.PAAccount = {
     user: null, ready: false,
     idToken: () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null)),
-    backend: backend
+    backend: backend,
+    // The signed in learner's own progress record: read it, or merge a patch into it (firestore.rules: progress/{uid}
+    // is theirs alone). Both resolve to null when nobody is signed in, so a page can fall back to this device.
+    loadProgress: () => (auth.currentUser ? getDoc(doc(db, 'progress', auth.currentUser.uid)).then(s => (s.exists() ? s.data() : {})).catch(() => null) : Promise.resolve(null)),
+    saveProgress: (patch) => (auth.currentUser && patch ? setDoc(doc(db, 'progress', auth.currentUser.uid), patch, { merge: true }).then(() => true).catch(() => false) : Promise.resolve(null)),
+    compass: compassStore(),
+    saved: savedStore(),
+    // The learner's own saved toolkit work (savedTools, owner only): which tool, its title and summary, for the
+    // snapshot's Playbook Templates and Impact Score summaries. The tool data itself is not read out.
+    myTools: async () => {
+      const u = auth.currentUser; if (!u) return [];
+      const snap = await getDocs(query(collection(db, 'savedTools'), where('uid', '==', u.uid), limit(100))).catch(() => null);
+      return snap ? snap.docs.map((s) => { const d = s.data(); return { tool: d.tool, title: d.title || '', summary: d.summary || '', updatedAt: d.updatedAt && d.updatedAt.toMillis ? d.updatedAt.toMillis() : 0 }; }) : [];
+    },
+    // For a company admin: the area scores from the team's shared records, and nothing else (no names, emails or
+    // answers leave this function). null for anyone who is not an active admin.
+    teamScores: async () => {
+      const u = auth.currentUser; if (!u) return null;
+      const m = await getDoc(doc(db, 'memberships', u.uid)).then(s => (s.exists() ? s.data() : null)).catch(() => null);
+      if (!m || m.status !== 'active' || m.role !== 'admin' || !m.orgId) return null;
+      const snap = await getDocs(collection(db, 'orgs', m.orgId, 'members')).catch(() => null);
+      if (!snap) return null;
+      const scores = snap.docs.map((s) => { const a = s.data().assessment; return a && a.categoryPct ? Object.assign({}, a.categoryPct) : null; }).filter(Boolean);
+      return { orgName: m.orgName ? String(m.orgName) : '', scores };
+    },
+    // The Weekly Product Habit Loop (habit-ui.js). habitMark: a member's own empty entry for the week, so the team
+    // count can be shown; it holds only the time. habitTeam: for an active admin, how many entries there are this week
+    // and how many people are on the team. Neither reads or sends a name, an email or anything typed.
+    habitMark: async (week) => {
+      const u = auth.currentUser; if (!u || !/^\d{1,4}$/.test(String(week))) return false;
+      const m = await getDoc(doc(db, 'memberships', u.uid)).then(s => (s.exists() ? s.data() : null)).catch(() => null);
+      if (!m || m.status !== 'active' || !m.orgId) return false;
+      return setDoc(doc(db, 'orgHabits', m.orgId, 'weeks', String(week), 'done', u.uid), { at: serverTimestamp() }).then(() => true).catch(() => false);
+    },
+    habitTeam: async (week) => {
+      const u = auth.currentUser; if (!u || !/^\d{1,4}$/.test(String(week))) return null;
+      const m = await getDoc(doc(db, 'memberships', u.uid)).then(s => (s.exists() ? s.data() : null)).catch(() => null);
+      if (!m || m.status !== 'active' || m.role !== 'admin' || !m.orgId) return null;
+      const [done, team] = await Promise.all([
+        getDocs(collection(db, 'orgHabits', m.orgId, 'weeks', String(week), 'done')).catch(() => null),
+        getDocs(collection(db, 'orgs', m.orgId, 'members')).catch(() => null)
+      ]);
+      return done ? { count: done.size, size: team ? team.size : 0 } : null;
+    },
+    // The company's Slack connection, for the weekly prompt card (members read it; the token is never in it).
+    orgSlack: async () => {
+      const u = auth.currentUser; if (!u) return null;
+      const m = await getDoc(doc(db, 'memberships', u.uid)).then(s => (s.exists() ? s.data() : null)).catch(() => null);
+      if (!m || m.status !== 'active' || !m.orgId) return null;
+      const s = await getDoc(doc(db, 'orgSlack', m.orgId)).catch(() => null);
+      if (!s || !s.exists()) return null;
+      const d = s.data();
+      return { teamId: d.teamId || '', teamName: d.teamName || '', channelId: d.channelId || '', channelName: d.channelName || '', promptThread: d.promptThread || '' };
+    }
   };
+
+  /* The Saved Library (saved-ui.js, saved.html): the signed in learner's own users/{uid}/savedItems/{id}
+     (firestore.rules, "Saved Library"). Rejects when nobody is signed in. */
+  function savedStore() {
+    const me = () => { const u = auth.currentUser; if (!u) throw new Error('signed-out'); return u.uid; };
+    return {
+      list: async () => { const uid = me(); return (await getDocs(query(collection(db, 'users', uid, 'savedItems'), limit(200)))).docs.map((s) => {
+        const d = s.data(); return Object.assign({ id: s.id }, d, { savedAt: d.savedAt ? d.savedAt.toMillis() : Date.now() }); }); },
+      save: async (id, data) => { const uid = me(); await setDoc(doc(db, 'users', uid, 'savedItems', id), Object.assign({}, data, { savedAt: serverTimestamp() })); return true; },
+      remove: async (id) => { const uid = me(); await deleteDoc(doc(db, 'users', uid, 'savedItems', id)); return true; }
+    };
+  }
+
+  /* Saved Compass chats (compass-ui.js): the signed in learner's own users/{uid}/compassConversations/{id}, each with
+     a messages/{m000} subcollection. Only they can read or change them (firestore.rules, "Compass chats"). Every call
+     rejects when nobody is signed in, so Compass keeps the chat in this tab instead. */
+  function compassStore() {
+    const me = () => { const u = auth.currentUser; if (!u) throw new Error('signed-out'); return u.uid; };
+    const chats = (uid) => collection(db, 'users', uid, 'compassConversations');
+    const chat = (uid, id) => doc(db, 'users', uid, 'compassConversations', id);
+    const msgs = (uid, id) => collection(db, 'users', uid, 'compassConversations', id, 'messages');
+    const asChat = (s) => { const d = s.data(); return { id: s.id, title: d.title, createdAt: d.createdAt ? d.createdAt.toMillis() : 0,
+      updatedAt: d.updatedAt ? d.updatedAt.toMillis() : Date.now(), messageCount: d.messageCount || 0, tags: d.tags || [] }; };
+    return {
+      list: async (max) => { const uid = me(); const q = query(chats(uid), orderBy('updatedAt', 'desc'), limit(max || 50)); return (await getDocs(q)).docs.map(asChat); },
+      messages: async (id) => { const uid = me(); return (await getDocs(query(msgs(uid, id), orderBy('n'), limit(400)))).docs.map((s) => s.data()); },
+      // Add packed messages (compass-history-core.js packMsg) to a chat, making the chat first when it is new.
+      add: async (id, packed, meta) => {
+        const uid = me(), b = writeBatch(db), ref = chat(uid, id);
+        if (meta.isNew) b.set(ref, { title: meta.title, tags: meta.tags || [], createdAt: serverTimestamp(), updatedAt: serverTimestamp(), messageCount: meta.messageCount });
+        else b.update(ref, { title: meta.title, updatedAt: serverTimestamp(), messageCount: meta.messageCount });
+        packed.forEach((m) => b.set(doc(msgs(uid, id), meta.msgId(m.n)), Object.assign({}, m, { at: serverTimestamp() })));
+        await b.commit();
+        return { id, title: meta.title, tags: meta.tags || [], messageCount: meta.messageCount, updatedAt: Date.now(), createdAt: meta.createdAt || Date.now() };
+      },
+      rename: async (id, title) => { const uid = me(); await updateDoc(chat(uid, id), { title, updatedAt: serverTimestamp() }); return true; },
+      // Messages first, then the chat (a batch holds 500 writes; a chat has at most 400 messages).
+      remove: async (id) => {
+        const uid = me(), b = writeBatch(db);
+        (await getDocs(msgs(uid, id))).docs.forEach((s) => b.delete(s.ref));
+        b.delete(chat(uid, id));
+        await b.commit();
+        return true;
+      }
+    };
+  }
 
   async function welcomeIfNew(user){
     try {
@@ -269,7 +382,7 @@ if (window.self === window.top) {
   }
 
   /* The welcome for a company's admin: once they are an active admin who joined in the last two days, ask the script
-     (once per company) to send it. The script re-reads their membership with their own token, so it cannot be used
+     (once per company) to send it. The script re reads their membership with their own token, so it cannot be used
      to send anything else. The invitation page announces a new membership with the "pa-membership-changed" event. */
   const askedAdmin = {};
   async function adminWelcomeIfDue(user){
@@ -336,7 +449,7 @@ if (window.self === window.top) {
      by "Continue with Google") and keeps the time on the account (progress/{uid}.agreedToTermsAt). Accounts from
      before that, and anyone who hasn't agreed since the terms last changed, are asked once, here, on whatever page
      they open: "I agree" saves it; "Sign out" leaves. Brand-new accounts are left alone for a few minutes while
-     their sign-up page saves it.
+     their sign up page saves it.
      When the terms change: set TERMS_UPDATED to that date (YYYY-MM-DD) and everyone who agreed before it is asked
      again, with TERMS_CHANGED as the reason. */
   const TERMS_UPDATED = '';
@@ -344,7 +457,7 @@ if (window.self === window.top) {
   const TERMS_URL = 'https://www.productadvisory.co/terms-of-use', PRIVACY_URL = 'https://www.productadvisory.co/privacy-policy';
   function termsNeeded(data, user, now){
     const made = user.metadata && user.metadata.creationTime ? Date.parse(user.metadata.creationTime) : 0;
-    if (made && now - made < 10 * 60 * 1000) return false;          // just signed up: their sign-up page saves it
+    if (made && now - made < 10 * 60 * 1000) return false;          // just signed up: their sign up page saves it
     const at = Date.parse((data && data.agreedToTermsAt) || '') || 0;
     if (!at) return true;
     return !!TERMS_UPDATED && at < Date.parse(TERMS_UPDATED + 'T00:00:00Z');
@@ -381,10 +494,10 @@ if (window.self === window.top) {
       try {
         await setDoc(doc(db, 'progress', user.uid), { agreedToTermsAt: new Date().toISOString() }, { merge: true });
         close();
-        try { if (window.gtag) window.gtag('event', 'terms_accept', { reason: updated ? 'updated' : 'existing_account' }); } catch (e) { /* no analytics */ }
+        try { if (window.PAAnalytics) window.PAAnalytics.event('terms_accept', { reason: updated ? 'updated' : 'existing_account' }); } catch (e) { /* no analytics */ }
       } catch (e) { yes.disabled = false; err.textContent = 'That didn\'t save. Please check your connection and try again.'; }
     });
-    no.addEventListener('click', () => { signOut(auth).finally(close); });   // each page shows its own signed-out view
+    no.addEventListener('click', () => { signOut(auth).finally(close); });   // each page shows its own signed out view
     // keep the keyboard inside the dialog
     box.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab') return;
@@ -426,26 +539,26 @@ if (window.self === window.top) {
   window.addEventListener('pa-avatar', (e) => { if (photoUid) setPhoto(e.detail || ''); });
 
 
-  /* Two-step verification (two-step.js): a small card inviting people to turn it on, once their email is verified.
-     Only for accounts that sign in with a password: Google already has its own two-step check, so a Google-only
+  /* Two step verification (two step.js): a small card inviting people to turn it on, once their email is verified.
+     Only for accounts that sign in with a password: Google already has its own two step check, so a Google-only
      account (whatever its role) is never asked for a second one. Required for the owner and company admins (they can
      see other people's results): their card comes back on every page until it is on ("Later" hides it for this page
      only). Everyone else can say "Not now", which hides it for 30 days on this device.
      Not on the first visit: that belongs to the welcome, then the "tell us about your team" card (which earns a
-     badge). The card waits for a later sign-in (or a week), and while the dashboard is still asking for those
+     badge). The card waits for a later sign in (or a week), and while the dashboard is still asking for those
      details it waits for them too (for up to two weeks). Not shown on a page with the setting itself (My Profile,
      #two-step) or the invitation page. "Don't remind me again" turns the card off for good, on every device
      (progress/{uid}.twoStepNudgeOff); the setting stays in My Profile. */
   const TWO_STEP_SNOOZE_MS = 30 * 86400000, HOUR_MS = 3600000, DAY_MS = 86400000;
   async function twoStepNudge(user, flags){
     const page = location.pathname.replace(/\.html$/, '').split('/').pop();
-    if (!twoStepOffered()) return;   // paused while the project is on the free plan (two-step.js)
+    if (!twoStepOffered()) return;   // paused while the project is on the free plan (two step.js)
     if (document.getElementById('two-step') || page === 'join' || !user.emailVerified || hasTwoStep(user) || document.getElementById('pa-2s-nudge')) return;
     if (!(user.providerData || []).some(p => p.providerId === 'password')) return;
     const meta = user.metadata || {};
     const made = Date.parse(meta.creationTime || '') || 0, last = Date.parse(meta.lastSignInTime || '') || 0;
     const age = made ? Date.now() - made : Infinity;
-    if (made && age < 7 * DAY_MS && !(last - made >= HOUR_MS)) return;   // still the first sign-in
+    if (made && age < 7 * DAY_MS && !(last - made >= HOUR_MS)) return;   // still the first sign in
     const required = !!(flags.owner || flags.companyAdmin);
     const key = 'pa_2step_snooze_' + user.uid, offKey = 'pa_2step_off_' + user.uid;
     try { if (localStorage.getItem(offKey)) return; } catch (e) { /* storage off */ }
@@ -472,13 +585,13 @@ if (window.self === window.top) {
       document.head.appendChild(st);
     }
     const card = document.createElement('div');
-    card.id = 'pa-2s-nudge'; card.className = 'pa-2s-nudge'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'Two-step verification');
+    card.id = 'pa-2s-nudge'; card.className = 'pa-2s-nudge'; card.setAttribute('role', 'region'); card.setAttribute('aria-label', 'Two step verification');
     card.innerHTML = '<b></b><p></p><div class="row"><a href="/profile?twostep=setup">Set it up (2 minutes)</a><button type="button" class="later"></button></div>' +
       '<button type="button" class="never">Don\'t remind me again</button>';
-    card.querySelector('b').textContent = required ? 'Turn on two-step verification' : 'Protect your account';
+    card.querySelector('b').textContent = required ? 'Turn on two step verification' : 'Protect your account';
     card.querySelector('p').textContent = required
-      ? (flags.owner ? 'The platform owner' : 'Company admins') + ' need two-step verification, because you can see other people\'s results. It takes a code from an app on your phone.'
-      : 'Add a 6-digit code from an app on your phone when you sign in, so a stolen password isn\'t enough.';
+      ? (flags.owner ? 'The platform owner needs' : 'Company admins need') + ' two step verification, because you can see other people\'s results. It takes a code from an app on your phone.'
+      : 'Add a 6 digit code from an app on your phone when you sign in, so a stolen password isn\'t enough.';
     const later = card.querySelector('button.later');
     later.textContent = required ? 'Later' : 'Not now';
     later.addEventListener('click', () => {
@@ -498,7 +611,7 @@ if (window.self === window.top) {
     // Pages that need to know (feedback.html) read PAAccount.user, or listen for 'pa-auth'.
     window.PAAccount.user = user ? { name: user.displayName || '', email: user.email || '' } : null;
     window.PAAccount.ready = true;
-    // Remembered on this device, so the next page can show its signed-in layout straight away instead of a sign-in
+    // Remembered on this device, so the next page can show its signed in layout straight away instead of a sign in
     // form while Firebase restores the session (lms-dashboard.html reads it before it draws).
     try { if (user) localStorage.setItem('pa_signed_in', '1'); else localStorage.removeItem('pa_signed_in'); } catch (e) { /* storage off */ }
     window.dispatchEvent(new CustomEvent('pa-auth', { detail: window.PAAccount.user }));

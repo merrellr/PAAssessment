@@ -100,11 +100,13 @@
     node.addEventListener('blur', hideTip);
   }
   // The numbers behind a chart, for screen readers and anyone who prefers a table.
+  // For screen readers. The hiding box is a div: a table ignores a 1px width, so on a phone it pushed the page sideways.
   function dataTable(caption, cols, rows) {
-    const t = el('table', 'lb-sr');
+    const box = el('div', 'lb-sr'), t = el('table');
+    box.appendChild(t);
     t.innerHTML = '<caption>' + caption + '</caption><thead><tr>' + cols.map(c => '<th scope="col">' + c + '</th>').join('') + '</tr></thead><tbody>' +
       rows.map(r => '<tr>' + r.map((c, i) => (i ? '<td>' : '<th scope="row">') + c + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</tbody>';
-    return t;
+    return box;
   }
 
   const R = {};

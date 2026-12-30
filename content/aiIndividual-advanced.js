@@ -1,5 +1,5 @@
 /* ================================================================
-   COURSE CONTENT: AI Fluency — Individual, Advanced Experience
+   COURSE CONTENT: AI Fluency: Individual, Advanced Experience
    Source article: "A Day in the Life of a Product Manager Working
    with AI Agents (2026 Edition)" (Robert Merrell, LinkedIn)
    ================================================================
@@ -15,8 +15,8 @@ window.CONTENT_OVERRIDES["aiIndividual-advanced"] = {
     "The shift nobody announced: agents took over the watching, so the PM's day concentrates around the judgment calls.",
     "Morning: agents do the watching, with an inbox digest, a meeting brief that flags a silence, a shortened standup.",
     "Midday: agents catch what would have slipped through, like a usage drop before a renewal call, a pattern across accounts.",
-    "Afternoon: editing, not authoring. A flawed first-draft PRD is still a huge head start, and the PM overrides a backlog reorder with context the agent can't see.",
-    "What's actually different: the reading, summarizing, and first-drafting moved to agents; the job got more concentrated, not smaller."
+    "Afternoon: editing, not authoring. A flawed first draft PRD is still a huge head start, and the PM overrides a backlog reorder with context the agent can't see.",
+    "What's actually different: the reading, summarizing, and first drafting moved to agents; the job got more concentrated, not smaller."
   ],
   lessons: [
     {
@@ -160,13 +160,13 @@ window.CONTENT_OVERRIDES["aiIndividual-advanced"] = {
         <p>Five years ago, opening an inbox with 62 new emails meant forty minutes of scrolling before the real workday even started. Step through what Jordan's morning looks like instead.</p>
       `,
       steps: [
-        { title: "7:10 AM: Inbox digest", detail: "Overnight, an inbox agent read 62 emails and several Slack threads, then wrote a two-paragraph digest: one urgent item, one worth knowing, everything else filed as \"nothing needs you today.\" Ninety seconds of reading replaces forty minutes of triage." },
-        { title: "8:05 AM: Meeting brief", detail: "Before a 9:30 with engineering, a meeting-prep agent pulls together sprint status and flags that one ticket has sat untouched for four days with no comment. The delay isn't the real story; the silence is, and that's a judgment only Jordan makes." },
+        { title: "7:10 AM: Inbox digest", detail: "Overnight, an inbox agent read 62 emails and several Slack threads, then wrote a two paragraph digest: one urgent item, one worth knowing, everything else filed as \"nothing needs you today.\" Ninety seconds of reading replaces forty minutes of triage." },
+        { title: "8:05 AM: Meeting brief", detail: "Before a 9:30 with engineering, a meeting prep agent pulls together sprint status and flags that one ticket has sat untouched for four days with no comment. The delay isn't the real story; the silence is, and that's a judgment only Jordan makes." },
         { title: "9:30 AM: Standup, shortened", detail: "Nobody recites status anymore. The brief already covered that. The team spends the time on the one thing that actually needed discussion: an engineer stuck on an ambiguous requirement, resolved in ninety seconds instead of costing three more days." }
       ],
       checks: [
         {
-          question: "What did the meeting-prep agent actually contribute at 8:05 AM?",
+          question: "What did the meeting prep agent actually contribute at 8:05 AM?",
           options: [
             "It decided how to resolve the blocked ticket",
             "It surfaced a fact (four days of silence); Jordan still had to decide what that fact meant and how to handle it",
@@ -192,7 +192,7 @@ window.CONTENT_OVERRIDES["aiIndividual-advanced"] = {
       title: "Lesson 3: Midday, Catching What Would Have Slipped Through",
       body: `
         <p>The most valuable thing an agent can do isn't answering questions. It's noticing something a person wasn't even looking for.</p>
-        <p>Before an 11:00 AM renewal call, an account-context agent pulls together usage trends, support tickets, and repeat feature requests, then flags something easy to miss: usage of a core feature dropped sharply right after last month's release. That single flag changes the whole call. Instead of a routine check-in, Jordan opens by asking about the drop directly, and learns the account quietly worked around a broken workflow instead of filing a ticket: exactly the kind of silent churn risk that used to go undetected for months.</p>
+        <p>Before an 11:00 AM renewal call, an account context agent pulls together usage trends, support tickets, and repeat feature requests, then flags something easy to miss: usage of a core feature dropped sharply right after last month's release. That single flag changes the whole call. Instead of a routine check in, Jordan opens by asking about the drop directly, and learns the account quietly worked around a broken workflow instead of filing a ticket: exactly the kind of silent churn risk that used to go undetected for months.</p>
         <p>An hour later, an analytics agent flags something similar at a wider scale: a specific onboarding step is seeing completion rates drop across <em>several</em> accounts, not just the one from the morning's call. Not urgent enough for an alert, but a pattern worth attention. Jordan still has to decide if it's worth fixing now or noting for next quarter. That call is entirely theirs.</p>
       `,
       checks: [
@@ -204,7 +204,7 @@ window.CONTENT_OVERRIDES["aiIndividual-advanced"] = {
             "The call was rescheduled to give more prep time"
           ],
           correct: 1,
-          explanation: "This is the account-context agent's real value: it didn't handle the call; it made sure Jordan walked in already knowing the one thing worth asking about."
+          explanation: "This is the account context agent's real value: it didn't handle the call; it made sure Jordan walked in already knowing the one thing worth asking about."
         },
         {
           question: "Why does the analytics agent's onboarding flag matter more than a single alert would?",
@@ -230,11 +230,11 @@ window.CONTENT_OVERRIDES["aiIndividual-advanced"] = {
           "It's unusable and Jordan starts over from a blank page"
         ],
         correct: 1,
-        explanation: "See how this plays out in the writing-time story below."
+        explanation: "See how this plays out in the writing time story below."
       },
       body: `
-        <p>At 2:30, Jordan talks through a rough PRD idea with a writing agent and gets back a first draft: problem statement, proposed approach, open questions. It's not right: the framing is too narrow, focused on the mechanics of the drop-off rather than the real user confusion behind it. Jordan rewrites the problem statement almost entirely, keeps most of the proposed approach, and tightens the open questions down to the two that matter. Twenty minutes of real editing turns a rough draft into something worth sharing, instead of two hours of staring at a blank page.</p>
-        <p>At 4:00, a task-management agent proposes a backlog reorder based on the week's signals (the account risk, the onboarding drop, engineering estimates that came in high) and explains its reasoning in plain language. Jordan agrees with most of it, but overrides one recommendation because of an upcoming exec review the agent has no way of knowing about. The team sees the reasoning behind the new order, not just the new order itself.</p>
+        <p>At 2:30, Jordan talks through a rough PRD idea with a writing agent and gets back a first draft: problem statement, proposed approach, open questions. It's not right: the framing is too narrow, focused on the mechanics of the drop off rather than the real user confusion behind it. Jordan rewrites the problem statement almost entirely, keeps most of the proposed approach, and tightens the open questions down to the two that matter. Twenty minutes of real editing turns a rough draft into something worth sharing, instead of two hours of staring at a blank page.</p>
+        <p>At 4:00, a task management agent proposes a backlog reorder based on the week's signals (the account risk, the onboarding drop, engineering estimates that came in high) and explains its reasoning in plain language. Jordan agrees with most of it, but overrides one recommendation because of an upcoming exec review the agent has no way of knowing about. The team sees the reasoning behind the new order, not just the new order itself.</p>
       `,
       checks: [
         {
@@ -251,8 +251,8 @@ window.CONTENT_OVERRIDES["aiIndividual-advanced"] = {
           question: "What does the backlog override at 4:00 PM illustrate?",
           options: [
             "The agent's prioritization logic was wrong and unreliable",
-            "Even a well-reasoned agent recommendation can miss context only a person has, and a good workflow makes it easy to override with a clear reason",
-            "Jordan doesn't trust AI-generated backlogs at all"
+            "Even a well reasoned agent recommendation can miss context only a person has, and a good workflow makes it easy to override with a clear reason",
+            "Jordan doesn't trust AI generated backlogs at all"
           ],
           correct: 1,
           explanation: "The agent's reasoning was sound given what it could see. It simply couldn't see the exec review. That gap, not a flaw in the agent, is exactly why a human stays in the loop on real prioritization calls."
@@ -287,7 +287,7 @@ window.CONTENT_OVERRIDES["aiIndividual-advanced"] = {
               "b": "Whether a drop is churn"
             },
             {
-              "a": "The first-draft PRD",
+              "a": "The first draft PRD",
               "b": "The framing of the problem"
             },
             {
@@ -295,15 +295,15 @@ window.CONTENT_OVERRIDES["aiIndividual-advanced"] = {
               "b": "The backlog override"
             },
             {
-              "a": "Constant low-grade vigilance",
+              "a": "Constant low grade vigilance",
               "b": "What to escalate, and when"
             }
           ]
         }
       },
       body: `
-        <p>By 5:45, an end-of-day digest arrives before Jordan even closes the laptop: what happened, what's still open, three things flagged for tomorrow, and an honest note about what it couldn't confirm, since one conversation from standup happened outside any tool it can see.</p>
-        <p>None of this is about agents making decisions instead of Jordan. Every meaningful call that day (the account risk worth escalating, the PRD framing, the backlog override) came from a person weighing context an agent didn't have. What changed is everything sitting underneath those decisions: the reading, the summarizing, the watching, the first draft. The constant low-grade vigilance that used to eat most of a PM's day now happens quietly in the background.</p>
+        <p>By 5:45, an end of day digest arrives before Jordan even closes the laptop: what happened, what's still open, three things flagged for tomorrow, and an honest note about what it couldn't confirm, since one conversation from standup happened outside any tool it can see.</p>
+        <p>None of this is about agents making decisions instead of Jordan. Every meaningful call that day (the account risk worth escalating, the PRD framing, the backlog override) came from a person weighing context an agent didn't have. What changed is everything sitting underneath those decisions: the reading, the summarizing, the watching, the first draft. The constant low grade vigilance that used to eat most of a PM's day now happens quietly in the background.</p>
         <div data-fig="moved"></div>
         <p>The job hasn't gotten smaller. It's gotten more concentrated.</p>
       `,
@@ -324,7 +324,7 @@ window.CONTENT_OVERRIDES["aiIndividual-advanced"] = {
           question: "Across the whole day, which pairing correctly matches an agent's contribution with the judgment call that stayed human?",
           options: [
             "The inbox agent decided which account to prioritize; the analytics agent decided the onboarding fix's timeline",
-            "The account-context agent flagged a usage drop worth asking about; the writing agent's draft still needed Jordan to fix the actual framing of the problem",
+            "The account context agent flagged a usage drop worth asking about; the writing agent's draft still needed Jordan to fix the actual framing of the problem",
             "Every agent made its own final call with no human review at any point"
           ],
           correct: 1,

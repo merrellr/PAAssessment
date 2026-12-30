@@ -1,10 +1,10 @@
 /* ================================================================
    COURSE CONTENT: Customer & Market Discovery, Moderate Experience
    Source: "The Product Manager's Playbook: A Strategic Guide to
-   Building, Scaling, and Optimizing Products" by Robert Merrell —
+   Building, Scaling, and Optimizing Products" by Robert Merrell:
    Chapter 5, "Integrating User Feedback and Market Insights into
    Product Development"
-   Generalized from the book's healthcare-SaaS framing to a broad
+   Generalized from the book's healthcare SaaS framing to a broad
    SaaS/product audience.
    ================================================================
    This file only needs to be edited if you're changing THIS
@@ -17,7 +17,7 @@ window.CONTENT_OVERRIDES["discovery-moderate"] = {
   sourceUrl: "",
   recap: [
     "Make feedback systematic: reach every stakeholder group, keep regular touchpoints, and shadow real work when you can.",
-    "Blend quantitative and qualitative: surveys for \"what and how many,\" interviews for \"why,\" and the support team as a free, always-on channel.",
+    "Blend quantitative and qualitative: surveys for \"what and how many,\" interviews for \"why,\" and the support team as a free, always on channel.",
     "Close the loop: be transparent about decisions (including a \"no\" and its reason), keep a visible roadmap, run pilot groups.",
     "Not all feedback is a market signal. Segment it by role, region, or size: a theme across segments is a signal, one confined to a segment is a data point.",
     "Discovery is a cycle, not a phase: small increments, a short review each iteration, and findings that are allowed to change the roadmap."
@@ -38,11 +38,11 @@ window.CONTENT_OVERRIDES["discovery-moderate"] = {
         explanation: "See whether the lesson agrees. Volume isn't usually the problem."
       },
       body: `
-        <p>Feedback is a critical ingredient for user-centered products, not a formality. But gathering it well means reaching the <strong>right stakeholders</strong>, and in most products that's more than the end user: there are the people who use it, the people who administer it, the people who pay for it, and sometimes the people who have to approve it.</p>
+        <p>Feedback is a critical ingredient for user centered products, not a formality. But gathering it well means reaching the <strong>right stakeholders</strong>, and in most products that's more than the end user: there are the people who use it, the people who administer it, the people who pay for it, and sometimes the people who have to approve it.</p>
         <p>Three habits make feedback systematic instead of incidental:</p>
         <ul>
           <li><strong>Create personas per stakeholder group</strong> so you know whose feedback you're missing.</li>
-          <li><strong>Establish regular touchpoints</strong>, like recurring check-ins or an advisory group, instead of only talking to users when something's on fire.</li>
+          <li><strong>Establish regular touchpoints</strong>, like recurring check ins or an advisory group, instead of only talking to users when something's on fire.</li>
           <li><strong>Shadow real users</strong> when you can. Watching someone work reveals friction they'd never think to report.</li>
         </ul>
       `,
@@ -65,7 +65,7 @@ window.CONTENT_OVERRIDES["discovery-moderate"] = {
             "It removes the need to talk to them at all"
           ],
           correct: 1,
-          explanation: "People adapt to bad workflows until they stop noticing them. Direct observation surfaces the problems that self-reported feedback misses."
+          explanation: "People adapt to bad workflows until they stop noticing them. Direct observation surfaces the problems that self reported feedback misses."
         }
       ]
     },
@@ -104,7 +104,7 @@ window.CONTENT_OVERRIDES["discovery-moderate"] = {
         <p>Data alone doesn't tell the whole story; anecdotes alone give a skewed one. Good feedback collection blends the two.</p>
         <ul>
           <li><strong>Surveys and polls</strong> quantify sentiment, but only if the questions are tailored to each stakeholder group and specific enough to act on. A vague question yields a vague answer.</li>
-          <li><strong>One-on-one interviews</strong> capture the "why" behind a behavior. This is where you learn what a number can't tell you.</li>
+          <li><strong>One on one interviews</strong> capture the "why" behind a behavior. This is where you learn what a number can't tell you.</li>
           <li><strong>Support and success teams</strong> are often the first to hear complaints and feature requests. That channel is free and continuous, so use it.</li>
         </ul>
         <p>The pattern:</p>
@@ -112,7 +112,7 @@ window.CONTENT_OVERRIDES["discovery-moderate"] = {
       `,
       checks: [
         {
-          question: "What's the role of a one-on-one interview in this mix?",
+          question: "What's the role of a one on one interview in this mix?",
           options: [
             "To quantify how many users feel a certain way",
             "To capture the \"why\" behind user behavior: the reasoning a survey number can't reveal",
@@ -125,7 +125,7 @@ window.CONTENT_OVERRIDES["discovery-moderate"] = {
           question: "Why does the lesson call out feedback from support and success teams specifically?",
           options: [
             "Because their feedback is more reliable than users' own",
-            "Because they hear complaints and requests first and continuously: a free, always-on feedback channel teams often ignore",
+            "Because they hear complaints and requests first and continuously: a free, always on feedback channel teams often ignore",
             "Because they should own the product roadmap"
           ],
           correct: 1,
@@ -213,7 +213,7 @@ window.CONTENT_OVERRIDES["discovery-moderate"] = {
         <p>Not all user feedback reflects a broader market need. Some of it is one person's individual pain point; some of it points at a trend showing up across the industry. A big part of doing discovery well is telling those apart.</p>
         <p>Two techniques:</p>
         <ul>
-          <li><strong>Cross-functional reviews.</strong> Sit down regularly with sales, marketing, and support to discuss which feedback lines up with broader market movement and which doesn't.</li>
+          <li><strong>Cross functional reviews.</strong> Sit down regularly with sales, marketing, and support to discuss which feedback lines up with broader market movement and which doesn't.</li>
           <li><strong>Segment the feedback.</strong> Break it down by role, region, or company size. If the same theme shows up across multiple segments, it's a signal. If it's isolated to one, treat it as a data point, not a mandate.</li>
         </ul>
         <div data-fig="venn"></div>
@@ -230,7 +230,7 @@ window.CONTENT_OVERRIDES["discovery-moderate"] = {
           explanation: "Segmentation is the test. Repetition across different kinds of users points at a market need; a single cluster points at a local one."
         },
         {
-          question: "Feature A is requested loudly by your three largest enterprise accounts and nobody else. Feature B is requested moderately across SMB, mid-market, and enterprise. Which does this course lean toward?",
+          question: "Feature A is requested loudly by your three largest enterprise accounts and nobody else. Feature B is requested moderately across SMB, midmarket, and enterprise. Which does this course lean toward?",
           options: [
             "Feature A, because the biggest accounts carry the most weight",
             "Feature B, because a theme that shows up across segments is a market signal, while A's is confined to one",
@@ -249,7 +249,7 @@ window.CONTENT_OVERRIDES["discovery-moderate"] = {
       `,
       steps: [
         { title: "Break work into smaller increments", detail: "Large initiatives split into small pieces give you more chances to gather feedback and adjust before a wrong assumption is baked into three months of build." },
-        { title: "Run a short review every iteration", detail: "End-of-sprint demos, a standing feedback session, a monthly stakeholder check-in. The cadence is what keeps discovery from falling off the calendar." },
+        { title: "Run a short review every iteration", detail: "End of sprint demos, a standing feedback session, a monthly stakeholder check in. The cadence is what keeps discovery from falling off the calendar." },
         { title: "Feed what you learn back into direction", detail: "Discovery output isn't just minor feature tweaks. It should be allowed to change the roadmap and, occasionally, the strategy. If it never does, it's decoration." }
       ],
       checks: [

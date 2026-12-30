@@ -23,7 +23,7 @@ t('problems: a title is needed, and a type', W.problems({ type: 'idea', title: '
 t('money: $1,200 / 45k / 1.5m / nonsense', W.parseMoney('$1,200') === 1200 && W.parseMoney('45k') === 45000 && W.parseMoney('1.5m') === 1500000 && W.parseMoney('lots') === null);
 t('band from a value', W.bandFor(5000) === 'b1' && W.bandFor(10000) === 'b2' && W.bandFor(250000) === 'b4');
 t('account value: exact when known, else the band’s middle', W.accountValue({ value: 70000, band: 'b4' }) === 70000 && W.accountValue({ value: null, band: 'b2' }) === 30000 && W.accountValue({}) === 0);
-t('value label: a band in bands mode even when a figure exists; the figure otherwise', W.valueLabel({ value: 70000, band: 'b3' }, 'bands') === '$50k–$250k' && W.valueLabel({ value: 70000 }, 'either') === '$70k' && W.valueLabel({ value: 1500000 }, 'exact') === '$1.5m');
+t('value label: a band in bands mode even when a figure exists; the figure otherwise', W.valueLabel({ value: 70000, band: 'b3' }, 'bands') === '$50k to $250k' && W.valueLabel({ value: 70000 }, 'either') === '$70k' && W.valueLabel({ value: 1500000 }, 'exact') === '$1.5m');
 
 // graph
 const items = [{ id: 'aaaaaa', type: 'idea', links: ['bbbbbb', 'cccccc'] }, { id: 'bbbbbb', type: 'account', links: [] }, { id: 'cccccc', type: 'feature', links: ['dddddd', 'zzzzzz'] }, { id: 'dddddd', type: 'release', links: [] }];

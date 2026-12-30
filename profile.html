@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>My Profile — Product Advisory Learning</title>
+<title>My Profile | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -40,7 +40,7 @@
   .pd-view dd.empty{ color: var(--gray); font-weight: 400; font-style: italic; }
   .pd-form{ margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
   .pd-actions{ display:flex; gap: 10px; flex-wrap: wrap; }
-  @media (max-width: 560px){ .pd-edit span{ display:none; } }
+  @media (max-width: 560px){ .pd-edit span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } }
   .profile-layout{ display:grid; grid-template-columns: 1fr; gap: 0 28px; }
   .profile-main{ min-width: 0; }
   .profile-main > .card{ margin-bottom: 18px; }
@@ -79,7 +79,7 @@
   .avatar-circle{ overflow:hidden; flex-shrink:0; }
   .avatar-circle img{ width:100%; height:100%; object-fit:cover; display:block; }
   .photo-actions{ display:flex; gap:12px; margin-top:6px; }
-  .linkbtn{ background:none; border:0; padding:0; font:inherit; font-size:0.8125rem; color:var(--navy); text-decoration:underline; cursor:pointer; }
+  .linkbtn{ background:none; border:0; padding:4px 2px; margin:-4px -2px; font:inherit; font-size:0.8125rem; color:var(--navy); text-decoration:underline; cursor:pointer; }
   .photo-msg{ font-size:0.7812rem; color:var(--gray); min-height:1px; margin-top:2px; }
   .photo-msg.err{ color:var(--warn); }
   .crop-back{ position:fixed; inset:0; z-index:220; background:rgba(8,18,36,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
@@ -175,13 +175,13 @@
 
   a.btn-link{ display:inline-block; font-family:var(--display); font-weight:600; font-size:0.875rem; border-radius:8px; padding:11px 20px; text-decoration:none; background: linear-gradient(90deg, var(--navy) 0%, var(--primary-strong) 100%); color:var(--btn-ink); }
   a.btn-link:hover{ opacity:0.92; }
-  .btn-danger{ background: var(--warn); color:var(--btn-ink); }
+  .btn-danger{ background: var(--warn); color: var(--pa-bg); }
   .btn-danger:hover{ opacity:0.92; }
   button.btn:disabled{ opacity:0.6; cursor: default; }
 
   .divider{ height:1px; background:var(--line); margin: 20px 0; }
 
-  /* goals and check-in emails */
+  /* goals and check in emails */
   .goal-row{ display:flex; flex-wrap:wrap; align-items:center; gap: 12px 18px; margin: 4px 0 18px; }
   .stepper{ display:inline-flex; align-items:center; border:1.5px solid var(--line); border-radius: 10px; overflow:hidden; }
   .stepper button{ width: 40px; height: 40px; border:0; background: var(--surface); color: var(--navy); font-size: 1.25rem; font-weight:700; cursor:pointer; }
@@ -247,7 +247,7 @@
         <a href="#notifications">Slack</a>
         <a href="#assessments">My assessments</a>
         <span class="pn-group">Account</span>
-        <a href="#signin">Sign-in and security</a>
+        <a href="#signin">Sign in and security</a>
         <a href="#privacy">Privacy and cookies</a>
         <a href="#deleteCard">Delete account</a>
       </nav>
@@ -320,10 +320,10 @@
         <label class="profile-field-label">Company size</label>
         <select class="text-input" id="editCompanySize">
           <option value="">Select one</option>
-          <option value="1-10">1-10 employees</option>
-          <option value="11-50">11-50 employees</option>
-          <option value="51-200">51-200 employees</option>
-          <option value="201-1000">201-1,000 employees</option>
+          <option value="1-10">1 to 10 employees</option>
+          <option value="11-50">11 to 50 employees</option>
+          <option value="51-200">51 to 200 employees</option>
+          <option value="201-1000">201 to 1,000 employees</option>
           <option value="1000+">1,000+ employees</option>
         </select>
       </div>
@@ -349,8 +349,8 @@
 
 
   <div class="card" id="goals" tabindex="-1">
-    <h2>Goals and check-in emails</h2>
-    <p style="margin-top:4px;">Set a weekly goal and up to three areas to focus on. Your check-in email shows how you did, where your plan stands and the next lesson to open.</p>
+    <h2>Goals and check in emails</h2>
+    <p style="margin-top:4px;">Set a weekly goal and up to three areas to focus on. Your check in email shows how you did, where your plan stands and the next lesson to open.</p>
 
     <div class="setting">
       <span class="profile-field-label" id="goalLabel">Weekly goal</span>
@@ -367,11 +367,11 @@
     <div class="setting">
       <span class="profile-field-label" id="focusLabel">Focus areas <span style="font-weight:400; color:var(--gray);" id="focusCount">(choose up to 3)</span></span>
       <div class="chipset" id="focusChips" role="group" aria-labelledby="focusLabel"></div>
-      <p class="setting-hint">Your next lesson comes from these first. With none chosen, your check-in suggests your two lowest-scoring areas.</p>
+      <p class="setting-hint">Your next lesson comes from these first. With none chosen, your check in suggests your two lowest scoring areas.</p>
     </div>
 
     <div class="setting">
-      <span class="profile-field-label" id="checkinLabel">Check-in email</span>
+      <span class="profile-field-label" id="checkinLabel">Check in email</span>
       <div class="seg" role="radiogroup" aria-labelledby="checkinLabel" data-kind="checkin"></div>
       <p class="setting-hint" id="checkinHint"></p>
     </div>
@@ -418,10 +418,10 @@
     <p style="margin-top:4px;">Add a second way into this same account, for example your personal Google account, so your learning stays with you if you change jobs. Emails still go to your main address.</p>
     <ul class="signin-list" id="signinList"></ul>
     <div class="signin-add">
-      <button type="button" class="btn btn-ghost" id="linkGoogleBtn">+ Add Google sign-in</button>
+      <button type="button" class="btn btn-ghost" id="linkGoogleBtn">+ Add Google sign in</button>
       <button type="button" class="btn btn-ghost" id="linkEmailBtn">+ Add another email</button>
     </div>
-    <p class="setting-hint" id="linkEmailNote" hidden>This account already signs in with an email and password, and each account can have one. To add a personal address, add Google sign-in (for Gmail or any Google account), or make it your main email below.</p>
+    <p class="setting-hint" id="linkEmailNote" hidden>This account already signs in with an email and password, and each account can have one. To add a personal address, add Google sign in (for Gmail or any Google account), or make it your main email below.</p>
     <div class="link-email" id="linkEmailForm" hidden>
       <label class="profile-field-label" for="linkEmailInput">The other email</label>
       <input class="text-input" type="email" id="linkEmailInput" placeholder="you@example.com" autocomplete="email">
@@ -468,12 +468,12 @@
   </div>
 
   <div class="card" id="two-step" tabindex="-1">
-    <h2>Two-step verification</h2>
-    <p style="margin-top:4px;">When you sign in, also enter a 6-digit code from an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. A stolen password alone then isn't enough to get into your account.</p>
+    <h2>Two step verification</h2>
+    <p style="margin-top:4px;">When you sign in, also enter a 6 digit code from an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator. A stolen password alone then isn't enough to get into your account.</p>
     <p class="two-step-status" id="twoStepStatus"></p>
     <p class="setting-hint" id="twoStepNote" hidden></p>
     <div class="two-step-btns">
-      <button type="button" class="btn btn-primary" id="twoStepOn">Set up two-step verification</button>
+      <button type="button" class="btn btn-primary" id="twoStepOn">Set up two step verification</button>
       <button type="button" class="btn btn-ghost" id="twoStepOff" hidden>Turn off</button>
     </div>
     <div class="field-error" id="twoStepError" role="alert"></div>
@@ -482,7 +482,7 @@
 
   <div class="card">
     <h2>Change email</h2>
-    <p>We'll send a confirmation link to your new address — the change won't take effect until you click it there.</p>
+    <p>We'll send a confirmation link to your new address. The change won't take effect until you click it there.</p>
     <input class="text-input" type="email" id="editNewEmail" placeholder="New email address">
     <input class="text-input" type="password" id="editEmailCurrentPassword" placeholder="Current password" style="display:none;">
     <div class="field-error" id="editEmailError"></div>
@@ -508,7 +508,7 @@
 
   <div class="card" id="deleteCard" tabindex="-1" style="border-color:var(--warn);">
     <h2 style="color:var(--warn);">Delete account</h2>
-    <p>This permanently deletes your sign-in, your course progress and assessment results, your saved tools, and the records we keep about you in our results spreadsheet. It can't be undone. You're welcome to take the assessment again later with a new account.</p>
+    <p>This permanently deletes your sign in, your course progress and assessment results, your saved tools, and the records we keep about you in our results spreadsheet. It can't be undone. You're welcome to take the assessment again later with a new account.</p>
     <input class="text-input" type="password" id="deletePassword" placeholder="Current password" style="display:none;" autocomplete="current-password">
     <label class="profile-field-label" for="deleteConfirmText">Type DELETE to confirm</label>
     <input class="text-input" type="text" id="deleteConfirmText" placeholder="DELETE" autocomplete="off">
@@ -521,11 +521,11 @@
 
   <div class="card" id="deletedNotice" style="display:none;">
     <h1>Your account has been deleted</h1>
-    <p>Your sign-in, progress and results have been removed. Thank you for spending time with us.</p>
+    <p>Your sign in, progress and results have been removed. Thank you for spending time with us.</p>
     <p><a href="/" style="color:var(--navy);">Back to the assessment →</a></p>
   </div>
 
-  <div style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
+  <div class="site-foot" style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
     © <span id="footerYear"></span> Product Advisory, LLC. All rights reserved. &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Privacy Policy</a> &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Terms of Use</a> &nbsp;·&nbsp;
@@ -687,7 +687,7 @@ function friendlyAuthError(code){
     'auth/invalid-email': 'That email address looks invalid.',
     'auth/requires-recent-login': 'Please log out and back in, then try again.'
   };
-  return map[code] || 'Something went wrong — please try again.';
+  return map[code] || 'Something went wrong. Please try again.';
 }
 
 // Set just before the auth user is deleted, so the sign-out that follows
@@ -749,14 +749,14 @@ onAuthStateChanged(auth, async (user) => {
     .catch(() => { /* not in a company: keep it hidden */ });
 });
 
-/* ---------------------------------------------------------------- goals and check-in emails */
+/* ---------------------------------------------------------------- goals and check in emails */
 const $id = (id) => document.getElementById(id);
 
-/* ---------------------------------------------------------------- two-step verification (two-step.js) */
-// Offered only to accounts that sign in with a password: Google already has its own two-step check, so a Google-only
+/* ---------------------------------------------------------------- two step verification (two step.js) */
+// Offered only to accounts that sign in with a password: Google already has its own two step check, so a Google-only
 // account would be asked twice. Required for the platform owner and company admins who use a password (they can see
 // other people's data); optional for everyone else. A Google-only account that already turned it on still sees it,
-// so it can turn it off. The dashboard and the account menu send people here with ?twostep=setup, which opens the set-up.
+// so it can turn it off. The dashboard and the account menu send people here with ?twostep=setup, which opens the setup.
 let twoStepRole = '', twoStepAutoOpened = false, twoStepShown = false;
 function showTwoStep(){
   const u = currentUser;
@@ -765,7 +765,7 @@ function showTwoStep(){
   const pw = (u.providerData || []).some(p => p.providerId === 'password');
   // Once shown on this page (say it was just turned off), it stays, so the "it's off" message can be read.
   if (!pw && !on && !twoStepShown){ $id('two-step').style.display = 'none'; return; }
-  // Paused (two-step.js): only someone who already has it sees the setting, so they can turn it off.
+  // Paused (two step.js): only someone who already has it sees the setting, so they can turn it off.
   if (!twoStepOffered() && !on && !twoStepShown){ $id('two-step').style.display = 'none'; return; }
   twoStepShown = true;
   $id('two-step').style.display = '';
@@ -773,9 +773,9 @@ function showTwoStep(){
     ? '<b class="two-step-on">On.</b> Signing in asks for a code from your authenticator app.'
     : '<b class="two-step-off">Off.</b> Signing in needs only your ' + (pw ? 'password' : 'Google account') + '.';
   const note = $id('twoStepNote');
-  note.textContent = !pw ? 'You sign in with Google, which has its own two-step check, so you don\'t need this here as well. You can turn it off.'
+  note.textContent = !pw ? 'You sign in with Google, which has its own two step check, so you don\'t need this here as well. You can turn it off.'
     : !u.emailVerified ? 'Confirm your email address first: open the link we emailed you. Then you can set this up.'
-    : !twoStepOffered() && on ? 'Two-step verification is paused for new set-ups. Yours keeps working; you can turn it off here.'
+    : !twoStepOffered() && on ? 'Two step verification is paused for new setups. Yours keeps working; you can turn it off here.'
     : twoStepRole && !on ? 'Required for ' + (twoStepRole === 'owner' ? 'the platform owner' : 'company admins') + ', because you can see other people\'s results.' : '';
   note.hidden = !note.textContent || (!pw && !on);
   $id('twoStepOn').hidden = on || !pw || !twoStepOffered();
@@ -803,14 +803,14 @@ async function twoStepRun(change, okText){
   }
 }
 $id('twoStepOn').addEventListener('click', () => twoStepRun(() => setUpTwoStep(auth, currentUser),
-  'Two-step verification is on. Next time you sign in, have your phone handy.'));
-$id('twoStepOff').addEventListener('click', () => twoStepRun(() => turnOffTwoStep(auth, currentUser), 'Two-step verification is off.'));
+  'Two step verification is on. Next time you sign in, have your phone handy.'));
+$id('twoStepOff').addEventListener('click', () => twoStepRun(() => turnOffTwoStep(auth, currentUser), 'Two step verification is off.'));
 
 const N = window.NotifyCore;
 const goals = { weeklyLessons: N.DEFAULT_GOAL, focus: [], checkin: N.DEFAULT_FREQ, orgReport: N.DEFAULT_FREQ };
 const HINTS = {
   checkin: { daily: 'Every morning: yesterday, your plan and your next lesson.', weekly: "Every Monday morning: last week's progress, your plan and your next lesson.",
-    monthly: 'On the 1st: last month, your plan and your next lesson.', off: "No check-in emails. You can switch them back on here any time." },
+    monthly: 'On the 1st: last month, your plan and your next lesson.', off: "No check in emails. You can switch them back on here any time." },
   orgReport: { daily: "Every morning: your team's numbers, what stands out and a link to the full report.", weekly: "Every Monday morning: your team's week, what stands out and a link to the full report.",
     monthly: "On the 1st: your team's month and a link to the full report.", off: 'No report emails. The full report is always on your company dashboard.' }
 };
@@ -886,7 +886,7 @@ $id('goalsSaveBtn').addEventListener('click', async () => {
       goals: { weeklyLessons: goals.weeklyLessons, focus: goals.focus.slice() },
       notify: { checkin: goals.checkin, orgReport: goals.orgReport, updatedAt: new Date().toISOString() }
     }, { merge: true });
-    $id('goalsSuccess').textContent = 'Saved. ' + (goals.checkin === 'off' ? 'Check-in emails are off.' : 'Your next check-in follows the new goal.');
+    $id('goalsSuccess').textContent = 'Saved. ' + (goals.checkin === 'off' ? 'Check in emails are off.' : 'Your next check in follows the new goal.');
   } catch (err){
     console.error('Could not save goals:', err);
     $id('goalsError').textContent = "Your goals couldn't be saved just now. Please try again.";
@@ -1024,7 +1024,7 @@ function showSignIns(){
     }
     if (methods.length > 1){
       const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'linkbtn'; rm.textContent = 'Remove';
-      rm.setAttribute('aria-label', 'Remove ' + b.textContent + ' sign-in for ' + (p.email || ''));
+      rm.setAttribute('aria-label', 'Remove ' + b.textContent + ' sign in for ' + (p.email || ''));
       rm.addEventListener('click', () => removeSignIn(p));
       li.appendChild(rm);
     }
@@ -1041,7 +1041,7 @@ $id('linkGoogleBtn').addEventListener('click', async () => {
     await linkWithPopup(currentUser, new GoogleAuthProvider());
     await currentUser.reload();
     showSignIns();
-    signinSay('', 'Google sign-in added. You can now use "Continue with Google" with that account to open this same account.');
+    signinSay('', 'Google sign in added. You can now use "Continue with Google" with that account to open this same account.');
   } catch (err){
     const c = err && err.code;
     if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
@@ -1049,7 +1049,7 @@ $id('linkGoogleBtn').addEventListener('click', async () => {
       openMerge((err.customData && err.customData.email) || '', GoogleAuthProvider.credentialFromError ? GoogleAuthProvider.credentialFromError(err) : null);
       return;
     }
-    signinSay(c === 'auth/provider-already-linked' ? 'This account already has a Google sign-in.' : "That didn't work just now. Please try again.");
+    signinSay(c === 'auth/provider-already-linked' ? 'This account already has a Google sign in.' : "That didn't work just now. Please try again.");
   }
 });
 $id('linkEmailBtn').addEventListener('click', () => {
@@ -1080,7 +1080,7 @@ $id('linkEmailSend').addEventListener('click', async () => {
     await sendSignInLinkToEmail(auth, email, { url: location.origin + '/profile?linkEmail=1#signin', handleCodeInApp: true });
     sent();
   } catch (err){
-    signinSay(err && err.code === 'auth/operation-not-allowed' ? 'Adding another email is not switched on yet. Please try Google sign-in instead.' : "That email couldn't be sent just now. Please try again.");
+    signinSay(err && err.code === 'auth/operation-not-allowed' ? 'Adding another email is not switched on yet. Please try Google sign in instead.' : "That email couldn't be sent just now. Please try again.");
   }
 });
 // Back from the link in that email: add the address to this account.
@@ -1122,12 +1122,12 @@ $id('linkPwSave').addEventListener('click', async () => {
     signinSay('', 'Password saved. You can sign in with ' + $id('linkPwEmail').textContent + ' and this password.');
   } catch (err){
     signinSay(err && err.code === 'auth/weak-password' ? 'That password is too easy to guess. Try a longer one.'
-      : err && err.code === 'auth/requires-recent-login' ? 'For your security, sign out and back in, then use "Forgot password?" on the sign-in page for that email.' : "That didn't save. Please try again.");
+      : err && err.code === 'auth/requires-recent-login' ? 'For your security, sign out and back in, then use "Forgot password?" on the sign in page for that email.' : "That didn't save. Please try again.");
   }
 });
 async function removeSignIn(p){
   signinSay();
-  const label = (p.providerId === 'google.com' ? 'Google sign-in' : 'email sign-in') + ' for ' + (p.email || '');
+  const label = (p.providerId === 'google.com' ? 'Google sign in' : 'email sign in') + ' for ' + (p.email || '');
   if (!window.confirm('Remove ' + label + '? You will no longer be able to sign in that way.')) return;
   try {
     await unlink(currentUser, p.providerId);
@@ -1140,25 +1140,25 @@ async function removeSignIn(p){
 }
 
 /* ---------------------------------------------------------------- combine two accounts */
-// When the sign-in being added already has its own learning account, the person signs in to that account
+// When the sign in being added already has its own learning account, the person signs in to that account
 // here (a second, separate Firebase app, so this page stays signed in) and the two are combined into one:
 // everything from both (merge-core.js), kept on the account whose email they choose as the main one. The
-// other account is then closed (closeRecords, deleteUser) and its sign-in added to the main one, so both
+// other account is then closed (closeRecords, deleteUser) and its sign in added to the main one, so both
 // emails sign in. An account in a company, or the owner's account, has to be the main one.
 const otherApp = initializeApp(firebaseConfig, 'pa-other');
 const otherAuth = getAuth(otherApp), otherDb = getFirestore(otherApp);
-let merge = null;   // { email, cred (the other account's sign-in), pw, me, other (summaries), main: 'me' | 'other' }
+let merge = null;   // { email, cred (the other account's sign in), pw, me, other (summaries), main: 'me' | 'other' }
 function mergeSay(msg){ $id('mergeError').textContent = msg || ''; }
 function openMerge(email, cred){
   signinSay();
   merge = { email: String(email || '').toLowerCase(), cred: cred || null };
-  $id('mergeIntro').textContent = (email ? email : 'That sign-in') + ' already has its own learning account. You can combine the two: '
+  $id('mergeIntro').textContent = (email ? email : 'That sign in') + ' already has its own learning account. You can combine the two: '
     + 'both emails then sign in to one account, with the courses, badges and notes from both. Your most recent assessment leads, and every earlier one is kept to look back on.';
   $id('mergeWho').textContent = email || 'that account';
   $id('mergeStepSignIn').hidden = false; $id('mergeStepCompare').hidden = true; $id('mergePw').value = ''; mergeSay();
   $id('mergePanel').hidden = false; $id('mergePanel').focus();
   $id('linkEmailForm').hidden = true;
-  if (cred) mergeSignIn(() => withTwoStep(otherAuth, () => signInWithCredential(otherAuth, cred)));   // Google: no second sign-in needed
+  if (cred) mergeSignIn(() => withTwoStep(otherAuth, () => signInWithCredential(otherAuth, cred)));   // Google: no second sign in needed
 }
 function closeMerge(){
   merge = null; $id('mergePanel').hidden = true;
@@ -1193,12 +1193,12 @@ async function mergeSignIn(how){
   catch (err){
     const c = err && err.code;
     if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
-    mergeSay(c === 'auth/wrong-password' || c === 'auth/invalid-credential' ? 'That password is not right. Try again, or set a new one with the link below.' : "That sign-in didn't work. Please try again.");
+    mergeSay(c === 'auth/wrong-password' || c === 'auth/invalid-credential' ? 'That password is not right. Try again, or set a new one with the link below.' : "That sign in didn't work. Please try again.");
     return;
   }
   const other = otherAuth.currentUser;
-  if (!other) { mergeSay("That sign-in didn't work. Please try again."); return; }
-  if (other.uid === currentUser.uid) { closeMerge(); signinSay('', 'That sign-in already opens this account.'); return; }
+  if (!other) { mergeSay("That sign in didn't work. Please try again."); return; }
+  if (other.uid === currentUser.uid) { closeMerge(); signinSay('', 'That sign in already opens this account.'); return; }
   const emails = [other.email].concat((other.providerData || []).map(p => p.email)).filter(Boolean).map(e => e.toLowerCase());
   if (merge.email && emails.indexOf(merge.email) < 0){
     await signOut(otherAuth).catch(() => {});
@@ -1289,7 +1289,7 @@ function showMergeChoice(){
 }
 function paintMergeChoice(){
   $id('mergeCards').querySelectorAll('.merge-card').forEach(c => c.setAttribute('aria-checked', c.dataset.which === merge.main ? 'true' : 'false'));
-  // making the other account the main one closes this one, which needs its password again (Google confirms in a pop-up)
+  // making the other account the main one closes this one, which needs its password again (Google confirms in a pop up)
   const needPw = merge.main === 'other' && merge.me.password;
   $id('mergeMyPw').hidden = !needPw; $id('mergeMyPw').value = '';
   $id('mergeMyPw').placeholder = 'Your password for ' + merge.me.email + ', to confirm';
@@ -1348,7 +1348,7 @@ async function combineAccounts(){
     const snap = await getDoc(doc(db, 'progress', currentUser.uid));
     showBadges(snap.exists() ? snap.data() : {}, currentUser);
     showAssessments(snap.exists() ? snap.data() : {});
-    signinSay('', 'Combined. Everything from ' + email + ' is now in this account' + (added ? ', and ' + email + ' signs in here too.' : ". Its sign-in wasn't added, because an account holds one Google sign-in and one password."));
+    signinSay('', 'Combined. Everything from ' + email + ' is now in this account' + (added ? ', and ' + email + ' signs in here too.' : ". Its sign in wasn't added, because an account holds one Google sign in and one password."));
     return;
   }
   // The other account is the main one: confirm this one, combine into the other, close this one and switch.
@@ -1371,7 +1371,7 @@ async function combineAccounts(){
   await closeRecords(db, currentUser);
   switchingAccount = true;
   await deleteUser(currentUser);
-  // The page's sign-in listener hears the switch and shows the main account (it ignores the moment between).
+  // The page's sign in listener hears the switch and shows the main account (it ignores the moment between).
   try { await withTwoStep(auth, () => signInWithCredential(auth, otherCred)); }
   catch (e){
     switchingAccount = false;
@@ -1385,7 +1385,7 @@ async function combineAccounts(){
   if (myCred && !bothPw){ try { await linkWithCredential(auth.currentUser, myCred); added = true; } catch (e){ /* see the message */ } }
   closeMerge();
   await auth.currentUser.reload(); showSignIns();
-  signinSay('', 'Combined. You are now in ' + mainEmail + ', your main email, with everything from both' + (added ? '. ' + myEmail + ' signs in here too.' : ". " + myEmail + "'s sign-in wasn't added, because an account holds one Google sign-in and one password."));
+  signinSay('', 'Combined. You are now in ' + mainEmail + ', your main email, with everything from both' + (added ? '. ' + myEmail + ' signs in here too.' : ". " + myEmail + "'s sign in wasn't added, because an account holds one Google sign in and one password."));
   $id('signin').focus();
 }
 
@@ -1671,7 +1671,7 @@ window.handleSaveProfile = async function(){
     window.dispatchEvent(new Event('pa-profile-saved'));
   } catch (err){
     console.error('Could not save profile:', err);
-    errorEl.textContent = 'Something went wrong saving your profile — please try again.';
+    errorEl.textContent = 'Something went wrong saving your profile. Please try again.';
   }
 };
 
@@ -1702,7 +1702,7 @@ window.handleChangeEmail = async function(){
     }
 
     await verifyBeforeUpdateEmail(currentUser, newEmail);
-    successEl.textContent = 'Confirmation link sent to ' + newEmail + ' — click it there to finish the change.';
+    successEl.textContent = 'Confirmation link sent to ' + newEmail + '. Click it there to finish the change.';
     document.getElementById('editNewEmail').value = '';
     document.getElementById('editEmailCurrentPassword').value = '';
   } catch (err){
@@ -1736,7 +1736,7 @@ function requestSheetDeletion(idToken){
   });
 }
 
-/* An account's records, removed before its sign-in is deleted (Delete account, and closing the account
+/* An account's records, removed before its sign in is deleted (Delete account, and closing the account
    whose records were combined into the main one in "combine two accounts"). database and user may be the other account's. Each step stops
    everything if it fails, with the reason as the error's message, and every step is safe to repeat:
    1. blank their name and email on any company's copy (the results stay with the company);
@@ -1760,7 +1760,7 @@ async function closeRecords(database, user){
 }
 
 /* Order matters: spreadsheet rows first (needs the person still signed in
-   to prove who they are), then the Firestore record, then the sign-in
+   to prove who they are), then the Firestore record, then the sign in
    itself. If any step fails nothing later runs, and every step is safe to
    repeat, so "try again" always works. */
 window.handleDeleteAccount = async function(){
@@ -1781,7 +1781,7 @@ window.handleDeleteAccount = async function(){
   }
 
   // A last "are you sure?", naming what goes. Cancel leaves everything as it was.
-  if (!window.confirm('Delete your account for good?\n\nYour sign-in, course progress, assessment results, badges, notes and saved tools will be deleted. This can\'t be undone.')){
+  if (!window.confirm('Delete your account for good?\n\nYour sign in, course progress, assessment results, badges, notes and saved tools will be deleted. This can\'t be undone.')){
     errorEl.textContent = 'Nothing was deleted.';
     return;
   }

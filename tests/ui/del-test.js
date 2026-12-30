@@ -32,13 +32,13 @@ async function photoTests(store){
   t('"Remove photo" clears it and brings back the initial, here and on the button', store['progress/uDel'].profile.photo === '' && $('avatarCircle').textContent === 'D' && !document.querySelector('.pa-acct-btn img.pa-avatar'));
 }
 
-// Goals and check-in emails: the saved choices show, the controls keep to their limits, and saving writes
+// Goals and check in emails: the saved choices show, the controls keep to their limits, and saving writes
 // only the goals and email settings, next to everything else on the person's record.
 async function goalsTests(store){
   const pressed = () => Array.from($('focusChips').querySelectorAll('button[aria-pressed="true"]')).map(b => b.dataset.k).join();
   const checked = (kind) => (document.querySelector('.seg[data-kind="' + kind + '"] [aria-checked="true"]') || {}).dataset;
   if (window.__scn === 'goalsadmin'){
-    t('with nothing saved: a 2-lesson goal, no focus areas, weekly emails', $('goalValue').textContent === '2' && pressed() === '' && checked('checkin').v === 'weekly' && /Every Monday morning/.test($('checkinHint').textContent));
+    t('with nothing saved: a 2 lesson goal, no focus areas, weekly emails', $('goalValue').textContent === '2' && pressed() === '' && checked('checkin').v === 'weekly' && /Every Monday morning/.test($('checkinHint').textContent));
     t('a company admin also chooses how often the company report comes (weekly by default)', !$('orgReportSetting').hidden && checked('orgReport').v === 'weekly');
     document.querySelector('.seg[data-kind="orgReport"] [data-v="daily"]').click();
     $('goalsSaveBtn').click(); await sleep(300);
@@ -61,7 +61,7 @@ async function goalsTests(store){
   const seg = document.querySelector('.seg[data-kind="checkin"]');
   seg.querySelector('[aria-checked="true"]').focus();
   seg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-  t('arrow keys move along the email choices', checked('checkin').v === 'off' && document.activeElement === seg.querySelector('[data-v="off"]') && /No check-in emails/.test($('checkinHint').textContent));
+  t('arrow keys move along the email choices', checked('checkin').v === 'off' && document.activeElement === seg.querySelector('[data-v="off"]') && /No check in emails/.test($('checkinHint').textContent));
   seg.querySelector('[data-v="daily"]').click();
   $('goalsSaveBtn').click(); await sleep(300);
   const d = store['progress/uDel'];
@@ -111,8 +111,8 @@ async function badgesTests(store){
   t('the back link uses the same name as the menu (Home)', /Back to Home/.test(document.querySelector('.back-link').textContent));
   $('editCompany').value = 'Acme Hlth'; window.handleCompanyInput(); await sleep(900);
   const chip = $('companySuggest');
-  t('a company suggestion is shown as plain text, so a booby-trapped name cannot run', chip.style.display !== 'none' && /Did you mean <img/.test(chip.textContent) && !chip.querySelector('img') && !window.__pwned, chip.innerHTML);
-  t('the suggestion asks the backend with the sign-in, never for the whole list', window.__calls.some(c => /^companyMatch@/.test(c)) && !window.__calls.some(c => /^companies@/.test(c)), window.__calls.join());
+  t('a company suggestion is shown as plain text, so a booby trapped name cannot run', chip.style.display !== 'none' && /Did you mean <img/.test(chip.textContent) && !chip.querySelector('img') && !window.__pwned, chip.innerHTML);
+  t('the suggestion asks the backend with the sign in, never for the whole list', window.__calls.some(c => /^companyMatch@/.test(c)) && !window.__calls.some(c => /^companies@/.test(c)), window.__calls.join());
   const ab = $('assessBody'), rows = ab.querySelectorAll('.as-list details');
   t('My assessments lists every assessment, newest first, with the newest open', rows.length === 2 && /Advanced Experience/.test(rows[0].querySelector('summary').textContent) && rows[0].open && !rows[1].open && /Latest/.test(rows[0].textContent), ab.textContent);
   t('it shows how much each one changed, overall and in each area', /\+22 points/.test(rows[0].querySelector('summary').textContent) && /Customer & Market Discovery90%\+20Product Strategy/.test(rows[0].querySelector('.as-areas').textContent) && /Since your first assessment \(.*\): \+22 points, from Moderate Experience to Advanced Experience/.test(ab.textContent), ab.textContent);
@@ -124,19 +124,19 @@ async function badgesTests(store){
 async function signinTests(store){
   const list = () => Array.prototype.map.call($('signinList').querySelectorAll('li'), li => li.querySelector('.si-main').textContent + (li.querySelector('.si-tag') ? '|main' : '') + (li.querySelector('.linkbtn') ? '|remove' : ''));
   if (window.__scn === 'signin'){
-    t('an email-and-password account lists its sign-in, marked as the main email, with no Remove', list().join() === 'Email and passworddel@acme.com|main', list().join());
+    t('an email-and-password account lists its sign in, marked as the main email, with no Remove', list().join() === 'Email and passworddel@acme.com|main', list().join());
     window.__linkError = 'auth/credential-already-in-use';
     $('linkGoogleBtn').click(); await sleep(60);
     t('a Google account that already has its own learning account opens "combine", and is not added', !$('mergePanel').hidden && /already has its own learning account/.test($('mergeIntro').textContent) && window.__fakeUser.providerData.length === 1);
     $('mergeCancel').click(); await sleep(30);
     t('Cancel closes it', $('mergePanel').hidden);
     $('linkGoogleBtn').click(); await sleep(60);
-    t('adding Google sign-in lists it, with Remove on both', /Google sign-in added/.test($('signinSuccess').textContent) && list().join() === 'Email and passworddel@acme.com|main|remove,Googleme.personal@gmail.com|remove' && $('linkGoogleBtn').hidden, list().join());
+    t('adding Google sign in lists it, with Remove on both', /Google sign in added/.test($('signinSuccess').textContent) && list().join() === 'Email and passworddel@acme.com|main|remove,Googleme.personal@gmail.com|remove' && $('linkGoogleBtn').hidden, list().join());
     $('linkEmailBtn').click(); await sleep(30);
     t('another email cannot be added to an account that already has an email and password, and it says why', $('linkEmailForm').hidden && !$('linkEmailNote').hidden);
     window.confirm = () => true;
     $('signinList').querySelectorAll('.linkbtn')[1].click(); await sleep(60);
-    t('a sign-in can be removed, and the last one cannot', list().join() === 'Email and passworddel@acme.com|main' && /Removed Google sign-in/.test($('signinSuccess').textContent));
+    t('a sign in can be removed, and the last one cannot', list().join() === 'Email and passworddel@acme.com|main' && /Removed Google sign in/.test($('signinSuccess').textContent));
   }
   if (window.__scn === 'signingoogle'){
     $('linkEmailBtn').click(); await sleep(30);
@@ -152,7 +152,7 @@ async function signinTests(store){
   if (window.__scn === 'signinbrand'){
     $('linkEmailBtn').click(); await sleep(30);
     $('linkEmailInput').value = 'Me@Home.net'; $('linkEmailSend').click(); await sleep(80);
-    t('our own email is sent, with the sign-in, and Firebase sends nothing', window.__brandAsk && window.__brandAsk.email === 'me@home.net' && window.__brandAsk.idToken === 'tok' && !window.__linkSent && /Check me@home\.net/.test($('signinSuccess').textContent) && localStorage.getItem('pa_link_email') === 'me@home.net');
+    t('our own email is sent, with the sign in, and Firebase sends nothing', window.__brandAsk && window.__brandAsk.email === 'me@home.net' && window.__brandAsk.idToken === 'tok' && !window.__linkSent && /Check me@home\.net/.test($('signinSuccess').textContent) && localStorage.getItem('pa_link_email') === 'me@home.net');
     $('linkEmailInput').value = 'busy@x.com'; $('linkEmailSend').click(); await sleep(80);
     t('past the hourly limit it says to wait, and does not fall back to Firebase', /wait an hour/.test($('signinError').textContent) && !window.__linkSent && !$('linkEmailSend').disabled);
   }
@@ -190,7 +190,7 @@ async function mergeTests(store){
     t('a vote both cast is counted once', !store['toolVotes/uHome_t1'] && !!store['toolVotes/uDel_t1'] && store['tools/t1'].voteCount === 3);
     t('the other account is closed after its records are combined', !store['progress/uHome'] && window.__otherDeleted === true && window.__fakeUser.uid === 'uDel' && !window.__deleted);
     t('My assessments now shows the other account\'s assessment too', /Lots of Experience/.test($('assessBody').textContent) && (mine.assessmentHistory || []).length === 1);
-    t('its Google sign-in now opens this account, so both emails sign in', window.__fakeUser.providerData.some(p => p.providerId === 'google.com' && p.email === 'me.personal@gmail.com') && /Combined\. Everything from me\.personal@gmail\.com is now in this account, and me\.personal@gmail\.com signs in here too/.test($('signinSuccess').textContent) && $('mergePanel').hidden, $('signinSuccess').textContent);
+    t('its Google sign in now opens this account, so both emails sign in', window.__fakeUser.providerData.some(p => p.providerId === 'google.com' && p.email === 'me.personal@gmail.com') && /Combined\. Everything from me\.personal@gmail\.com is now in this account, and me\.personal@gmail\.com signs in here too/.test($('signinSuccess').textContent) && $('mergePanel').hidden, $('signinSuccess').textContent);
   }
   if (window.__scn === 'mergeother'){
     t('back from an email link to an address with its own account, the panel asks to sign in to it', !$('mergePanel').hidden && /me@home\.net already has its own learning account/.test($('mergeIntro').textContent) && $('mergeWho').textContent === 'me@home.net' && !$('mergeStepSignIn').hidden && $('mergeStepCompare').hidden);
@@ -211,13 +211,13 @@ async function mergeTests(store){
     t('the main account now holds this one\'s records too', kept.profile && kept.profile.phone === '555' && kept.profile.company === 'Home' && JSON.stringify(kept.mergedFrom) === '["uDel"]', JSON.stringify(kept));
     t('this account\'s votes move across where the main one had not voted', !!store['toolVotes/uHome_t2'] && !store['toolVotes/uDel_t2'] && store['tools/t2'].voteCount === 0 && store['tools/t1'].voteCount === 3, JSON.stringify(store['tools/t2']));
     t('this account\'s saved tools move to the main account (copies named after the originals), and the originals go', store['savedTools/mst1'] && store['savedTools/mst1'].uid === 'uHome' && store['savedTools/mst1'].title === 'Vendor choice' && store['savedTools/mst2'] && store['savedTools/mst2'].data === 'BBB' && !store['savedTools/st1'] && !store['savedTools/st2'] && !!store['savedTools/so1'], Object.keys(store).filter(k => /savedTools/.test(k)).join());
-    t('then this account is closed: its records, then its sign-in', !store['progress/uDel'] && !store['toolSuggestions/uDel'] && log.indexOf('deleteUser:uDel') > log.indexOf('delete:progress/uDel'), log.join(' | '));
+    t('then this account is closed: its records, then its sign in', !store['progress/uDel'] && !store['toolSuggestions/uDel'] && log.indexOf('deleteUser:uDel') > log.indexOf('delete:progress/uDel'), log.join(' | '));
     t('the page switches to the main account, with no trip back to sign in', window.__fakeUser && window.__fakeUser.uid === 'uHome' && window.__switchedWith && window.__switchedWith.email === 'me@home.net' && $('profileEmail').textContent === 'me@home.net' && /del-test/.test(location.pathname));
-    t('this account\'s Google sign-in now opens the main one, so both emails sign in', window.__fakeUser.providerData.some(p => p.providerId === 'google.com' && p.email === 'del@acme.com') && /Combined\. You are now in me@home\.net, your main email, with everything from both\. del@acme\.com signs in here too/.test($('signinSuccess').textContent), $('signinSuccess').textContent);
+    t('this account\'s Google sign in now opens the main one, so both emails sign in', window.__fakeUser.providerData.some(p => p.providerId === 'google.com' && p.email === 'del@acme.com') && /Combined\. You are now in me@home\.net, your main email, with everything from both\. del@acme\.com signs in here too/.test($('signinSuccess').textContent), $('signinSuccess').textContent);
   }
 }
 
-// Two-step verification (two-step.js), on My Profile: set up with a QR code and a code from the app, turn off, the
+// Two step verification (two step.js), on My Profile: set up with a QR code and a code from the app, turn off, the
 // confirm-it's-you step Firebase asks for, and who it is required for.
 const dlg = () => document.querySelector('.pa-2s');
 const dlgInput = () => dlg() && dlg().querySelector('input');
@@ -228,7 +228,7 @@ async function twoStepTests(store){
     t('it starts off, with a button to set it up and none to turn it off', /^Off\./.test($('twoStepStatus').textContent) && !$('twoStepOn').hidden && !$('twoStepOn').disabled && $('twoStepOff').hidden, $('twoStepStatus').textContent);
     t('no "Protect your account" card on My Profile itself (the setting is right here)', !document.getElementById('pa-2s-nudge'));
     $('twoStepOn').click(); await sleep(400);
-    t('set-up opens a window with a QR code and the key to type instead', !!dlg() && !!dlg().querySelector('.pa-2s-qr svg') && /JBSW Y3DP EHPK 3PXP/.test(dlg().querySelector('.pa-2s-key').textContent));
+    t('setup opens a window with a QR code and the key to type instead', !!dlg() && !!dlg().querySelector('.pa-2s-qr svg') && /JBSW Y3DP EHPK 3PXP/.test(dlg().querySelector('.pa-2s-key').textContent));
     const uri = dlg().querySelector('.pa-2s-fine a').getAttribute('href');
     t('on a phone, a link adds it straight to the authenticator app, named Product Advisory and the email, with no raw spaces', uri === 'otpauth://totp/Product%20Advisory:del%40acme.com?secret=JBSWY3DPEHPK3PXP&issuer=Product%20Advisory&algorithm=SHA1&digits=6&period=30&image=' + encodeURIComponent('https://www.productadvisory.co/assets/img/favicon-192.png'), uri);
     t('the code box is ready to type into, and is a one-time-code field', document.activeElement === dlgInput() && dlgInput().autocomplete === 'one-time-code' && dlgInput().inputMode === 'numeric');
@@ -240,18 +240,18 @@ async function twoStepTests(store){
     t('the right code turns it on, named "Authenticator app"', !dlg() && window.__enrolled === 'Authenticator app');
     t('the page says it is on, and offers Turn off instead', /^On\./.test($('twoStepStatus').textContent) && $('twoStepOn').hidden && !$('twoStepOff').hidden && /is on/.test($('twoStepOk').textContent), $('twoStepStatus').textContent);
     $('twoStepOff').click(); await sleep(80);
-    t('turning off asks first', !!dlg() && /Turn off two-step/.test(dlg().textContent));
+    t('turning off asks first', !!dlg() && /Turn off two step/.test(dlg().textContent));
     dlg().querySelector('.no').click(); await sleep(60);
     t('"Keep it on" keeps it on', !dlg() && /^On\./.test($('twoStepStatus').textContent) && !window.__unenrolled);
     $('twoStepOff').click(); await sleep(80); await dlgSubmit(''); await sleep(80);
     t('confirming turns it off', !dlg() && window.__unenrolled === 1 && /^Off\./.test($('twoStepStatus').textContent) && !$('twoStepOn').hidden);
     $('twoStepOn').click(); await sleep(300);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(60);
-    t('Escape closes the set-up without changing anything', !dlg() && /^Off\./.test($('twoStepStatus').textContent) && $('twoStepError').textContent === '');
+    t('Escape closes the setup without changing anything', !dlg() && /^Off\./.test($('twoStepStatus').textContent) && $('twoStepError').textContent === '');
   }
   if (scn === 'twostepauto'){
     await sleep(300);
-    t('arriving from "Set it up", it asks to confirm it\'s you first (Firebase wants a recent sign-in)', !!dlg() && /Confirm it's you/.test(dlg().textContent) && dlgInput().type === 'password');
+    t('arriving from "Set it up", it asks to confirm it\'s you first (Firebase wants a recent sign in)', !!dlg() && /Confirm it's you/.test(dlg().textContent) && dlgInput().type === 'password');
     t('the address bar is tidied to #two-step', !/twostep=setup/.test(location.search) && location.hash === '#two-step');
     await dlgSubmit('wrong');
     t('a wrong password says so', !!dlg() && /password isn't right/.test(dlg().querySelector('.pa-2s-err').textContent));
@@ -261,11 +261,11 @@ async function twoStepTests(store){
     t('cancelling leaves it off, with no error', !dlg() && /^Off\./.test($('twoStepStatus').textContent) && $('twoStepError').textContent === '' && !window.__enrolled);
   }
   if (scn === 'twostepgooglenone'){
-    t('a Google-only account without two-step does not see the setting (Google has its own check)', $('two-step').style.display === 'none');
+    t('a Google-only account without two step does not see the setting (Google has its own check)', $('two-step').style.display === 'none');
   }
   if (scn === 'twostepgoogle' || scn === 'twostepgoogleblocked'){
     t('a Google-only account that already has it on sees it, with Turn off and no way to set it up again', $('two-step').style.display !== 'none' && /^On\./.test($('twoStepStatus').textContent) && !$('twoStepOff').hidden && $('twoStepOn').hidden);
-    t('it says Google already has its own check, so it can be turned off', !$('twoStepNote').hidden && /has its own two-step check/.test($('twoStepNote').textContent), $('twoStepNote').textContent);
+    t('it says Google already has its own check, so it can be turned off', !$('twoStepNote').hidden && /has its own two step check/.test($('twoStepNote').textContent), $('twoStepNote').textContent);
     $('twoStepOff').click(); await sleep(80); await dlgSubmit(''); await sleep(150);
     t('when Firebase asks to confirm it\'s you, a Google account gets a "Continue with Google" button (the window opens from that click, so it isn\'t blocked)', !!dlg() && /Confirm it's you/.test(dlg().textContent) && !dlgInput() && dlg().querySelector('.go').textContent === 'Continue with Google');
     dlg().querySelector('.go').click(); await sleep(400);
@@ -277,11 +277,11 @@ async function twoStepTests(store){
     }
   }
   if (scn === 'twosteppaused'){
-    t('while two-step verification is paused, a password account is not offered the set-up', $('two-step').style.display === 'none');
+    t('while two step verification is paused, a password account is not offered the setup', $('two-step').style.display === 'none');
   }
   if (scn === 'twosteppausedon'){
-    t('someone who already has it still sees it, can turn it off, and is not offered a new set-up', $('two-step').style.display !== 'none' && /^On\./.test($('twoStepStatus').textContent) && !$('twoStepOff').hidden && $('twoStepOn').hidden);
-    t('it says new set-ups are paused and theirs keeps working', !$('twoStepNote').hidden && /paused for new set-ups/.test($('twoStepNote').textContent), $('twoStepNote').textContent);
+    t('someone who already has it still sees it, can turn it off, and is not offered a new setup', $('two-step').style.display !== 'none' && /^On\./.test($('twoStepStatus').textContent) && !$('twoStepOff').hidden && $('twoStepOn').hidden);
+    t('it says new setups are paused and theirs keeps working', !$('twoStepNote').hidden && /paused for new setups/.test($('twoStepNote').textContent), $('twoStepNote').textContent);
   }
   if (scn === 'twostepcode'){
     $('twoStepOn').click(); await sleep(300);
@@ -393,7 +393,7 @@ async function slackTests(store){
         const delProgress = log.findIndex(x => x === 'delete:progress/uDel');
         const delUser = log.findIndex(x => x === 'deleteUser:uDel');
         const sheetAt = window.__calls.find(c => /^deleteAccount@/.test(c));
-        t('order: blank the company copies first, then the spreadsheet, then the progress record, then the sign-in',
+        t('order: blank the company copies first, then the spreadsheet, then the progress record, then the sign in',
           firstBlank > -1 && firstBlank < delProgress && delProgress < delUser && !!sheetAt && Number(sheetAt.split('@')[1]) >= 3, log.join(' | ') + ' / ' + window.__calls.join(','));
       }
       if (scn === 'member' || scn === 'nonmember'){
@@ -407,12 +407,12 @@ async function slackTests(store){
         t('the saved tools go before the progress record', savedDel > -1 && savedDel < log.findIndex(x => x === 'delete:progress/uDel'));
         const firstVoteDelete = log.findIndex(x => /delete:toolVotes\//.test(x));
         const delProg = log.findIndex(x => x === 'delete:progress/uDel');
-        t('the votes go before the progress record and the sign-in', firstVoteDelete > -1 && firstVoteDelete < delProg, log.join(' | '));
+        t('the votes go before the progress record and the sign in', firstVoteDelete > -1 && firstVoteDelete < delProg, log.join(' | '));
       }
       if (scn === 'votefail'){
         t('if the votes cannot be removed, NOTHING is deleted', store['progress/uDel'] !== undefined && window.__deleted !== true && $('deletedNotice').style.display !== 'block');
         t('the person is told what happened and can try again', /couldn't remove your Tool Roadmap votes/.test($('deleteError').textContent) && $('deleteBtn').disabled === false, $('deleteError').textContent);
-        t('the spreadsheet clean-up was not attempted', !window.__calls.some(c => /^deleteAccount@/.test(c)));
+        t('the spreadsheet clean up was not attempted', !window.__calls.some(c => /^deleteAccount@/.test(c)));
       }
       if (scn === 'blocked'){
         t('the votes are untouched when an earlier step fails', !!store['toolVotes/uDel_t1'] && store['tools/t1'].voteCount === 4 && !!store['toolSuggestions/uDel']);
@@ -424,7 +424,7 @@ async function slackTests(store){
       if (scn === 'blocked'){
         t('if blanking the company copy fails, NOTHING is deleted', store['progress/uDel'] !== undefined && window.__deleted !== true && $('deletedNotice').style.display !== 'block');
         t('the person is told what happened and can try again', /couldn't remove your name from the copy your company holds/.test($('deleteError').textContent) && $('deleteBtn').disabled === false, $('deleteError').textContent);
-        t('the spreadsheet clean-up was not even attempted', !window.__calls.some(c => /^deleteAccount@/.test(c)));
+        t('the spreadsheet clean up was not even attempted', !window.__calls.some(c => /^deleteAccount@/.test(c)));
         t('their membership and company copies are left as they were', store['memberships/uDel'].email === 'del@acme.com' && store['orgs/orgA/members/uDel'].identity !== null);
       }
     }

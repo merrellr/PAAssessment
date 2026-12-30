@@ -33,7 +33,7 @@ function latestIso(list){
 }
 
 /* progress:   the person's own progress/{uid} document (or {})
-   user:       the signed-in account ({ displayName, email })
+   user:       the signed in account ({ displayName, email })
    membership: their memberships/{uid} document */
 export function buildShare(progress, user, membership){
   const p = progress || {};

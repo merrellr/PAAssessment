@@ -1,5 +1,5 @@
 /* ================================================================
-   COURSE CONTENT: AI Fluency — Organizational, No Experience
+   COURSE CONTENT: AI Fluency: Organizational, No Experience
    Source article: "Your First AI Product Team: Designing a Squad of
    Agents, Not Just One Chatbot" (Robert Merrell, LinkedIn)
    ================================================================
@@ -12,7 +12,7 @@ window.CONTENT_OVERRIDES = window.CONTENT_OVERRIDES || {};
 window.CONTENT_OVERRIDES["aiOrg-novice"] = {
   sourceUrl: "https://www.linkedin.com/pulse/your-first-ai-product-team-designing-squad-agents-just-robert-merrell-vudmc",
   recap: [
-    "One general-purpose chatbot doing every job produces context overload, mixed quality, and no clear ownership.",
+    "One general purpose chatbot doing every job produces context overload, mixed quality, and no clear ownership.",
     "Design agents like roles on a team: a starting squad of Researcher, Analyst, Experiment Designer and Copywriter, with handoffs so outputs become inputs.",
     "Start from a costly recurring workflow, not a model; its pain points become the agents' responsibilities.",
     "Scope an MVP squad (useful weekly, small, easy to evaluate) and prioritize which agent to build first on frequency, time cost, risk, and leverage.",
@@ -24,7 +24,7 @@ window.CONTENT_OVERRIDES["aiOrg-novice"] = {
       title: "Lesson 1: Why One Chatbot Fails at Real Product Work",
       preCheck: {
         label: "Before you read on, predict",
-        question: "A team's first AI move is one general-purpose assistant everyone asks to do everything. What tends to go wrong?",
+        question: "A team's first AI move is one general purpose assistant everyone asks to do everything. What tends to go wrong?",
         options: [
           "Nothing. A single assistant is the simplest place to start and scales fine",
           "Inconsistent quality, unclear ownership, and a product experience that demos well but is unreliable in daily work",
@@ -34,7 +34,7 @@ window.CONTENT_OVERRIDES["aiOrg-novice"] = {
         explanation: "Hold that prediction. This lesson is about why one assistant doing many jobs breaks down."
       },
       body: `
-        <p>Most teams start their AI journey by adding a chatbot. It's a natural first step, and a common trap: treating AI as a single general-purpose assistant you ask to do everything.</p>
+        <p>Most teams start their AI journey by adding a chatbot. It's a natural first step, and a common trap: treating AI as a single general purpose assistant you ask to do everything.</p>
         <p>One assistant gets asked to research a market, summarize feedback, propose features, draft PRDs, write launch messaging, analyze experiments, and answer stakeholder questions. Each of those needs different context, different tools, different tone, and different evaluation. When it all goes through one assistant, you get:</p>
         <ul>
           <li><strong>Context overload.</strong> The assistant doesn't know which sources to trust or which priorities matter today.</li>
@@ -45,7 +45,7 @@ window.CONTENT_OVERRIDES["aiOrg-novice"] = {
       `,
       checks: [
         {
-          question: "Your one assistant writes a sharp competitive brief in the morning, then a vague, half-wrong experiment analysis in the afternoon, and nobody can say why. What does this lesson blame?",
+          question: "Your one assistant writes a sharp competitive brief in the morning, then a vague, half wrong experiment analysis in the afternoon, and nobody can say why. What does this lesson blame?",
           options: [
             "The model ran out of memory over the course of the day",
             "One assistant handling every job can't have the right context, tools, and evaluation bar for any single one of them",
@@ -112,7 +112,7 @@ window.CONTENT_OVERRIDES["aiOrg-novice"] = {
         <p>Instead of "an AI," think "a squad." Each agent has a role description, a clear scope and boundaries, specific inputs it can use, outputs it's expected to produce, and evaluation metrics tied to that role.</p>
         <p>A practical starting squad for product teams:</p>
         <div data-fig="squad"></div>
-        <p>Each agent gets real boundaries too. The Researcher doesn't make product decisions or invent sources, and it flags uncertainty clearly. The Analyst doesn't declare causality without experimental support. The Copywriter doesn't make up capabilities and calls out where legal review is needed. The Experiment Designer proposes options and trade-offs, not a single answer.</p>
+        <p>Each agent gets real boundaries too. The Researcher doesn't make product decisions or invent sources, and it flags uncertainty clearly. The Analyst doesn't declare causality without experimental support. The Copywriter doesn't make up capabilities and calls out where legal review is needed. The Experiment Designer proposes options and tradeoffs, not a single answer.</p>
       `,
       checks: [
         {
@@ -186,7 +186,7 @@ window.CONTENT_OVERRIDES["aiOrg-novice"] = {
         }
       },
       body: `
-        <p>The biggest mistake is starting with the technology. Start with a <strong>workflow</strong> you want to improve: a recurring product ritual that's expensive in time and attention, such as weekly backlog grooming, monthly insights review, quarterly planning, or experiment review and write-ups.</p>
+        <p>The biggest mistake is starting with the technology. Start with a <strong>workflow</strong> you want to improve: a recurring product ritual that's expensive in time and attention, such as weekly backlog grooming, monthly insights review, quarterly planning, or experiment review and write ups.</p>
         <p>Then ask three questions about it: where do we lose time, where do mistakes happen, and where do we lack consistency? Those pain points become your first agent responsibilities.</p>
         <div data-fig="workflow"></div>
         <p>Take discovery and validation for a new initiative. Common pain points: feedback scattered across tools, outdated competitive research, insights that aren't consistently synthesized, hypotheses and experiments that vary in quality, and messaging rushed at launch. Every one of those is a job you can hand to a specific agent, which is exactly why that workflow is a good place for a squad.</p>
@@ -218,7 +218,7 @@ window.CONTENT_OVERRIDES["aiOrg-novice"] = {
       id: 4,
       title: "Lesson 4: Scope a Minimum Squad, Then Prioritize It",
       body: `
-        <p>You don't need to automate everything. Design an MVP squad that's useful weekly, small enough to maintain, and easy to evaluate. For example: a Researcher that produces a weekly top-5 customer pain points with source links, an Analyst that writes a weekly KPI narrative for 3 to 5 core metrics, an Experiment Designer that fills in a one-page brief template, and a Copywriter that gives three microcopy options per feature.</p>
+        <p>You don't need to automate everything. Design an MVP squad that's useful weekly, small enough to maintain, and easy to evaluate. For example: a Researcher that produces a weekly top 5 customer pain points with source links, an Analyst that writes a weekly KPI narrative for 3 to 5 core metrics, an Experiment Designer that fills in a one page brief template, and a Copywriter that gives three microcopy options per feature.</p>
         <p>To decide which agent to build first, score each candidate on four factors:</p>
       `,
       steps: [
@@ -230,9 +230,9 @@ window.CONTENT_OVERRIDES["aiOrg-novice"] = {
       ],
       checks: [
         {
-          question: "What are the three properties of a well-scoped MVP squad?",
+          question: "What are the three properties of a well scoped MVP squad?",
           options: [
-            "Fully automated, self-improving, and model-agnostic",
+            "Fully automated, self improving, and model agnostic",
             "Useful weekly, small enough to maintain, and easy to evaluate",
             "Cheap to run, owned by engineering, and invisible to users"
           ],
@@ -257,7 +257,7 @@ window.CONTENT_OVERRIDES["aiOrg-novice"] = {
       body: `
         <p>The squad should fit the tools and rituals your team already uses: Slack or Teams for digests, Jira or Linear for turning insights into tickets, Notion or Google Docs for living briefs, and your analytics platform for KPI monitoring. The pattern: agents produce outputs on a cadence, humans review them in a short ritual, and approved outputs become artifacts and actions in your normal tools. The goal isn't "another tool." It's less friction inside the system your team already lives in.</p>
         <p>Then treat each agent like a mini product with its own success metrics. The Researcher: coverage, traceability back to sources, whether people cite it in decisions. The Analyst: accuracy, time saved in KPI reviews, decisions triggered. The Experiment Designer: brief consistency, fewer failed launches from missing instrumentation. The Copywriter: fewer editing cycles, alignment to voice and compliance. If you can't evaluate it, it will drift.</p>
-        <p>What changes for the PM: you're defining roles, not writing prompts; designing workflows and handoffs, not asking for one-off answers; managing quality through evaluation, not vibes.</p>
+        <p>What changes for the PM: you're defining roles, not writing prompts; designing workflows and handoffs, not asking for one off answers; managing quality through evaluation, not vibes.</p>
       `,
       checks: [
         {
@@ -274,8 +274,8 @@ window.CONTENT_OVERRIDES["aiOrg-novice"] = {
           label: "Bringing it together",
           question: "Your team has scattered feedback, outdated competitive research, and rushed launch messaging. Using this course, what's the right first step toward an AI product team?",
           options: [
-            "Stand up all four agents at once so the discovery-to-launch workflow is fully covered",
-            "Pick that one workflow, score its pain points on frequency/time/risk/leverage, build the single highest-value agent, run it for two weeks, then expand",
+            "Stand up all four agents at once so the discovery to launch workflow is fully covered",
+            "Pick that one workflow, score its pain points on frequency/time/risk/leverage, build the single highest value agent, run it for two weeks, then expand",
             "Buy a general assistant and prompt it well for each of the three problems"
           ],
           correct: 1,

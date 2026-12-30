@@ -4,6 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../analytics.js';
+import { createRequire } from 'node:module';
+globalThis.window = globalThis.window || globalThis;
+createRequire(import.meta.url)('../downloads-core.js');
+const SeoCatalog = createRequire(import.meta.url)('../seo-catalog-core.js');
+const Downloads = globalThis.DownloadsCore;
 
 const A = globalThis.PAAnalytics;
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -63,9 +68,10 @@ console.log('--- what is sent about the address ---');
 
 console.log('--- which pages have it ---');
 {
-  const withIt = ['index', 'framework', 'why', 'request-info', 'tool-requests', 'lms-dashboard', 'lesson', 'profile', 'feedback', 'my-tools', 'practice', 'check', 'workspace', 'work-styles', 'coach', 'my-notes'];
-  const without = ['owner', 'owner-tools', 'owner-pilot', 'reports', 'company', 'join', 'assessment-dashboard', 'email-settings', 'team-session', 'owner-coach', 'notes-bridge', 'slack-connected', 'guide-studio', 'guides'];
-  const forwards = ['my-learning', 'listen'];   // only forward to a page that counts the visit (listen: the retired Listen & watch page)
+  const catalogPages = SeoCatalog.pages(Downloads.catalog()).map((x) => x.slug);   // built by tools/build-seo-pages.mjs
+  const withIt = catalogPages.concat(['index', 'framework', 'why', 'request-info', 'tool-requests', 'lms-dashboard', 'lesson', 'profile', 'feedback', 'my-tools', 'practice', 'check', 'workspace', 'work-styles', 'coach', 'my-notes', 'whats-new', 'ai-guardrails-kit', 'compass', 'saved', 'topics', 'templates', 'snapshot']);
+  const without = ['games', 'owner', 'owner-tools', 'owner-pilot', 'reports', 'company', 'join', 'assessment-dashboard', 'email-settings', 'team-session', 'owner-coach', 'notes-bridge', 'slack-connected', 'guide-studio', 'guides'];
+  const forwards = ['my-learning', 'listen', 'badge-limited', 'badge-moderate', 'badge-lots', 'badge-advanced'];   // badge-*: LinkedIn preview cards for each level   // only forward to a page that counts the visit (listen: the retired Listen & watch page)
   const has = (p) => /<script src="analytics\.js"><\/script>/.test(fs.readFileSync(path.join(root, p + '.html'), 'utf8'));
   withIt.forEach(p => t(p + '.html has it', has(p)));
   without.forEach(p => t(p + '.html does not (private, admin or secret-link page)', !has(p)));
@@ -141,6 +147,7 @@ console.log('--- the notice is wired into the pages ---');
   globalThis.__paStarted = saved.started; globalThis.gtag = saved.gtag;
   const page = (f) => fs.readFileSync(path.join(root, f), 'utf8');
   t('the assessment, a vote and a tool request each send their event', /PAAnalytics\.event\('assessment_complete'/.test(page('index.html')) && /PAAnalytics\.event\('tool_vote'/.test(page('tool-requests.html')) && /PAAnalytics\.event\('tool_request'\)/.test(page('tool-requests.html')));
+  t('every way of creating an account sends sign_up (email and Google), with no personal details', ['lms-dashboard.html', 'my-tools.html', 'tool-requests.html'].every((f) => /event\('sign_up', \{ method: 'email', from: '[a-z_]+' \}\)/.test(page(f)) && /event\('sign_up', \{ method: 'google', from: '[a-z_]+' \}\)/.test(page(f))) && /event\('sign_up', \{ method: 'email', from: 'skill_check' \}\)/.test(page('index.html')));
 }
 
 console.log('--- PostHog ---');

@@ -76,7 +76,7 @@
     pop.innerHTML = '<div class="g-k"><span class="g-c"></span><button type="button" class="g-x" aria-label="Close the tour">&times;</button></div>' +
       '<h2 id="guideTitle"></h2><p class="g-p" aria-live="polite"></p>' +
       '<div class="g-row"><span class="g-dots" aria-hidden="true"></span><button type="button" class="g-b g-back">Back</button><button type="button" class="g-b g-n">Next</button></div>';
-    document.documentElement.classList.add("guide-on");   // pop-up notices wait until the tour ends
+    document.documentElement.classList.add("guide-on");   // pop up notices wait until the tour ends
     document.body.appendChild(shield); document.body.appendChild(hole); document.body.appendChild(pop);
     var back = pop.querySelector(".g-back"), next = pop.querySelector(".g-n");
     var i = -1, el = null, raf = 0, furthest = 0;
@@ -314,7 +314,7 @@
       var b = pageButton(q === "1" ? "" : q);
       if (b) {
         try { var u = new URL(location.href); u.searchParams.delete("tour"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) { /* old browser */ }
-        // wait for its part of the page to show (the dashboard draws after sign-in), for up to 15 seconds
+        // wait for its part of the page to show (the dashboard draws after sign in), for up to 15 seconds
         var tries = 0, wait = function () {
           var w = b.closest(".guide-wrap") || b;
           if (isShown(w.parentNode) || ++tries > 75) setTimeout(function () { start(b, true); }, 300); else setTimeout(wait, 200);

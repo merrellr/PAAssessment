@@ -18,7 +18,7 @@
     : mkUser('uFresh', true);
 
   // 'draft': a request typed while signed out (kept by the page for this tab), back after signing in
-  if (scn === 'draft') { try { sessionStorage.setItem('pa_tool_request_draft', 'A churn early-warning checklist'); } catch (e) {} }
+  if (scn === 'draft') { try { sessionStorage.setItem('pa_tool_request_draft', 'A churn early warning checklist'); } catch (e) {} }
 
   window.__seed = function(store, Timestamp){
     const now = Timestamp.now();
@@ -31,6 +31,11 @@
       store['tools/t3'] = tool('Gamma Guide', 'in_progress', 0, 3);
       store['tools/t4'] = tool('Delta Checklist', 'considering', 2, 4);
       store['tools/t5'] = tool('Epsilon Released', 'released', 20, 5, { launchUrl: 'https://example.com/epsilon' });
+    }
+    if (scn === 'lanes') {
+      // a December 2026 entry with its lane and format stored, and an older one where the page falls back to the catalog
+      store['tools/growth-metrics-cheat-sheet'] = tool('Product Growth Metrics Cheat Sheet', 'considering', 1, 6, { topicLane: 'growth', preferredFormat: 'csvPrimary' });
+      store['tools/product-vision-board'] = tool('Product Vision Board', 'considering', 0, 7);
     }
     store['progress/uFresh'] = { courses: {} };
     store['progress/uVoter'] = { courses: {}, assessmentResult: { tier: 'Moderate Experience', overallPct: 40, categoryPct: {} } };

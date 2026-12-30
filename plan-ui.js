@@ -44,7 +44,7 @@
   }
   function weekCard(w, i, live) {
     var mins = w.items.reduce(function (n, x) { return n + x.min; }, 0), open = !live || w.state === 'now';
-    var head = '<span class="pl-wn">Week ' + (i + 1) + '</span>' + (live ? '<span class="pl-wd">' + day(w.from) + ' – ' + day(w.to - 864e5) + '</span>' : '') +
+    var head = '<span class="pl-wn">Week ' + (i + 1) + '</span>' + (live ? '<span class="pl-wd">' + day(w.from) + ' to ' + day(w.to - 864e5) + '</span>' : '') +
       '<b>' + esc(area(w.d)) + '</b>' + (live ? '<span class="pl-wp">' + (w.complete ? '<span class="pl-done">Done</span>' : w.done + ' of ' + w.total) + '</span>' : '<span class="pl-wp">' + hm(mins) + '</span>');
     return '<details class="card pl-week' + (live ? ' s-' + w.state : '') + '"' + (open ? ' open' : '') + '><summary>' + head + '</summary>' +
       '<p class="pl-why">' + esc(w.why) + '</p><ul class="pl-items">' + w.items.map(function (x) { return item(x, live); }).join('') + '</ul></details>';
@@ -74,7 +74,7 @@
   // ---------------------------------------------------------------- Home
   function homeView(st) {
     if (!st) {
-      return '<div class="hp-ask"><span class="pl-mark sm" aria-hidden="true">' + icon() + '</span><div><b>Want a plan?</b> <span class="cc-muted">Compass can build you a week-by-week study plan in three questions.</span></div>' +
+      return '<div class="hp-ask"><span class="pl-mark sm" aria-hidden="true">' + icon() + '</span><div><b>Want a plan?</b> <span class="cc-muted">Compass can build you a week by week study plan in three questions.</span></div>' +
         '<a class="cc-btn sm" href="/my-learning#plan" data-pl-go="home-new">Build my plan</a></div>';
     }
     var w = st.week, todo = w.items.filter(function (x) { return !x.done; }).slice(0, 3);

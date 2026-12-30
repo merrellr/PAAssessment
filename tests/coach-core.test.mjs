@@ -52,7 +52,7 @@ t('the weakest kind in an area needs 2+ misses and under half right', C.weakStyl
 // next step
 const ctx = { areas: AREAS, pct, log: plog, now: NOW, bank: BANK, progress: { courses: {} }, assessedAt: '2026-10-20T00:00:00Z' };
 // use real course ids from the bank so lessons resolve
-const ctxReal = { ...ctx, areas: { discovery: 'Customer & Market Discovery', strategy: 'Product Strategy & Roadmapping', prioritization: 'Prioritization & Trade-offs' } };
+const ctxReal = { ...ctx, areas: { discovery: 'Customer & Market Discovery', strategy: 'Product Strategy & Roadmapping', prioritization: 'Prioritization & Tradeoffs' } };
 let n = C.nextStep(ctxReal);
 t('next step: practice in the area that needs it most, with the evidence', n.kind === 'practice' && n.area === 'strategy' && /You missed 2 of your last 3 Product Strategy & Roadmapping questions\./.test(n.why), n.why);
 t('and the kind of question behind the misses', /Most of the misses are questions that apply it to a situation/.test(n.why), n.why);

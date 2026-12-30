@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Pilot Tracker — Product Advisory Learning</title>
+<title>Pilot Tracker | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -161,7 +161,7 @@
           <select class="text-input" id="stageSelect"></select>
         </div>
         <div>
-          <label class="field-label" for="checkinInput">Next check-in</label>
+          <label class="field-label" for="checkinInput">Next check in</label>
           <input class="text-input" type="date" id="checkinInput">
         </div>
       </div>
@@ -223,7 +223,7 @@
       <div class="grid" style="grid-template-columns: 160px 1fr;">
         <div><label class="field-label" for="logKind">Kind</label>
           <select class="text-input" id="logKind"><option value="note">Note</option><option value="call">Call</option><option value="email">Email</option><option value="meeting">Meeting</option><option value="decision">Decision</option></select></div>
-        <div><label class="field-label" for="logText">What happened</label><input class="text-input" type="text" id="logText" maxlength="1000" placeholder="e.g. Kickoff call: sponsor wants a mid-point update on week 3" autocomplete="off"></div>
+        <div><label class="field-label" for="logText">What happened</label><input class="text-input" type="text" id="logText" maxlength="1000" placeholder="e.g. Kickoff call: sponsor wants a mid point update on week 3" autocomplete="off"></div>
       </div>
       <div class="btn-row" style="margin-bottom:8px;"><button class="btn small primary" id="logAddBtn" type="button">Add to timeline</button><span class="error-line" id="logError"></span></div>
       <div id="logList"></div>
@@ -278,7 +278,7 @@ let data = { memberships: [], invites: [], shares: {}, snapshots: [], log: [] };
 let view = null;
 let rows = [];
 
-/* ---------------------------------------------------------------- sign-in */
+/* ---------------------------------------------------------------- sign in */
 onAuthStateChanged(auth, async (user) => {
   if (!user){ show('stateSignedOut'); return; }
   try {
@@ -371,7 +371,7 @@ function renderAll(){
   rows = C.buildTeamRows(data.memberships, data.shares, Date.now());
   view = P.build({ pilot: pilot, org: org, rows: activeRows(), invites: data.invites, snapshots: data.snapshots, nowMs: Date.now() });
   $('orgName').textContent = org.name;
-  document.title = org.name + ' — Pilot Tracker';
+  document.title = org.name + ' | Pilot Tracker';
   $('orgSub').textContent = (org.plan === 'seat' ? plural(org.seatLimit || 0, 'seat') : 'Flat enterprise price') + (pilot.sponsor ? ' · Sponsor: ' + pilot.sponsor : '');
   $('teamLink').setAttribute('href', '/company?org=' + encodeURIComponent(orgId));
   renderStage();
@@ -449,7 +449,7 @@ function renderBaselineSelect(chosen){
   const sel = $('baselineSelect');
   sel.innerHTML = '';
   sel.appendChild(el('option', { value: '', text: view.baseline && !pilot.baselineDay ? 'Automatic (' + view.baseline.day + ')' : 'Automatic: first snapshot after the pilot starts' }));
-  data.snapshots.forEach(s => sel.appendChild(el('option', { value: s.day, text: s.day + ' — ' + plural(s.people, 'person', 'people') + ', ' + s.assessed + ' assessed' })));
+  data.snapshots.forEach(s => sel.appendChild(el('option', { value: s.day, text: s.day + ': ' + plural(s.people, 'person', 'people') + ', ' + s.assessed + ' assessed' })));
   sel.value = data.snapshots.some(s => s.day === chosen) ? chosen : '';
   $('baselineHint').textContent = view.baseline ? 'Using ' + view.baseline.day + '.' : 'No baseline yet.';
 }
@@ -484,12 +484,12 @@ function renderBeforeAfter(){
     wrap.appendChild(el('p', { class: 'hint', text: 'No baseline yet. Once most people have taken the assessment, use "Save a baseline today" above. After that this table shows how far they have come.' }));
   } else {
     $('baSub').textContent = 'Compared with the baseline saved on ' + view.baseline.day + '.';
-    const fmt = (v, u) => v === null || v === undefined ? '—' : v + u;
+    const fmt = (v, u) => v === null || v === undefined ? 'None' : v + u;
     wrap.appendChild(el('table', { class: 'data' },
       el('thead', null, el('tr', null, el('th', { text: 'Measure' }), el('th', { class: 'num', text: 'Baseline' }), el('th', { class: 'num', text: 'Now' }), el('th', { class: 'num', text: 'Change' }))),
       el('tbody', null, ...view.beforeAfter.map(r => el('tr', null,
         el('td', { text: r.label }), el('td', { class: 'num', text: fmt(r.before, r.unit) }), el('td', { class: 'num', text: fmt(r.after, r.unit) }),
-        el('td', { class: 'num ' + (r.good === true ? 'up' : r.good === false ? 'down' : ''), text: r.delta === null ? '—' : (r.delta > 0 ? '▲ +' : r.delta < 0 ? '▼ −' : '= ') + Math.abs(r.delta) + (r.unit === '%' ? ' pts' : '') }))))));
+        el('td', { class: 'num ' + (r.good === true ? 'up' : r.good === false ? 'down' : ''), text: r.delta === null ? 'None' : (r.delta > 0 ? '▲ +' : r.delta < 0 ? '▼ −' : '= ') + Math.abs(r.delta) + (r.unit === '%' ? ' pts' : '') }))))));
   }
   const tr = $('trendChart');
   tr.innerHTML = '';
@@ -563,7 +563,7 @@ $('checkinInput').addEventListener('change', async () => {
   if (v && !P.DAY_RE.test(v)) return;
   const prev = pilot.nextCheckin;
   pilot.nextCheckin = v;
-  try { await savePilot(); renderAll(); flash('Next check-in saved.'); }
+  try { await savePilot(); renderAll(); flash('Next check in saved.'); }
   catch (err){ pilot.nextCheckin = prev; renderAll(); fail('That could not be saved.'); }
 });
 
@@ -649,7 +649,7 @@ async function maybeSnapshot(){
 }
 
 /* ------------------------------------------------------------- the summary */
-// A one-page summary to show the company: no private notes, no health check.
+// A one page summary to show the company: no private notes, no health check.
 $('printBtn').addEventListener('click', () => {
   const area = $('printArea');
   area.innerHTML = '';
@@ -666,8 +666,8 @@ $('printBtn').addEventListener('click', () => {
   if (v.beforeAfter.length){
     area.appendChild(el('h2', { text: 'Before and after' }));
     area.appendChild(el('table', { class: 'data' }, el('thead', null, el('tr', null, el('th', { text: 'Measure' }), el('th', { class: 'num', text: 'Baseline' }), el('th', { class: 'num', text: 'Now' }), el('th', { class: 'num', text: 'Change' }))),
-      el('tbody', null, ...v.beforeAfter.map(r => el('tr', null, el('td', { text: r.label }), el('td', { class: 'num', text: r.before === null ? '—' : r.before + r.unit }), el('td', { class: 'num', text: r.after === null ? '—' : r.after + r.unit }),
-        el('td', { class: 'num', text: r.delta === null ? '—' : (r.delta > 0 ? '+' : r.delta < 0 ? '−' : '') + Math.abs(r.delta) }))))));
+      el('tbody', null, ...v.beforeAfter.map(r => el('tr', null, el('td', { text: r.label }), el('td', { class: 'num', text: r.before === null ? 'None' : r.before + r.unit }), el('td', { class: 'num', text: r.after === null ? 'None' : r.after + r.unit }),
+        el('td', { class: 'num', text: r.delta === null ? 'None' : (r.delta > 0 ? '+' : r.delta < 0 ? '−' : '') + Math.abs(r.delta) }))))));
   }
   document.body.classList.add('printing-summary');
   area.setAttribute('aria-hidden', 'false');

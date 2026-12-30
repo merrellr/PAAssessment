@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Evaluation and Guardrails Kit for Product Teams | Product Advisory</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<meta name="description" content="A step by step kit to define what good looks like for an AI feature, test it on real cases and set guardrails before it ships. Free checklist.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://assessment.productadvisory.co/ai-guardrails-kit">
+<meta property="og:site_name" content="Product Advisory Learning">
+<meta property="og:title" content="AI Evaluation and Guardrails Kit for Product Teams | Product Advisory">
+<meta property="og:description" content="A step by step kit to define what good looks like for an AI feature, test it on real cases and set guardrails before it ships. Free checklist.">
+<meta property="og:image" content="https://assessment.productadvisory.co/images/og-assessment.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://assessment.productadvisory.co/images/og-assessment.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://assessment.productadvisory.co/ai-guardrails-kit#item", "headline": "AI Evaluation and Guardrails Kit", "name": "AI Evaluation and Guardrails Kit", "url": "https://assessment.productadvisory.co/ai-guardrails-kit", "description": "A step by step kit to define what good looks like for an AI feature, test it on real cases and set guardrails before it ships.", "author": {"@type": "Person", "@id": "https://www.productadvisory.co/about#robert-merrell", "name": "Robert Merrell", "url": "https://www.productadvisory.co/about"}, "publisher": {"@id": "https://www.productadvisory.co/#org"}, "dateModified": "2026-12-28", "isAccessibleForFree": true, "inLanguage": "en", "about": ["AI Fluency, Individual", "AI Fluency, Organizational"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Learning", "item": "https://assessment.productadvisory.co/"}, {"@type": "ListItem", "position": 2, "name": "AI Evaluation and Guardrails Kit", "item": "https://assessment.productadvisory.co/ai-guardrails-kit"}]}]}</script>
+<link rel="canonical" href="https://assessment.productadvisory.co/ai-guardrails-kit">
+<meta name="twitter:description" content="A step by step kit to define what good looks like for an AI feature, test it on real cases and set guardrails before it ships. Free checklist.">
+<meta name="twitter:title" content="AI Evaluation and Guardrails Kit for Product Teams | Product Advisory">
+<meta property="og:image:alt" content="Product Advisory: a free seven domain product and AI skill check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<style>
+  :root{
+    --navy:#1A4584; --navy-deep:#12305e; --cyan:#35C2E8; --gray:#9AA3AD;
+    --ink:#16213E; --ink-soft:#4B5768; --line:#E3E9F0; --bg:#F5F8FB;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); font-family:var(--sans); color:var(--ink); }
+  .wrap{ max-width:900px; margin:0 auto; padding:28px 16px 56px; }
+  .eyebrow{ font-family:var(--display); font-weight:600; font-size:.75rem; letter-spacing:.06em; color:var(--cyan-ink, var(--navy)); text-transform:uppercase; }
+  h1{ font-family:var(--display); font-size:1.6rem; color:var(--navy-deep); margin:6px 0 8px; }
+  .lede{ margin:0 0 16px; color:var(--ink-soft); line-height:1.6; font-size:.95rem; max-width:68ch; }
+  .kit-by{ margin:0 0 12px; font-size:.84rem; color:var(--ink-soft); }
+  .kit-by a{ color:var(--navy); font-weight:700; }
+  .kit-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:0 0 22px; }
+  .kit-badge{ display:inline-block; padding:2px 10px; border-radius:7px; background:var(--tint); color:var(--navy); font:700 .75rem/1.6 var(--sans); }
+  .kit-prog{ flex:1; min-width:200px; display:flex; align-items:center; gap:10px; font-size:.85rem; color:var(--ink-soft); }
+  .kit-bar{ flex:1; height:8px; border-radius:4px; background:var(--line); overflow:hidden; }
+  .kit-bar span{ display:block; height:100%; width:0; background:var(--navy); border-radius:4px; transition:width .2s; }
+  .kit-step{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin:0 0 14px; }
+  .kit-step h2{ display:flex; align-items:center; gap:10px; margin:0 0 4px; font-family:var(--display); font-size:1.05rem; color:var(--navy-deep); }
+  .kit-step h2 .n{ display:grid; place-items:center; width:28px; height:28px; flex:none; border-radius:50%; background:var(--tint); color:var(--navy); font:700 .85rem var(--sans); }
+  .kit-step > p{ margin:0 0 10px; color:var(--ink-soft); font-size:.9rem; line-height:1.55; }
+  .kit-list{ list-style:none; margin:0; padding:0; }
+  .kit-list li + li{ border-top:1px solid var(--line); }
+  .kit-list label{ display:flex; align-items:flex-start; gap:12px; padding:10px 2px; min-height:44px; cursor:pointer; font-size:.92rem; line-height:1.5; color:var(--ink); }
+  .kit-list input{ flex:none; width:20px; height:20px; margin:2px 0 0; accent-color:var(--navy); }
+  .kit-list input:focus-visible{ outline:3px solid var(--cyan); outline-offset:2px; }
+  .kit-list input:checked + span{ color:var(--ink-soft); text-decoration:line-through; text-decoration-color:var(--gray); }
+  .kit-links{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin:0 0 14px; }
+  .kit-links h2{ margin:0 0 8px; font-family:var(--display); font-size:1.05rem; color:var(--navy-deep); }
+  .kit-links ul{ margin:0; padding-left:1.1em; }
+  .kit-links li{ margin:6px 0; font-size:.92rem; line-height:1.5; color:var(--ink-soft); }
+  .kit-links a{ color:var(--navy); font-weight:700; }
+  .kit-done{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:20px; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; background:var(--navy); color:var(--btn-ink); padding:0 24px; border-radius:22px; border:0; font:700 .9rem var(--sans); cursor:pointer; text-decoration:none; }
+  .btn.ghost{ background:transparent; color:var(--navy); box-shadow:inset 0 0 0 1.5px var(--line); }
+  .btn:focus-visible{ outline:3px solid var(--cyan); outline-offset:2px; }
+  .btn[disabled]{ opacity:.55; cursor:default; }
+  #kitStatus{ font-size:.88rem; color:var(--ink-soft); }
+  @media (max-width:520px){ .kit-step, .kit-links{ padding:16px; } .kit-done .btn{ flex:1 1 auto; } }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+<script src="analytics.js"></script>
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<main class="wrap" id="main">
+  <span class="eyebrow">Next best artifact</span>
+  <h1>AI Evaluation and Guardrails Kit</h1>
+  <p class="kit-by">By <a href="https://www.productadvisory.co/about">Robert Merrell</a> · Last reviewed <time datetime="2026-12-28">December 28, 2026</time></p>
+  <button type="button" class="pa-save" data-save-type="toolkit" data-save-ref="guardrails" data-save-title="AI Evaluation and Guardrails Kit" data-save-url="/ai-guardrails-kit" data-save-note="Define good, test real cases, set guardrails"></button>
+  <p class="lede">Before an AI feature reaches customers, agree what good looks like, test it on real cases, and decide what it must never do. Work through the four steps with your team and tick each item as it is true for your feature.</p>
+  <div class="kit-meta">
+    <span class="kit-badge">Scaffold, first version</span>
+    <div class="kit-prog"><span id="kitCount">0 of 0 done</span><div class="kit-bar" aria-hidden="true"><span id="kitBar"></span></div></div>
+  </div>
+  <div id="kitSteps"></div>
+  <section class="kit-links" aria-labelledby="kitMoreH">
+    <h2 id="kitMoreH">Take it further</h2>
+    <ul>
+      <li><a href="/my-tools?new=templates&amp;pick=ai-feature-evaluation-plan">AI feature evaluation plan</a>, the Playbook Template that writes this up for your team.</li>
+      <li><a href="/my-tools?new=ready">AI Readiness Checklist</a>, to check your team, data, tools and guardrails are ready.</li>
+      <li><a href="/ai-prd-and-guardrail-builder">AI PRD and Guardrail Builder</a>, the AI Plugin Pack that drafts the PRD, risk register, evals and fallback states.</li>
+      <li><a href="/healthcare-and-regulated-ai-governance-starter-kit">Healthcare and Regulated AI Governance Starter Kit</a>, for AI in care settings and other regulated work.</li>
+      <li><a href="https://www.productadvisory.co/services">Advisory services</a>, if you want help setting guardrails with your team.</li>
+      <li><a href="/lesson?course=aiOrg-novice&amp;lesson=5">Plug It In, and Evaluate It Like a Product</a>, the lesson behind step two.</li>
+      <li><a href="/lesson?course=aiOrg-experienced&amp;lesson=5">Iteration, Earning the Next Stage of Rollout</a>, the lesson behind step four.</li>
+    </ul>
+  </section>
+  <div class="kit-done">
+    <button type="button" class="btn" id="kitComplete">Mark the kit complete</button>
+    <a class="btn ghost" href="/lms-dashboard">Back to Home</a>
+    <span id="kitStatus" role="status" aria-live="polite"></span>
+  </div>
+</main>
+<script src="artifact-core.js?v=20261227"></script>
+<script src="ai-guardrails-kit.js?v=20261227"></script>
+<script src="saved-core.js?v=20261230"></script>
+<script src="saved-ui.js?v=20261230"></script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /* ================================================================
-   COURSE CONTENT: AI Fluency — Organizational, Lots of Experience
+   COURSE CONTENT: AI Fluency: Organizational, Lots of Experience
    Source article: "Agentic AI as an Internal Product: Building PM
    Copilots for Your Own Organization" (Robert Merrell, LinkedIn)
    ================================================================
@@ -43,7 +43,7 @@ window.CONTENT_OVERRIDES["aiOrg-experienced"] = {
           "left": {
             "label": "Treated like IT work",
             "tone": "coral",
-            "foot": "Fails quietly: no collapse, just non-use"
+            "foot": "Fails quietly: no collapse, just nonuse"
           },
           "right": {
             "label": "Treated like product work",
@@ -72,9 +72,9 @@ window.CONTENT_OVERRIDES["aiOrg-experienced"] = {
       },
       body: `
         <div data-fig="rigor"></div>
-        <p>Most agentic AI conversations point outward: agents for customers, AI features to compete on. But some of the highest-leverage AI work never touches a customer at all. It shows up inside the company, changing how sales reps prep for calls or how support triages tickets. Call these <strong>PM Copilots</strong>.</p>
+        <p>Most agentic AI conversations point outward: agents for customers, AI features to compete on. But some of the highest leverage AI work never touches a customer at all. It shows up inside the company, changing how sales reps prep for calls or how support triages tickets. Call these <strong>PM Copilots</strong>.</p>
         <p>Here's the trap: building a copilot for your own team is still product work. It just gets treated like IT work, which is exactly why so many stall out after a promising demo. Someone builds it in a sprint, drops it in Slack, and everyone moves on. Nobody validated the problem, involved the users early, or built in a way to learn and adjust.</p>
-        <p>Internal stakeholders are still users. They have workflows, trust issues, and opinions about tools getting shoved into their day. Treat them as an afterthought and the project fails quietly: no dramatic collapse, just quiet non-use.</p>
+        <p>Internal stakeholders are still users. They have workflows, trust issues, and opinions about tools getting shoved into their day. Treat them as an afterthought and the project fails quietly: no dramatic collapse, just quiet nonuse.</p>
       `,
       checks: [
         {
@@ -110,11 +110,11 @@ window.CONTENT_OVERRIDES["aiOrg-experienced"] = {
           "items": [
             {
               "title": "Discovery",
-              "text": "Shadow the team; find painful, high-volume work"
+              "text": "Shadow the team; find painful, high volume work"
             },
             {
               "title": "Pilot",
-              "text": "Small group, real low-stakes tasks",
+              "text": "Small group, real low stakes tasks",
               "tone": "mint"
             },
             {
@@ -138,19 +138,19 @@ window.CONTENT_OVERRIDES["aiOrg-experienced"] = {
       body: `
         <div data-fig="lifecycle"></div>
         <p>This is the first of five stages you'll walk through in this course. The instinct with agentic AI is to reach for the most ambitious use case. A copilot that handles an entire renewal end to end sounds impressive in a slide. It's also a terrible place to start.</p>
-        <p>Good discovery here looks like good discovery anywhere else: sit in on real calls, read a week's worth of support tickets, shadow someone doing the task you assume is automatable. You're looking for work that's <strong>repetitive, high-volume, and low-risk if the agent gets something wrong early on</strong>. Drafting a first-pass follow-up email is a good candidate. Deciding whether to escalate a churn risk is not, at least not yet.</p>
+        <p>Good discovery here looks like good discovery anywhere else: sit in on real calls, read a week's worth of support tickets, shadow someone doing the task you assume is automatable. You're looking for work that's <strong>repetitive, high volume, and low risk if the agent gets something wrong early on</strong>. Drafting a first pass follow up email is a good candidate. Deciding whether to escalate a churn risk is not, at least not yet.</p>
         <p>Ask the team what they'd actually want help with, not what leadership assumes they need. That gap is where most failed pilots come from.</p>
       `,
       checks: [
         {
           question: "Which of these is the better first PM Copilot use case, based on this lesson's criteria?",
           options: [
-            "A copilot that decides whether to escalate a churn-risk account",
-            "A copilot that drafts a first-pass follow-up email after a sales call",
+            "A copilot that decides whether to escalate a churn risk account",
+            "A copilot that drafts a first pass follow up email after a sales call",
             "A copilot that handles an entire customer renewal end to end"
           ],
           correct: 1,
-          explanation: "It's repetitive, high-volume, and low-risk if it gets something wrong: exactly the profile of a good starting point. The other two involve consequential judgment calls, the wrong place to start."
+          explanation: "It's repetitive, high volume, and low risk if it gets something wrong: exactly the profile of a good starting point. The other two involve consequential judgment calls, the wrong place to start."
         },
         {
           question: "Why does the lesson say to ask the team what they want help with, rather than relying on leadership's assumptions?",
@@ -169,18 +169,18 @@ window.CONTENT_OVERRIDES["aiOrg-experienced"] = {
       title: "Lesson 3: Pilot Small, Real, and Closely Watched",
       preCheck: {
         label: "Before you read on, predict",
-        question: "For a first copilot pilot, is it better to launch company-wide with an announcement, or start with 5 to 10 people doing real work?",
+        question: "For a first copilot pilot, is it better to launch company wide with an announcement, or start with 5 to 10 people doing real work?",
         options: [
-          "Company-wide, to generate momentum and buy-in quickly",
+          "Company wide, to generate momentum and buy in quickly",
           "5 to 10 people doing real work, watched closely"
         ],
         correct: 1,
         explanation: "See if the reasoning below matches your instinct."
       },
       body: `
-        <p>Once you've picked a use case, resist the urge to roll it out broadly. A pilot with five to ten people doing <strong>real work</strong> is worth more than a company-wide launch with a flashy announcement.</p>
+        <p>Once you've picked a use case, resist the urge to roll it out broadly. A pilot with five to ten people doing <strong>real work</strong> is worth more than a company wide launch with a flashy announcement.</p>
         <p>Pick people who represent a range of comfort with new tools, not just your most enthusiastic early adopters. Give them real tasks, not sandboxed test cases. People behave differently when the stakes are real. And watch what's actually happening, not just what people say afterward: session logs, transcripts, and time on task tell you more than a survey ever will.</p>
-        <p>This is also where you learn the difference between a demo and a product. A demo works when you control the inputs. A product has to survive a rep pasting in a half-finished email thread, or someone asking the copilot something it was never trained to answer.</p>
+        <p>This is also where you learn the difference between a demo and a product. A demo works when you control the inputs. A product has to survive a rep pasting in a half finished email thread, or someone asking the copilot something it was never trained to answer.</p>
       `,
       checks: [
         {
@@ -213,7 +213,7 @@ window.CONTENT_OVERRIDES["aiOrg-experienced"] = {
         <p>Step through the three signals worth watching for instead.</p>
       `,
       steps: [
-        { title: "Correction patterns", detail: "What does the copilot consistently get wrong in the same way? A repeated mistake is a pattern worth fixing at the source, not a one-off to ignore." },
+        { title: "Correction patterns", detail: "What does the copilot consistently get wrong in the same way? A repeated mistake is a pattern worth fixing at the source, not a one off to ignore." },
         { title: "Abandonment", detail: "Where in a workflow do people stop trusting the output and take over themselves? That's the exact point where the tool is failing to earn trust." },
         { title: "Workarounds", detail: "What are people doing instead of using the tool? Whatever that is tells you precisely what the tool is missing." }
       ],
@@ -384,11 +384,11 @@ window.CONTENT_OVERRIDES["aiOrg-experienced"] = {
             "Weekly active users is the only metric that actually matters here"
           ],
           correct: 1,
-          explanation: "This ties the course together: a metric-level red flag (low voluntary return) is exactly what the earlier stages (feedback signals and earned iteration) are designed to catch before a tool gets fully rolled out."
+          explanation: "This ties the course together: a metric level red flag (low voluntary return) is exactly what the earlier stages (feedback signals and earned iteration) are designed to catch before a tool gets fully rolled out."
         }
       ],
       reflection: {
-        prompt: "Think of a repetitive, high-volume, low-risk task on your own team that could be a good first PM Copilot pilot. What would you watch for in the first two weeks?"
+        prompt: "Think of a repetitive, high volume, low risk task on your own team that could be a good first PM Copilot pilot. What would you watch for in the first two weeks?"
       }
     }
   ]

@@ -358,6 +358,16 @@ One free Product Advisory Learning Slack app. A company admin adds it to their S
 
 **Where things live:** each workspace's bot token is a Script Property (`SLACK_TOKEN_ORG_<company id>` or `SLACK_TOKEN_ME_<uid>`). Firestore keeps only the workspace name, channel and on/off choices (`orgSlack`, `slackUsers`) and what the run last saw (`slackState`, script only). The **Slack** tab logs every message sent.
 
+## 12i. White Label and HIPAA mode (paid upcharges for the guide site)
+
+Every company gets guides, previews and the standard PDF on guide.productadvisory.co. White Label and HIPAA mode are paid upcharges, off until you switch them on.
+
+1. Owner Console, open the company, then switch **White Label (paid upcharge)** or **HIPAA mode (paid upcharge)** on. Only switch HIPAA mode on once a signed BAA is in place.
+2. White Label unlocks the company's own logo, colors, font and domain, the white label editor, and the embed.js and branded PDF SOP template downloads. Their Company dashboard shows the links; without it they see an upgrade prompt.
+3. To change the master LMS and Product Advisory branding, use **Guided LMS Admin and Style Guide** in the Owner Console (it opens guide.productadvisory.co/admin).
+
+The switches live in `orgFeatures/{orgId}` as `whiteLabel` and `hipaa`. Publish the latest `firestore.rules` before the first use, or the switch reports that the rules are not published.
+
 ## 13. Costs and limits (free plan)
 
 You are on the Firebase free plan (Spark). It is enough for a pilot. You will

@@ -1,11 +1,11 @@
 /* ================================================================
-   COURSE CONTENT: Prioritization & Trade-offs, Advanced Experience
+   COURSE CONTENT: Prioritization & Tradeoffs, Advanced Experience
    Source: "The Product Manager's Playbook: A Strategic Guide to
-   Building, Scaling, and Optimizing Products" by Robert Merrell —
+   Building, Scaling, and Optimizing Products" by Robert Merrell:
    Chapter 15 Section 4 ("Driving Financial Performance and Managing
-   the Portfolio"), Chapter 8 Sections 1 & 5 (data-driven culture,
+   the Portfolio"), Chapter 8 Sections 1 & 5 (data driven culture,
    integrating financial with user and market data).
-   Generalized from the book's healthcare-SaaS framing to a broad
+   Generalized from the book's healthcare SaaS framing to a broad
    SaaS/product audience.
    ================================================================
    This file only needs to be edited if you're changing THIS
@@ -17,10 +17,10 @@ window.CONTENT_OVERRIDES = window.CONTENT_OVERRIDES || {};
 window.CONTENT_OVERRIDES["prioritization-advanced"] = {
   sourceUrl: "",
   recap: [
-    "Advanced prioritization is designing a method other teams adopt and resolving cross-team priority conflicts, not ordering your own backlog.",
+    "Advanced prioritization is designing a method other teams adopt and resolving cross team priority conflicts, not ordering your own backlog.",
     "A method teams will adopt has three properties: shared criteria and definitions, a common data source, and outputs traceable to their inputs.",
-    "Tie the ranking to P&L data so trade-offs are expressed in the language leadership actually decides in.",
-    "Think portfolio: classify products by stage, set stage-appropriate goals, allocate capacity across products before each team prioritizes within its slice.",
+    "Tie the ranking to P&L data so tradeoffs are expressed in the language leadership actually decides in.",
+    "Think portfolio: classify products by stage, set stage appropriate goals, allocate capacity across products before each team prioritizes within its slice.",
     "When two teams collide, run the shared method and show the work rather than picking a side, and grow other facilitators so it doesn't depend on you."
   ],
   lessons: [
@@ -52,7 +52,7 @@ window.CONTENT_OVERRIDES["prioritization-advanced"] = {
             "Ask leadership to permanently assign the shared capacity to one team"
           ],
           correct: 1,
-          explanation: "The output is a shared system and conflict resolution at the org level, not another well-ordered single backlog."
+          explanation: "The output is a shared system and conflict resolution at the org level, not another well ordered single backlog."
         },
         {
           question: "What's the \"test\" for whether you've made the shift?",
@@ -62,7 +62,7 @@ window.CONTENT_OVERRIDES["prioritization-advanced"] = {
             "Your product ships more features per quarter than the others"
           ],
           correct: 1,
-          explanation: "If cross-team conflicts still resolve by escalation, there's no system. A legible shared method is what changes that."
+          explanation: "If cross team conflicts still resolve by escalation, there's no system. A legible shared method is what changes that."
         }
       ]
     },
@@ -120,7 +120,7 @@ window.CONTENT_OVERRIDES["prioritization-advanced"] = {
       `,
       checks: [
         {
-          question: "Why does a cross-team prioritization method need a single common data source?",
+          question: "Why does a cross team prioritization method need a single common data source?",
           options: [
             "To reduce the cost of analytics tooling",
             "So teams aren't arguing from different numbers. A shared source is what makes their priority lists actually comparable",
@@ -145,13 +145,13 @@ window.CONTENT_OVERRIDES["prioritization-advanced"] = {
       id: 3,
       title: "Lesson 3: Tie It to the P&L",
       body: `
-        <p>At the organizational level, the language decisions get made in is <strong>financial</strong>. An advanced prioritization system connects the ranking to profit-and-loss data so the trade-offs speak that language.</p>
+        <p>At the organizational level, the language decisions get made in is <strong>financial</strong>. An advanced prioritization system connects the ranking to profit and loss data so the tradeoffs speak that language.</p>
         <ul>
           <li><strong>Prioritize by expected ROI.</strong> Use P&L data to rank initiatives by their potential for revenue growth or cost savings, not just by a felt value score.</li>
-          <li><strong>Link revenue goals to value-driven features.</strong> If a core value proposition is reducing customers' administrative time, tie revenue targets to the features that deliver that, so the prioritization and the financial plan point the same way.</li>
+          <li><strong>Link revenue goals to value driven features.</strong> If a core value proposition is reducing customers' administrative time, tie revenue targets to the features that deliver that, so the prioritization and the financial plan point the same way.</li>
           <li><strong>Track the financial impact of what shipped.</strong> Measure how releases actually moved revenue, margin, and acquisition cost, and feed that back into the next round's ROI estimates.</li>
         </ul>
-        <p>This isn't about turning every decision into a spreadsheet. It's about being able to express a prioritization trade-off in terms leadership can weigh against every other investment the company is making.</p>
+        <p>This isn't about turning every decision into a spreadsheet. It's about being able to express a prioritization tradeoff in terms leadership can weigh against every other investment the company is making.</p>
       `,
       calculator: {
         title: "Express a bet as expected ROI",
@@ -169,11 +169,11 @@ window.CONTENT_OVERRIDES["prioritization-advanced"] = {
           question: "Why connect the prioritization system to P&L data at the organizational level?",
           options: [
             "Finance requires it for budgeting",
-            "Financial impact is the language leadership decides in. Expressing trade-offs that way lets a prioritization call be weighed against every other company investment",
+            "Financial impact is the language leadership decides in. Expressing tradeoffs that way lets a prioritization call be weighed against every other company investment",
             "It makes the rankings harder to challenge"
           ],
           correct: 1,
-          explanation: "At the org level you're competing for resources with everything else the company could do. A trade-off stated in ROI terms is one leadership can actually evaluate."
+          explanation: "At the org level you're competing for resources with everything else the company could do. A tradeoff stated in ROI terms is one leadership can actually evaluate."
         },
         {
           question: "What's the purpose of tracking the actual financial impact of shipped releases?",
@@ -194,7 +194,7 @@ window.CONTENT_OVERRIDES["prioritization-advanced"] = {
         "portfolio": {
           "type": "split",
           "title": "Total product and engineering capacity",
-          "sub": "Set the cross-product split first, then each team prioritizes within its slice.",
+          "sub": "Set the cross product split first, then each team prioritizes within its slice.",
           "foot": "Skip this step and the loudest team's backlog sets the split by default. Rebalance on a cadence as products change stage.",
           "items": [
             {
@@ -223,17 +223,17 @@ window.CONTENT_OVERRIDES["prioritization-advanced"] = {
         <div data-fig="portfolio"></div>
       `,
       steps: [
-        { title: "Classify products by stage", detail: "Growth-stage products that need investment to capture a market, and mature products that generate cash but need less. The right prioritization pressure is different for each." },
-        { title: "Set stage-appropriate goals", detail: "Growth products get milestones that balance investment against returns; mature products get profitability targets. A growth product judged on this quarter's margin gets starved; a mature one given a blank check gets wasteful." },
+        { title: "Classify products by stage", detail: "Growth stage products that need investment to capture a market, and mature products that generate cash but need less. The right prioritization pressure is different for each." },
+        { title: "Set stage appropriate goals", detail: "Growth products get milestones that balance investment against returns; mature products get profitability targets. A growth product judged on this quarter's margin gets starved; a mature one given a blank check gets wasteful." },
         { title: "Allocate capacity at the portfolio level", detail: "Decide how much total engineering and product capacity goes to each product before each team prioritizes within its slice. Otherwise the loudest team, not the strategy, sets the split." },
         { title: "Rebalance on a cadence", detail: "As products move between stages and markets shift, the allocation should move too. A portfolio split set once and frozen drifts out of line with where the opportunity actually is." }
       ],
       checks: [
         {
-          question: "Why judge a growth-stage product and a mature product by different goals?",
+          question: "Why judge a growth stage product and a mature product by different goals?",
           options: [
             "Mature products are more important to the company",
-            "A growth product judged on near-term margin gets starved of the investment it needs; a mature one given unlimited investment gets wasteful. The right pressure differs by stage",
+            "A growth product judged on near term margin gets starved of the investment it needs; a mature one given unlimited investment gets wasteful. The right pressure differs by stage",
             "Growth products are harder to measure"
           ],
           correct: 1,
@@ -247,7 +247,7 @@ window.CONTENT_OVERRIDES["prioritization-advanced"] = {
             "Because teams can't be trusted to prioritize their own work"
           ],
           correct: 1,
-          explanation: "It's the loudest-voice problem one level up. Setting the cross-product split deliberately is what keeps strategy, not internal politics, in control of where capacity goes."
+          explanation: "It's the loudest voice problem one level up. Setting the cross product split deliberately is what keeps strategy, not internal politics, in control of where capacity goes."
         }
       ]
     },
@@ -257,7 +257,7 @@ window.CONTENT_OVERRIDES["prioritization-advanced"] = {
       body: `
         <p>The moment the whole system exists to handle: two teams' top priorities collide, competing for the same capacity, the same customers, or the same launch window.</p>
         <p>Without a shared method, this resolves by escalation: whoever gets to the executive first, or argues most forcefully, wins. With one, the conversation changes: both items are scored against the same criteria, from the same data, in the same financial terms. The question becomes "which scores higher against what we agreed matters?" and the answer is inspectable by everyone in the room.</p>
-        <p>Your job in that moment is to <strong>run the method, not pick a side</strong>, and to make the reasoning visible so the losing team can see it wasn't political. And the longer-term job is <strong>mentoring</strong>: growing other people who can facilitate that conversation, so cross-team prioritization doesn't depend on you being in every room.</p>
+        <p>Your job in that moment is to <strong>run the method, not pick a side</strong>, and to make the reasoning visible so the losing team can see it wasn't political. And the longer term job is <strong>mentoring</strong>: growing other people who can facilitate that conversation, so cross team prioritization doesn't depend on you being in every room.</p>
         <p>Put the course together: a legible shared method, tied to the P&L, applied across a portfolio, used to resolve conflicts by criteria rather than volume, and taught to others. That's prioritization as something the organization runs on, not something one PM does well.</p>
       `,
       checks: [
@@ -273,18 +273,18 @@ window.CONTENT_OVERRIDES["prioritization-advanced"] = {
         },
         {
           label: "Bringing it together",
-          question: "You're the most senior product person across three teams that constantly clash over roadmap priority. Based on this course, what's the highest-leverage move?",
+          question: "You're the most senior product person across three teams that constantly clash over roadmap priority. Based on this course, what's the highest leverage move?",
           options: [
             "Personally arbitrate each conflict as it comes up",
-            "Stand up one legible method (shared criteria and data, ROI-linked, portfolio-level capacity allocation), use it to resolve conflicts by score, and train facilitators on each team so it runs without you",
+            "Stand up one legible method (shared criteria and data, ROI linked, portfolio level capacity allocation), use it to resolve conflicts by score, and train facilitators on each team so it runs without you",
             "Give each team a fixed roadmap for the year so there's nothing to clash over"
           ],
           correct: 1,
-          explanation: "Personal arbitration keeps the capability centralized on you; fixed roadmaps ignore that priorities change. A shared, taught, ROI-linked method is what makes cross-team prioritization an organizational function."
+          explanation: "Personal arbitration keeps the capability centralized on you; fixed roadmaps ignore that priorities change. A shared, taught, ROI linked method is what makes cross team prioritization an organizational function."
         }
       ],
       reflection: {
-        prompt: "Think of the last cross-team prioritization conflict you saw. Was it resolved by a shared method, or by escalation? If the latter, what shared criteria and data source would have let it be resolved on the merits instead?"
+        prompt: "Think of the last cross team prioritization conflict you saw. Was it resolved by a shared method, or by escalation? If the latter, what shared criteria and data source would have let it be resolved on the merits instead?"
       }
     }
   ]

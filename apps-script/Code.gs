@@ -1129,7 +1129,7 @@ var LEAD_HEADERS_ = ['Received', 'Lead ID', 'Name', 'Email', 'Company', 'Phone',
 // The only answers the form may send. Keep in step with lead-core.js (a test checks).
 var LEAD_OPTIONS_ = {
   who: { individual: "I'm exploring this for myself", leader: 'I lead a product team', org: "I'm looking for my organization", other: 'Something else' },
-  interests: { discovery: 'Customer & market discovery', strategy: 'Product strategy & roadmapping', prioritization: 'Prioritization & trade-offs',
+  interests: { discovery: 'Customer & market discovery', strategy: 'Product strategy & roadmapping', prioritization: 'Prioritization & tradeoffs',
     execution: 'Execution & delivery', stakeholder: 'Stakeholder communication', aiIndividual: 'AI fluency for me', aiOrg: 'AI fluency for my organization',
     toolkits: 'Toolkits & templates', team_assessment: 'Assessing my whole team', notsure: 'Not sure yet' },
   size: { just_me: 'Just me', s2_10: '2 to 10 people', s11_50: '11 to 50 people', s51_200: '51 to 200 people', s200_plus: 'More than 200' },
@@ -1446,7 +1446,7 @@ var RP_MIN_SAMPLE_ = 5;                       // fewer events than this and a tr
 var RP_AI_DAILY_LIMIT_ = 30;
 var RP_PERIODS_ = [7, 30, 90, 365];
 var RP_SKILL_NAMES_ = {
-  discovery: 'Customer & Market Discovery', strategy: 'Product Strategy & Roadmapping', prioritization: 'Prioritization & Trade-offs',
+  discovery: 'Customer & Market Discovery', strategy: 'Product Strategy & Roadmapping', prioritization: 'Prioritization & Tradeoffs',
   execution: 'Execution & Delivery', stakeholder: 'Stakeholder Communication & Influence', aiIndividual: 'AI Fluency (Individual)', aiOrg: 'AI Fluency (Organizational)'
 };
 
@@ -2042,8 +2042,8 @@ function welcomeEndpoint_(idToken) {
    3. A small daily limit per company and in total.
    ================================================================== */
 
-var ORG_AREA_LABELS_ = ['Customer & Market Discovery', 'Product Strategy & Roadmapping', 'Prioritization & Trade-offs', 'Execution & Delivery',
-  'Stakeholder Communication & Influence', 'AI Fluency — Individual', 'AI Fluency — Organizational'];
+var ORG_AREA_LABELS_ = ['Customer & Market Discovery', 'Product Strategy & Roadmapping', 'Prioritization & Tradeoffs', 'Execution & Delivery',
+  'Stakeholder Communication & Influence', 'AI Fluency: Individual', 'AI Fluency: Organizational'];
 var ORG_FUNNEL_STEPS_ = ['Invited or joined', 'Joined', 'Took the assessment', 'Started learning', 'Finished their plan'];
 var ORG_AI_PER_ORG_DAILY_ = 5;
 var ORG_AI_DAILY_ = 40;
@@ -2738,6 +2738,7 @@ function coachChatEndpoint_(idToken, q, histJson, ctxJson, meJson, conv) {
    readiness, what to practise) is Compass Coach's job, so Compass points there for that.
    ================================================================== */
 var COMPASS_PER_USER_DAILY_ = 25;
+var COMPASS_TEAM_DAILY_ = 100;      // each active member of a company (Teams and Organizations)
 var COMPASS_DAILY_ = 400;
 var COMPASS_HISTORY_TURNS_ = 6;
 var COMPASS_PAGE_CHARS_ = 2600;
@@ -2749,16 +2750,32 @@ var COMPASS_KINDS_ = { lesson: 'a lesson', home: 'their Learning home page (thei
   article: 'a Product+ article on productadvisory.co', book: 'a chapter of The Product Manager\'s Playbook, Product Advisory\'s free book',
   workspace: 'their company\'s Team Knowledge Workspace (its goals, releases, features, ideas, customer accounts, notes and updates)' };
 
-function compassQuota_(uid) {
+// Whether the person is an active member of a company, read with their own sign in (memberships/{uid}). Kept for
+// ten minutes so a run of questions costs one read. Any doubt counts as not a member.
+function compassTeam_(who, idToken) {
+  var cache = CacheService.getScriptCache(), key = 'compass_team_' + who.uid, hit = cache.get(key);
+  if (hit === '1' || hit === '0') return hit === '1';
+  var team = false;
+  try {
+    var res = UrlFetchApp.fetch(fsBase_() + '/memberships/' + encodeURIComponent(who.uid), { method: 'get', headers: { Authorization: 'Bearer ' + idToken }, muteHttpExceptions: true });
+    var f = res.getResponseCode() === 200 ? (JSON.parse(res.getContentText()).fields || {}) : {};
+    team = !!(f.status && f.status.stringValue === 'active' && f.orgId && f.orgId.stringValue);
+  } catch (err) { team = false; }
+  cache.put(key, team ? '1' : '0', 600);
+  return team;
+}
+
+function compassQuota_(uid, cap) {
+  cap = cap || COMPASS_PER_USER_DAILY_;
   var props = PropertiesService.getScriptProperties();
   var day = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
   var totalKey = 'compass_' + day, userKey = 'compass_' + day + '_' + uid;
   var total = Number(props.getProperty(totalKey) || 0), mine = Number(props.getProperty(userKey) || 0);
-  if (total >= COMPASS_DAILY_ || mine >= COMPASS_PER_USER_DAILY_) return null;
+  if (total >= COMPASS_DAILY_ || mine >= cap) return null;
   props.getKeys().forEach(function (k) { if (/^compass_\d{4}-/.test(k) && k.indexOf('compass_' + day) !== 0) props.deleteProperty(k); });
   props.setProperty(totalKey, String(total + 1));
   props.setProperty(userKey, String(mine + 1));
-  return COMPASS_PER_USER_DAILY_ - mine - 1;   // questions left today
+  return cap - mine - 1;   // questions left today
 }
 
 // A question that got no answer doesn't count against the day's limit.
@@ -2859,9 +2876,9 @@ function compassEndpoint_(idToken, q, histJson, pageJson, ctxJson) {
   }
   var apiKey = PropertiesService.getScriptProperties().getProperty('GROQ_API_KEY');
   if (!apiKey) return { ok: false, error: 'no_key' };
-  var left;
-  try { left = compassQuota_(who.uid); } catch (err) { console.error('Compass quota: ' + err); left = COMPASS_PER_USER_DAILY_; }   // a full property store never stops an answer
-  if (left === null) return { ok: false, error: 'daily_limit' };
+  var left, team = compassTeam_(who, idToken), cap = team ? COMPASS_TEAM_DAILY_ : COMPASS_PER_USER_DAILY_;
+  try { left = compassQuota_(who.uid, cap); } catch (err) { console.error('Compass quota: ' + err); left = cap; }   // a full property store never stops an answer
+  if (left === null) return { ok: false, error: 'daily_limit', team: team };
   try {
     // The model thinks before it answers, and that counts against max_tokens: ask it to keep the thinking short and
     // leave room for the answer. A busy moment (429, 5xx) or an empty answer is tried once more.
@@ -2896,7 +2913,7 @@ function compassEndpoint_(idToken, q, histJson, pageJson, ctxJson) {
     if (!text) { compassRefund_(who.uid); return { ok: false, error: 'ai_error', detail: 'empty answer' }; }
     var n = inWorkspace ? clean.page.parts.length : (clean.page ? 1 : 0) + clean.passages.length, cited = [];
     (text.match(/\[(\d{1,2})\]/g) || []).forEach(function (m) { var k = Number(m.slice(1, -1)); if (k >= 1 && k <= n && cited.indexOf(k) < 0) cited.push(k); });
-    return { ok: true, text: text, cited: cited, missed: missed, left: left };
+    return { ok: true, text: text, cited: cited, missed: missed, left: left, team: team };
   } catch (err) {
     console.error('Compass: ' + (err && err.stack || err));
     compassRefund_(who.uid);
@@ -4276,7 +4293,10 @@ function removeMonthlyDataCheck() {
    add it from My Profile. Messages go to people as direct messages
    (matched by the email on their learning account) and, for a company,
    to one channel the admin picks. What is sent, to whom and the limits
-   are in slack-core.js (part of notify.gs).
+   are in slack-core.js (part of notify.gs). Each company's channel
+   also gets the weekly community prompt (community-core.js), unless
+   the owner switched Slack community prompts off for the company; the
+   post's thread is saved on orgSlack so the Learning card links to it.
 
    Safeguards:
    1. Each workspace's bot token is kept only in Script Properties
@@ -4613,6 +4633,23 @@ function slackRun_(nowMs, opts) {
           }
         }
         ost.digest = today;
+      }
+      // The weekly community prompt (community-core.js): once a week, unless the platform owner switched
+      // slackPrompts off for the company. The thread is remembered on orgSlack, so the Learning card links to it.
+      // The week's micro challenge (habit-core.js) rides in the same message unless weeklyHabit is switched off.
+      var due = CommunityCore.promptDue(nowMs, ost.promptWeek);
+      if (due && oc.post < SlackCore.PER_ORG_POST_DAY) {
+        var feat = fsGet_('orgFeatures/' + encodeURIComponent(o), ['slackPrompts', 'weeklyHabit']) || {};
+        if (feat.slackPrompts === false) ost.promptWeek = due.week;
+        else if (opts.dryRun) out.posts++;
+        else if (notifyClaim_('slackprompt_' + o + '_' + due.week, '') === 'ok') {
+          var r3 = slackPost_(org.token, s.channelId, CommunityCore.payload(due, SITE_BASE_URL_ + 'topics#communityPrompt', feat.weeklyHabit === false ? null : HabitCore.slackHabit(nowMs, SITE_BASE_URL_)), dry, '#' + s.channelName);
+          if (!r3.ok) throw new Error(r3.error || 'failed');
+          oc.post++; out.posts++; ost.promptWeek = due.week;
+          var thread = dry ? null : CommunityCore.threadOf(r3);
+          if (thread) slackPatch_('orgSlack/' + encodeURIComponent(o), { promptThread: thread, promptWeek: due.week });
+          log.push([new Date(nowMs), '#' + s.channelName, s.teamName, 'weekly prompt', dry ? 'Dry run' : 'Sent']);
+        } else ost.promptWeek = due.week;   // already posted by another run
       }
       if (!opts.dryRun) slackStateSave_('org_' + o, ost);
     } catch (err) {

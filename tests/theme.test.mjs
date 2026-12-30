@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { buildIndex, renderIndex, buildAskIndex, renderAskIndex, ASK_PASSAGE_MAX } from '../tools/build-search-index.mjs';
+import { buildIndex, renderIndex, buildAskIndex, renderAskIndex, ASK_PASSAGE_MAX, buildCaseIndex, renderCaseIndex } from '../tools/build-search-index.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
@@ -16,7 +16,7 @@ function t(label, ok, extra){
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 // Pages that have the new look. Add a page here when it is converted.
-const THEMED = ['index', 'framework', 'request-info', 'tool-requests', 'lms-dashboard', 'lesson', 'profile', 'join', 'company', 'owner', 'reports', 'owner-tools', 'owner-pilot', 'assessment-dashboard', 'feedback'];
+const THEMED = ['index', 'framework', 'request-info', 'tool-requests', 'lms-dashboard', 'lesson', 'profile', 'join', 'company', 'owner', 'reports', 'owner-tools', 'owner-pilot', 'assessment-dashboard', 'feedback', 'whats-new', 'ai-guardrails-kit', 'compass', 'saved', 'topics', 'templates'];
 
 console.log('--- the theme files are on each themed page, in the right order ---');
 for (const p of THEMED) {
@@ -53,6 +53,7 @@ console.log('--- the "Ask AI" passages ---');
 {
   const ask = buildAskIndex();
   t('ask-index.js is up to date with content/ (run: node tools/build-search-index.mjs)', read('ask-index.js') === renderAskIndex(ask));
+  t('case-index.js is up to date with content/ (run: node tools/build-search-index.mjs)', read('case-index.js') === renderCaseIndex(buildCaseIndex()));
   const lessons = buildIndex().filter(i => i.k === 'lesson').map(i => i.u);
   const covered = new Set(ask.map(p => p.u));
   t('every lesson has at least one passage (' + lessons.length + ')', lessons.every(u => covered.has(u)), lessons.filter(u => !covered.has(u)).slice(0, 3).join());

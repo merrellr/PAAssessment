@@ -39,7 +39,7 @@ async function settle(){ for (let i = 0; i < 80 && $('stateLoading').style.displ
         t('only a new admin is offered a link to the company dashboard', ($('doneAdminLink').style.display !== 'none') === (scn === 'admin'), $('doneAdminLink').style.display);
         t('membership saved: company, role, active, no end date, link back to the invite',
           m && m.orgId === 'orgA' && m.orgName === 'Acme Health' && m.role === (scn === 'admin' ? 'admin' : 'member') && m.status === 'active' && m.endedAt === null && m.inviteToken === TOKEN, JSON.stringify(m));
-        t('email stored lower-case from the signed-in account, name from their account', m && m.email === 'new@a.com' && m.displayName === 'New Person');
+        t('email stored lower-case from the signed in account, name from their account', m && m.email === 'new@a.com' && m.displayName === 'New Person');
         t('join time was set by the server', m && m.joinedAt && typeof m.joinedAt.toMillis === 'function');
         t('the invite was marked used by this person', inv.status === 'used' && inv.usedBy === 'uNew' && inv.usedAt && typeof inv.usedAt.toMillis === 'function');
         if (scn === 'nophone') t('no phone is stored when the invite had none', !('phone' in m));
@@ -59,13 +59,13 @@ async function settle(){ for (let i = 0; i < 80 && $('stateLoading').style.displ
         }
       }
     } else if (scn === 'signedout'){
-      t('signed-out visitor sees the sign-in card', shown() === 'stateAuth', shown());
+      t('signed out visitor sees the sign in card', shown() === 'stateAuth', shown());
       t('it starts on Log in', $('tabLogin').classList.contains('active') && $('authName').style.display === 'none' && $('termsRow').style.display === 'none');
       $('tabSignup').click();
       t('Create account reveals name, confirm password and the terms box', $('authName').style.display === 'block' && $('authPasswordConfirm').style.display === 'block' && $('termsRow').style.display === 'flex' && $('authSubmit').textContent === 'Create account');
       {
         const links = Array.prototype.map.call(document.querySelectorAll('#termsRow a'), a => a.textContent + '=' + a.getAttribute('href'));
-        t('the sign-up notice says "By creating an account you agree to the Terms of Use and Privacy Policy", both linked', /By creating an account you agree to the Terms of Use and Privacy Policy/.test($('termsRow').textContent.replace(/\s+/g, ' ')) && links.join() === 'Terms of Use=https://www.productadvisory.co/terms-of-use,Privacy Policy=https://www.productadvisory.co/privacy-policy', links.join());
+        t('the sign up notice says "By creating an account you agree to the Terms of Use and Privacy Policy", both linked', /By creating an account you agree to the Terms of Use and Privacy Policy/.test($('termsRow').textContent.replace(/\s+/g, ' ')) && links.join() === 'Terms of Use=https://www.productadvisory.co/terms-of-use,Privacy Policy=https://www.productadvisory.co/privacy-policy', links.join());
         const g = document.querySelector('#stateAuth .small'); t('the Google button has the same notice, both linked', !!g && /By continuing with Google, you agree to the Terms of Use and Privacy Policy/.test(g.textContent.replace(/\s+/g, ' ')) && g.querySelectorAll('a').length === 2);
       }
       $('authEmail').value = 'x@y.com'; $('authPassword').value = 'longenough1'; $('authSubmit').click(); await sleep(60);

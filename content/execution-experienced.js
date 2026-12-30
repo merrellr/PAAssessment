@@ -1,11 +1,11 @@
 /* ================================================================
    COURSE CONTENT: Execution & Delivery, Lots of Experience
    Source: "The Product Manager's Playbook: A Strategic Guide to
-   Building, Scaling, and Optimizing Products" by Robert Merrell —
+   Building, Scaling, and Optimizing Products" by Robert Merrell:
    Chapter 12 Sections 1 & 3 ("Scalable Infrastructure",
    "Navigating Compliance") and Chapter 9 Section 5 ("Navigating
    Regulatory Change Management")
-   Generalized from the book's healthcare-SaaS framing to a broad
+   Generalized from the book's healthcare SaaS framing to a broad
    SaaS/product audience.
    ================================================================
    This file only needs to be edited if you're changing THIS
@@ -19,9 +19,9 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
   recap: [
     "Reliable complex delivery comes from building contingency for the unexpected, not hoping it won't happen.",
     "Design for failure: redundancy and load balancing, proactive monitoring that beats your users to the problem, an incident plan written before you need it.",
-    "Rehearse the peak: load-test past expected traffic to find the specific bottlenecks while it's cheap to fix them.",
-    "Build compliance and quality checkpoints into the process. Involve constrained partners at planning time, not the pre-launch review.",
-    "Handle changing requirements with a standing change-management framework: named assessors, an impact process, update protocols, risk categorization."
+    "Rehearse the peak: load test past expected traffic to find the specific bottlenecks while it's cheap to fix them.",
+    "Build compliance and quality checkpoints into the process. Involve constrained partners at planning time, not the prelaunch review.",
+    "Handle changing requirements with a standing change management framework: named assessors, an impact process, update protocols, risk categorization."
   ],
   lessons: [
     {
@@ -29,7 +29,7 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
       title: "Lesson 1: Contingency vs. Hope",
       preCheck: {
         label: "Before you read on, predict",
-        question: "Two teams run complex, cross-team launches. One consistently delivers reliably; one gets burned by \"unforeseeable\" problems. What most often separates them?",
+        question: "Two teams run complex, cross team launches. One consistently delivers reliably; one gets burned by \"unforeseeable\" problems. What most often separates them?",
         options: [
           "The reliable team has more talented engineers",
           "The reliable team builds in real contingency for the unexpected instead of assuming things will go smoothly",
@@ -39,7 +39,7 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
         explanation: "See whether the lesson agrees. This is about the difference between planning for failure and hoping it doesn't happen."
       },
       body: `
-        <p>At an experienced level, the job is delivering complex, cross-team initiatives <strong>reliably</strong>. The thing that makes delivery reliable isn't better luck. It's building in contingency for the unexpected rather than hoping nothing goes wrong.</p>
+        <p>At an experienced level, the job is delivering complex, cross team initiatives <strong>reliably</strong>. The thing that makes delivery reliable isn't better luck. It's building in contingency for the unexpected rather than hoping nothing goes wrong.</p>
         <p>"Hope" as an execution strategy looks like a single path with no fallback, monitoring that tells you a system is down after users do, a launch plan with no rollback, a regulatory or security requirement discovered late. Every one of those is a place where a normal, predictable problem turns into a crisis.</p>
         <p>Contingency is the practice of assuming those problems <em>will</em> occur and deciding in advance how the system and the plan absorb them. This course is four applications of that idea.</p>
       `,
@@ -137,10 +137,10 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
           options: [
             "It's required for compliance audits",
             "A 2 a.m. outage then runs on a prepared script (who's on call, how to communicate, how to roll back) instead of being improvised under pressure",
-            "It lets you skip the post-mortem"
+            "It lets you skip the postmortem"
           ],
           correct: 1,
-          explanation: "Decisions made calmly in advance are far better than decisions made at 2 a.m. mid-outage. The plan is the contingency."
+          explanation: "Decisions made calmly in advance are far better than decisions made at 2 a.m. mid outage. The plan is the contingency."
         }
       ]
     },
@@ -224,11 +224,11 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
         <p>The failures that hurt most are the ones that only appear under load: a launch spike, a seasonal surge, a big new customer going live. Hoping the system holds is not a plan; rehearsing is.</p>
         <p><strong>Performance testing and load simulation</strong> mean deliberately pushing the system to and past its expected peak in a controlled setting, so you find the bottleneck (the query that falls over, the queue that backs up, the memory that leaks) before real traffic finds it for you.</p>
         <div data-fig="load"></div>
-        <p>The output isn't just "it passed." It's a known ceiling ("we're solid to 3x current load, degraded past that") and a list of the specific things that break first, which becomes your pre-launch fix list and your scaling roadmap.</p>
+        <p>The output isn't just "it passed." It's a known ceiling ("we're solid to 3x current load, degraded past that") and a list of the specific things that break first, which becomes your prelaunch fix list and your scaling roadmap.</p>
       `,
       checks: [
         {
-          question: "What's the goal of deliberately load-testing past your expected peak?",
+          question: "What's the goal of deliberately load testing past your expected peak?",
           options: [
             "To prove the system can handle anything",
             "To find the specific bottlenecks that break first, under controlled conditions, before real traffic finds them",
@@ -241,7 +241,7 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
           question: "Beyond \"it passed,\" what should load testing produce?",
           options: [
             "A single throughput number",
-            "A known ceiling (solid to X, degraded past that) and a ranked list of what breaks first, feeding the pre-launch fix list and the scaling roadmap",
+            "A known ceiling (solid to X, degraded past that) and a ranked list of what breaks first, feeding the prelaunch fix list and the scaling roadmap",
             "A recommendation to buy more servers"
           ],
           correct: 1,
@@ -263,11 +263,11 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
       ],
       checks: [
         {
-          question: "Two weeks before launch, a legal review finds the data-export feature needs consent tracking the schema was never built to hold. What does this course say the fix is for next time?",
+          question: "Two weeks before launch, a legal review finds the data export feature needs consent tracking the schema was never built to hold. What does this course say the fix is for next time?",
           options: [
-            "Add more buffer before the pre-launch legal review so there's time to react",
+            "Add more buffer before the prelaunch legal review so there's time to react",
             "Bring legal and compliance in at planning, where the requirement is a design input rather than a rework order",
-            "Ship without export and add it in a fast-follow once legal signs off"
+            "Ship without export and add it in a fast follow once legal signs off"
           ],
           correct: 1,
           explanation: "A constraint found at planning is a design input. The same constraint found at launch is a rework order. Moving the checkpoint earlier is the contingency."
@@ -288,13 +288,13 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
       id: 5,
       title: "Lesson 5: A Framework for Change",
       body: `
-        <p>The last unexpected thing to plan for is the requirements changing mid-flight: a new regulation, a platform policy shift, a contractual obligation. Experienced teams handle this with a standing <strong>change management framework</strong> rather than treating each change as a one-off fire.</p>
+        <p>The last unexpected thing to plan for is the requirements changing midflight: a new regulation, a platform policy shift, a contractual obligation. Experienced teams handle this with a standing <strong>change management framework</strong> rather than treating each change as a one off fire.</p>
         <p>The framework defines, in advance:</p>
         <ul>
           <li><strong>Who assesses a change:</strong> the named people (product, engineering, and whichever constrained function applies) who evaluate it.</li>
           <li><strong>An impact assessment process:</strong> a repeatable way to work out what a change affects: which features, which workflows, which commitments.</li>
           <li><strong>Update protocols:</strong> how a change gets rolled out, including testing and user communication.</li>
-          <li><strong>Risk categorization:</strong> high, medium or low, with high-risk changes folded into the next roadmap planning cycle rather than bolted on.</li>
+          <li><strong>Risk categorization:</strong> high, medium or low, with high risk changes folded into the next roadmap planning cycle rather than bolted on.</li>
         </ul>
         <p>Put together with the earlier lessons: design for failure, rehearse the peak, checkpoint the constraints, and put a framework around changes. That's contingency instead of hope, across the whole delivery.</p>
       `,
@@ -303,7 +303,7 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
           question: "What does a change management framework give you that handling each change ad hoc doesn't?",
           options: [
             "A way to reject changes you don't want to make",
-            "A predefined process (who assesses, how impact is measured, how it rolls out, how it's prioritized) so a mid-flight requirement change is absorbed rather than becoming a fire drill",
+            "A predefined process (who assesses, how impact is measured, how it rolls out, how it's prioritized) so a midflight requirement change is absorbed rather than becoming a fire drill",
             "Fewer changes overall"
           ],
           correct: 1,
@@ -313,7 +313,7 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
           label: "Bringing it together",
           question: "You're planning a complex launch across three teams with a hard external deadline. Based on this course, which combination best reduces the odds of a crisis?",
           options: [
-            "Add a two-week buffer and assign your best people to the riskiest team",
+            "Add a two week buffer and assign your best people to the riskiest team",
             "Redundancy and monitoring with a written incident plan, a load test past expected peak, security/compliance reviewed at planning with staged checkpoints, and a change process ready if requirements shift",
             "Freeze scope, forbid changes, and escalate hard if anything slips"
           ],
@@ -322,7 +322,7 @@ window.CONTENT_OVERRIDES["execution-experienced"] = {
         }
       ],
       reflection: {
-        prompt: "Take a launch or delivery you're responsible for. For each of the four (component failure, load spike, a late-discovered constraint, a mid-flight requirement change), write down what currently happens if it occurs. Which one has no plan at all?"
+        prompt: "Take a launch or delivery you're responsible for. For each of the four (component failure, load spike, a late discovered constraint, a midflight requirement change), write down what currently happens if it occurs. Which one has no plan at all?"
       }
     }
   ]

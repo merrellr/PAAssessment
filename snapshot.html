@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress snapshot · Product Advisory Learning</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<meta name="description" content="Your skill profile, completed Playbook Templates and Impact Score summaries, as a shareable card or a board summary.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<style>
+  .wrap{ max-width:960px; margin:0 auto; padding:28px 16px 56px; }
+  :root{
+    --navy:#1A4584; --navy-deep:#12305e; --cyan:#35C2E8; --gray:#9AA3AD;
+    --ink:#16213E; --ink-soft:#4B5768; --line:#E3E9F0; --bg:#F5F8FB;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); font-family:var(--sans); color:var(--ink); }
+  h1{ font-family:var(--display); font-size:1.6rem; color:var(--navy-deep); margin:0 0 6px; }
+  .lede{ margin:0 0 18px; color:var(--ink-soft); line-height:1.55; font-size:.95rem; max-width:70ch; }
+  .sn-acts{ display:flex; flex-wrap:wrap; gap:10px; margin:0 0 18px; }
+  .sn-btn{ display:inline-flex; align-items:center; min-height:40px; padding:0 18px; border-radius:20px; border:0; background:var(--navy); color:var(--btn-ink, #fff); font:700 .875rem var(--sans); cursor:pointer; text-decoration:none; }
+  .sn-btn.ghost{ background:transparent; color:var(--navy); box-shadow:inset 0 0 0 1.5px var(--line); }
+  .sn-btn:focus-visible, .sn-tab:focus-visible, .sn-foot a:focus-visible{ outline:3px solid var(--cyan); outline-offset:2px; }
+  .sn-status{ min-height:1.2em; margin:-8px 0 14px; font-size:.85rem; color:var(--ink-soft); }
+  .sn-tabs{ display:flex; gap:8px; margin:0 0 14px; flex-wrap:wrap; }
+  .sn-tab{ min-height:38px; padding:0 15px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); font:600 .875rem var(--sans); cursor:pointer; }
+  .sn-tab[aria-pressed="true"]{ background:var(--navy); border-color:var(--navy); color:var(--btn-ink, #fff); }
+  .sn-grid{ display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:16px; align-items:start; }
+  .sn-card{ background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px 22px; min-width:0; }
+  .sn-card h2{ margin:0 0 4px; font:700 1.1rem/1.3 var(--display); color:var(--navy-deep); }
+  .sn-card .sn-sub{ margin:0 0 14px; font-size:.85rem; color:var(--ink-soft); }
+  .sn-overall{ display:flex; align-items:baseline; gap:8px; margin:0 0 12px; }
+  .sn-overall b{ font:700 2rem/1 var(--display); color:var(--navy); }
+  .sn-overall span{ font-size:.85rem; color:var(--ink-soft); }
+  .sn-bars{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  .sn-bar{ display:grid; grid-template-columns:minmax(0, 1fr) 46px; gap:4px 10px; align-items:center; }
+  .sn-bar span{ font-size:.86rem; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+  .sn-bar b{ text-align:right; font-size:.86rem; color:var(--navy); }
+  .sn-track{ grid-column:1 / -1; height:8px; border-radius:4px; background:var(--bg); overflow:hidden; }
+  .sn-track i{ display:block; height:100%; border-radius:4px; background:var(--navy); }
+  .sn-list{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .sn-list li{ font-size:.88rem; line-height:1.45; border-top:1px solid var(--line); padding-top:8px; overflow-wrap:anywhere; }
+  .sn-list li:first-child{ border-top:0; padding-top:0; }
+  .sn-list small{ display:block; color:var(--ink-soft); }
+  .sn-empty{ margin:0; font-size:.88rem; color:var(--ink-soft); }
+  .sn-grid.sn-one{ grid-template-columns:minmax(0, 640px); }
+  .sn-side{ display:grid; gap:16px; min-width:0; }
+  .sn-foot{ margin:22px 0 0; padding:14px 0 0; border-top:1px solid var(--line); font-size:.85rem; color:var(--ink-soft); }
+  .sn-foot a{ color:var(--navy); font-weight:700; }
+  .sn-brand{ display:none; }
+  @media (max-width:760px){ .sn-grid{ grid-template-columns:1fr; } }
+  /* The Board Summary: one clean page, no site chrome, no buttons */
+  @media print{
+    body{ background:#fff; color:#000; }
+    .pa-nav, .pa-compass-fab, #paCompassFab, .cp, .sn-acts, .sn-status, .sn-tabs, .lede, .pa-foot, footer, #paCookieBanner{ display:none !important; }
+    .wrap{ max-width:none; padding:0; }
+    .sn-brand{ display:block; margin:0 0 6px; font:700 .8rem var(--sans); letter-spacing:.08em; text-transform:uppercase; color:#12305e; }
+    h1{ font-size:1.4rem; }
+    .sn-card{ border-color:#ccc; break-inside:avoid; }
+    .sn-track{ background:#eee; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .sn-track i{ background:#1A4584 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .sn-foot a::after{ content:" (" attr(href) ")"; font-weight:400; }
+    @page{ margin:16mm; }
+  }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+<script src="analytics.js"></script>
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<main class="wrap" id="main">
+  <p class="sn-brand">Product Advisory Learning · Board summary</p>
+  <h1 id="snTitle">Your progress snapshot</h1>
+  <p class="lede" id="snLede">Your skill profile, the Playbook Templates you finished and your Impact Score summaries. Share a read only card, or print a one page board summary.</p>
+  <div id="snBody" aria-live="polite"></div>
+</main>
+<script src="snapshot-core.js?v=20261230"></script>
+<script src="snapshot-page.js?v=20261230"></script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>

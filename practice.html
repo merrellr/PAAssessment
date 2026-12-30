@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Practice · Product Advisory Learning</title>
+<title>Practice | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -137,8 +137,8 @@ const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestor
 const C = window.CoachCore, BANK = window.CoachBank;
 // the chart questions (coach-charts.js, fictional data) are practice questions like any other
 if (window.CoachCharts && BANK && !BANK._charts){ BANK._charts = true; BANK.questions = BANK.questions.concat(window.CoachCharts.questions); }
-const AREAS = { discovery: 'Customer & Market Discovery', strategy: 'Product Strategy & Roadmapping', prioritization: 'Prioritization & Trade-offs',
-  execution: 'Execution & Delivery', stakeholder: 'Stakeholder Communication & Influence', aiIndividual: 'AI Fluency — Individual', aiOrg: 'AI Fluency — Organizational' };
+const AREAS = { discovery: 'Customer & Market Discovery', strategy: 'Product Strategy & Roadmapping', prioritization: 'Prioritization & Tradeoffs',
+  execution: 'Execution & Delivery', stakeholder: 'Stakeholder Communication & Influence', aiIndividual: 'AI Fluency: Individual', aiOrg: 'AI Fluency: Organizational' };
 const LEVEL = ['Foundations', 'Building', 'Applied', 'Advanced'];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -155,7 +155,7 @@ function renderAreas(){
   const r = C.readiness({ areas: AREAS, pct, log });
   $('prAreas').innerHTML = '<p class="pr-area-hint">Choose an area to practise it instead.</p>' + r.map(a => a.key === area
     ? '<div class="pr-area-row cur" aria-current="true"><span>' + esc(a.name) + ' <span class="cc-muted">· now</span></span><span class="cc-chip cc-' + a.status + '"><i aria-hidden="true"></i>' + esc(a.label) + '</span></div>'
-    : '<a class="pr-area-row" href="/practice?area=' + encodeURIComponent(a.key) + '" aria-label="Practise ' + esc(a.name) + ' instead"><span>' + esc(a.name) + '</span><span class="cc-chip cc-' + a.status + '"><i aria-hidden="true"></i>' + esc(a.label) + '</span></a>').join('');
+    : '<a class="pr-area-row" href="/practice?area=' + encodeURIComponent(a.key) + '" ><span>' + esc(a.name) + '</span><span class="cc-chip cc-' + a.status + '"><i aria-hidden="true"></i>' + esc(a.label) + '</span><span class="sr-only">: practise this area instead</span></a>').join('');
 }
 function renderPips(){
   $('prPips').innerHTML = '<span>' + Math.min(results.length + 1, total) + ' of ' + total + '</span>' +
@@ -311,7 +311,7 @@ function start(){
   level = C.startLevel(pct, area);
   const ws = C.weakStyle(log, area);
   style = ws ? ws.t : null;
-  document.title = 'Practice: ' + AREAS[area] + ' · Product Advisory Learning';
+  document.title = 'Practice: ' + AREAS[area] + ' | Product Advisory Learning';
   $('prTitle').textContent = AREAS[area];
   $('prGoalText').textContent = ws ? 'get ' + C.STYLE_PHRASE[ws.t] + ' right' : 'see where you stand in ' + AREAS[area];
   $('prGoal').hidden = false;

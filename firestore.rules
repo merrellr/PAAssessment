@@ -1,9 +1,14 @@
 // Firestore rules for project product-advisory-lms.
 //
-// STATUS: the company-accounts rules (through checkpoint 7) are published. The
-// tool roadmap rules at the very bottom (tools, toolVotes, toolSuggestions) are
-// NEW and only take effect once this whole file is pasted into the console
-// Rules tab and published. Update this status line when that is done.
+// STATUS: everything in this file, up to and including the Saved Library
+// (users/{uid}/savedItems, with the "template" type) and the orgFeatures
+// switches savedLibrary, topicMatrix, compassTailoring, slackPrompts and
+// aiDownloads, and the tool roadmap's optional topicLane and preferredFormat fields
+// (validTool), the orgFeatures "mcp" switch with the mcpKeys section, and the MCP
+// OAuth section (mcpOAuthClients, mcpOAuthCodes, mcpOAuthTokens, mcpOAuthGrants,
+// all closed), and the orgFeatures "weeklyHabit" switch with the Weekly Product Habit Loop section (orgHabits),
+// was published on 2026-12-27. The Chess section (chessTags, chessGames) was published on 2026-12-29.
+// Update this line whenever a new section is added and when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
 // the console Rules tab and click Publish, so the two stay identical. These
@@ -11,7 +16,9 @@
 // tests/firestore-rules.test.mjs).
 //
 // WHO CAN DO WHAT
-//   Anyone signed in:   read/write/delete ONLY their own progress/{uid}.
+//   Anyone signed in:   read/write/delete ONLY their own progress/{uid}, and
+//                       their own saved Compass chats (users/{uid}/compassConversations)
+//                       and Saved Library (users/{uid}/savedItems).
 //   Platform owner:     (an account with a platformAdmins/{uid} document,
 //                       created by hand in the console) creates and edits
 //                       companies, creates and revokes invites, reads every
@@ -43,6 +50,22 @@
 //                       reader makes on www's articles and book, in lessons, and
 //                       on their saved toolkit work. Only that reader reads or
 //                       writes them. (Lessons and toolkits: NEW, publish again.)
+//   Off the Clock:      (gameBoards, gamePlayers) games.productadvisory.co. Anyone
+//                       can read the leaderboards; a signed-in player posts only
+//                       their own best, which can only go up, and alone reads and
+//                       writes their own game history, saved games and sound settings.
+//                       Live challenges (gamePresence, gameChallenges): anyone sees who is
+//                       online; a challenge and its live scores are read only by its two players.
+//                       Challenge ratings (gameRatings): anyone reads them; a player changes
+//                       only their own, once per finished match they were in. (NEW, publish again.)
+//                       Game ideas (gameIdeas, gameIdeaVotes, gameIdeaRequests): anyone
+//                       reads the ideas and their votes; a verified player votes
+//                       (one each) and sends one request; the owner runs the list.
+//   BuildNest:          (buildnest* collections, NEW, publish again) the kids' maker
+//                       studio at buildnest.productadvisory.co shares this project:
+//                       families, kids joining by invite code, and AI credits that
+//                       only the platform owner grants. Tested in
+//                       tests/buildnest-rules.test.mjs.
 //   Everything else is denied by default.
 rules_version = '2';
 service cloud.firestore {
@@ -427,18 +450,70 @@ service cloud.firestore {
     }
 
     // orgFeatures/{orgId}: paid extras the platform owner switches on for a company (wsAsk: Ask in the Team
-    // Knowledge Workspace). Its members read it, so the page knows; only the owner changes it. Apps Script reads
+    // Knowledge Workspace), and some that are on unless switched off (whatsNew: the What's new page and count;
+    // assistant: Compass's grounded starters and local answers; savedLibrary: Save buttons and the Saved page;
+    // topicMatrix: the Topics page; compassTailoring: Compass using the learner's scores, level and focus areas;
+    // slackPrompts: the weekly Slack prompt card; aiDownloads: AI prompts, tool templates and AI Plugin Packs). Its members read it, so the page knows; only the owner changes it. Apps Script reads
     // it with the asking member's own sign-in before answering.
+    // ------------------------------------------------ MCP personal API keys
+    // mcpKeys/{sha256 of the key}: written and read only by the MCP Cloud Function (guided-lms apps/mcp-server) with
+    // the Admin SDK, which ignores these rules. No client may read or write them, not even the owner of the key.
+    match /mcpKeys/{keyHash} {
+      allow read, write: if false;
+    }
+    // ------------------------------------------------ MCP OAuth sign in (apps like claude.ai and ChatGPT)
+    // Registered apps, one time codes, token hashes and connections: written and read only by the same Cloud
+    // Function with the Admin SDK. People see and remove their connections through the function, never directly.
+    match /mcpOAuthClients/{clientId} {
+      allow read, write: if false;
+    }
+    match /mcpOAuthCodes/{codeHash} {
+      allow read, write: if false;
+    }
+    match /mcpOAuthTokens/{tokenHash} {
+      allow read, write: if false;
+    }
+    match /mcpOAuthGrants/{grantId} {
+      allow read, write: if false;
+    }
+
     match /orgFeatures/{orgId} {
       allow get: if isPlatformOwner() || isActiveMemberOf(orgId);
       allow create, update: if isPlatformOwner()
-        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['wsAsk', 'styles', 'guides', 'cv', 'whatsNew', 'assistant', 'savedLibrary', 'topicMatrix', 'compassTailoring', 'slackPrompts', 'aiDownloads', 'weeklyHabit', 'mcp', 'whiteLabel', 'hipaa', 'updatedAt'])
+        && request.resource.data.get('whatsNew', true) is bool
+        && request.resource.data.get('assistant', true) is bool
+        && request.resource.data.get('savedLibrary', true) is bool
+        && request.resource.data.get('topicMatrix', true) is bool
+        && request.resource.data.get('compassTailoring', true) is bool
+        && request.resource.data.get('slackPrompts', true) is bool
+        && request.resource.data.get('aiDownloads', true) is bool
+        && request.resource.data.get('weeklyHabit', true) is bool
         && request.resource.data.get('wsAsk', false) is bool
         && request.resource.data.get('styles', false) is bool
         && request.resource.data.get('guides', false) is bool
         && request.resource.data.get('cv', false) is bool
+        // MCP access for Teams and Organizations (guided-lms apps/mcp-server reads it); off unless switched on
+        && request.resource.data.get('mcp', false) is bool
+        // White Label and HIPAA mode on the guide site (paid upcharges, read by guided-lms); off unless switched on
+        && request.resource.data.get('whiteLabel', false) is bool
+        && request.resource.data.get('hipaa', false) is bool
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
+    }
+
+    // ------------------------------------------------ Weekly Product Habit Loop
+    // orgHabits/{orgId}/weeks/{week}/done/{uid}: one empty entry per person who completed the week's challenge
+    // (habit-ui.js), so a company admin can see how many took part. It holds only the time: no name, no email,
+    // nothing typed. A member writes their own entry once; admins read the list; the person can read their own.
+    match /orgHabits/{orgId}/weeks/{week}/done/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list: if isActiveAdminOf(orgId);
+      allow create: if isSignedIn() && request.auth.uid == uid && isActiveMemberOf(orgId)
+        && week.matches('^[0-9]{1,4}$')
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
     }
 
     // ------------------------------------------------ DISC Work Styles, shared
@@ -686,7 +761,9 @@ service cloud.firestore {
     }
 
     function validTool(d) {
-      return d.keys().hasOnly(['title', 'description', 'category', 'status', 'order', 'voteCount', 'launchUrl', 'createdAt', 'updatedAt'])
+      return d.keys().hasOnly(['title', 'description', 'category', 'status', 'order', 'voteCount', 'launchUrl', 'topicLane', 'preferredFormat', 'createdAt', 'updatedAt'])
+        && d.get('topicLane', 'strategy') in ['strategy', 'discovery', 'growth', 'careers']
+        && d.get('preferredFormat', 'md') in ['md', 'csvPrimary']
         && d.title is string && d.title.size() > 0 && d.title.size() <= 80
         && d.description is string && d.description.size() <= 240
         && d.category is string && d.category.size() <= 40
@@ -782,7 +859,7 @@ service cloud.firestore {
     function validSavedTool(d) {
       return d.keys().hasOnly(['uid', 'tool', 'title', 'summary', 'data', 'createdAt', 'updatedAt'])
         && d.uid == request.auth.uid
-        && d.tool in ['scorecard', 'ai', 'bbp', 'impact', 'ready']
+        && d.tool in ['scorecard', 'ai', 'bbp', 'impact', 'ready', 'templates']
         && d.title is string && d.title.size() <= 100
         && d.summary is string && d.summary.size() <= 200
         && d.data is string && d.data.size() >= 1 && d.data.size() <= 20000 && d.data.matches('^[A-Za-z0-9_-]+$')
@@ -896,6 +973,63 @@ service cloud.firestore {
       allow read, delete: if isSignedIn() && uid == request.auth.uid;
       allow create, update: if isSignedIn() && uid == request.auth.uid && noteId.matches('^[a-z0-9]{6,24}$')
         && validReaderNote(request.resource.data);
+    }
+
+    /* ---------------------------------------------------------- Compass chats (compass-ui.js, compass.html)
+       A signed-in learner's saved Compass conversations and their messages. Only they can read, add to, rename or
+       delete them: nobody else, including the platform owner and company admins. Messages are written once and never
+       edited; deleting a conversation deletes its messages first (compass-history-core.js). Tags are an optional
+       assessment area or guide slug the conversation started from. */
+    function validCompassChat(d) {
+      return d.keys().hasOnly(['title', 'createdAt', 'updatedAt', 'messageCount', 'tags'])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 80
+        && d.createdAt is timestamp && d.updatedAt == request.time
+        && d.messageCount is int && d.messageCount >= 0 && d.messageCount <= 400
+        && d.tags is list && d.tags.size() <= 4 && d.tags.join(',').size() <= 160;
+    }
+    function validCompassMsg(d) {
+      return d.keys().hasOnly(['r', 't', 'n', 'cited', 'src', 'local', 'fallback', 'err', 'at'])
+        && d.r in ['u', 'a']
+        && d.t is string && d.t.size() <= 6000
+        && d.n is int && d.n >= 0 && d.n < 400
+        && (!('cited' in d) || (d.cited is list && d.cited.size() <= 8))
+        && (!('src' in d) || (d.src is list && d.src.size() <= 8))
+        && (!('local' in d) || d.local is bool)
+        && (!('fallback' in d) || d.fallback is bool)
+        && (!('err' in d) || (d.err is string && d.err.size() <= 20))
+        && d.at == request.time;
+    }
+    /* ---------------------------------------------------------- Saved Library (saved-core.js, saved.html)
+       Guides, toolkits, frameworks and Compass chats a signed-in learner saves. Only they can read or change them.
+       The id is the type and a slug of what was saved, so saving twice keeps one copy. Links stay inside Learning. */
+    function validSavedItem(d, itemId) {
+      return d.keys().hasOnly(['type', 'ref', 'title', 'url', 'note', 'savedAt'])
+        && d.type in ['guide', 'toolkit', 'framework', 'template', 'compass']
+        && itemId.matches('^' + d.type + '_[a-z0-9_]{1,60}$')
+        && d.ref is string && d.ref.size() >= 1 && d.ref.size() <= 80
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 120
+        && d.url is string && d.url.size() <= 300 && d.url.matches('^/([A-Za-z0-9_.-][A-Za-z0-9/_.-]*)?([?][A-Za-z0-9=&_%.-]*)?(#[A-Za-z0-9_-]*)?$')
+        && !d.url.matches('.*[.][.].*')
+        && (!('note' in d) || (d.note is string && d.note.size() <= 160))
+        && d.savedAt == request.time;
+    }
+    match /users/{uid}/savedItems/{itemId} {
+      allow read, delete: if isSignedIn() && uid == request.auth.uid;
+      allow create, update: if isSignedIn() && uid == request.auth.uid && validSavedItem(request.resource.data, itemId);
+    }
+
+    match /users/{uid}/compassConversations/{cid} {
+      allow read, delete: if isSignedIn() && uid == request.auth.uid;
+      allow create: if isSignedIn() && uid == request.auth.uid && cid.matches('^[A-Za-z0-9]{8,32}$')
+        && validCompassChat(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if isSignedIn() && uid == request.auth.uid
+        && validCompassChat(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+      match /messages/{mid} {
+        allow read, delete: if isSignedIn() && uid == request.auth.uid;
+        allow create: if isSignedIn() && uid == request.auth.uid && mid.matches('^m[0-9]{3}$')
+          && validCompassMsg(request.resource.data)
+          && existsAfter(/databases/$(database)/documents/users/$(uid)/compassConversations/$(cid));
+      }
     }
 
     match /toolSuggestions/{uid} {
@@ -1075,6 +1209,463 @@ service cloud.firestore {
       allow list: if isPlatformOwner();
       allow create, update: if isVerifiedUser() && uid == request.auth.uid && validCoachRequest(request.resource.data);
       allow delete: if isPlatformOwner() || (isSignedIn() && uid == request.auth.uid);
+    }
+
+    // ----------------------------------------------------------- Off the Clock games
+    // games.productadvisory.co. Signed-in players post their best scores to shared
+    // leaderboards that anyone can read, and keep their own history and saved games.
+    // Leaderboards: gameBoards/{game}_{d|w|a}_{period key}/rows/{uid}, one row per player.
+    // Each player's own data: gamePlayers/{uid} (nickname), /runs/{id}, /saves/{game}.
+    function gameIds() { return ['merge', 'strata', 'stack', 'bloom', 'roadmap', 'flip']; }
+    // Generous ceilings per game, to keep out obviously fake scores.
+    function gameCap(g) {
+      return g == 'merge' ? 10000000 : g == 'strata' ? 200000 : g == 'stack' ? 40000000
+           : g == 'bloom' ? 10000000 : 1000;   // roadmap and flip top out under 1,000
+    }
+    function gameName(n) { return n is string && n.size() >= 1 && n.size() <= 12 && n.matches('^[^<>&"\\x00-\\x1f]+$'); }
+    function gameScore(g, s) { return s is int && s > 0 && s <= gameCap(g); }
+    function gameDiff(d) { return d.get('d', 'normal') in ['easy', 'normal', 'hard'] && d.get('m', 'classic') in ['classic', 'donut']; }
+    // A day key may only be yesterday, today or tomorrow (time zones), so old boards can't be filled in later.
+    function gameNearToday(k) {
+      let d = timestamp.date(int(k[0:4]), int(k[5:7]), int(k[8:10]));
+      return d > request.time - duration.value(2, 'd') && d < request.time + duration.value(1, 'd');
+    }
+    function gamePeriod(p, k) {
+      return (p == 'a' && k == 'all')
+          || (p == 'w' && k is string && k.matches('^20[0-9]{2}-W[0-5][0-9]$'))
+          || (p == 'd' && k is string && k.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$') && gameNearToday(k));
+    }
+    match /gameBoards/{board}/rows/{uid} {
+      allow read: if true;
+      allow create: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['g', 'p', 'k', 'uid', 'n', 's', 't', 'd', 'm'])
+        && request.resource.data.uid == uid
+        && request.resource.data.g in gameIds()
+        && board == request.resource.data.g + '_' + request.resource.data.p + '_' + request.resource.data.k
+        && gamePeriod(request.resource.data.p, request.resource.data.k)
+        && gameScore(request.resource.data.g, request.resource.data.s)
+        && gameName(request.resource.data.n)
+        && gameDiff(request.resource.data)
+        && request.resource.data.t == request.time;
+      // A row can only go up, or keep its score and change the name.
+      allow update: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 's', 't', 'd', 'm'])
+        && gameScore(resource.data.g, request.resource.data.s)
+        && request.resource.data.s >= resource.data.s
+        && gameName(request.resource.data.n)
+        && gameDiff(request.resource.data)
+        && request.resource.data.t == request.time;
+      allow delete: if isSignedIn() && uid == request.auth.uid;
+    }
+    match /gamePlayers/{uid} {
+      allow read, delete: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 't']) && gameName(request.resource.data.n);
+      match /runs/{runId} {
+        allow read: if isSignedIn() && request.auth.uid == uid;
+        allow create: if isSignedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['g', 's', 't', 'day', 'week', 'd', 'm'])
+          && request.resource.data.g in gameIds()
+          && request.resource.data.s is int && request.resource.data.s >= 0 && request.resource.data.s <= gameCap(request.resource.data.g)
+          && request.resource.data.t is int && request.resource.data.day is string && request.resource.data.day.size() <= 10
+          && request.resource.data.week is string && request.resource.data.week.size() <= 8
+          && gameDiff(request.resource.data);
+      }
+      match /saves/{g} {
+        allow read, delete: if isSignedIn() && request.auth.uid == uid;
+        allow create, update: if isSignedIn() && request.auth.uid == uid && g in gameIds()
+          && request.resource.data.keys().hasOnly(['g', 't', 'day', 'score', 'state'])
+          && request.resource.data.g == g
+          && request.resource.data.state is string && request.resource.data.state.size() < 200000;
+      }
+      // Their sound settings, so they follow them to every device: effects, music style, volume and live tips.
+      match /prefs/{p} {
+        allow read, delete: if isSignedIn() && request.auth.uid == uid;
+        allow create, update: if isSignedIn() && request.auth.uid == uid && p == 'sound'
+          && request.resource.data.keys().hasOnly(['fx', 'music', 'vol', 'tips', 't'])
+          && request.resource.data.fx is bool && request.resource.data.tips is bool
+          && request.resource.data.music in ['off', 'theme', 'arcade', 'dance', 'light', 'lofi']
+          && request.resource.data.vol is number && request.resource.data.vol >= 0 && request.resource.data.vol <= 1
+          && request.resource.data.t is int;
+      }
+    }
+
+    // Game ideas: "Coming soon" and the backlog players vote on, plus requests for new games.
+    // Same pattern as the tool roadmap: the count lives on the idea, and a player can only move it by
+    // exactly one, together with creating (or deleting) their own vote. No emails are stored, since many
+    // players are kids. Voting needs a verified account so one person is one voter.
+    function validGameIdea(d) {
+      return d.keys().hasOnly(['title', 'blurb', 'kind', 'status', 'order', 'votes', 'createdAt', 'updatedAt'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 60
+        && d.blurb is string && d.blurb.size() <= 200
+        && d.kind in ['game', 'feature']
+        && d.status in ['soon', 'backlog', 'released']
+        && d.order is int && d.order >= 0 && d.order <= 10000
+        && d.votes is int && d.votes >= 0
+        && d.updatedAt == request.time;
+    }
+    match /gameIdeas/{ideaId} {
+      allow get, list: if true;
+      allow create: if isPlatformOwner() && validGameIdea(request.resource.data)
+        && request.resource.data.votes == 0 && request.resource.data.createdAt == request.time;
+      allow update: if (isPlatformOwner() && validGameIdea(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt)
+        || (isSignedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes'])
+          && ((isVerifiedUser()
+              && request.resource.data.votes == resource.data.votes + 1
+              && resource.data.status in ['soon', 'backlog']
+              && !exists(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId))
+              && existsAfter(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId)))
+            || (request.resource.data.votes == resource.data.votes - 1
+              && request.resource.data.votes >= 0
+              && exists(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId))
+              && !existsAfter(/databases/$(database)/documents/gameIdeaVotes/$(request.auth.uid + '_' + ideaId)))));
+      allow delete: if isPlatformOwner();
+    }
+    match /gameIdeaVotes/{voteId} {
+      allow get, list: if isSignedIn() && (resource.data.uid == request.auth.uid || isPlatformOwner());
+      allow create: if isVerifiedUser()
+        && request.resource.data.keys().hasOnly(['uid', 'idea', 't'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.idea is string
+        && voteId == request.auth.uid + '_' + request.resource.data.idea
+        && request.resource.data.t == request.time
+        && get(/databases/$(database)/documents/gameIdeas/$(request.resource.data.idea)).data.status in ['soon', 'backlog']
+        && getAfter(/databases/$(database)/documents/gameIdeas/$(request.resource.data.idea)).data.votes
+            == get(/databases/$(database)/documents/gameIdeas/$(request.resource.data.idea)).data.votes + 1;
+      allow delete: if isSignedIn()
+        && resource.data.uid == request.auth.uid
+        && (!exists(/databases/$(database)/documents/gameIdeas/$(resource.data.idea))
+          || getAfter(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes
+              == get(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes - 1
+          || (get(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes == 0
+              && getAfter(/databases/$(database)/documents/gameIdeas/$(resource.data.idea)).data.votes == 0));
+    }
+    // One open request per player (the id is their uid); sending again replaces it. The owner reviews them.
+    match /gameIdeaRequests/{uid} {
+      allow get: if isSignedIn() && (uid == request.auth.uid || isPlatformOwner());
+      allow list: if isPlatformOwner();
+      allow create, update: if isVerifiedUser() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'n', 'text', 'status', 't'])
+        && request.resource.data.uid == uid
+        && gameName(request.resource.data.n)
+        && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 300
+        && request.resource.data.status == 'pending'
+        && request.resource.data.t == request.time;
+      allow update: if isPlatformOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['pending', 'added', 'declined'];
+      allow delete: if isPlatformOwner() || (isSignedIn() && uid == request.auth.uid);
+    }
+    // Live challenges. Presence: who is online, their nickname, their level in each game and whether
+    // they are free. Anyone reads it (for the "players online" count); a player writes only their own.
+    function chalGames() { return ['merge', 'strata', 'stack', 'bloom']; }
+    function gameLv(v) { return v is int && v >= 1 && v <= 7; }
+    match /gamePresence/{uid} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n', 'st', 'ok', 'g', 'lv', 't'])
+        && gameName(request.resource.data.n)
+        && request.resource.data.st in ['idle', 'play', 'match']
+        && request.resource.data.ok is bool
+        && request.resource.data.g is string && request.resource.data.g.size() <= 10
+        && request.resource.data.lv is map && request.resource.data.lv.keys().hasOnly(chalGames())
+        && gameLv(request.resource.data.lv.get('merge', 1)) && gameLv(request.resource.data.lv.get('strata', 1))
+        && gameLv(request.resource.data.lv.get('stack', 1)) && gameLv(request.resource.data.lv.get('bloom', 1))
+        && request.resource.data.t == request.time;
+      allow delete: if isSignedIn() && uid == request.auth.uid;
+    }
+    // A challenge from one player to another; only the two of them read it. The sender opens it, and can
+    // withdraw it while it's open; the receiver accepts (within a minute) or declines; either ends it.
+    function chalSide(d) { return isSignedIn() && (d.from == request.auth.uid || d.to == request.auth.uid); }
+    function chalDoc(id) { return get(/databases/$(database)/documents/gameChallenges/$(id)).data; }
+    match /gameChallenges/{id} {
+      allow read: if isSignedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['from', 'fromN', 'to', 'g', 'fmt', 'd', 'lv', 'st', 't'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to.size() > 0 && request.resource.data.to.size() <= 128
+        && request.resource.data.to != request.auth.uid
+        && gameName(request.resource.data.fromN)
+        && request.resource.data.g in chalGames()
+        && request.resource.data.fmt in ['race', 'last', 'bo3']
+        && request.resource.data.d in ['easy', 'normal', 'hard']
+        && gameLv(request.resource.data.lv)
+        && request.resource.data.st == 'open'
+        && request.resource.data.t == request.time;
+      allow update: if isSignedIn()
+        && ((resource.data.to == request.auth.uid && resource.data.st == 'open'
+              && request.resource.data.st == 'accepted' && request.time < resource.data.t + duration.value(60, 's')
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'at'])
+              && request.resource.data.at == request.time)
+          || (resource.data.to == request.auth.uid && resource.data.st == 'open' && request.resource.data.st == 'declined'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']))
+          || (resource.data.from == request.auth.uid && resource.data.st == 'open' && request.resource.data.st == 'cancelled'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']))
+          || (chalSide(resource.data) && resource.data.st == 'accepted' && request.resource.data.st == 'done'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])));
+      // During the match each player posts their own live state: score, danger, attacks sent, round, result.
+      match /live/{p} {
+        allow read: if chalSide(chalDoc(id));
+        allow create, update: if isSignedIn() && p == request.auth.uid
+          && chalSide(chalDoc(id)) && chalDoc(id).st in ['accepted', 'done']
+          && request.resource.data.keys().hasOnly(['s', 'h', 'out', 'ot', 'atk', 'r', 'fin', 'left', 't'])
+          && request.resource.data.s is number && request.resource.data.s >= 0 && request.resource.data.s <= 100000000
+          && request.resource.data.h is number && request.resource.data.h >= 0 && request.resource.data.h <= 1
+          && request.resource.data.out is bool && request.resource.data.left is bool
+          && request.resource.data.ot is number && request.resource.data.ot >= 0 && request.resource.data.ot <= 86400
+          && request.resource.data.atk is int && request.resource.data.atk >= 0 && request.resource.data.atk <= 1000
+          && request.resource.data.r is int && request.resource.data.r >= 1 && request.resource.data.r <= 5
+          && request.resource.data.fin is int && request.resource.data.fin >= 0 && request.resource.data.fin <= 5
+          && request.resource.data.t == request.time;
+      }
+    }
+    // Challenge ratings: one per game for each player, from live matches between players. Anyone reads
+    // them (for the rated board). A player changes only their own, once for each finished match they
+    // were in (a marker under m/ records it), by at most 32 points, in the direction of the result.
+    function rateOk(o, x) {
+      return x is map && x.keys().hasOnly(['r', 'w', 'l', 'd'])
+        && x.r is int && x.w is int && x.l is int && x.d is int && x.r >= 100 && x.r <= 4000
+        && ((x.w == o.w + 1 && x.l == o.l && x.d == o.d && x.r > o.r && x.r <= o.r + 32)
+          || (x.l == o.l + 1 && x.w == o.w && x.d == o.d && (x.r < o.r || o.r == 100) && x.r >= o.r - 32)
+          || (x.d == o.d + 1 && x.w == o.w && x.l == o.l && x.r >= o.r - 16 && x.r <= o.r + 16));
+    }
+    function rateStart() { return {'r': 1000, 'w': 0, 'l': 0, 'd': 0}; }
+    function rateChange(uid) {
+      let old = resource == null ? {} : resource.data;
+      let nw = request.resource.data;
+      let c = nw.c;
+      let ch = chalDoc(c);
+      return c is string && c.size() > 0 && c.size() <= 128
+        && ch.st == 'done' && (ch.from == uid || ch.to == uid)
+        && nw.diff(old).affectedKeys().hasOnly(['n', 'c', 't', ch.g])
+        && rateOk(old.get(ch.g, rateStart()), nw.get(ch.g, null))
+        && !exists(/databases/$(database)/documents/gameRatings/$(uid)/m/$(c))
+        && existsAfter(/databases/$(database)/documents/gameRatings/$(uid)/m/$(c));
+    }
+    match /gameRatings/{uid} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n', 'c', 't', 'merge', 'strata', 'stack', 'bloom'])
+        && gameName(request.resource.data.n)
+        && request.resource.data.t == request.time
+        && (rateChange(uid)
+          || (resource != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 't'])));
+      match /m/{c} {
+        allow read: if isSignedIn() && uid == request.auth.uid;
+        allow create: if isSignedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time
+          && getAfter(/databases/$(database)/documents/gameRatings/$(uid)).data.c == c;
+      }
+    }
+
+    // ============================================================ Chess (games.productadvisory.co/#chess)
+    // Tags: an easy code the site makes up, like BRAVE-OWL-42, so friends invite each other without sharing an email
+    // or a real name. The tag is the document id, so no two players hold the same one. Anyone signed in can look up
+    // one tag (to see its nickname before inviting); only its owner lists theirs. ok: whether it takes invites.
+    function chessTag(t) { return t is string && t.matches('^[A-Z]{3,8}-[A-Z]{3,8}-[0-9]{2}$'); }
+    match /chessTags/{tag} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && resource.data.u == request.auth.uid;
+      allow create: if isSignedIn() && chessTag(tag)
+        && request.resource.data.keys().hasOnly(['u', 'n', 'ok', 't'])
+        && request.resource.data.u == request.auth.uid && gameName(request.resource.data.n)
+        && request.resource.data.ok is bool && request.resource.data.t == request.time;
+      allow update: if isSignedIn() && resource.data.u == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'ok', 't'])
+        && gameName(request.resource.data.n) && request.resource.data.ok is bool && request.resource.data.t == request.time;
+      allow delete: if isSignedIn() && resource.data.u == request.auth.uid;
+    }
+    // A game between two players. Whoever starts it takes white or black, and either invites a player by their tag
+    // (only if that tag takes invites) or leaves the other seat open for whoever opens the invite link first, or asks
+    // the same player for a rematch. Only the
+    // two players read it; an open seat can also be read by anyone signed in who has the link (its id is long and
+    // random). Moves are numbered, like {"0": "e2e4", "1": "e7e5"}: each player adds exactly one, on their turn, and
+    // never changes the earlier ones. Messages are numbers from a fixed list of friendly phrases, so no typed text is ever stored.
+    function chessSide(d) { return isSignedIn() && (d.w == request.auth.uid || d.b == request.auth.uid); }
+    function chessMine(d) { return d.w == request.auth.uid ? 'w' : 'b'; }
+    function chessMove(m) { return m is string && m.matches('^[a-h][1-8][a-h][1-8][qrbn]?$'); }
+    // moves are numbered from "0": a move adds exactly the next number and leaves every earlier one as it was
+    function chessNext(o, x) {
+      return x is map && x.size() == o.size() + 1 && x.size() <= 600
+        && x.diff(o).affectedKeys() == [string(o.size())].toSet() && chessMove(x[string(o.size())]);
+    }
+    function chessSay(o, x) { return x is map && x.keys().hasOnly(['k', 'n']) && x.k is int && x.k >= 0 && x.k < 16 && x.n == o.n + 1; }
+    function chessSeat(uid, n) { return (uid == '' && n == '') || (uid is string && uid.size() > 0 && uid.size() <= 128 && gameName(n)); }
+    function chessKeys() { return ['w', 'b', 'wn', 'bn', 'by', 'tg', 'pv', 'st', 'mv', 'res', 'why', 'dr', 'mw', 'mb', 't', 'lt']; }
+    // a rematch (pv: the finished game it follows) names the same two players, in either colour
+    function chessRematch(d) {
+      let p = get(/databases/$(database)/documents/chessGames/$(d.pv)).data;
+      return d.pv is string && d.pv.size() > 0 && d.pv.size() <= 128 && d.w != '' && d.b != '' && p.st == 'done'
+        && ((p.w == d.w && p.b == d.b) || (p.w == d.b && p.b == d.w));
+    }
+    function chessChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    match /chessGames/{id} {
+      allow get: if isSignedIn() && (chessSide(resource.data) || (resource.data.st == 'open' && resource.data.tg == '' && resource.data.pv == '' && (resource.data.w == '' || resource.data.b == '')));
+      allow list: if isSignedIn() && (resource.data.w == request.auth.uid || resource.data.b == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(chessKeys()) && request.resource.data.keys().hasAll(chessKeys())
+        && request.resource.data.by == request.auth.uid
+        && (request.resource.data.w == request.auth.uid || request.resource.data.b == request.auth.uid)
+        && request.resource.data.w != request.resource.data.b
+        && chessSeat(request.resource.data.w, request.resource.data.wn) && chessSeat(request.resource.data.b, request.resource.data.bn)
+        && (request.resource.data.tg == ''
+          ? (request.resource.data.pv == '' ? (request.resource.data.w == '' || request.resource.data.b == '') : chessRematch(request.resource.data))
+          : (request.resource.data.pv == '' && chessTag(request.resource.data.tg)
+            && get(/databases/$(database)/documents/chessTags/$(request.resource.data.tg)).data.ok == true
+            && get(/databases/$(database)/documents/chessTags/$(request.resource.data.tg)).data.u
+               == (request.resource.data.w == request.auth.uid ? request.resource.data.b : request.resource.data.w)))
+        && request.resource.data.st == 'open' && request.resource.data.mv == {}
+        && request.resource.data.res == '' && request.resource.data.why == '' && request.resource.data.dr == ''
+        && request.resource.data.mw == {'k': -1, 'n': 0} && request.resource.data.mb == {'k': -1, 'n': 0}
+        && request.resource.data.t == request.time && request.resource.data.lt == request.time;
+      allow update: if isSignedIn() && request.resource.data.lt == request.time && (
+        // the invited player (by tag, or for a rematch) accepts or declines; the one who sent it can take it back
+        (resource.data.st == 'open' && (resource.data.tg != '' || resource.data.pv != '') && chessSide(resource.data) && resource.data.by != request.auth.uid
+          && request.resource.data.st in ['play', 'declined'] && chessChanged(['st', 'lt']))
+        || (resource.data.st == 'open' && resource.data.by == request.auth.uid
+          && request.resource.data.st == 'cancelled' && chessChanged(['st', 'lt']))
+        // whoever opens the link first takes the open seat
+        || (resource.data.st == 'open' && resource.data.tg == '' && resource.data.pv == '' && resource.data.by != request.auth.uid
+          && request.resource.data.st == 'play'
+          && ((resource.data.w == '' && request.resource.data.w == request.auth.uid && gameName(request.resource.data.wn) && chessChanged(['w', 'wn', 'st', 'lt']))
+            || (resource.data.b == '' && request.resource.data.b == request.auth.uid && gameName(request.resource.data.bn) && chessChanged(['b', 'bn', 'st', 'lt']))))
+        // a move: the next number, on your turn, earlier ones unchanged. It also answers any draw offer, and can
+        // end the game when it mates or draws.
+        || (resource.data.st == 'play' && chessSide(resource.data)
+          && (resource.data.mv.size() % 2 == 0 ? resource.data.w : resource.data.b) == request.auth.uid
+          && chessNext(resource.data.mv, request.resource.data.mv)
+          && request.resource.data.dr == ''
+          && (request.resource.data.st == 'play'
+            ? request.resource.data.res == '' && request.resource.data.why == ''
+            : request.resource.data.st == 'done' && request.resource.data.res in ['w', 'b', 'd']
+              && request.resource.data.why in ['mate', 'stalemate', 'fifty', 'repetition', 'material'])
+          && chessChanged(['mv', 'dr', 'st', 'res', 'why', 'lt']))
+        // resign: the other side wins
+        || (resource.data.st == 'play' && chessSide(resource.data)
+          && request.resource.data.st == 'done' && request.resource.data.why == 'resign'
+          && request.resource.data.res == (chessMine(resource.data) == 'w' ? 'b' : 'w')
+          && chessChanged(['st', 'res', 'why', 'dr', 'lt']))
+        // offer a draw, or take back your offer; the other player accepts it
+        || (resource.data.st == 'play' && chessSide(resource.data)
+          && ((resource.data.dr == '' && request.resource.data.dr == chessMine(resource.data))
+            || (resource.data.dr == chessMine(resource.data) && request.resource.data.dr == ''))
+          && chessChanged(['dr', 'lt']))
+        || (resource.data.st == 'play' && chessSide(resource.data) && resource.data.dr != '' && resource.data.dr != chessMine(resource.data)
+          && request.resource.data.st == 'done' && request.resource.data.res == 'd' && request.resource.data.why == 'agreed'
+          && request.resource.data.dr == '' && chessChanged(['st', 'res', 'why', 'dr', 'lt']))
+        // a message: a number from the fixed list, on your own side only
+        || (resource.data.st in ['play', 'done'] && chessSide(resource.data)
+          && (chessMine(resource.data) == 'w'
+            ? chessSay(resource.data.mw, request.resource.data.mw) && chessChanged(['mw', 'lt'])
+            : chessSay(resource.data.mb, request.resource.data.mb) && chessChanged(['mb', 'lt']))));
+      // a declined or cancelled invite can be cleared away (a finished game stays, for both players' history)
+      allow delete: if chessSide(resource.data) && resource.data.st in ['declined', 'cancelled'];
+    }
+
+    // ============================================================ BuildNest (buildnest.productadvisory.co)
+    // A kids' maker studio that shares this project. Separate collections, all named buildnest*.
+    //   Grown-up:  signs in with a verified email (Google or email link) and creates ONE family, whose id
+    //              is their own uid. They name it, turn the AI helper on or off, make invite codes, see the
+    //              family's nicknames and remove kids.
+    //   Kid:       joins on their own device with an invite code and a nickname. The app signs kids in
+    //              anonymously, so BuildNest never holds a kid's email or real name.
+    //   AI credits (buildnestAiAccess/{familyId}): written ONLY by the platform owner, by hand, for families
+    //              who paid for more than the free AI designs a day. The BuildNest AI Apps Script reads it
+    //              with the person's own token and keeps the usage counts itself.
+    function bnMemberPath(uid) {
+      return /databases/$(database)/documents/buildnestMembers/$(uid);
+    }
+    function bnMe() {
+      return get(bnMemberPath(request.auth.uid)).data;
+    }
+    function bnIsMember() {
+      return isSignedIn() && exists(bnMemberPath(request.auth.uid));
+    }
+    function bnInFamily(fid) {
+      return bnIsMember() && bnMe().familyId == fid;
+    }
+    function bnIsParentOf(fid) {
+      return bnInFamily(fid) && bnMe().role == 'parent';
+    }
+    function bnGrownUp() {
+      return isVerifiedUser() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function bnNickname(n) {
+      return n is string && n.size() >= 1 && n.size() <= 20;
+    }
+
+    match /buildnestFamilies/{fid} {
+      allow get: if bnInFamily(fid) || isPlatformOwner();
+      allow list: if isPlatformOwner();
+      allow create: if bnGrownUp() && fid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'ownerUid', 'aiEnabled', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40
+        && request.resource.data.aiEnabled is bool
+        && request.resource.data.createdAt == request.time;
+      allow update: if bnIsParentOf(fid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'aiEnabled'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40
+        && request.resource.data.aiEnabled is bool;
+      allow delete: if isSignedIn() && fid == request.auth.uid;
+    }
+
+    match /buildnestMembers/{uid} {
+      allow get: if isSignedIn() && (uid == request.auth.uid || bnIsParentOf(resource.data.familyId) || isPlatformOwner());
+      // The family list: nicknames of everyone in your own family.
+      allow list: if bnIsMember() && resource.data.familyId == bnMe().familyId;
+      // A grown-up joins the family they are creating in the same batch.
+      allow create: if bnGrownUp() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['familyId', 'role', 'nickname', 'joinedAt'])
+        && request.resource.data.role == 'parent'
+        && request.resource.data.familyId == request.auth.uid
+        && bnNickname(request.resource.data.nickname)
+        && request.resource.data.joinedAt == request.time
+        && getAfter(/databases/$(database)/documents/buildnestFamilies/$(request.auth.uid)).data.ownerUid == request.auth.uid;
+      // A kid joins with a live invite code for that family.
+      allow create: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['familyId', 'role', 'nickname', 'inviteCode', 'joinedAt'])
+        && request.resource.data.role == 'kid'
+        && bnNickname(request.resource.data.nickname)
+        && request.resource.data.joinedAt == request.time
+        && request.resource.data.inviteCode is string
+        && exists(/databases/$(database)/documents/buildnestInvites/$(request.resource.data.inviteCode))
+        && get(/databases/$(database)/documents/buildnestInvites/$(request.resource.data.inviteCode)).data.familyId == request.resource.data.familyId
+        && get(/databases/$(database)/documents/buildnestInvites/$(request.resource.data.inviteCode)).data.expiresAt > request.time;
+      allow update: if isSignedIn() && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname'])
+        && bnNickname(request.resource.data.nickname);
+      // Leave a family yourself, or a grown-up removes a kid from theirs.
+      allow delete: if isSignedIn() && (uid == request.auth.uid
+        || (resource.data.role == 'kid' && bnIsParentOf(resource.data.familyId)));
+    }
+
+    // Invite codes: 6 letters and digits (no 0, 1, I or O), good for at most 8 days.
+    match /buildnestInvites/{code} {
+      allow get: if isSignedIn();
+      allow list: if bnIsParentOf(resource.data.familyId);
+      allow create: if code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && bnIsParentOf(request.resource.data.familyId)
+        && request.resource.data.keys().hasOnly(['familyId', 'createdBy', 'createdAt', 'expiresAt'])
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(8, 'd');
+      allow delete: if bnIsParentOf(resource.data.familyId);
+    }
+
+    match /buildnestAiAccess/{fid} {
+      allow get: if bnInFamily(fid) || isPlatformOwner();
+      allow list: if isPlatformOwner();
+      allow create, update: if isPlatformOwner()
+        && request.resource.data.keys().hasOnly(['credits', 'note', 'grantedAt'])
+        && request.resource.data.credits is int && request.resource.data.credits >= 0 && request.resource.data.credits <= 100000
+        && request.resource.data.get('note', '') is string && request.resource.data.get('note', '').size() <= 200
+        && request.resource.data.grantedAt == request.time;
+      allow delete: if isPlatformOwner();
     }
   }
 }

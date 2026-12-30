@@ -47,7 +47,7 @@ function done(){
     await until(() => window.__calls.length > 0 && $('sendBtn').disabled === false);
     await sleep(60);
     const c = window.__calls[0] || {};
-    t('it sends the topic, rating, note and sign-in token to the script', c.action === 'feedback' && c.topic === 'courses' && c.rating === 'needswork' && c.message === 'The lesson page is blank on my phone.' && c.idToken === 'tok', JSON.stringify(c));
+    t('it sends the topic, rating, note and sign in token to the script', c.action === 'feedback' && c.topic === 'courses' && c.rating === 'needswork' && c.message === 'The lesson page is blank on my phone.' && c.idToken === 'tok', JSON.stringify(c));
     if (scn === 'limit'){
       t('the daily limit is explained and the note is kept', shown() === 'feedbackForm' && /tomorrow/.test(txt('error')) && $('message').value.length > 0, txt('error'));
       return;

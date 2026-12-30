@@ -70,8 +70,8 @@ const pick = (k) => { const b = $('wsOpts').querySelector('.ws-opt[data-k="' + k
       $('wsOptIn').click(); await until(() => !window.__store['orgStyles/orgA/people/uWs']);
       t('unticking takes it back off', !window.__store['orgStyles/orgA/people/uWs'] && prog().workStyleShare === false);
     } else if (window.__scn === 'unpaid') {
-      await until(() => /paid add-on/.test($('wsTeam').textContent));
-      t('"everyone" without the paid team view: shared, but teammates\' styles are a paid add-on', /Shared with everyone at Acme/.test($('wsResult').textContent) && /paid add-on/.test($('wsTeam').textContent) && !document.querySelector('#wsTeam .ws-people'));
+      await until(() => /paid add on/.test($('wsTeam').textContent));
+      t('"everyone" without the paid team view: shared, but teammates\' styles are a paid add on', /Shared with everyone at Acme/.test($('wsResult').textContent) && /paid add on/.test($('wsTeam').textContent) && !document.querySelector('#wsTeam .ws-people'));
       await until(() => window.__store['orgStyles/orgA/people/uWs']);
       t('their style is shared all the same (the company decided)', !!window.__store['orgStyles/orgA/people/uWs']);
     } else {

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>My Learning — Product Advisory Learning</title>
+<title>My Learning | Product Advisory Learning</title>
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
@@ -40,7 +40,7 @@
   .field-error{ font-size: 0.7812rem; color: var(--warn); margin: -6px 0 12px 2px; min-height: 1px; }
 
   .auth-tabs{ display:flex; gap:24px; border-bottom: 1.5px solid var(--line); margin-bottom: 18px; }
-  /* ---------- the sign-in page: what Learning is beside the form (a short line above it on a phone) ---------- */
+  /* ---------- the sign in page: what Learning is beside the form (a short line above it on a phone) ---------- */
   .lg{ display:grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 440px); gap: 28px; align-items: stretch; max-width: 1000px; margin: 28px auto 8px; }
   .lg-side{ position:relative; overflow:hidden; border-radius: 20px; color:#fff; padding: 36px 34px;
     background: radial-gradient(120% 90% at 100% 100%, rgba(53,194,232,.35) 0%, rgba(53,194,232,0) 55%), linear-gradient(155deg, #1d4f96 0%, #163d78 50%, #0f2a55 100%); }
@@ -119,11 +119,12 @@
   .profile-menu-wrap{ position:relative; }
   .profile-avatar-btn{ display:flex; align-items:center; gap:7px; padding: 7px 14px 7px 10px; border-radius:20px; background: var(--navy); color:var(--btn-ink); border:none; cursor:pointer; font-family:var(--display); font-weight:600; font-size:0.8125rem; }
   .profile-avatar-btn:hover{ background: var(--primary-strong); }
-  .profile-avatar-btn:hover{ background: var(--primary-strong); }
+  /* the profile photo account-menu.js puts on this button: a small circle, like the menu's own button */
+  .profile-avatar-btn .pa-avatar{ width:22px; height:22px; flex:none; border-radius:50%; object-fit:cover; display:block; margin:-3px 0; box-shadow:0 0 0 1.5px rgba(255,255,255,.85); }
   .profile-dropdown{ position:absolute; right:0; top:44px; width:250px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow: 0 8px 24px rgba(22,33,62,0.12); padding:14px; z-index:10; }
   .profile-dropdown-head{ display:flex; gap: 11px; align-items:flex-start; }
   .profile-dropdown-who{ min-width: 0; flex: 1; }
-  .pa-face{ flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; overflow:hidden; background: linear-gradient(135deg, var(--navy), var(--cyan)); color:#fff; font: 700 15px var(--display); letter-spacing: .02em; }
+  .pa-face{ flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; overflow:hidden; background: linear-gradient(135deg, var(--navy), var(--cyan)); color:var(--btn-ink); font: 700 15px var(--display); letter-spacing: .02em; }
   .pa-face img{ width:100%; height:100%; object-fit:cover; display:block; }
   .profile-dropdown-item[aria-current="page"]{ font-weight: 700; color: var(--navy); }
   .profile-dropdown-name{ font-family:var(--display); font-weight:600; font-size: 0.9062rem; color: var(--ink); }
@@ -196,7 +197,7 @@
   .step-side b{ font-size: 0.8125rem; color: var(--navy-deep); }
   .step-sub{ font-size: 0.75rem !important; color: var(--gray) !important; }
   .growth-card{ margin-top: 14px; }
-  /* From your skill check (skill-check.js): first step, watch-outs, 90-day plan */
+  /* From your skill check (skill-check.js): first step, watch outs, 90 day plan */
   .sa-card{ margin-top: 14px; padding: 22px 24px; }
   .sa-card h2{ font-family: var(--display); font-size: 1.15rem; color: var(--navy-deep); margin: 0; }
   .sa-first{ margin: 10px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--navy); color: var(--btn-ink); font-weight: 700; font-size: 1rem; line-height: 1.45; }
@@ -207,7 +208,10 @@
   .sa-plan{ margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
   .sa-plan summary{ cursor: pointer; font-weight: 700; font-size: 0.875rem; color: var(--navy); min-height: 32px; display: flex; align-items: center; }
   .sa-plan dl{ display: grid; grid-template-columns: 64px 1fr; gap: 0 12px; margin: 6px 0 0; }
-  .sa-plan dt{ font-weight: 900; color: var(--cyan); padding: 7px 0; }
+  .sa-plan summary::-webkit-details-marker{ display: none; }
+  .sa-plan summary::after{ content: ""; width: 7px; height: 7px; margin-left: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+  .sa-plan[open] summary::after{ transform: rotate(-135deg) translateY(-2px); }
+  .sa-plan dt{ font-weight: 900; color: var(--cyan-ink); padding: 7px 0; }
   .sa-plan dd{ margin: 0; padding: 7px 0; font-size: 0.8438rem; color: var(--ink); }
   .sa-card .sa-note{ margin: 8px 0 12px; font-size: 0.875rem; color: var(--ink-soft); }
   .growth-head{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap: 10px; }
@@ -281,7 +285,7 @@
   .home-card{ background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display:flex; flex-direction:column; gap: 6px; min-width: 0;
     box-shadow: 0 1px 2px rgba(22,33,62,0.04), 0 8px 24px rgba(22,33,62,0.05); }
   .home-card.lead{ border: 2px solid var(--cyan); }
-  .home-card .eyebrow{ display:block; font-size:0.6875rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color: var(--cyan-ink, var(--cyan)); margin: 0; }
+  .home-card .eyebrow, .growth-card .eyebrow, .sa-card .eyebrow{ display:block; font-size:0.6875rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color: var(--cyan-ink, var(--cyan)); margin: 0; }
   .home-card h2{ font-family:var(--display); font-size: 1rem; color: var(--navy-deep); margin: 0; line-height: 1.35; }
   .home-card p{ font-size: 0.8125rem; color: var(--ink-soft); margin: 0; line-height: 1.5; }
   .home-bar{ height: 8px; border-radius: 99px; background: var(--line); overflow:hidden; margin: 4px 0 2px; }
@@ -417,18 +421,20 @@
   .home-hi .guide-btn.guide-sm{ margin: 0; }
   .home-hi .home-hello{ margin:0 0 4px; }
   .home-hi .home-sub{ margin:0; }
+  .home-topics{ margin:6px 0 0; font-size:0.875rem; font-weight:600; }
   #welcomeCard{ padding: 20px 24px; }
   #welcomeCard .eyebrow{ display:block; font-size:0.6875rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color: var(--cyan-ink, var(--cyan)); }
   #welcomeCard h2{ font-family: var(--display); font-size:1.1875rem; color: var(--navy-deep); margin: 4px 0 10px; }
   #welcomeCard .welcome-map{ font-size:0.875rem; color: var(--ink-soft); margin: 0 0 10px; padding-left: 20px; line-height:1.7; }
   #welcomeCard p{ font-size:0.875rem; color: var(--ink-soft); margin: 0 0 14px; }
   .home-top{ display:flex; gap: 16px; align-items: stretch; margin-bottom: 14px; }
-  /* the top card keeps three plain metrics; the growth since the first check, the all-time count and the dates are in
+  /* the top card keeps three plain metrics; the growth since the first check, the all time count and the dates are in
      View details and My growth, so nothing up here reads as a setback */
   #heroBand #growthCard, #heroBand #summaryTimeSinceFirst, #heroBand #summaryTimeSince, #heroBand #summaryActiveTime{ display:none !important; }
   #heroBand .hs-v{ font-family: var(--display); font-weight: 700; font-size: 1.25rem; color: var(--navy); }
   .home-grid > .home-badges{ margin: 0; align-self: start; }
   /* every card on Home: one action, top right */
+  .sa-card a.sa-go{ display:inline-block; width:auto; padding: 10px 20px; border-radius: 8px; font-family:var(--display); font-weight:600; font-size: 0.875rem; color: var(--btn-ink); text-decoration:none; }
   .hc-head, .hn-head{ display:flex; justify-content:space-between; align-items:flex-start; gap: 10px; }
   .hc-all{ font-size: 0.8125rem; font-weight: 700; color: var(--navy); white-space: nowrap; text-decoration: none; margin-top: 4px; }
   .hc-all:hover{ text-decoration: underline; }
@@ -510,7 +516,7 @@
       </div>
     </a>
     <div class="profile-menu-wrap" id="profileMenuWrap" style="display:none;">
-      <button class="profile-avatar-btn" id="profileAvatarBtn" onclick="toggleProfileMenu()" aria-label="Account menu">
+      <button class="profile-avatar-btn" id="profileAvatarBtn" onclick="toggleProfileMenu()" aria-label="Profile, account menu">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
         Profile
       </button>
@@ -544,6 +550,7 @@
           <a class="profile-dropdown-item" id="companyDashMenuItem" href="/company" style="display:none;">Company dashboard</a>
           <a class="profile-dropdown-item" id="ownerConsoleMenuItem" href="/owner" style="display:none;">Super Admin</a>
           <a class="profile-dropdown-item" id="reportsMenuItem" href="/reports" style="display:none;">Reports</a>
+          <a class="profile-dropdown-item" id="guideAdminMenuItem" href="https://guide.productadvisory.co/admin" target="_blank" rel="noopener">Guided LMS Admin and Style Guide ↗</a>
         </div>
 
         <!-- Help, feedback and the tour are under Help at the top of the page; cookie settings are on My Profile. -->
@@ -567,7 +574,7 @@
           <h1 class="lg-h">Get better at product, one short lesson at a time.</h1>
           <p class="lg-lede">A free skill check, courses matched to your level, and tools you can use at work on Monday.</p>
           <ul class="lg-points">
-            <li><span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>A 5-minute skill check</b> across seven areas, from discovery to AI at work.</span></li>
+            <li><span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>A 5 minute skill check</b> across seven areas, from discovery to AI at work.</span></li>
             <li><span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H4z"/><path d="M8 21h8M12 17v4"/></svg></span><span><b>Short courses</b> with a story, real numbers and practice, at your level.</span></li>
             <li><span class="lg-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></svg></span><span><b>Free toolkits</b> for prioritizing, AI use cases and build, buy or partner.</span></li>
             <li><span class="lg-ico lg-ico-compass" aria-hidden="true"><svg class="pa-cicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.7 13.2 10.8 20.3 12 13.2 13.2 12 20.3 10.8 13.2 3.7 12 10.8 10.8Z" fill="currentColor" stroke="none"/><path d="M18.15 5.85 12 12 13.94 13.94Z" fill="#2563EB" stroke="none"/><path d="M18.15 5.85 12 12 10.06 10.06Z" fill="#5B9BFF" stroke="none"/><path d="M5.85 18.15 12 12 13.94 13.94Z" fill="#64748B" stroke="none"/><path d="M5.85 18.15 12 12 10.06 10.06Z" fill="#94A3B8" stroke="none"/><circle cx="12" cy="12" r="1.05" fill="#0F172A" stroke="none"/></svg></span><span><b>Compass and My notes</b>: ask about what you're reading, and keep what matters.</span></li>
@@ -645,8 +652,8 @@
 
   <!-- DASHBOARD -->
   <div data-screen="dashboard">
-  <script>/* Signed in on this device last time: show the dashboard (its loading skeleton) straight away, not the sign-in
-     form, while Firebase restores the session. If they turn out to be signed out, the sign-in form follows. */
+  <script>/* Signed in on this device last time: show the dashboard (its loading skeleton) straight away, not the sign in
+     form, while Firebase restores the session. If they turn out to be signed out, the sign in form follows. */
   (function(){ try { if (localStorage.getItem('pa_signed_in') === '1'){ var a = document.querySelector('[data-screen="auth"]'), d = document.querySelector('[data-screen="dashboard"]'); if (a && d){ a.classList.remove('active'); d.classList.add('active'); } } } catch (e) {} })();</script>
 
     <div class="card" id="changePasswordCard" style="display:none; max-width:420px; margin-bottom:22px;">
@@ -696,7 +703,7 @@
     </div>
 
     <div class="rec-banner" id="verifyBanner" style="display:none; background:var(--note-bg); border-color:var(--note-line);">
-      <span style="font-size:0.8125rem; color:var(--ink-soft);">Please verify your email — check your inbox for a link.</span>
+      <span style="font-size:0.8125rem; color:var(--ink-soft);">Please verify your email. Check your inbox for a link.</span>
       <a onclick="handleResendVerification()" style="margin-left:10px; font-size:0.8125rem; color:var(--navy); text-decoration:underline; cursor:pointer;">Resend email</a>
     </div>
 
@@ -705,8 +712,9 @@
 
     <section class="home-band" id="homeBand" hidden aria-labelledby="homeHello" data-only="home">
       <div class="home-hi"><div class="home-hi-text"><h1 class="home-hello" id="homeHello">Welcome back</h1>
-        <p class="home-sub" id="homeSub">Pick up where you left off.</p></div>
-        <button type="button" class="guide-btn guide-sm" data-tour="learning" data-guide="{&quot;title&quot;:&quot;Product Advisory Learning&quot;,&quot;steps&quot;:[{&quot;s&quot;:&quot;.home-hi&quot;,&quot;t&quot;:&quot;Welcome to Product Advisory Learning&quot;,&quot;p&quot;:&quot;Courses, tools and audio for product managers, built around where you are today. This is your home.&quot;},{&quot;s&quot;:&quot;#heroBand&quot;,&quot;t&quot;:&quot;Your skill level&quot;,&quot;p&quot;:&quot;From your skill check: your level overall and your progress through your courses.&quot;},{&quot;s&quot;:&quot;#coachHome&quot;,&quot;alt&quot;:&quot;#homeResume&quot;,&quot;t&quot;:&quot;Up next&quot;,&quot;p&quot;:&quot;The lesson to do now, and how far through you are. Pick up where you left off in one click, or ask Compass anything.&quot;},{&quot;s&quot;:&quot;#homeTools&quot;,&quot;t&quot;:&quot;My Toolkits&quot;,&quot;p&quot;:&quot;The free tools (Scorecard, AI Use Cases and more), with your work saved to your account. You can even score a scorecard as a team.&quot;},{&quot;s&quot;:&quot;#growthPanel&quot;,&quot;t&quot;:&quot;My growth&quot;,&quot;p&quot;:&quot;Your first skill check against your latest, area by area. Retake it after 90 days to see how far you&#x27;ve come.&quot;},{&quot;s&quot;:&quot;#badgeTile&quot;,&quot;t&quot;:&quot;My Badges&quot;,&quot;p&quot;:&quot;Earned as you finish lessons and courses, with the next one to aim for.&quot;},{&quot;s&quot;:&quot;#targetTile&quot;,&quot;t&quot;:&quot;Role targets&quot;,&quot;p&quot;:&quot;Pick your role to see the level it calls for in each skill area.&quot;},{&quot;s&quot;:&quot;.pa-nav a[href=\&quot;/my-learning\&quot;]&quot;,&quot;alt&quot;:&quot;.pa-menu-btn&quot;,&quot;t&quot;:&quot;My Learning&quot;,&quot;p&quot;:&quot;All the courses: seven skill areas, four levels each. Every lesson mixes a short story, real data and practice.&quot;},{&quot;s&quot;:&quot;#profileAvatarBtn&quot;,&quot;t&quot;:&quot;Your profile&quot;,&quot;p&quot;:&quot;Your details, notifications and two-step sign-in. If your company joins, admins get a team dashboard here.&quot;}]}"><span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.75v13" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>New here? Take the 1-minute tour</b></span></button></div>
+        <p class="home-sub" id="homeSub">Pick up where you left off.</p>
+        <p class="home-topics"><a href="/topics">Browse by topic <span aria-hidden="true">→</span></a></p></div>
+        <button type="button" class="guide-btn guide-sm" data-tour="learning" data-guide="{&quot;title&quot;:&quot;Product Advisory Learning&quot;,&quot;steps&quot;:[{&quot;s&quot;:&quot;.home-hi&quot;,&quot;t&quot;:&quot;Welcome to Product Advisory Learning&quot;,&quot;p&quot;:&quot;Courses, tools and audio for product managers, built around where you are today. This is your home.&quot;},{&quot;s&quot;:&quot;#heroBand&quot;,&quot;t&quot;:&quot;Your skill level&quot;,&quot;p&quot;:&quot;From your skill check: your level overall and your progress through your courses.&quot;},{&quot;s&quot;:&quot;#coachHome&quot;,&quot;alt&quot;:&quot;#homeResume&quot;,&quot;t&quot;:&quot;Up next&quot;,&quot;p&quot;:&quot;The lesson to do now, and how far through you are. Pick up where you left off in one click, or ask Compass anything.&quot;},{&quot;s&quot;:&quot;#homeTools&quot;,&quot;t&quot;:&quot;My Toolkits&quot;,&quot;p&quot;:&quot;The free tools (Scorecard, AI Use Cases and more), with your work saved to your account. You can even score a scorecard as a team.&quot;},{&quot;s&quot;:&quot;#growthPanel&quot;,&quot;t&quot;:&quot;My growth&quot;,&quot;p&quot;:&quot;Your first skill check against your latest, area by area. Retake it after 90 days to see how far you&#x27;ve come.&quot;},{&quot;s&quot;:&quot;#badgeTile&quot;,&quot;t&quot;:&quot;My Badges&quot;,&quot;p&quot;:&quot;Earned as you finish lessons and courses, with the next one to aim for.&quot;},{&quot;s&quot;:&quot;#targetTile&quot;,&quot;t&quot;:&quot;Role targets&quot;,&quot;p&quot;:&quot;Pick your role to see the level it calls for in each skill area.&quot;},{&quot;s&quot;:&quot;.pa-nav a[href=\&quot;/my-learning\&quot;]&quot;,&quot;alt&quot;:&quot;.pa-menu-btn&quot;,&quot;t&quot;:&quot;My Learning&quot;,&quot;p&quot;:&quot;All the courses: seven skill areas, four levels each. Every lesson mixes a short story, real data and practice.&quot;},{&quot;s&quot;:&quot;#profileAvatarBtn&quot;,&quot;t&quot;:&quot;Your profile&quot;,&quot;p&quot;:&quot;Your details, notifications and two step sign in. If your company joins, admins get a team dashboard here.&quot;}]}"><span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4.5v13M15 6.75v13" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>New here? Take the 1 minute tour</b></span></button></div>
       <div class="home-top">
       <div class="card home-hero" id="heroBand" style="display:none;">
         <div class="hero-row" style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
@@ -723,7 +731,7 @@
           <div class="hero-stat" style="text-align:center; padding:0 16px; border-left:1px solid var(--line);">
             <div><span style="font-family:var(--display); font-weight:700; font-size:1.25rem; color:var(--navy);" id="statAssignedCompleted">0</span><span style="font-size:0.8125rem; color:var(--gray);"> of </span><span style="font-family:var(--display); font-weight:700; font-size:1.25rem; color:var(--navy);" id="statAssignedTotal">0</span></div>
             <div style="font-size:0.6562rem; color:var(--gray);">courses done in your plan</div>
-            <div class="hero-hist" hidden><span id="statTotalCompletedAllTime">0</span> courses all-time</div>
+            <div class="hero-hist" hidden><span id="statTotalCompletedAllTime">0</span> courses all time</div>
           </div>
           <div class="hero-stat hero-time" style="text-align:center; padding:0 16px; border-left:1px solid var(--line);">
             <div class="hs-v" id="heroActiveTime">0m</div>
@@ -757,7 +765,7 @@
               <li><strong>My Toolkits</strong>: the tools you have saved and worked on.</li>
             </ul>
             <p>Your progress saves as you go, so you can always come back to where you left off.</p>
-            <button class="btn btn-primary btn-gradient" style="width:auto; padding:10px 22px;" onclick="dismissWelcome()">Get started →</button>
+            <button class="btn btn-primary btn-gradient" style="width:auto; padding:10px 22px;" onclick="dismissWelcome()">Got it</button>
           </div>
           <div class="card assign-card" id="assignedHome" hidden></div>
           <section class="card home-plan" id="homePlan" hidden aria-label="Your study plan"></section>
@@ -768,6 +776,8 @@
           </div>
           <div class="card growth-card" id="growthPanel" hidden></div>
           <section class="card sa-card" id="skillAdvice" hidden aria-labelledby="skillAdviceTitle"></section>
+          <div id="weeklyHabit" data-only="home" hidden style="margin-bottom:18px;"></div>
+          <div id="communityPrompt" data-only="home" hidden style="margin-bottom:18px;"></div>
         <div class="card refresher" id="spacedReviewCard" style="display:none;">
           <span class="eyebrow">Quick refresher</span>
           <p class="refresher-why">One question from a course you finished a while ago. Recalling it now helps it stick.</p>
@@ -788,7 +798,7 @@
     </section>
 
 
-    <header class="learn-head cc-head" data-only="learning" data-coach="coach readiness gaps courses">
+    <header class="learn-head cc-head" data-only="learning" data-coach="coach plan readiness gaps courses library">
       <span class="eyebrow">My Learning</span>
       <h1 id="coachHello">What do you want to work on today?</h1>
       <p>Compass looks at your skill check, your courses and your answers, and suggests what to do next. Your courses are all still here.</p>
@@ -802,6 +812,7 @@
         <a class="cc-sg" href="/practice" data-coach-sg="short">I have 15 minutes</a>
         <a class="cc-sg" href="/coach?q=Explain%20the%20idea%20I%27m%20struggling%20with%20most">Explain something I'm struggling with</a>
         <button type="button" class="cc-sg" data-ltab-go="readiness">Am I improving?</button>
+        <a class="cc-sg" href="/topics">Browse by topic</a>
       </div>
       <div class="cc-tabrow">
       <nav class="cc-tabs" role="tablist" aria-label="My Learning">
@@ -880,10 +891,10 @@
           <label class="profile-field-label" for="profilePromptCompanySize">Company size</label>
           <select class="text-input" id="profilePromptCompanySize">
             <option value="">Select one</option>
-            <option value="1-10">1-10 employees</option>
+            <option value="1-10">1 to 10 employees</option>
             <option value="11-50">11-50 employees</option>
-            <option value="51-200">51-200 employees</option>
-            <option value="201-1000">201-1,000 employees</option>
+            <option value="51-200">51 to 200 employees</option>
+            <option value="201-1000">201 to 1,000 employees</option>
             <option value="1000+">1,000+ employees</option>
           </select>
         </div>
@@ -902,17 +913,17 @@
 
     <div id="progressToast" style="display:none; background:var(--ok-bg); border:1px solid var(--ok); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:0.8438rem; color:var(--ok-ink); text-align:center;">Nice work! Updating your progress…</div>
 
-    <div data-only="home" class="card" id="assessmentPromptCard" style="display:none; margin-bottom:22px;">
+    <div data-only="learning" class="card" id="assessmentPromptCard" style="display:none; margin-bottom:22px;">
       <span class="eyebrow">Get started</span>
       <h1 style="font-size:1.1875rem;">Find your starting point</h1>
       <p>Answer a few questions about your product and AI skills to unlock courses matched to your level, across all seven skill areas below.</p>
-      <a id="takeAssessmentLink" href="/" class="btn btn-primary btn-gradient" style="display:inline-block; width:auto; padding:11px 22px; text-decoration:none; margin-bottom:14px;">Take the assessment →</a>
+      <a id="takeAssessmentLink" href="/" class="btn btn-primary btn-gradient" style="display:inline-block; width:auto; padding:11px 22px; text-decoration:none; margin-bottom:14px;">Take the skill check →</a>
 
       <div>
         <a onclick="toggleExamplePreview()" id="examplePreviewToggle" style="font-size:0.8125rem; color:var(--navy); cursor:pointer; text-decoration:underline;">See an example of your results</a>
       </div>
       <div id="examplePreviewPanel" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--line);">
-        <div style="font-size:0.6875rem; color:var(--gray); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;">Example only — yours will reflect your own answers</div>
+        <div style="font-size:0.6875rem; color:var(--gray); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;">Example only. Yours will reflect your own answers</div>
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
           <div style="width:44px; height:44px; border-radius:50%; background:var(--cyan); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
@@ -931,7 +942,7 @@
           <div style="height:6px; background:var(--line); border-radius:3px; overflow:hidden;"><div style="width:38%; height:100%; background:var(--cyan);"></div></div>
         </div>
         <div>
-          <div style="display:flex; justify-content:space-between; font-size:0.7812rem; margin-bottom:4px;"><span>Prioritization & trade-offs</span><span style="color:var(--gray);">55%</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.7812rem; margin-bottom:4px;"><span>Prioritization & tradeoffs</span><span style="color:var(--gray);">55%</span></div>
           <div style="height:6px; background:var(--line); border-radius:3px; overflow:hidden;"><div style="width:55%; height:100%; background:var(--cyan);"></div></div>
         </div>
         <p style="font-size:0.7812rem; margin-top:14px; margin-bottom:0;">You'll also get a downloadable badge and reading recommendations targeted to your two weakest areas.</p>
@@ -973,7 +984,7 @@
     </div>
   </div>
 
-  <div style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
+  <div class="site-foot" style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
     © <span id="footerYear"></span> Product Advisory, LLC. All rights reserved. &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Privacy Policy</a> &nbsp;·&nbsp;
     <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Terms of Use</a>
@@ -1032,11 +1043,11 @@ const CONTENT_VERSION = "52";
 const DOMAINS = {
   discovery: { label: "Customer & Market Discovery" },
   strategy: { label: "Product Strategy & Roadmapping" },
-  prioritization: { label: "Prioritization & Trade-offs" },
+  prioritization: { label: "Prioritization & Tradeoffs" },
   execution: { label: "Execution & Delivery" },
   stakeholder: { label: "Stakeholder Communication & Influence" },
-  aiIndividual: { label: "AI Fluency — Individual" },
-  aiOrg: { label: "AI Fluency — Organizational" }
+  aiIndividual: { label: "AI Fluency: Individual" },
+  aiOrg: { label: "AI Fluency: Organizational" }
 };
 
 const TIERS = [
@@ -1054,7 +1065,7 @@ function buildCatalog(){
       catalog[courseId] = {
         domain: domainKey,
         tier: tier.slug,
-        title: DOMAINS[domainKey].label + " — " + tier.label,
+        title: DOMAINS[domainKey].label + " · " + tier.label,
         sourceUrl: (window.CompanyCore && CompanyCore.COURSE_ARTICLES[courseId]) || null,
         // A course is complete when every one of its REAL lessons is done, so the
         // number of lessons comes from company-core.js (checked against content/
@@ -1083,6 +1094,9 @@ import { getFirestore, doc, getDoc, setDoc as fsSetDoc, increment, collection, q
 // Every write on this page goes through here, so the owner's demo mode (?demo=1, demo.js) never saves anything.
 const setDoc = (...a) => window.__paDemo ? Promise.resolve() : fsSetDoc(...a);
 const DEMO_ASKED = new URLSearchParams(location.search).get('demo') === '1';
+// ?next=/compass (Compass's Sign in button) returns the learner to that page once they are signed in; ?signup=1 opens
+// Create account. Only a path on this site is followed.
+const NEXT_PAGE = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/[A-Za-z0-9_-]+(\.html)?([?#][A-Za-z0-9=&_%#.-]*)?$/.test(n) ? n : ''; })();
 import { syncOrgShare, syncOrgShape, assignedRole, styleContext, syncOrgStyle } from "./org-share.js";
 import { withTwoStep, twoStepError } from "./two-step.js";
 
@@ -1103,7 +1117,7 @@ window.setAuthMode = function(signUp){
   document.getElementById('tabLogin').classList.toggle('active', !isSignUpMode);
   document.getElementById('tabSignup').classList.toggle('active', isSignUpMode);
   document.getElementById('lgTitle').textContent = isSignUpMode ? 'Create your free account' : 'Welcome back';
-  document.getElementById('authSub').textContent = isSignUpMode ? "Then take the 5-minute skill check to unlock the courses matched to your level." : 'Log in to pick up your courses where you left off.';
+  document.getElementById('authSub').textContent = isSignUpMode ? "Then take the 5 minute skill check to unlock the courses matched to your level." : 'Log in to pick up your courses where you left off.';
   document.getElementById('authPassword').setAttribute('autocomplete', isSignUpMode ? 'new-password' : 'current-password');
   document.getElementById('tabLogin').setAttribute('aria-selected', String(!isSignUpMode));
   document.getElementById('tabSignup').setAttribute('aria-selected', String(isSignUpMode));
@@ -1120,6 +1134,8 @@ window.setAuthMode = function(signUp){
   strength.style.display = 'none';
   strength.textContent = '';
 };
+
+if (new URLSearchParams(location.search).get('signup') === '1') window.setAuthMode(true);
 
 /* Plain-language password strength: length gate first, then a point per
    character class. Same wording as the assessment signup. */
@@ -1173,7 +1189,7 @@ window.handleForgotPassword = async function(){
 
   try {
     await sendPasswordResetEmail(auth, email);
-    successEl.textContent = 'Password reset email sent — check your inbox.';
+    successEl.textContent = 'Password reset email sent. Check your inbox.';
   } catch (err){
     errorEl.textContent = friendlyAuthError(err.code);
   }
@@ -1227,6 +1243,7 @@ window.handleAuthSubmit = async function(){
         courses: {},
         agreedToTermsAt: new Date().toISOString()
       }, { merge: true });
+      try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'email', from: 'dashboard' }); } catch (e) { /* no analytics */ }
     } else {
       await withTwoStep(auth, () => signInWithEmailAndPassword(auth, email, password));
     }
@@ -1240,6 +1257,7 @@ window.handleGoogleSignIn = async function(){
     const result = await withTwoStep(auth, () => signInWithPopup(auth, new GoogleAuthProvider()));
     if (getAdditionalUserInfo(result)?.isNewUser){
       await setDoc(doc(db, 'progress', result.user.uid), { agreedToTermsAt: new Date().toISOString() }, { merge: true });
+      try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'google', from: 'dashboard' }); } catch (e) { /* no analytics */ }
     }
   } catch (err){
     document.getElementById('authError').textContent = twoStepError(err.code) || friendlyAuthError(err.code);
@@ -1252,17 +1270,18 @@ window.handleSignOut = function(){
 
 function friendlyAuthError(code){
   const map = {
-    'auth/email-already-in-use': 'That email already has an account — try logging in instead.',
+    'auth/email-already-in-use': 'That email already has an account. Try logging in instead.',
     'auth/invalid-email': 'That email address looks invalid.',
     'auth/weak-password': 'Password should be at least 6 characters.',
     'auth/wrong-password': 'Incorrect password.',
     'auth/user-not-found': 'No account found with that email.',
     'auth/invalid-credential': 'Incorrect email or password.'
   };
-  return map[code] || 'Something went wrong — please try again.';
+  return map[code] || 'Something went wrong. Please try again.';
 }
 
 onAuthStateChanged(auth, async (user) => {
+  if (user && NEXT_PAGE && !DEMO_ASKED){ location.replace(NEXT_PAGE); return; }
   if (user){
     currentUser = user;
     try { localStorage.setItem('pa_signed_in', '1'); } catch (e) { /* storage off */ }
@@ -1582,9 +1601,9 @@ window.handleResendVerification = async function(){
   if (!currentUser) return;
   try {
     await sendEmailVerification(currentUser);
-    document.getElementById('verifyBanner').querySelector('span').textContent = 'Verification email sent — check your inbox.';
+    document.getElementById('verifyBanner').querySelector('span').textContent = 'Verification email sent. Check your inbox.';
   } catch (err){
-    document.getElementById('verifyBanner').querySelector('span').textContent = 'Could not resend right now — try again shortly.';
+    document.getElementById('verifyBanner').querySelector('span').textContent = 'Could not resend right now. Try again shortly.';
   }
 };
 
@@ -1610,7 +1629,7 @@ window.dismissWelcome = async function(){
    "Skip tour" link ends it at any point. */
 const DASHBOARD_TOUR_STEPS = [
   { sel: '#heroBand', title: 'Your assessment result', body: 'Where you landed overall. Open "View details" for the full breakdown across all seven skill areas.' },
-  { sel: '#recBanner', title: 'Where to start', body: 'Your best next courses, drawn from your lowest-scoring areas at the level the assessment placed you.' },
+  { sel: '#recBanner', title: 'Where to start', body: 'Your best next courses, drawn from your lowest scoring areas at the level the assessment placed you.' },
   { sel: '#courseCatalog .tier-card', title: 'Jump into a course', body: 'Click any tile to begin. Progress saves automatically, and the dots beside each domain fill in as you complete its courses.' },
   { sel: '#myNotesCard', title: 'Your notes', body: 'Notes you write during lessons collect here, each with a link back to its lesson.' }
 ];
@@ -1729,6 +1748,8 @@ async function loadDashboard(user){
   // without a full dashboard reload.
   dashProgress = progress;
   dashAssessmentResult = assessmentResult;
+  // the latest area scores, on this device only, for the Assistant's Next best artifact (artifact-core.js)
+  try { if (assessmentResult && assessmentResult.categoryPct) localStorage.setItem('pa_last_scores_v1', JSON.stringify({ pct: assessmentResult.categoryPct, at: String(assessmentResult.submittedAt || '') })); } catch (e) { /* storage off */ }
   catalogView = progress.catalogView === 'all' ? 'all' : 'plan';
 
   renderCatalog(progress, assessmentResult, catalogView);
@@ -1823,7 +1844,7 @@ function renderCoach(user, progress, assessmentResult, assessmentUrl){
   if (window.CoachBank) go(); else window.addEventListener('load', go, { once: true });
 }
 
-/* Badges: "3 of 28 badges" next to the weekly goal, and a pop-up when one is newly earned.
+/* Badges: "3 of 28 badges" next to the weekly goal, and a pop up when one is newly earned.
    Visiting counts as a day of learning (progress.activeLog), written once a day. */
 function renderBadges(user, progress, assessmentResult){
   const B = window.BadgesCore;
@@ -1848,11 +1869,11 @@ function renderBadges(user, progress, assessmentResult){
   dashBadges = list;
   const tile = document.getElementById('badgeTile'), sum = B.summary(list);
   tile.innerHTML = BadgesUI.tile(list);
-  tile.setAttribute('aria-label', 'My Badges: ' + sum.have + ' of ' + sum.total + ' earned. View all.');
+  // its own text names it (Your badges, My Badges, View all, 9 of 28 badges...)
   tile.hidden = false;
   // Role targets: where the learner stands against their role (or an invitation to pick one).
   const tt = document.getElementById('targetTile');
-  if (tt && window.RolesUI){ tt.innerHTML = RolesUI.tile(targets); tt.setAttribute('aria-label', targets ? 'Role targets: ' + targets.met + ' of ' + targets.total + ' on target. Edit on My Profile.' : 'Set your role targets on My Profile'); tt.hidden = false; }
+  if (tt && window.RolesUI){ tt.innerHTML = RolesUI.tile(targets); tt.removeAttribute('aria-label'); tt.hidden = false; }   // its own text names it
 
   const won = list.filter(b => fresh[b.id]);
   if (won.length) showBadgeToast(won);
@@ -1903,10 +1924,10 @@ window.showView = function(v, anchorId, push){
   if (v === 'learning' && anchorId && LTABS.indexOf(anchorId) < 0){ const el = document.getElementById(anchorId); if (el && !el.closest('[data-coach]')) setLearnTab('courses'); }
   const url = v === 'learning' ? '/my-learning' : '/lms-dashboard';
   if (push !== false && location.pathname !== url) history.pushState({ view: v }, '', url + (anchorId ? '#' + anchorId : ''));
-  document.title = (v === 'learning' ? 'My Learning' : 'Home') + ' · Product Advisory Learning';
+  document.title = (v === 'learning' ? 'My Learning' : 'Home') + ' | Product Advisory Learning';
   document.querySelectorAll('a[href="/lms-dashboard"], a[href="/my-learning"]').forEach(a => {
     const mine = (a.getAttribute('href') === '/my-learning') === (v === 'learning');
-    if (a.closest('.pa-nav, .profile-dropdown, .pa-acct-menu')){ if (mine) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    if (a.closest('.pa-nav, .pa-bnav, .profile-dropdown, .pa-acct-menu')){ if (mine) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   });
   const target = anchorId && document.getElementById(anchorId);
   if (target){ target.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (target.tabIndex < 0) target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
@@ -1943,7 +1964,7 @@ function showBadgeToast(won){
 }
 
 /* "This week: 1 of 2 lessons", a ring that fills as lessons are finished, next to
-   "Your Courses". The goal is set on My profile, and the check-in email reports on it. */
+   "Your Courses". The goal is set on My profile, and the check in email reports on it. */
 function renderWeekGoal(progress){
   const el = document.getElementById('weekGoal');
   if (!window.NotifyCore) return;
@@ -2113,7 +2134,7 @@ function renderAssignedStat(progress, assessmentResult){
 /* ================================================================
    PROGRESSIVE PROFILE PROMPT
    The assessment funnel no longer asks for company / title / size /
-   industry up front (results-first). This dismissible card collects
+   industry up front (results first). This dismissible card collects
    it here instead, once, after the person is already in. Same option
    lists as profile.html so the two stay consistent.
    ================================================================ */
@@ -2202,7 +2223,7 @@ window.saveProfilePrompt = async function(){
     }, 1200);
   } catch (err){
     console.error('Could not save profile prompt:', err);
-    errorEl.textContent = 'Something went wrong saving that — please try again.';
+    errorEl.textContent = 'Something went wrong saving that. Please try again.';
   }
 };
 
@@ -2439,7 +2460,7 @@ window.handleRetakeAssessment = function(){
    blocks anything the person sees. */
 async function syncProgressReport(user, progress, assessmentResult){
   if (!RESULTS_LOG_URL) return;
-  // The backend keeps only the signed-in person's own rows, using the email in their sign-in token.
+  // The backend keeps only the signed in person's own rows, using the email in their sign in token.
   const email = user.email, idToken = await user.getIdToken().catch(() => '');
 
   const rows = [];
@@ -2860,7 +2881,7 @@ function renderLockedTeaser(wrap){
   });
 }
 
-// Their own latest result from the results sheet: the backend takes the email from the sign-in token.
+// Their own latest result from the results sheet: the backend takes the email from the sign in token.
 async function fetchAssessmentResult(user){
   const email = user.email, idToken = await user.getIdToken().catch(() => '');
   return new Promise((resolve) => {
@@ -2966,7 +2987,7 @@ function renderHome(user, progress, assessmentResult, recommended, assessmentUrl
 
   document.getElementById('homeHello').textContent = H.greeting(user.displayName, new Date().getHours());
   document.getElementById('homeSub').textContent = resume ? 'Pick up where you left off, or see what is next for you.'
-    : assessmentResult ? 'Here is the best place to start, from your assessment.' : 'Start with the skill assessment, and we will build your course plan.';
+    : assessmentResult ? 'Here is the best place to start, from your assessment.' : 'Start with the skill check, and we will build your course plan.';
 
   // the course step for Compass's "Up next" card (coach-ui.js), which takes the place of the cards below when it shows
   window.__homeStep = steps.length ? Object.assign({}, steps[0], { href: href(steps[0]), after: steps[1] || null })
@@ -3017,7 +3038,7 @@ function renderHome(user, progress, assessmentResult, recommended, assessmentUrl
   document.getElementById('homeBand').hidden = false;
 }
 
-/* From your skill check (skill-check.js): the first step this week, watch-outs and the 90-day plan, rebuilt from the
+/* From your skill check (skill-check.js): the first step this week, watch outs and the 90 day plan, rebuilt from the
    saved result. A result from the earlier question set gets a short invitation to retake instead. No result: hidden. */
 function renderSkillAdvice(result){
   const box = document.getElementById('skillAdvice'), SC = window.SkillCheck;
@@ -3029,16 +3050,16 @@ function renderSkillAdvice(result){
   const adv = SC.adviceFromResult(result);
   if (!adv){
     if (SC.versionOf(result) === SC.QUESTION_SET_VERSION) return;
-    box.innerHTML = '<div class="hc-head"><div><span class="eyebrow">New skill check</span><h2 id="skillAdviceTitle">Get a first step and a 90-day plan</h2></div></div>' +
-      '<p class="sa-note">The skill check has new questions. Retake it (about 4 minutes) for a first step this week, watch-outs from your answers and a 30/60/90-day plan. Your earlier results stay in your history.</p>' +
-      '<a class="btn btn-primary" style="display:inline-block; width:auto; padding:10px 20px; text-decoration:none;" href="' + esc(retake) + '">Retake the skill check →</a>';
+    box.innerHTML = '<div class="hc-head"><div><span class="eyebrow">New skill check</span><h2 id="skillAdviceTitle">Get a first step and a 90 day plan</h2></div></div>' +
+      '<p class="sa-note">The skill check has new questions. Retake it (about 4 minutes) for a first step this week, watch outs from your answers and a 30/60/90-day plan. Your earlier results stay in your history.</p>' +
+      '<a class="btn btn-primary sa-go" href="' + esc(retake) + '">Retake the skill check →</a>';
     box.hidden = false;
     return;
   }
   let html = '<div class="hc-head"><div><span class="eyebrow">From your skill check</span><h2 id="skillAdviceTitle">Your first step this week</h2></div><a class="hc-all" href="/profile#assessments">All results →</a></div>' +
     '<p class="sa-first">' + esc(adv.firstStep.text) + '</p>';
-  if (adv.watchOuts.length) html += '<h3>Watch-outs</h3><ul class="sa-watch">' + adv.watchOuts.map(w => '<li><b>' + esc(w.title) + '</b>' + esc(w.text) + '</li>').join('') + '</ul>';
-  html += '<details class="sa-plan"><summary>Your 90-day plan</summary><dl>' + adv.plan.map(p => '<dt>' + p.days + ' days</dt><dd>' + esc(p.steps[0]) + '. ' + esc(p.steps[1]) + '.</dd>').join('') + '</dl></details>';
+  if (adv.watchOuts.length) html += '<h3>Watch outs</h3><ul class="sa-watch">' + adv.watchOuts.map(w => '<li><b>' + esc(w.title) + '</b>' + esc(w.text) + '</li>').join('') + '</ul>';
+  html += '<details class="sa-plan"><summary>Your 90 day plan</summary><dl>' + adv.plan.map(p => '<dt>' + p.days + ' days</dt><dd>' + esc(p.steps[0]) + '. ' + esc(p.steps[1]) + '.</dd>').join('') + '</dl></details>';
   box.innerHTML = html;
   box.hidden = false;
 }
@@ -3059,7 +3080,7 @@ function renderGrowth(progress){
   const allTime = (document.getElementById('statTotalCompletedAllTime') || {}).textContent || '';
   let html = '<div class="hc-head"><div><span class="eyebrow">My growth</span><h2>' + (two ? 'Then and now' : 'Your starting point') + '</h2></div><a class="hc-all" href="/profile#assessments">View all →</a></div>' +
     '<p class="growth-sub">' + (two ? 'Your ' + G.monthLabel(g.firstAt) + ' assessment compared with ' + G.monthLabel(g.latestAt) + '. Overall ' + g.overallThen + ' → ' + g.overallNow + ' (' + (g.overallNow - g.overallThen >= 0 ? '+' : '') + (g.overallNow - g.overallThen) + ' pts).'
-         : 'Your scores from ' + G.monthLabel(g.firstAt) + '. Retake the assessment later to see how much you have grown.') + (allTime && allTime !== '0' ? ' ' + allTime + (allTime === '1' ? ' course' : ' courses') + ' finished all-time.' : '') + '</p>' +
+         : 'Your scores from ' + G.monthLabel(g.firstAt) + '. Retake the assessment later to see how much you have grown.') + (allTime && allTime !== '0' ? ' ' + allTime + (allTime === '1' ? ' course' : ' courses') + ' finished all time.' : '') + '</p>' +
     (two ? '<div class="growth-tabs" role="group" aria-label="Chart view"><button type="button" data-gview="then" aria-pressed="' + (view === 'then') + '">Then vs now</button>' +
       '<button type="button" data-gview="trend" aria-pressed="' + (view === 'trend') + '">Over time</button></div>' : '');
   if (view === 'then'){
@@ -3103,7 +3124,7 @@ function compassFacts(){
     if (since) f.push('Time on the program: ' + since);
     if (txt('summaryActiveTime')) f.push(txt('summaryActiveTime'));
     f.push('Courses completed in the current plan: ' + txt('statAssignedCompleted') + ' of ' + txt('statAssignedTotal') + ' courses (each course has several lessons)');
-    f.push('Courses completed all-time: ' + txt('statTotalCompletedAllTime'));
+    f.push('Courses completed all time: ' + txt('statTotalCompletedAllTime'));
     if (shown('growthCard') && txt('growthDelta')) f.push('Change in overall score since the first skill check (' + txt('growthFirstTier') + '): ' + txt('growthDelta') + ' (a minus sign means the score went down)');
   }
   if (shown('badgeTile')){
@@ -3194,6 +3215,10 @@ async function renderHomeTools(user){
 }
 </script>
 <script>document.getElementById("footerYear").textContent = new Date().getFullYear();</script>
+<script src="community-core.js?v=20261230"></script>
+<script src="community-ui.js?v=20261230"></script>
+<script src="habit-core.js?v=20261230"></script>
+<script src="habit-ui.js?v=20261230"></script>
 <script type="module" src="account-menu.js?menu=off"></script>
 <script src="tour.js"></script>
 </body>

@@ -24,7 +24,7 @@
       ['Knows the product’s main business goals.', 'Links themes and features to business objectives.', 'Measures the business impact of what ships and adjusts.', 'Shapes the business model and makes product trade-offs at P&L level.']],
     ['s.gtm', 'strategy', 'Go-to-market', 'Positioning, value propositions and launches that land with each audience.',
       ['Contributes to launches run by others.', 'Writes value propositions for different audiences and builds a launch plan.', 'Leads launches end to end, enabling sales and aligning the company, and keeps going after launch day.', 'Designs how the company goes to market across products and segments.']],
-    // ---------------------------------------------------------------- Prioritization & Trade-offs
+    // ---------------------------------------------------------------- Prioritization & Tradeoffs
     ['p.tradeoff', 'prioritization', 'Trade-off judgment', 'Choosing between good options with a consistent method, not the loudest voice.',
       ['Follows the team’s priorities; the loudest request often wins.', 'Uses a consistent rubric and scores options instead of arguing.', 'Thinks in bets and portfolios; makes hard calls each quarter.', 'Builds a shared, legible prioritization system across the organization.']],
     ['p.estimate', 'prioritization', 'Value & effort estimation', 'Putting numbers behind value and effort, and checking the estimates later.',

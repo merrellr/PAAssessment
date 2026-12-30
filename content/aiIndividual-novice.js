@@ -1,5 +1,5 @@
 /* ================================================================
-   COURSE CONTENT: AI Fluency — Individual, No Experience
+   COURSE CONTENT: AI Fluency: Individual, No Experience
    Source article: "AI Is Not a Project. It's a Practice. Here's How
    to Build One." (Robert Merrell, LinkedIn)
    ================================================================
@@ -35,7 +35,7 @@ window.CONTENT_OVERRIDES["aiIndividual-novice"] = {
       body: `
         <p>The same conversation happens constantly: someone brings up AI, heads nod, and then someone says, <em>"We're just not ready for that yet."</em></p>
         <p>Here's the thing worth sitting with: waiting for "ready" is the same as deciding not to go. Nobody is ready. That's okay. You start anyway.</p>
-        <p>The biggest misconception is that adopting AI means building something, buying an enterprise platform, retraining everyone, and having a five-year strategy blessed by the board before anyone touches a thing. That framing makes AI feel like a construction project, when it's really more like learning to ride a bike. You don't read every book about cycling before you get on. You get on, you wobble, you adjust.</p>
+        <p>The biggest misconception is that adopting AI means building something, buying an enterprise platform, retraining everyone, and having a five year strategy blessed by the board before anyone touches a thing. That framing makes AI feel like a construction project, when it's really more like learning to ride a bike. You don't read every book about cycling before you get on. You get on, you wobble, you adjust.</p>
       `,
       checks: [
         {
@@ -46,7 +46,7 @@ window.CONTENT_OVERRIDES["aiIndividual-novice"] = {
             "Only large companies need a strategy at all"
           ],
           correct: 1,
-          explanation: "The bike-riding comparison is the point: you learn by getting on, not by reading everything about cycling first."
+          explanation: "The bike riding comparison is the point: you learn by getting on, not by reading everything about cycling first."
         },
         {
           question: "According to this lesson, what do the organizations moving forward with AI right now have in common?",
@@ -112,7 +112,7 @@ window.CONTENT_OVERRIDES["aiIndividual-novice"] = {
         {
           question: "According to this journey, what comes right after personal curiosity and exploration?",
           options: [
-            "Org-wide standardization",
+            "Org wide standardization",
             "One repetitive task automated as a single use case",
             "A formal training program for the whole team"
           ],
@@ -130,7 +130,7 @@ window.CONTENT_OVERRIDES["aiIndividual-novice"] = {
       steps: [
         { title: "Start with your own curiosity", detail: "Before rolling AI out to a team, spend a few weeks just using it yourself. Draft emails, summarize a report you've been putting off, think through a problem out loud. Firsthand experience is worth more than any briefing document." },
         { title: "Automate one painful, repetitive task", detail: "Every team has one: the weekly status report, the meeting notes nobody has time to write, the proposal draft that always starts blank. Pick one. Measure the time you get back. That single proof point builds more momentum than any presentation." },
-        { title: "Lower the bar for what counts as a win", detail: "A lot of people try AI once, get an imperfect result, and give up. That's like trying a new recipe once without reading the instructions and swearing off cooking. Be specific, give context, and iterate. Treat it as a conversation, not a one-shot test." },
+        { title: "Lower the bar for what counts as a win", detail: "A lot of people try AI once, get an imperfect result, and give up. That's like trying a new recipe once without reading the instructions and swearing off cooking. Be specific, give context, and iterate. Treat it as a conversation, not a one shot test." },
         { title: "Give your team permission to experiment", detail: "Not a formal program with KPIs and quarterly reviews. Just permission. Tell people you want to hear what they're trying. Celebrate the experiments that didn't work as much as the ones that did. That's where the real learning is." }
       ],
       checks: [
@@ -227,7 +227,7 @@ window.CONTENT_OVERRIDES["aiIndividual-novice"] = {
       id: 5,
       title: "Lesson 5: The Whole Playbook",
       body: `
-        <p>Here's the bottom line: you don't need a perfect strategy. You don't need executive buy-in on day one. You don't need to understand the technology inside and out before you try it.</p>
+        <p>Here's the bottom line: you don't need a perfect strategy. You don't need executive buy in on day one. You don't need to understand the technology inside and out before you try it.</p>
         <p>You need one use case, one experiment, and one person willing to share what they learned. Everything else grows from there.</p>
         <p>Start small. Stay curious. Share what you find. That's the whole playbook.</p>
       `,
@@ -241,7 +241,7 @@ window.CONTENT_OVERRIDES["aiIndividual-novice"] = {
             "Immediately mandate the same approach for the entire department"
           ],
           correct: 1,
-          explanation: "This connects Lesson 2's journey (one use case → team traction) with Lesson 4's scaling advice (share what's working, standardize it, tie it to outcomes). A single win only becomes capability if it's deliberately shared and documented, not mandated top-down."
+          explanation: "This connects Lesson 2's journey (one use case → team traction) with Lesson 4's scaling advice (share what's working, standardize it, tie it to outcomes). A single win only becomes capability if it's deliberately shared and documented, not mandated top down."
         }
       ],
       reflection: {

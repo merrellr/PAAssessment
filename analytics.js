@@ -264,7 +264,7 @@
       try { if (root.__paStarted && root.gtag && /^[a-z][a-z0-9_]{0,39}$/.test(name)) root.gtag('event', name, params || {}); } catch (e) { /* no analytics */ }
       try { if (root.__paPH && root.posthog && /^[a-z][a-z0-9_]{0,39}$/.test(name)) root.posthog.capture(name, params || {}); } catch (e) { /* no PostHog */ }
     },
-    // A signed-in learner, by account id only, so their visits on different devices are one person in PostHog.
+    // A signed in learner, by account id only, so their visits on different devices are one person in PostHog.
     identify: function (uid) {
       try { if (root.__paPH && root.posthog && /^[A-Za-z0-9_-]{6,128}$/.test(String(uid || ''))) root.posthog.identify(String(uid)); } catch (e) { /* no PostHog */ }
     },

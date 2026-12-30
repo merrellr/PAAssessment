@@ -48,19 +48,7 @@ Move one sheet at a time, when any of these happens:
 The AI question log is likely to move first. Consider Postgres (or BigQuery for reporting) only with thousands of
 monthly users and real reporting needs.
 
-## Later idea: save tool work in Product Advisory Learning
-
-Today the free tools (scorecard, AI use cases, build/buy/partner, impact score) keep work in the visitor's
-browser, with a share link and export to PDF, Excel or Google Sheets. A "Save to Product Advisory Learning" button
-would let signed-in learners keep, copy and share their work across devices.
-
-- **How:** the same sign-in as the assessment; each saved tool is one Firestore document per person
-  (`toolDocs/{uid}/{id}`), with rules so only its owner can read it. The tools already turn their state into a
-  compact form for share links, so saving is the same data.
-- **Cost:** negligible. A save is one write; thousands of saves a month stay inside the free allowance.
-- **Work:** a few days, including tests.
-- **When:** when the tools get steady traffic, or people ask to keep their work. It also gives visitors a reason to
-  create an account, which feeds the learning platform.
+## Saving tool work in Product Advisory Learning: built. The free tools' "Save to my account" button keeps work in the learner's account (`assets/js/save.js` on the PA site).
 
 ## Scaling checklist by stage
 

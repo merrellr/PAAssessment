@@ -27,7 +27,7 @@ const prog = () => window.__store['progress/uCk'];
       t('the last question offers the summary', /See how it went/.test($('ckNext').textContent));
       $('ckNext').click(); await sleep(60);
       t('the summary counts the whole check', !$('ckDone').hidden && /21 of 32 right/.test($('ckDone').textContent), $('ckDone').textContent.slice(0, 120));
-      t('each of the seven domains has its line, the last two counted in', $('ckDone').querySelectorAll('.ck-areas li').length === 7 && /AI Fluency — Organizational\s*3 of 6 right/.test($('ckDone').textContent), $('ckDone').textContent.slice(0, 400));
+      t('each of the seven domains has its line, the last two counted in', $('ckDone').querySelectorAll('.ck-areas li').length === 7 && /AI Fluency: Organizational\s*3 of 6 right/.test($('ckDone').textContent), $('ckDone').textContent.slice(0, 400));
       await until(() => prog().checkDoneAt);
       t('finishing is saved', !!prog().checkDoneAt && prog().check.i === 32);
       $('ckAgain').click(); await sleep(40);
