@@ -679,7 +679,21 @@
     if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); if (pal && pal.classList.contains("open")) closePalette(); else openPalette(); }
     else if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "") && !(document.activeElement && document.activeElement.isContentEditable) && !(pal && pal.classList.contains("open"))) { e.preventDefault(); openPalette(); }
   });
+  /* Every page links to the Privacy Policy and Terms of Use. Pages with their own footer keep it; the rest get this one. */
+  function legalFooter() {
+    if (document.querySelector("[data-pa-legal], #footerYear, footer a[href*='privacy-policy']")) return;
+    var f = document.createElement("footer");
+    f.setAttribute("data-pa-legal", "");
+    f.style.cssText = "max-width:1040px;width:100%;margin:28px auto 0;padding:18px 16px 24px;border-top:1px solid var(--line,#E3E9F0);text-align:center;font-size:0.75rem;color:var(--gray,#667085);";
+    var link = "color:inherit;text-decoration:underline;";
+    f.innerHTML = "\u00a9 " + new Date().getFullYear() + " Product Advisory, LLC. &nbsp;\u00b7&nbsp; " +
+      '<a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="' + link + '">Privacy Policy</a> &nbsp;\u00b7&nbsp; ' +
+      '<a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="' + link + '">Terms of Use</a> &nbsp;\u00b7&nbsp; ' +
+      '<a href="#" data-cookie-settings style="' + link + '">Cookie settings</a>';
+    document.body.appendChild(f);
+  }
   function init() {
+    legalFooter();
     fitHeader();
     window.addEventListener("resize", fitHeader);
     var nav = document.getElementById("paNav");
