@@ -60,7 +60,8 @@ const key = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k,
       } else if (scn === 'termsnorecord'){ t('an account with no record yet is not asked', !dlg());
       }
       const u = { metadata: { creationTime: new Date(Date.now() - 864e5).toUTCString() } };
-      t('the rule: no agreement means ask; an agreement means not', window.PATermsNeeded({}, u, Date.now()) === true && window.PATermsNeeded({ agreedToTermsAt: '2026-01-01T00:00:00Z' }, u, Date.now()) === false);
+      t('the rule: no agreement means ask; an agreement means not', window.PATermsNeeded({}, u, Date.now()) === true && window.PATermsNeeded({ agreedToTermsAt: '2026-12-31T00:00:00Z' }, u, Date.now()) === false);
+      t('an agreement from before the 12/30/2026 terms means ask again', window.PATermsNeeded({ agreedToTermsAt: '2026-01-01T00:00:00Z' }, u, Date.now()) === true);
     } else if (scn === 'oldaccount'){
       t('an account made ten days ago does not ask', window.__calls.length === 0);
       t('the menu is unaffected', !!$('paAccountBtn'));
