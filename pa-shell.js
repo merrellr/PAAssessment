@@ -684,7 +684,7 @@
     if (document.querySelector("[data-pa-legal], #footerYear, footer a[href*='privacy-policy']")) return;
     var f = document.createElement("footer");
     f.setAttribute("data-pa-legal", "");
-    f.style.cssText = "max-width:1040px;width:100%;margin:28px auto 0;padding:18px 16px 24px;border-top:1px solid var(--line,#E3E9F0);text-align:center;font-size:0.75rem;color:var(--gray,#667085);";
+    f.style.cssText = "max-width:1040px;width:100%;margin:28px auto 0;padding:18px 16px 24px;border-top:1px solid var(--line,#E3E9F0);text-align:center;font-size:0.75rem;color:var(--ink-soft,#4B5768);";
     var link = "color:inherit;text-decoration:underline;";
     f.innerHTML = "\u00a9 " + new Date().getFullYear() + " Product Advisory, LLC. &nbsp;\u00b7&nbsp; " +
       '<a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="' + link + '">Privacy Policy</a> &nbsp;\u00b7&nbsp; ' +
