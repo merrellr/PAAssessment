@@ -466,7 +466,7 @@
     var S = [
       ['g1', 'goal', 'Grow mid market revenue 30%', 'Win and expand accounts with 50 to 500 technicians.', '', 'on_track', '2027-12-31'],
       ['g2', 'goal', 'Cut time to first job under one day', 'New teams should schedule a real job on day one.', '', 'at_risk', '2027-06-30'],
-      ['g3', 'goal', 'Halve missed appointments', 'Fewer no-shows for our customers’ customers.', '', 'on_track', '2027-09-30'],
+      ['g3', 'goal', 'Halve missed appointments', 'Fewer no shows for our customers’ customers.', '', 'on_track', '2027-09-30'],
       ['r1', 'release', 'Spring release', '', '', 'shipped', '2027-03-15', ['g2']],
       ['r2', 'release', 'Summer release', '', '', 'in_progress', '2027-06-20', ['g1', 'g3']],
       ['r3', 'release', 'Autumn release', '', '', 'planned', '2027-10-05', ['g1']],

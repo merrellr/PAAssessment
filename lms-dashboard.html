@@ -892,7 +892,7 @@
           <select class="text-input" id="profilePromptCompanySize">
             <option value="">Select one</option>
             <option value="1-10">1 to 10 employees</option>
-            <option value="11-50">11-50 employees</option>
+            <option value="11-50">11 to 50 employees</option>
             <option value="51-200">51 to 200 employees</option>
             <option value="201-1000">201 to 1,000 employees</option>
             <option value="1000+">1,000+ employees</option>
@@ -3051,7 +3051,7 @@ function renderSkillAdvice(result){
   if (!adv){
     if (SC.versionOf(result) === SC.QUESTION_SET_VERSION) return;
     box.innerHTML = '<div class="hc-head"><div><span class="eyebrow">New skill check</span><h2 id="skillAdviceTitle">Get a first step and a 90 day plan</h2></div></div>' +
-      '<p class="sa-note">The skill check has new questions. Retake it (about 4 minutes) for a first step this week, watch outs from your answers and a 30/60/90-day plan. Your earlier results stay in your history.</p>' +
+      '<p class="sa-note">The skill check has new questions. Retake it (about 4 minutes) for a first step this week, watch outs from your answers and a 30, 60 and 90 day plan. Your earlier results stay in your history.</p>' +
       '<a class="btn btn-primary sa-go" href="' + esc(retake) + '">Retake the skill check →</a>';
     box.hidden = false;
     return;

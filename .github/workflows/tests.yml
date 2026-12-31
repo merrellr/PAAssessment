@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Zero dash check (visible text has no hyphens, en dashes or em dashes)
+        run: node scripts/check_zero_dashes.mjs
       - name: Run tests/*.test.mjs
         run: |
           status=0

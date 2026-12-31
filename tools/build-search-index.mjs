@@ -16,16 +16,18 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DOMAINS = {
   discovery: 'Customer & Market Discovery',
   strategy: 'Product Strategy & Roadmapping',
-  prioritization: 'Prioritization & Trade-offs',
+  prioritization: 'Prioritization & Tradeoffs',
   execution: 'Execution & Delivery',
   stakeholder: 'Stakeholder Communication & Influence',
-  aiIndividual: 'AI Fluency — Individual',
-  aiOrg: 'AI Fluency — Organizational'
+  aiIndividual: 'AI Fluency: Individual',
+  aiOrg: 'AI Fluency: Organizational'
 };
 export const TIERS = { novice: 'Limited Experience', moderate: 'Moderate Experience', experienced: 'Lots of Experience', advanced: 'Advanced Experience' };
 
+// the indexes show text in the search menu and in answers: no hyphens or dashes (as the pages show it)
+const nodash = (t) => t.replace(/\s*[\u2013\u2014]\s*/g, ', ').replace(/(\w)[-\u2010\u2011](?=\w)/g, '$1 ').replace(/\s-\s/g, ', ').replace(/(\w)-(?=\s)/g, '$1');
 function plain(html, max) {
-  const t = String(html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+  const t = nodash(String(html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim());
   return max && t.length > max ? t.slice(0, max).replace(/\s\S*$/, '') + '…' : t;
 }
 

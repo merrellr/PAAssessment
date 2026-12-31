@@ -183,6 +183,16 @@
     text-transform:uppercase; color: var(--warn); margin-bottom: 8px;
   }
   .growth-card h4{ font-family:var(--display); font-size:0.9375rem; margin:0 0 6px; color: var(--navy-deep); }
+  /* the toolkit bridge: one file for each gap, and the executive summary to copy */
+  .tb-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; justify-content:space-between; }
+  .tb-row > div{ flex:1 1 220px; min-width:0; }
+  .tb-file{ font-size:0.8125rem; color:var(--gray); margin:0; overflow-wrap:anywhere; }
+  .tb-all{ margin:4px 0 0; font-size:0.875rem; }
+  .tb-all summary{ cursor:pointer; font-weight:600; padding:6px 0; }
+  .tb-all ul{ margin:6px 0 0; padding-left:18px; }
+  .tb-all li{ margin:4px 0; }
+  .tb-sum{ white-space:pre-wrap; overflow-wrap:anywhere; font:0.8125rem/1.5 var(--mono, ui-monospace, monospace); background:var(--surface);
+    border:1px solid var(--line); border-radius:9px; padding:12px; margin:10px 0; max-width:100%; }
   .growth-card p{ font-size: 0.8438rem; margin: 0 0 10px; }
   .article-link{
     display:flex; align-items:center; gap:10px; padding: 11px 13px;
@@ -350,6 +360,7 @@
 <script src="artifact-core.js?v=20261227"></script>
 <script src="artifact-card.js?v=20261227" defer></script>
 <script src="downloads-core.js?v=20261230"></script>
+<script src="toolkit-bridge-core.js?v=20261231"></script>
 <script src="saved-core.js?v=20261230"></script>
 <script src="saved-ui.js?v=20261230" defer></script>
 <script src="next-moves-core.js?v=20261230"></script>
@@ -513,6 +524,17 @@
           <button class="btn btn-primary" id="firstCourseCtaBtn" onclick="firstCourseCtaAction()">Create your account to start →</button>
         </div>
       </div>
+
+      <section class="section-block" id="toolkitBridge" aria-labelledby="tbH" hidden>
+        <h3 id="tbH">Your toolkit for these gaps</h3>
+        <div class="section-sub">One file for each of your lowest areas, ready to fill in or paste into an AI chat</div>
+        <div id="tbWrap"></div>
+        <details class="tb-all"><summary>The file for every skill area</summary><ul id="tbAll"></ul></details>
+        <h4 style="margin:18px 0 0;">Executive summary</h4>
+        <pre class="tb-sum" id="tbSum"></pre>
+        <button type="button" class="btn btn-primary" id="tbCopy">Copy the summary</button>
+        <span class="sr-only" id="tbSay" aria-live="polite"></span>
+      </section>
 
       <div class="badge-section">
         <svg id="badgeSvg" width="180" height="165" viewBox="0 0 180 165"></svg>
@@ -1526,6 +1548,7 @@ function showResults(scores, lead){
   renderBars(catPct);
   renderAdvice(catPct);
   renderGrowthAreas(catPct);
+  renderToolkitBridge(scores, tier);
   // the Next best artifact card and the Assistant read these (artifact-core.js); kept on this device only
   window.PAScores = catPct;
   try { if (window.ArtifactCore) localStorage.setItem(ArtifactCore.SCORES_KEY, JSON.stringify(ArtifactCore.packScores(catPct))); } catch (e) { /* storage off */ }
@@ -1543,6 +1566,48 @@ function showResults(scores, lead){
   window.scrollTo(0, 0);
   funnelEvent('resultsViewed', { tier: tier.name, questionSetVersion: V });
 }
+
+/* The toolkit bridge (toolkit-bridge-core.js): the exact CSV tracker or AI prompt pack for each of the three lowest
+   areas, every area's file under a disclosure, and the executive summary to copy. Files are built here, in the browser. */
+function renderToolkitBridge(scores, tier){
+  const B = window.ToolkitBridgeCore, box = document.getElementById('toolkitBridge');
+  if (!B || !window.DownloadsCore || (window.PAFeatures && window.PAFeatures.aiDownloads === false)) { box.hidden = true; return; }
+  const gaps = B.gaps(scores.catPct).slice(0, 3);
+  const fileBtn = (d) => '<button type="button" class="btn btn-ghost" style="border:1.5px solid var(--line); text-decoration:none;" data-tb="' + escHtml(d.area) +
+    '">Download ' + (d.fmt === 'csv' ? 'CSV' : 'Markdown') + '<span class="sr-only">: ' + escHtml(d.title) + '</span></button>';
+  document.getElementById('tbWrap').innerHTML = gaps.map((g) => {
+    const d = B.deliverable(g.area); if (!d) return '';
+    return '<div class="growth-card tb-row"><div><span class="growth-tag">' + escHtml(g.label) + ' · ' + g.pct + '%</span><h4>' + escHtml(d.title) +
+      '</h4><p class="tb-file">' + escHtml(d.kind) + '. ' + escHtml(d.why) + '</p></div>' + fileBtn(d) + '</div>';
+  }).join('');
+  document.getElementById('tbAll').innerHTML = B.ORDER.map((a) => {
+    const d = B.deliverable(a); if (!d) return '';
+    return '<li><b>' + escHtml(B.AREAS[a]) + ':</b> <a href="#" data-tb="' + escHtml(a) + '">' + escHtml(d.title) + '</a> (' + escHtml(d.kind) + ')</li>';
+  }).join('');
+  document.getElementById('tbSum').textContent = B.summary({ overallPct: scores.overallPct, overallTotal: scores.overallTotal, overallMax: scores.overallMax, tier: tier.name, catPct: scores.catPct });
+  box.hidden = false;
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest && e.target.closest('[data-tb]');
+  if (el) {
+    e.preventDefault();
+    const d = window.ToolkitBridgeCore && ToolkitBridgeCore.deliverable(el.getAttribute('data-tb'));
+    if (!d) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([d.text], { type: d.mime })); a.download = d.fileName;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    if (window.PALinks) PALinks.send('toolkit_download', { asset: 'assessment_bridge', file: d.id, type: d.fmt, area: d.area });
+    document.getElementById('tbSay').textContent = 'Downloaded ' + d.fileName;
+    return;
+  }
+  if (e.target.closest && e.target.closest('#tbCopy')) {
+    const text = document.getElementById('tbSum').textContent, say = document.getElementById('tbSay');
+    const done = () => { say.textContent = 'Summary copied'; const b = document.getElementById('tbCopy'); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy the summary'; }, 2000); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById('tbSum')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      try { document.execCommand('copy'); done(); } catch (err) { say.textContent = 'Select the summary and copy it'; } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+});
 
 /* Your lowest areas, a first step this week, up to 3 watch outs and a
    30/60/90-day plan (skill-check.js). */
@@ -1789,7 +1854,7 @@ function shareResultOnLinkedIn(){
   const SLUG = { 'No Experience': 'limited', 'Limited Experience': 'limited', 'Moderate Experience': 'moderate', 'Lots of Experience': 'lots', 'Advanced Experience': 'advanced' };
   const shareUrl = 'https://assessment.productadvisory.co/' + (SLUG[tier] ? 'badge-' + SLUG[tier] : '');
   const line = tier
-    ? 'I just checked how well-rounded my product + AI practice is and landed at "' + tier + '". Takes about five minutes if you want your own breakdown:'
+    ? 'I just checked how well rounded my product + AI practice is and landed at "' + tier + '". Takes about five minutes if you want your own breakdown:'
     : 'I just took this product + AI skills assessment. Takes about five minutes for a breakdown across seven areas:';
   const url = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(line + ' ' + shareUrl);
   window.open(url, '_blank', 'noopener,noreferrer,width=600,height=680');

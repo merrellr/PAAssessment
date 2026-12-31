@@ -54,10 +54,10 @@
       react: ['Feature-and-date roadmaps are where most teams sit.', 'Outcome roadmaps make trade-offs much easier to defend.'] },
     { id: 'p1', cat: 'prioritization', short: 'Tie-breaker', text: 'Two important requests compete for the same sprint. What usually decides it?',
       help: 'RICE scores an idea by Reach, Impact, Confidence and Effort, so ideas can be compared on one scale.',
-      options: [{ text: 'Whoever is loudest or most senior', points: 0 }, { text: 'My judgment, case by case', points: 1 }, { text: 'A shared framework, such as RICE', points: 2 }, { text: 'A framework the org agreed on, with the trade-off written down', points: 3 }],
+      options: [{ text: 'Whoever is loudest or most senior', points: 0 }, { text: 'My judgment, case by case', points: 1 }, { text: 'A shared framework, such as RICE', points: 2 }, { text: 'A framework the org agreed on, with the tradeoff written down', points: 3 }],
       react: ['Deciding case by case is where most PMs start.', 'Writing down the trade-off is what makes a framework stick.'] },
     { id: 'p2', cat: 'prioritization', short: 'Requests declined', text: 'In the last month, how many stakeholder requests did you turn down or defer?',
-      options: [{ text: 'None. We try to fit everything in', points: 0 }, { text: 'One or two, with my manager\'s backing', points: 1 }, { text: 'Several, and I explained the trade-off', points: 2 }, { text: 'Several, and people accepted the call', points: 3 }, NOT_SURE],
+      options: [{ text: 'None. We try to fit everything in', points: 0 }, { text: 'One or two, with my manager\'s backing', points: 1 }, { text: 'Several, and I explained the tradeoff', points: 2 }, { text: 'Several, and people accepted the call', points: 3 }, NOT_SURE],
       react: ['Saying no is a skill, and it gets easier with a clear strategy behind you.', 'Being trusted to say no is a strong signal of seniority.'] },
     { id: 'e1', cat: 'execution', short: 'During a sprint', text: 'Where are you during a sprint with engineering and design?',
       options: [{ text: 'I hand off requirements and step back', points: 0 }, { text: 'I check in a few times', points: 1 }, { text: 'Closely involved, unblocking as issues come up', points: 2 }, { text: 'I\'ve shaped how the whole delivery process runs', points: 3 }],
@@ -82,7 +82,7 @@
       options: [{ text: 'No', points: 0 }, { text: 'Informally. People do their own thing', points: 1 }, { text: 'Some shared guidance or approved tools', points: 2 }, { text: 'A clear policy, approved tools and training', points: 3 }, NOT_SURE],
       react: ['Most companies are still catching up on this.', 'Clear guidance makes everyone faster, not slower.'] },
     { id: 'o2', cat: 'aiOrg', short: 'Your AI role', text: 'What\'s your part in how your company adopts AI?',
-      options: [{ text: 'I\'m not involved', points: 0 }, { text: 'I share ideas now and then', points: 1 }, { text: 'I help decide strategy or tools', points: 2 }, { text: 'I lead or co-lead it', points: 3 }],
+      options: [{ text: 'I\'m not involved', points: 0 }, { text: 'I share ideas now and then', points: 1 }, { text: 'I help decide strategy or tools', points: 2 }, { text: 'I lead or colead it', points: 3 }],
       react: ['That\'s everything. Let me pull your results together.', 'That\'s everything. Let me pull your results together.'] }
   ];
 
@@ -140,10 +140,10 @@
   };
   const PLAN_STEPS = {
     discovery: ['Run five customer interviews on one problem', 'Set up a monthly discovery rhythm', 'Test one prototype before your next build'],
-    strategy: ['Write the one-page strategy', 'Re-cut the roadmap around three outcomes', 'Review it monthly with leadership'],
-    prioritization: ['Adopt one scoring framework', 'Publish trade-offs with each decision', 'Agree the framework with your org'],
-    execution: ['Define success metrics for the next launch', 'Hold a post-launch review', 'Feed results into the roadmap'],
-    stakeholder: ['Map your key stakeholders and what they need', 'Present a roadmap update', 'Lead one cross-team alignment'],
+    strategy: ['Write the one page strategy', 'Recut the roadmap around three outcomes', 'Review it monthly with leadership'],
+    prioritization: ['Adopt one scoring framework', 'Publish tradeoffs with each decision', 'Agree the framework with your org'],
+    execution: ['Define success metrics for the next launch', 'Hold a post launch review', 'Feed results into the roadmap'],
+    stakeholder: ['Map your key stakeholders and what they need', 'Present a roadmap update', 'Lead one cross team alignment'],
     aiIndividual: ['Use AI daily for one task', 'Build three reusable prompts', 'Write a spec for an AI feature with evals'],
     aiOrg: ['Draft AI tool and data guidance', 'Run a pilot with one team', 'Propose a lightweight governance rhythm']
   };

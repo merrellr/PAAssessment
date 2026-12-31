@@ -55,3 +55,4 @@ Everything listed here is public and free. Account pages, team dashboards and ad
 - [Toolkits](https://www.productadvisory.co/toolkits): Free scorecards, decision matrices and playbook templates.
 - [The Product Manager’s Playbook](https://www.productadvisory.co/books/product-managers-playbook): The free book behind the skills framework.
 - [Guided LMS](https://guide.productadvisory.co/): Turn a workflow into a live walkthrough, practice sandbox and branded PDF.
+- [Datum](https://datum.productadvisory.co/): AI analytics and reporting for business teams, a separate Product Advisory product.

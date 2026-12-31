@@ -17,15 +17,15 @@
       ['Knows the main competitors and customer segments.', 'Tells individual feedback apart from market signal.', 'Understands buyers, users and influencers, and focuses on where the product can win.', 'Shapes the company’s view of the market and where it chooses to play.']],
     // ---------------------------------------------------------------- Product Strategy & Roadmapping
     ['s.vision', 'strategy', 'Vision & narrative', 'A clear story of where the product is going and why, told well enough that others repeat it.',
-      ['Can explain the product’s purpose in their own words.', 'Separates strategic from tactical work and explains the difference.', 'Writes the product narrative leaders use; holds short- and long-term together.', 'Sets the vision across products and keeps it opinionated as conditions change.']],
+      ['Can explain the product’s purpose in their own words.', 'Separates strategic from tactical work and explains the difference.', 'Writes the product narrative leaders use; holds the short term and the long term together.', 'Sets the vision across products and keeps it opinionated as conditions change.']],
     ['s.roadmap', 'strategy', 'Roadmaps tied to objectives', 'A roadmap of themes linked to business goals, with realistic milestones, communicated openly.',
       ['Maintains a roadmap; it reads like a feature list.', 'Organizes the roadmap into themes, each linked to an objective, with realistic dates.', 'Uses the roadmap to build trust: transparent, resilient to change, measured and iterated.', 'Runs roadmapping as a living system across teams, including where AI helps make decisions.']],
     ['s.business', 'strategy', 'Business & commercial sense', 'Connecting product decisions to revenue, cost and the business model.',
-      ['Knows the product’s main business goals.', 'Links themes and features to business objectives.', 'Measures the business impact of what ships and adjusts.', 'Shapes the business model and makes product trade-offs at P&L level.']],
+      ['Knows the product’s main business goals.', 'Links themes and features to business objectives.', 'Measures the business impact of what ships and adjusts.', 'Shapes the business model and makes product tradeoffs at P&L level.']],
     ['s.gtm', 'strategy', 'Go-to-market', 'Positioning, value propositions and launches that land with each audience.',
       ['Contributes to launches run by others.', 'Writes value propositions for different audiences and builds a launch plan.', 'Leads launches end to end, enabling sales and aligning the company, and keeps going after launch day.', 'Designs how the company goes to market across products and segments.']],
     // ---------------------------------------------------------------- Prioritization & Tradeoffs
-    ['p.tradeoff', 'prioritization', 'Trade-off judgment', 'Choosing between good options with a consistent method, not the loudest voice.',
+    ['p.tradeoff', 'prioritization', 'Tradeoff judgment', 'Choosing between good options with a consistent method, not the loudest voice.',
       ['Follows the team’s priorities; the loudest request often wins.', 'Uses a consistent rubric and scores options instead of arguing.', 'Thinks in bets and portfolios; makes hard calls each quarter.', 'Builds a shared, legible prioritization system across the organization.']],
     ['p.estimate', 'prioritization', 'Value & effort estimation', 'Putting numbers behind value and effort, and checking the estimates later.',
       ['Gives rough value and effort guesses when asked.', 'Puts numbers behind value and effort and validates the estimates.', 'Ties value to outcomes and revenue, not feature counts.', 'Connects prioritization to the P&L across the portfolio.']],
@@ -39,7 +39,7 @@
     ['e.quality', 'execution', 'Quality & risk', 'Building quality and accessibility in, with checks and a few numbers that warn early.',
       ['Relies on testing at the end.', 'Automates checks, tracks a few quality numbers and treats accessibility as part of the job.', 'Designs for failure and rehearses peak moments.', 'Sets quality and risk standards across teams.']],
     ['e.partner', 'execution', 'Working with engineering & design', 'Partnering closely with engineers and designers rather than handing work over.',
-      ['Hands requirements to engineering and design.', 'Works with engineering and design throughout, sharing context and trade-offs.', 'Is a trusted partner; coaches the team through high-stakes moments.', 'Builds strong product–engineering–design partnerships across the organization.']],
+      ['Hands requirements to engineering and design.', 'Works with engineering and design throughout, sharing context and trade-offs.', 'Is a trusted partner; coaches the team through high stakes moments.', 'Builds strong partnerships across product, engineering and design across the organization.']],
     ['e.outcomes', 'execution', 'Measuring outcomes', 'Measuring what actually matters after shipping, and using it to improve.',
       ['Reports what shipped.', 'Tracks a few outcome numbers for what ships.', 'Optimizes with data as standard practice.', 'Makes outcome measurement part of how the organization runs.']],
     // ---------------------------------------------------------------- Stakeholder Communication & Influence
@@ -49,7 +49,7 @@
       ['Relies on their manager to get others on board.', 'Empowers teammates and earns support through clarity.', 'Bridges product with risk, legal and compliance, and other functions with different goals.', 'Shapes the system: mentors others in stakeholder skill.']],
     ['k.exec', 'stakeholder', 'Executive presence', 'Communicating with senior leaders: concise, confident and anchored in a shared vision.',
       ['Presents to their manager.', 'Presents clearly to senior leaders with a recommendation.', 'Aligns leaders around a shared vision.', 'Shapes executive decisions and how leadership works with product.']],
-    ['k.align', 'stakeholder', 'Cross-team alignment', 'Getting product, design, engineering, marketing and sales working as one.',
+    ['k.align', 'stakeholder', 'Cross team alignment', 'Getting product, design, engineering, marketing and sales working as one.',
       ['Knows the roles on the product team.', 'Makes collaboration deliberate: roles, recognition and continuous learning.', 'Builds a customer-centric, aligned culture across teams.', 'Makes product, marketing and sales one motion, and makes it stick.']],
     // ---------------------------------------------------------------- AI Fluency: Individual
     ['ai.tools', 'aiIndividual', 'Everyday AI tools', 'Using AI tools in daily product work: getting started and building the habit.',

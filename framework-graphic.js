@@ -7,7 +7,7 @@
 (function (root) {
   var GROUPS = [
     { key: 'core', label: 'Core product management', areas: ['discovery', 'strategy', 'prioritization', 'execution', 'stakeholder'] },
-    { key: 'ai', label: 'AI-focused product', areas: ['aiIndividual', 'aiOrg'] }
+    { key: 'ai', label: 'AI focused product', areas: ['aiIndividual', 'aiOrg'] }
   ];
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function dots(i) { var h = ''; for (var k = 0; k < 4; k++) h += '<i class="' + (k <= i ? 'on' : '') + '"></i>'; return '<span class="fg-dots" aria-hidden="true">' + h + '</span>'; }

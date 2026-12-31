@@ -24,7 +24,7 @@
       work: [['Standups', 'You lift the room. Keep the update to what changed and what you need.'],
         ['Roadmap debates', 'You paint where an idea could go. Pair it with the evidence the careful people in the room will ask for.'],
         ['Stakeholders', 'You build relationships fast. Follow up in writing so the agreement outlasts the conversation.']] },
-    s: { letter: 'S', name: 'Steadiness', short: 'Steady and team-first', pace: 'measured', focus: 'people', color: '#2e9a6a',
+    s: { letter: 'S', name: 'Steadiness', short: 'Steady and team first', pace: 'measured', focus: 'people', color: '#2e9a6a',
       best: 'You keep the team steady, look after people and see work through. You are at your best with a clear plan, a team you trust and time to do things properly.',
       drains: 'Sudden changes without warning, conflict left hanging, and being rushed into commitments.',
       withYou: 'Give notice of change and explain how it affects people. Ask for their view one to one. Agree realistic dates together.',

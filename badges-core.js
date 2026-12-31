@@ -52,7 +52,7 @@
     { id: 'goal12', group: 'goal', title: 'Quarter of practice', text: 'Met your weekly goal in 12 weeks', metric: 'goalWeeks', goal: 12, metal: 'platinum', icon: 'target', hue: ['#5EEAD4', '#115E59'], num: '12', unit: 'WEEKS' },
 
     { id: 'target1', group: 'targets', title: 'On target', text: 'Reached your target level in a skill area', metric: 'targetsMet', goal: 1, metal: 'bronze', icon: 'target', hue: ['#A7F3D0', '#065F46'] },
-    { id: 'personal1', group: 'targets', title: 'Self-starter', text: 'Reached a target you set for yourself', metric: 'personalMet', goal: 1, metal: 'bronze', icon: 'pen', hue: ['#FBCFE8', '#9D174D'] },
+    { id: 'personal1', group: 'targets', title: 'Self starter', text: 'Reached a target you set for yourself', metric: 'personalMet', goal: 1, metal: 'bronze', icon: 'pen', hue: ['#FBCFE8', '#9D174D'] },
     { id: 'target4', group: 'targets', title: 'Four on target', text: 'Reached your target level in four skill areas', metric: 'targetsMet', goal: 4, metal: 'silver', icon: 'target', hue: ['#BFDBFE', '#1E40AF'], num: '4', unit: 'AREAS' },
     { id: 'above1', group: 'targets', title: 'Above and beyond', text: 'Went past your target in a skill area', metric: 'targetsAbove', goal: 1, metal: 'silver', icon: 'spark', hue: ['#FDE68A', '#92400E'] },
     { id: 'roleReady', group: 'targets', title: 'Role ready', text: 'Reached every target for your role', metric: 'roleReady', goal: 1, metal: 'gold', icon: 'flag', hue: ['#86EFAC', '#166534'] },

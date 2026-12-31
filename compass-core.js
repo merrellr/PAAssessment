@@ -23,7 +23,7 @@
     tool: 'Ask about this work…', tools: 'Ask about your toolkit…', notes: 'Ask about your notes…', page: 'Ask about the courses…',
     article: 'Ask about this article…', book: 'Ask about this chapter…' };
   var SUGGEST = {
-    lesson: ['Explain this lesson simply', 'Give me a real-world example', 'Quiz me on this lesson', 'What are the key takeaways?'],
+    lesson: ['Explain this lesson simply', 'Give me a real world example', 'Quiz me on this lesson', 'What are the key takeaways?'],
     home: ['What should I do next?', 'Summarize where I am', 'Which lesson should I finish first?'],
     learning: ['Which course should I start with?', 'What does each skill area cover?', 'How long does a course take?'],
     tool: ['Explain these results', 'What would change the ranking?', 'What should I check before deciding?'],

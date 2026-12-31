@@ -143,7 +143,8 @@ export function llmsTxt(pages) {
     line(S.WWW + '/', 'Product Advisory', 'Product management consulting, coaching and fractional product leadership.') + '\n' +
     line(S.WWW + '/toolkits', 'Toolkits', 'Free scorecards, decision matrices and playbook templates.') + '\n' +
     line(S.WWW + '/books/product-managers-playbook', 'The Product Manager\u2019s Playbook', 'The free book behind the skills framework.') + '\n' +
-    line(S.GUIDE + '/', 'Guided LMS', 'Turn a workflow into a live walkthrough, practice sandbox and branded PDF.') + '\n';
+    line(S.GUIDE + '/', 'Guided LMS', 'Turn a workflow into a live walkthrough, practice sandbox and branded PDF.') + '\n' +
+    line('https://datum.productadvisory.co/', 'Datum', 'AI analytics and reporting for business teams, a separate Product Advisory product.') + '\n';
 }
 
 export function build() {

@@ -97,7 +97,7 @@ A clear story of where the product is going and why, told well enough that other
 |---|---|
 | Limited Experience | Can explain the product’s purpose in their own words. |
 | Moderate Experience | Separates strategic from tactical work and explains the difference. |
-| Lots of Experience | Writes the product narrative leaders use; holds short- and long-term together. |
+| Lots of Experience | Writes the product narrative leaders use; holds the short term and the long term together. |
 | Advanced Experience | Sets the vision across products and keeps it opinionated as conditions change. |
 
 **Built by 6 lessons** (14 practice questions count toward it):
@@ -142,7 +142,7 @@ Connecting product decisions to revenue, cost and the business model.
 | Limited Experience | Knows the product’s main business goals. |
 | Moderate Experience | Links themes and features to business objectives. |
 | Lots of Experience | Measures the business impact of what ships and adjusts. |
-| Advanced Experience | Shapes the business model and makes product trade-offs at P&L level. |
+| Advanced Experience | Shapes the business model and makes product tradeoffs at P&L level. |
 
 **Built by 4 lessons** (9 practice questions count toward it):
 
@@ -173,7 +173,7 @@ Positioning, value propositions and launches that land with each audience.
 
 ## Prioritization & Trade-offs
 
-### Trade-off judgment
+### Tradeoff judgment
 
 Choosing between good options with a consistent method, not the loudest voice.
 
@@ -310,8 +310,8 @@ Partnering closely with engineers and designers rather than handing work over.
 |---|---|
 | Limited Experience | Hands requirements to engineering and design. |
 | Moderate Experience | Works with engineering and design throughout, sharing context and trade-offs. |
-| Lots of Experience | Is a trusted partner; coaches the team through high-stakes moments. |
-| Advanced Experience | Builds strong product–engineering–design partnerships across the organization. |
+| Lots of Experience | Is a trusted partner; coaches the team through high stakes moments. |
+| Advanced Experience | Builds strong partnerships across product, engineering and design across the organization. |
 
 **Built by 4 lessons** (9 practice questions count toward it):
 
@@ -398,7 +398,7 @@ Communicating with senior leaders: concise, confident and anchored in a shared v
 - Stakeholder · Advanced: From Managing Relationships to Shaping the System
 - Stakeholder · Advanced: Making It Stick
 
-### Cross-team alignment
+### Cross team alignment
 
 Getting product, design, engineering, marketing and sales working as one.
 
@@ -601,7 +601,7 @@ Each standard role's target level in every competency (1 Limited, 2 Moderate, 3 
 | Roadmaps tied to objectives | 1 | 2 | 3 | 4 | 4 | 2 | 1 | 3 |
 | Business & commercial sense | 1 | 2 | 3 | 4 | 4 | 2 | 1 | **4** |
 | Go-to-market | 1 | 2 | 3 | 4 | 4 | **1** | 1 | 3 |
-| Trade-off judgment | 2 | 3 | 3 | 3 | 4 | 3 | 2 | 3 |
+| Tradeoff judgment | 2 | 3 | 3 | 3 | 4 | 3 | 2 | 3 |
 | Value & effort estimation | 2 | 3 | 3 | 3 | 4 | 3 | 2 | 3 |
 | Saying no with a reason | **1** | **2** | 3 | 3 | 4 | 3 | 2 | 3 |
 | Decisions from evidence | 2 | 3 | 3 | 3 | 4 | 3 | 2 | 3 |
@@ -612,7 +612,7 @@ Each standard role's target level in every competency (1 Limited, 2 Moderate, 3 
 | Updates people use | 2 | 2 | 3 | **3** | **3** | **3** | 2 | 3 |
 | Influence without authority | 2 | 2 | 3 | 4 | 4 | 2 | 2 | 3 |
 | Executive presence | **1** | **1** | **2** | 4 | 4 | **1** | **1** | **4** |
-| Cross-team alignment | 2 | 2 | 3 | 4 | 4 | 2 | 2 | 3 |
+| Cross team alignment | 2 | 2 | 3 | 4 | 4 | 2 | 2 | 3 |
 | Everyday AI tools | **3** | 3 | 3 | 3 | **2** | 2 | 2 | 2 |
 | AI for research & analysis | 2 | 3 | 3 | 3 | 3 | 2 | 2 | 2 |
 | Checking AI’s work | 2 | 3 | 3 | 3 | 3 | 2 | 2 | 2 |
