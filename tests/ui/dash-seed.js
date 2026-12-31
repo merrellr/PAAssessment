@@ -107,5 +107,8 @@
       store['savedTools/t2'] = { uid: 'uDash', tool: 'bbp', title: '', summary: 'Leading: Partner', data: 'Y', createdAt: Timestamp.fromMillis(Date.now() - 864e5), updatedAt: Timestamp.fromMillis(Date.now() - 864e5) };
       store['savedTools/t9'] = { uid: 'uOther', tool: 'ai', title: 'Not mine', summary: '', data: 'Z', createdAt: Timestamp.now(), updatedAt: Timestamp.now() };
     }
+    // Arrange: a layout saved on the account (layout-ui.js)
+    if (scn === 'layoutsaved') store['progress/uDash'].layout = { home_side: ['homeNotes', 'homeTools'], tabs: ['library', 'coach', 'plan', 'readiness', 'gaps', 'courses'], home_main: ['bogus', 'homeSteps'] };
+    if (scn === 'layout') { try { localStorage.removeItem('pa_layout_v1'); } catch (e) { /* ignore */ } }
   };
 })();

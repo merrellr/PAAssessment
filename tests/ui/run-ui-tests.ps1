@@ -26,6 +26,7 @@ Copy-Item "$repo\company-core.js" $site
 Copy-Item "$repo\assignments-core.js" $site
 Copy-Item "$repo\growth-core.js" $site
 Copy-Item "$repo\tour.js" $site
+Copy-Item "$repo\layout-ui.js" $site
 Copy-Item "$repo\lesson-script.js" $site
 Copy-Item "$repo\lesson-readalong.js" $site
 Copy-Item "$repo\team-core.js" $site
@@ -232,6 +233,7 @@ try {
   foreach ($s in 'member', 'focus', 'focusdefault', 'admin', 'plain', 'removed', 'owner', 'threelessons', 'allfive', 'recentdone', 'removedold', 'profilecard', 'assigned', 'growth', 'tourstaken', 'activity', 'plan', 'library', 'assignedrole', 'skilladvice', 'assignedguide', 'cv', 'cvlocked') { $results += Run-Page "dashboard: $s" "$base/dash-test.html?scn=$s" 25000 }
   $results += Run-Page "dashboard: demo mode (owner)" "$base/dash-test.html?scn=demo&demo=1" 25000
   $results += Run-Page "dashboard: live demo for any learner" "$base/dash-test.html?scn=demolearner&demo=1&src=site-services" 25000
+  foreach ($s in 'layout', 'layoutsaved') { $results += Run-Page "dashboard: $s" "$base/dash-test.html?scn=$s" 25000 }
   $results += Run-Page 'dashboard: tourlink' "$base/dash-test.html?scn=tourlink&tour=1" 25000
   foreach ($s in 'signin', 'nudge', 'owner', 'on', 'unverified', 'google', 'googleowner', 'ownernever', 'turnedoff', 'firstlogin', 'profilefirst', 'secondlogin', 'paused') { $results += Run-Page "two-step on the dashboard: $s" "$base/twostep-test.html?scn=$s" 25000 }
   foreach ($s in 'member', 'nonmember', 'blocked', 'votefail') { $results += Run-Page "delete account: $s" "$base/del-test.html?scn=$s" 25000 }

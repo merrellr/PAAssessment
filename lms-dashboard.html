@@ -770,7 +770,7 @@
           <div class="card assign-card" id="assignedHome" hidden></div>
           <section class="card home-plan" id="homePlan" hidden aria-label="Your study plan"></section>
           <nav class="home-loop" id="homeLoop" hidden aria-label="Ways in: assess, gaps, practice, learn"></nav>
-          <div class="home-steps">
+          <div class="home-steps" id="homeSteps">
             <div class="home-card lead" id="homeResume"></div>
             <div class="home-card" id="homeNext"></div>
           </div>
@@ -1735,6 +1735,8 @@ async function loadDashboard(user){
   const progress = window.__paDemo ? DemoCore.progress(Date.now()) : progressSnap.exists() ? progressSnap.data() : { courses: {} };
 
   document.getElementById('welcomeCard').style.display = progress.hasSeenWelcome ? 'none' : 'block';
+  // the person's own order of Home cards and My Learning tabs (layout-ui.js); demo accounts arrange on this device only
+  if (window.PALayout) PALayout.connect(progress.layout, window.__paDemo ? null : (l) => setDoc(progressRef, { layout: l || deleteField() }, { merge: true }));
 
   const assessmentUrl = buildAssessmentPrefillUrl(user, progress.profile || {});
   document.getElementById('takeAssessmentLink').href = assessmentUrl;
@@ -1911,8 +1913,9 @@ window.setLearnTab = function(t, focus){
   if (tabs) tabs.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
-    const i = LTABS.indexOf(document.body.dataset.ltab), n = (i + (e.key === 'ArrowRight' ? 1 : LTABS.length - 1)) % LTABS.length;
-    setLearnTab(LTABS[n], true);
+    const order = [...tabs.querySelectorAll('[data-ltab]')].map(b => b.dataset.ltab);   // as the person arranged them
+    const i = order.indexOf(document.body.dataset.ltab), n = (i + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length;
+    setLearnTab(order[n], true);
   });
   const sg = document.querySelector('[data-coach-sg="explain"]');
   if (sg) sg.addEventListener('click', () => { const i = document.querySelector('.cc-head [data-coach-ask] input'); i.value = 'Explain '; i.focus(); });
@@ -3221,5 +3224,6 @@ async function renderHomeTools(user){
 <script src="habit-ui.js?v=20261230"></script>
 <script type="module" src="account-menu.js?menu=off"></script>
 <script src="tour.js"></script>
+<script src="layout-ui.js?v=20261231"></script>
 </body>
 </html>

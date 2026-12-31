@@ -465,6 +465,52 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       t('the platform owner sees the Owner Console link under Profile', ownerLink.style.display === 'block');
       t('and the Guided LMS Admin and Style Guide link', document.getElementById('manageMenuGroup').style.display === 'block' && document.getElementById('guideAdminMenuItem').getAttribute('href') === 'https://guide.productadvisory.co/admin');
     }
+    // Arrange Home and Arrange tabs (layout-ui.js)
+    if (window.__scn === 'layout'){
+      const ids = (sel, at) => [...document.querySelector(sel).children].map(el => el.getAttribute(at || 'id')).filter(Boolean);
+      const ab = document.querySelector('[data-arrange="home"]'), tb = document.querySelector('[data-arrange="tabs"]');
+      t('Arrange Home sits by the greeting and Arrange tabs by the tabs', !!ab && !!ab.closest('.home-hi') && !!tb && !!tb.closest('.cc-tabs-tour'));
+      const side0 = ids('.home-side');
+      ab.click(); await sleep(80);
+      const dlg = document.querySelector('dialog.lo-dlg');
+      t('it opens a dialog that lists the cards in each column', dlg && dlg.open && dlg.querySelectorAll('.lo-list').length === 2 && /Main column/.test(dlg.textContent) && /Side column/.test(dlg.textContent));
+      const side = dlg.querySelector('.lo-list[data-region="home_side"]');
+      const firstSide = side.querySelector('.lo-item');
+      t('the first card cannot move up, and every move button has a clear name', firstSide.querySelector('[data-mv="up"]').disabled && [...dlg.querySelectorAll('.lo-mv')].every(b => /^Move .+ (up|down)$/.test(b.getAttribute('aria-label'))));
+      const k = firstSide.dataset.key;
+      firstSide.querySelector('[data-mv="down"]').click(); await sleep(60);
+      const vis = ids('.home-side').filter(id => { const el = document.getElementById(id); return !el.hidden && el.getClientRects().length; });
+      t('Move down moves the card on the page, past the next card shown', vis[1] === k, vis.join());
+      t('and keeps focus on that card\'s arrows', document.activeElement && document.activeElement.closest('.lo-item') && document.activeElement.closest('.lo-item').dataset.key === k);
+      await sleep(800);
+      const saved = (window.__store['progress/uDash'] || {}).layout;
+      t('the order saves to the account and this device', saved && saved.home_side && saved.home_side.indexOf(k) > saved.home_side.indexOf(vis[0]) && /home_side/.test(localStorage.getItem('pa_layout_v1') || ''), JSON.stringify(saved));
+      t('only card names are saved', saved && Object.values(saved).every(a => a.every(x => /^[A-Za-z]\w*$/.test(x))));
+      dlg.querySelector('.lo-reset').click(); await sleep(800);
+      t('Reset puts the default order back and clears the saved layout', ids('.home-side').join() === side0.join() && !(window.__store['progress/uDash'] || {}).layout && !localStorage.getItem('pa_layout_v1'));
+      dlg.querySelector('.lo-done').click(); await sleep(60);
+      t('Done closes it and returns focus to Arrange Home', !dlg.open && document.activeElement === ab);
+      // tabs: move Library to the front, then the arrow keys follow the new order
+      showView('learning'); await sleep(60);
+      tb.click(); await sleep(80);
+      const lib = () => dlg.querySelector('.lo-item[data-key="library"]');
+      for (let i = 0; i < 6 && !lib().querySelector('[data-mv="up"]').disabled; i++) { lib().querySelector('[data-mv="up"]').click(); await sleep(30); }
+      t('Library moves to the front of the tabs', ids('.cc-tabs', 'data-ltab')[0] === 'library', ids('.cc-tabs', 'data-ltab').join());
+      dlg.querySelector('.lo-done').click(); await sleep(40);
+      setLearnTab('library', true);
+      document.querySelector('.cc-tabs').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await sleep(30);
+      t('the right arrow goes to the next tab as arranged', document.body.dataset.ltab === 'coach', document.body.dataset.ltab);
+      document.querySelector('.cc-tabs').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await sleep(30);
+      document.querySelector('.cc-tabs').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await sleep(30);
+      t('and the left arrow wraps to the last one', document.body.dataset.ltab === 'courses', document.body.dataset.ltab);
+    }
+    if (window.__scn === 'layoutsaved'){
+      const tabs = [...document.querySelectorAll('.cc-tabs [data-ltab]')].map(b => b.dataset.ltab);
+      t('a layout saved on the account is applied: tabs', tabs.join() === 'library,coach,plan,readiness,gaps,courses', tabs.join());
+      const side = [...document.querySelector('.home-side').children].map(el => el.id);
+      t('and Home cards; a card the save leaves out stays after the card it follows by default', side.join() === 'badgeTile,homeNotes,homeReadiness,targetTile,homeTools', side.join());
+      t('an unknown name in the save is ignored', !document.getElementById('bogus') && document.querySelector('.home-main > #homeSteps'));
+    }
   } catch (e) { out.push('FAIL crashed: ' + (e && e.stack ? e.stack.split('\n').slice(0, 2).join(' / ') : e)); }
   (window.__errs || []).forEach(e => out.push('PAGE-ERROR [' + window.__scn + '] ' + e));
   document.title = out.join(' || ');
