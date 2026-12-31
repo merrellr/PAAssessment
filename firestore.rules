@@ -7,7 +7,8 @@
 // (validTool), the orgFeatures "mcp" switch with the mcpKeys section, and the MCP
 // OAuth section (mcpOAuthClients, mcpOAuthCodes, mcpOAuthTokens, mcpOAuthGrants,
 // all closed), and the orgFeatures "weeklyHabit" switch with the Weekly Product Habit Loop section (orgHabits),
-// was published on 2026-12-27. The Chess section (chessTags, chessGames) was published on 2026-12-29.
+// was published on 2026-12-27. The Chess section (chessTags, chessGames) was published on 2026-12-29; parents and groups (chessLinks, chessKids,
+// chessMine, chessGroups, chessJoin) were added on 2026-12-31.
 // Update this line whenever a new section is added and when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
@@ -1472,10 +1473,16 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['u', 'n', 'ok', 't'])
         && request.resource.data.u == request.auth.uid && gameName(request.resource.data.n)
         && request.resource.data.ok is bool && request.resource.data.t == request.time;
-      allow update: if isSignedIn() && resource.data.u == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'ok', 't'])
-        && gameName(request.resource.data.n) && request.resource.data.ok is bool && request.resource.data.t == request.time;
-      allow delete: if isSignedIn() && resource.data.u == request.auth.uid;
+      // once a parent is linked (chessKids below), only the parent turns invites by tag on or off
+      allow update: if isSignedIn() && request.resource.data.t == request.time && (
+        (resource.data.u == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+            exists(/databases/$(database)/documents/chessKids/$(request.auth.uid)) ? ['n', 't'] : ['n', 'ok', 't'])
+          && gameName(request.resource.data.n) && request.resource.data.ok is bool)
+        || (chessParent(resource.data.u)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 't']) && request.resource.data.ok is bool));
+      allow delete: if isSignedIn() && resource.data.u == request.auth.uid
+        && !exists(/databases/$(database)/documents/chessKids/$(request.auth.uid));
     }
     // A game between two players. Whoever starts it takes white or black, and either invites a player by their tag
     // (only if that tag takes invites) or leaves the other seat open for whoever opens the invite link first, or asks
@@ -1501,17 +1508,35 @@ service cloud.firestore {
         && ((p.w == d.w && p.b == d.b) || (p.w == d.b && p.b == d.w));
     }
     function chessChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    // parents (chessKids below): a player whose parent asks to approve new opponents can only play people the
+    // parent has said yes to, and a parent can turn the preset messages off in their kid's games
+    function chessKidDoc(u) { return /databases/$(database)/documents/chessKids/$(u); }
+    function chessClear(u, opp) {
+      return !exists(chessKidDoc(u)) || (!(opp in get(chessKidDoc(u)).data.bk) && (get(chessKidDoc(u)).data.ap == false || opp in get(chessKidDoc(u)).data.ok));
+    }
+    function chessMsgOk(u) { return !exists(chessKidDoc(u)) || get(chessKidDoc(u)).data.ms == true; }
+    function chessParent(kid) { return isSignedIn() && kid is string && kid != '' && exists(chessKidDoc(kid)) && request.auth.uid in get(chessKidDoc(kid)).data.ps; }
+    // a group game (gp: the group's id) is between two members, and every member can see it, for the group's table
+    function chessGroupDoc(g) { return /databases/$(database)/documents/chessGroups/$(g); }
+    function chessInGroup(g) { return g is string && g != '' && exists(chessGroupDoc(g)) && request.auth.uid in get(chessGroupDoc(g)).data.m; }
     match /chessGames/{id} {
-      allow get: if isSignedIn() && (chessSide(resource.data) || (resource.data.st == 'open' && resource.data.tg == '' && resource.data.pv == '' && (resource.data.w == '' || resource.data.b == '')));
-      allow list: if isSignedIn() && (resource.data.w == request.auth.uid || resource.data.b == request.auth.uid);
+      allow get: if isSignedIn() && (chessSide(resource.data) || (resource.data.st == 'open' && resource.data.tg == '' && resource.data.pv == '' && resource.data.get('gp', '') == '' && (resource.data.w == '' || resource.data.b == ''))
+        || chessParent(resource.data.w) || chessParent(resource.data.b) || chessInGroup(resource.data.get('gp', '')));
+      allow list: if isSignedIn() && (resource.data.w == request.auth.uid || resource.data.b == request.auth.uid
+        || chessParent(resource.data.w) || chessParent(resource.data.b) || chessInGroup(resource.data.get('gp', '')));
       allow create: if isSignedIn()
-        && request.resource.data.keys().hasOnly(chessKeys()) && request.resource.data.keys().hasAll(chessKeys())
+        && request.resource.data.keys().hasOnly(chessKeys().concat(['gp'])) && request.resource.data.keys().hasAll(chessKeys())
+        && (request.resource.data.get('gp', '') == ''
+          // a challenge inside a group: both players are members, no tag or rematch
+          || (request.resource.data.tg == '' && request.resource.data.pv == '' && request.resource.data.w != '' && request.resource.data.b != ''
+            && chessInGroup(request.resource.data.gp)
+            && (request.resource.data.w == request.auth.uid ? request.resource.data.b : request.resource.data.w) in get(chessGroupDoc(request.resource.data.gp)).data.m))
         && request.resource.data.by == request.auth.uid
         && (request.resource.data.w == request.auth.uid || request.resource.data.b == request.auth.uid)
         && request.resource.data.w != request.resource.data.b
         && chessSeat(request.resource.data.w, request.resource.data.wn) && chessSeat(request.resource.data.b, request.resource.data.bn)
-        && (request.resource.data.tg == ''
-          ? (request.resource.data.pv == '' ? (request.resource.data.w == '' || request.resource.data.b == '') : chessRematch(request.resource.data))
+        && (request.resource.data.get('gp', '') != '' || request.resource.data.tg == ''
+          ? (request.resource.data.get('gp', '') != '' || (request.resource.data.pv == '' ? (request.resource.data.w == '' || request.resource.data.b == '') : chessRematch(request.resource.data)))
           : (request.resource.data.pv == '' && chessTag(request.resource.data.tg)
             && get(/databases/$(database)/documents/chessTags/$(request.resource.data.tg)).data.ok == true
             && get(/databases/$(database)/documents/chessTags/$(request.resource.data.tg)).data.u
@@ -1522,12 +1547,12 @@ service cloud.firestore {
         && request.resource.data.t == request.time && request.resource.data.lt == request.time;
       allow update: if isSignedIn() && request.resource.data.lt == request.time && (
         // the invited player (by tag, or for a rematch) accepts or declines; the one who sent it can take it back
-        (resource.data.st == 'open' && (resource.data.tg != '' || resource.data.pv != '') && chessSide(resource.data) && resource.data.by != request.auth.uid
+        (resource.data.st == 'open' && (resource.data.tg != '' || resource.data.pv != '' || resource.data.get('gp', '') != '') && chessSide(resource.data) && resource.data.by != request.auth.uid
           && request.resource.data.st in ['play', 'declined'] && chessChanged(['st', 'lt']))
         || (resource.data.st == 'open' && resource.data.by == request.auth.uid
           && request.resource.data.st == 'cancelled' && chessChanged(['st', 'lt']))
         // whoever opens the link first takes the open seat
-        || (resource.data.st == 'open' && resource.data.tg == '' && resource.data.pv == '' && resource.data.by != request.auth.uid
+        || (resource.data.st == 'open' && resource.data.tg == '' && resource.data.pv == '' && resource.data.get('gp', '') == '' && resource.data.by != request.auth.uid
           && request.resource.data.st == 'play'
           && ((resource.data.w == '' && request.resource.data.w == request.auth.uid && gameName(request.resource.data.wn) && chessChanged(['w', 'wn', 'st', 'lt']))
             || (resource.data.b == '' && request.resource.data.b == request.auth.uid && gameName(request.resource.data.bn) && chessChanged(['b', 'bn', 'st', 'lt']))))
@@ -1536,6 +1561,7 @@ service cloud.firestore {
         || (resource.data.st == 'play' && chessSide(resource.data)
           && (resource.data.mv.size() % 2 == 0 ? resource.data.w : resource.data.b) == request.auth.uid
           && chessNext(resource.data.mv, request.resource.data.mv)
+          && chessClear(resource.data.w, resource.data.b) && chessClear(resource.data.b, resource.data.w)
           && request.resource.data.dr == ''
           && (request.resource.data.st == 'play'
             ? request.resource.data.res == '' && request.resource.data.why == ''
@@ -1557,11 +1583,116 @@ service cloud.firestore {
           && request.resource.data.dr == '' && chessChanged(['st', 'res', 'why', 'dr', 'lt']))
         // a message: a number from the fixed list, on your own side only
         || (resource.data.st in ['play', 'done'] && chessSide(resource.data)
+          && chessMsgOk(resource.data.w) && chessMsgOk(resource.data.b)
           && (chessMine(resource.data) == 'w'
             ? chessSay(resource.data.mw, request.resource.data.mw) && chessChanged(['mw', 'lt'])
             : chessSay(resource.data.mb, request.resource.data.mb) && chessChanged(['mb', 'lt']))));
       // a declined or cancelled invite can be cleared away (a finished game stays, for both players' history)
       allow delete: if chessSide(resource.data) && resource.data.st in ['declined', 'cancelled'];
+    }
+
+    // Parents. A kid makes a link code (chessLinks: 8 letters and digits, good for 30 minutes) and gives it to a
+    // parent, who enters it on their own device. That makes chessKids/{kid uid}, which only the kid and their
+    // parents (up to two) read and only the parents change:
+    //   ap: approve new opponents (moves wait until the parent says yes; ok holds the yeses, bk the noes)
+    //   ms: preset messages on or off in the kid's games
+    // The kid's tag (tg) is copied in so the parent can turn invites by tag on or off. The kid can't unlink.
+    // No email or real name is stored.
+    function chessCode(c) { return c is string && c.matches('^[A-HJ-NP-Z2-9]{8}$'); }
+    function chessLinkOk(c, kid) {
+      return chessCode(c) && exists(/databases/$(database)/documents/chessLinks/$(c))
+        && get(/databases/$(database)/documents/chessLinks/$(c)).data.u == kid
+        && get(/databases/$(database)/documents/chessLinks/$(c)).data.t > request.time - duration.value(30, 'm');
+    }
+    function chessNameMap(mp, max) { return mp is map && mp.size() <= max; }
+    match /chessLinks/{code} {
+      allow get: if isSignedIn();
+      allow create: if isSignedIn() && chessCode(code)
+        && request.resource.data.keys().hasOnly(['u', 'n', 'tg', 't']) && request.resource.data.u == request.auth.uid
+        && gameName(request.resource.data.n) && (request.resource.data.tg == '' || chessTag(request.resource.data.tg))
+        && request.resource.data.t == request.time;
+      allow delete: if isSignedIn() && resource.data.u == request.auth.uid;
+    }
+    match /chessKids/{kid} {
+      allow get: if isSignedIn() && (request.auth.uid == kid || request.auth.uid in resource.data.ps);
+      allow create: if isSignedIn() && kid != request.auth.uid && chessLinkOk(request.resource.data.c, kid)
+        && request.resource.data.keys().hasOnly(['ps', 'kn', 'tg', 'ap', 'ms', 'ok', 'bk', 'c', 't'])
+        && request.resource.data.ps.keys().hasOnly([request.auth.uid]) && gameName(request.resource.data.ps[request.auth.uid])
+        && request.resource.data.kn == get(/databases/$(database)/documents/chessLinks/$(request.resource.data.c)).data.n
+        && request.resource.data.tg == get(/databases/$(database)/documents/chessLinks/$(request.resource.data.c)).data.tg
+        && request.resource.data.ap is bool && request.resource.data.ms is bool
+        && request.resource.data.ok is map && request.resource.data.bk is map && request.resource.data.t == request.time;
+      allow update: if isSignedIn() && request.resource.data.t == request.time && (
+        // a second parent joins with a fresh code from the kid
+        (!(request.auth.uid in resource.data.ps) && kid != request.auth.uid && chessLinkOk(request.resource.data.c, kid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ps', 'c', 't'])
+          && request.resource.data.ps.diff(resource.data.ps).affectedKeys().hasOnly([request.auth.uid])
+          && request.resource.data.ps.size() == resource.data.ps.size() + 1 && request.resource.data.ps.size() <= 2
+          && gameName(request.resource.data.ps[request.auth.uid]))
+        // a parent changes the settings, approves or turns down an opponent, or steps away (another parent stays)
+        || (request.auth.uid in resource.data.ps
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ap', 'ms', 'ok', 'bk', 'ps', 't'])
+          && request.resource.data.ap is bool && request.resource.data.ms is bool
+          && chessNameMap(request.resource.data.ok, 300) && chessNameMap(request.resource.data.bk, 300)
+          && (request.resource.data.ps == resource.data.ps
+            || (request.resource.data.ps.diff(resource.data.ps).affectedKeys() == [request.auth.uid].toSet()
+              && !(request.auth.uid in request.resource.data.ps) && request.resource.data.ps.size() >= 1))));
+      // the last parent can unlink, which ends the controls
+      allow delete: if isSignedIn() && request.auth.uid in resource.data.ps;
+    }
+    // chessMine/{uid}: a player's own short list of the kids they parent (k) and the groups they belong to (g),
+    // so each device finds them again. Only its owner reads or writes it.
+    match /chessMine/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['k', 'g', 't']) && chessNameMap(request.resource.data.k, 10)
+        && chessNameMap(request.resource.data.g, 20) && request.resource.data.t == request.time;
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Family and club groups. Whoever makes one (o) names it, picks family or club, and shares its join code
+    // (chessJoin: 8 letters and digits, hard to guess). Members (m, up to 50: uid to nickname) see each other and the
+    // group's games, and challenge each other with one tap. The maker can close joining (op), rename the group, make
+    // a new code, and remove members, who can't come back (bn). Anyone can leave; the maker can delete the group.
+    function chessGroupName(n) { return n is string && n.size() >= 1 && n.size() <= 24 && n.matches('^[^<>&"\\x00-\\x1f]+$'); }
+    match /chessGroups/{g} {
+      allow get: if isSignedIn() && request.auth.uid in resource.data.m;
+      allow list: if isSignedIn() && request.auth.uid in resource.data.m;
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['n', 'k', 'o', 'm', 'bn', 'op', 'jc', 't'])
+        && chessGroupName(request.resource.data.n) && request.resource.data.k in ['family', 'club']
+        && request.resource.data.o == request.auth.uid
+        && request.resource.data.m.keys().hasOnly([request.auth.uid]) && gameName(request.resource.data.m[request.auth.uid])
+        && request.resource.data.bn == {} && request.resource.data.op == true && chessCode(request.resource.data.jc)
+        && request.resource.data.t == request.time;
+      allow update: if isSignedIn() && (
+        // join: add only yourself, while joining is open, if you weren't removed
+        (resource.data.op == true && !(request.auth.uid in resource.data.m) && !(request.auth.uid in resource.data.bn)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m'])
+          && request.resource.data.m.diff(resource.data.m).affectedKeys() == [request.auth.uid].toSet()
+          && gameName(request.resource.data.m[request.auth.uid]) && request.resource.data.m.size() <= 50)
+        // leave (the maker deletes the group instead)
+        || (request.auth.uid in resource.data.m && request.auth.uid != resource.data.o
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m'])
+          && request.resource.data.m.diff(resource.data.m).affectedKeys() == [request.auth.uid].toSet()
+          && !(request.auth.uid in request.resource.data.m))
+        // the maker: rename, open or close joining, new code, remove members (they go on bn)
+        || (resource.data.o == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'op', 'jc', 'm', 'bn'])
+          && chessGroupName(request.resource.data.n) && request.resource.data.op is bool && chessCode(request.resource.data.jc)
+          && request.auth.uid in request.resource.data.m
+          && resource.data.m.keys().hasAll(request.resource.data.m.keys())
+          && request.resource.data.bn.keys().hasAll(resource.data.bn.keys()) && request.resource.data.bn.size() <= 200));
+      allow delete: if isSignedIn() && resource.data.o == request.auth.uid;
+    }
+    match /chessJoin/{code} {
+      allow get: if isSignedIn();
+      allow create: if isSignedIn() && chessCode(code)
+        && request.resource.data.keys().hasOnly(['g', 'n', 'k', 't'])
+        && exists(chessGroupDoc(request.resource.data.g)) && get(chessGroupDoc(request.resource.data.g)).data.o == request.auth.uid
+        && get(chessGroupDoc(request.resource.data.g)).data.jc == code
+        && chessGroupName(request.resource.data.n) && request.resource.data.k in ['family', 'club'] && request.resource.data.t == request.time;
+      allow delete: if isSignedIn() && (!exists(chessGroupDoc(resource.data.g)) || get(chessGroupDoc(resource.data.g)).data.o == request.auth.uid);
     }
 
     // ============================================================ BuildNest (buildnest.productadvisory.co)
