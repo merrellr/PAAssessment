@@ -42,26 +42,31 @@ const key = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k,
       }
     } else if (/^terms/.test(scn)){
       const dlg = () => $('pa-terms');
-      if (scn === 'termsold' || scn === 'termsdecline'){
-        t('an older account that never agreed to the terms is asked, in a dialog', !!dlg() && dlg().getAttribute('role') === 'dialog' && dlg().getAttribute('aria-modal') === 'true');
-        t('it links to the Terms of Use and the Privacy Policy', !!dlg().querySelector('a[href$="/terms-of-use"]') && !!dlg().querySelector('a[href$="/privacy-policy"]'));
-        t('"I agree" has the focus', document.activeElement === dlg().querySelector('.pt-yes'));
-        if (scn === 'termsold'){
+      if (scn === 'termsold' || scn === 'termsdecline' || scn === 'termsnorecord' || scn === 'termsv3'){
+        t('an account without the current Agreement version is asked, in a dialog', !!dlg() && dlg().getAttribute('role') === 'dialog' && dlg().getAttribute('aria-modal') === 'true');
+        t('it shows the version and effective date', /Version 4, effective December 31, 2026/.test(dlg().querySelector('.pt-date').textContent));
+        t('it lists what changed', dlg().querySelectorAll('.pt-body > ul:not(.pt-links) li').length === 5);
+        t('it links to the full Agreement and the Subprocessors page', !!dlg().querySelector('a[href="https://www.productadvisory.co/agreement"]') && !!dlg().querySelector('a[href="https://www.productadvisory.co/subprocessors"]'));
+        t('"Accept and continue" has the focus, and Sign out is there', document.activeElement === dlg().querySelector('.pt-yes') && /Accept and continue/.test(dlg().querySelector('.pt-yes').textContent) && /Sign out/.test(dlg().querySelector('.pt-no').textContent));
+        t('the wording says updated only to someone who agreed before', scn === 'termsv3' ? /updated/.test(dlg().querySelector('h2').textContent) : /Please review/.test(dlg().querySelector('h2').textContent));
+        t('no dashes in what it says', !/[\u2010-\u2015-]/.test(dlg().innerText));
+        dlg().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(50);
+        t('Escape does not dismiss it', !!dlg());
+        if (scn !== 'termsdecline'){
           dlg().querySelector('.pt-yes').click(); await sleep(200);
           const rec = window.__store['progress/uT'];
-          t('"I agree" saves when, on their record, and keeps everything else', rec && !!Date.parse(rec.agreedToTermsAt) && rec.profile && rec.profile.jobTitle === 'PM', JSON.stringify(rec));
+          t('Accept and continue saves the version and time on their record, and keeps everything else', rec && rec.acceptedAgreementVersion === 'Version 4' && !!Date.parse(rec.acceptedAgreementAt) && !!Date.parse(rec.agreedToTermsAt) && (scn === 'termsnorecord' || (rec.profile && rec.profile.jobTitle === 'PM')), JSON.stringify(rec));
           t('and the dialog goes away', !dlg());
         } else {
           dlg().querySelector('.pt-no').click(); await sleep(300);
-          t('"Sign out" signs them out without saving an agreement', !window.__store['progress/uT'].agreedToTermsAt && !dlg());
+          t('"Sign out" signs them out without saving an agreement', !window.__store['progress/uT'].acceptedAgreementVersion && !dlg());
         }
-      } else if (scn === 'termsagreed'){ t('an account that agreed is not asked', !dlg());
+      } else if (scn === 'termsagreed'){ t('an account that accepted this version is not asked', !dlg());
       } else if (scn === 'termsjustmade'){ t('a brand new account is not asked (its sign up page saves the agreement)', !dlg());
-      } else if (scn === 'termsnorecord'){ t('an account with no record yet is not asked', !dlg());
       }
       const u = { metadata: { creationTime: new Date(Date.now() - 864e5).toUTCString() } };
-      t('the rule: no agreement means ask; an agreement means not', window.PATermsNeeded({}, u, Date.now()) === true && window.PATermsNeeded({ agreedToTermsAt: '2026-12-31T00:00:00Z' }, u, Date.now()) === false);
-      t('an agreement from before the 12/30/2026 terms means ask again', window.PATermsNeeded({ agreedToTermsAt: '2026-01-01T00:00:00Z' }, u, Date.now()) === true);
+      t('the rule: no record or no version means ask; this version means not', window.PATermsNeeded(null, u, Date.now()) === true && window.PATermsNeeded({}, u, Date.now()) === true && window.PATermsNeeded({ acceptedAgreementVersion: 'Version 4' }, u, Date.now()) === false);
+      t('an older version, or only the old agreement date, means ask again', window.PATermsNeeded({ acceptedAgreementVersion: 'Version 3' }, u, Date.now()) === true && window.PATermsNeeded({ agreedToTermsAt: '2026-12-31T00:00:00Z' }, u, Date.now()) === true);
     } else if (scn === 'oldaccount'){
       t('an account made ten days ago does not ask', window.__calls.length === 0);
       t('the menu is unaffected', !!$('paAccountBtn'));

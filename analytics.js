@@ -29,7 +29,7 @@
   var MEASUREMENT_ID = 'G-4XFS1QWS9H';
   var KEEP = ['course', 'lesson', 'src', 'who', 'call', 'tool', 'host', 'asset'];
   var KEY = 'pa_cookie_consent';
-  var PRIVACY_URL = 'https://www.productadvisory.co/privacy-policy';
+  var PRIVACY_URL = 'https://www.productadvisory.co/agreement#data';
   // EEA (EU + Iceland, Liechtenstein, Norway), UK and Switzerland, for Google's own IP-based check.
   var STRICT = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU',
     'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];

@@ -140,7 +140,7 @@
     <p class="hint" style="margin-top:16px;">The email is addressed to <span class="contact-email"></span> with your answers already filled in. Nothing is lost.</p>
   </div>
 
-  <p class="foot">We only use what you share here to reply to you. <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a></p>
+  <p class="foot">We only use what you share here to reply to you. <a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener">Agreement</a> · <a href="https://www.productadvisory.co/subprocessors" target="_blank" rel="noopener">Subprocessors</a></p>
 </div>
 
 <script type="module">
@@ -339,7 +339,7 @@ function renderContact(stage){
   consent.addEventListener('change', () => { state.consent = consent.checked; });
   stage.appendChild(el('label', { class: 'check-row' }, consent,
     el('span', null, 'OK to contact me about this request. I have read the ',
-      el('a', { href: 'https://www.productadvisory.co/privacy-policy', target: '_blank', rel: 'noopener', text: 'Privacy Policy' }), '.')));
+      el('a', { href: 'https://www.productadvisory.co/agreement#data', target: '_blank', rel: 'noopener', text: 'Privacy Policy' }), '.')));
 }
 
 /* -------------------------------------------------------------- moving on */

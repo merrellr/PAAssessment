@@ -65,7 +65,7 @@ async function settle(){ for (let i = 0; i < 80 && $('stateLoading').style.displ
       t('Create account reveals name, confirm password and the terms box', $('authName').style.display === 'block' && $('authPasswordConfirm').style.display === 'block' && $('termsRow').style.display === 'flex' && $('authSubmit').textContent === 'Create account');
       {
         const links = Array.prototype.map.call(document.querySelectorAll('#termsRow a'), a => a.textContent + '=' + a.getAttribute('href'));
-        t('the sign up notice says "By creating an account you agree to the Terms of Use and Privacy Policy", both linked', /By creating an account you agree to the Terms of Use and Privacy Policy/.test($('termsRow').textContent.replace(/\s+/g, ' ')) && links.join() === 'Terms of Use=https://www.productadvisory.co/terms-of-use,Privacy Policy=https://www.productadvisory.co/privacy-policy', links.join());
+        t('the sign up notice says "By creating an account you agree to the Terms of Use and Privacy Policy", both linked', /By creating an account you agree to the Terms of Use and Privacy Policy/.test($('termsRow').textContent.replace(/\s+/g, ' ')) && links.join() === 'Terms of Use=https://www.productadvisory.co/agreement,Privacy Policy=https://www.productadvisory.co/agreement#data', links.join());
         const g = document.querySelector('#stateAuth .small'); t('the Google button has the same notice, both linked', !!g && /By continuing with Google, you agree to the Terms of Use and Privacy Policy/.test(g.textContent.replace(/\s+/g, ' ')) && g.querySelectorAll('a').length === 2);
       }
       $('authEmail').value = 'x@y.com'; $('authPassword').value = 'longenough1'; $('authSubmit').click(); await sleep(60);
@@ -76,7 +76,7 @@ async function settle(){ for (let i = 0; i < 80 && $('stateLoading').style.displ
       t('accepting the terms is required', /Terms/.test(txt('authError')));
       $('agreeTerms').checked = true; $('authSubmit').click(); await settle();
       t('creating an account carries straight on to the invitation', shown() === 'stateProblem' || shown() === 'stateConsent', shown());
-      t('a new account gets its own progress record with the terms date', window.__store['progress/uCreated'] && !!window.__store['progress/uCreated'].agreedToTermsAt);
+      t('a new account gets its own progress record with the Agreement version and date', window.__store['progress/uCreated'] && !!window.__store['progress/uCreated'].agreedToTermsAt && window.__store['progress/uCreated'].acceptedAgreementVersion === 'Version 4');
       t('they are not joined until they accept', !window.__store['memberships/uCreated']);
     } else if (scn === 'badtoken'){
       t('a malformed link says the invite isn\'t valid', shown() === 'stateProblem' && /isn't valid/.test(txt('problemTitle')), shown() + ' ' + txt('problemTitle'));

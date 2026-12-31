@@ -585,7 +585,7 @@
           <div class="field-error" id="signupConfirmError"></div>
           <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.7812rem; color:var(--ink); margin:10px 0 14px; cursor:pointer;">
             <input type="checkbox" id="signupAgreeTerms" style="margin-top:2px;">
-            <span>By creating an account you agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+            <span>By creating an account you agree to the <a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/agreement#data" target="_blank" rel="noopener">Privacy Policy</a>.</span>
           </label>
           <div class="field-error" id="signupTermsError"></div>
           <div class="field-error" id="signupGeneralError"></div>
@@ -604,8 +604,8 @@
 
 <div class="site-foot" style="max-width:1040px; width:100%; margin:20px auto 0; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
   © <span id="footerYear"></span> Product Advisory, LLC. All rights reserved. &nbsp;·&nbsp;
-  <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Privacy Policy</a> &nbsp;·&nbsp;
-  <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Terms of Use</a> &nbsp;·&nbsp;
+  <a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Agreement</a> &nbsp;·&nbsp;
+  <a href="https://www.productadvisory.co/subprocessors" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Subprocessors</a> &nbsp;·&nbsp;
   <a href="#" data-cookie-settings style="color:var(--gray); text-decoration:underline;">Cookie settings</a>
 </div>
 
@@ -614,6 +614,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/fireba
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
+import { agreementFields } from './agreement-core.js';   // the Agreement version a sign up accepts
 const firebaseConfig = {
   apiKey: "AIzaSyAcECtS5c6WeOhKlwRK-LYFE47npbuq_eU",
   authDomain: "auth.productadvisory.co",
@@ -727,7 +728,7 @@ window.handleCreateAccountFromResults = async function(){
     sendEmailVerification(cred.user).catch(() => {}); // same as the dashboard signup; not enforced yet
     await setDoc(doc(db, 'progress', cred.user.uid), {
       courses: {},
-      agreedToTermsAt: new Date().toISOString()
+      ...agreementFields()
     }, { merge: true });
     try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'email', from: 'skill_check' }); } catch (e) { /* no analytics */ }
     await window.saveAssessmentResult(window.__assessmentResultObj || null);

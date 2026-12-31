@@ -24,6 +24,7 @@
   if (/^terms/.test(scn) && scn !== 'termsagreed') window.__termsUnset = true;
   window.__seed = function(store, Timestamp){
     if (/^terms/.test(scn) && scn !== 'termsnorecord') store['progress/uT'] = { courses: {}, profile: { jobTitle: 'PM' } };
+    if (scn === 'termsv3') store['progress/uT'] = { courses: {}, profile: { jobTitle: 'PM' }, agreedToTermsAt: '2026-12-30T12:00:00.000Z', acceptedAgreementVersion: 'Version 3' };
     if (scn === 'admin') store['memberships/uAdm'] = { orgId: 'orgA', role: 'admin', status: 'active' };
     if (scn === 'removedadmin') store['memberships/uAdm'] = { orgId: 'orgA', role: 'admin', status: 'removed' };
     if (scn === 'memberrole') store['memberships/uAdm'] = { orgId: 'orgA', role: 'member', status: 'active' };

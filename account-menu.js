@@ -7,6 +7,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/fireba
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit, where, writeBatch, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { hasTwoStep, twoStepOffered } from "./two-step.js";
+import { AGREEMENT_VERSION, AGREEMENT_EFFECTIVE_DATE, AGREEMENT_CHANGES, AGREEMENT_URL, SUBPROCESSORS_URL, agreementFields, agreementNeeded } from "./agreement-core.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAcECtS5c6WeOhKlwRK-LYFE47npbuq_eU",
@@ -441,50 +442,48 @@ if (window.self === window.top) {
       const snap = await getDoc(doc(db, 'progress', user.uid));
       if (photoUid === user.uid) setPhoto(snap.exists() && snap.data().profile ? snap.data().profile.photo : '');
       if (photoUid === user.uid) syncTours(user, snap.exists() ? snap.data().toursTaken : null);
-      if (photoUid === user.uid && snap.exists()) termsCheck(user, snap.data());   // no record yet: nothing to ask on
+      if (photoUid === user.uid) termsCheck(user, snap.exists() ? snap.data() : null);   // no record: asked too (a brand new account gets a few minutes)
     } catch (e) { /* keep the cached one */ }
   }
 
-  /* Agreeing to the Terms of Use and Privacy Policy. Every way of signing up asks for it (a box to tick, or the line
-     by "Continue with Google") and keeps the time on the account (progress/{uid}.agreedToTermsAt). Accounts from
-     before that, and anyone who hasn't agreed since the terms last changed, are asked once, here, on whatever page
-     they open: "I agree" saves it; "Sign out" leaves. Brand-new accounts are left alone for a few minutes while
-     their sign up page saves it.
-     When the terms change: set TERMS_UPDATED to that date (YYYY-MM-DD) and everyone who agreed before it is asked
-     again, with TERMS_CHANGED as the reason. */
-  const TERMS_UPDATED = '2026-12-30';   // Privacy Policy and Terms of Use effective 12/30/2026
-  const TERMS_CHANGED = 'We have updated our Terms of Use and Privacy Policy.';
-  const TERMS_URL = 'https://www.productadvisory.co/terms-of-use', PRIVACY_URL = 'https://www.productadvisory.co/privacy-policy';
-  function termsNeeded(data, user, now){
-    const made = user.metadata && user.metadata.creationTime ? Date.parse(user.metadata.creationTime) : 0;
-    if (made && now - made < 10 * 60 * 1000) return false;          // just signed up: their sign up page saves it
-    const at = Date.parse((data && data.agreedToTermsAt) || '') || 0;
-    if (!at) return true;
-    return !!TERMS_UPDATED && at < Date.parse(TERMS_UPDATED + 'T00:00:00Z');
-  }
-  window.PATermsNeeded = termsNeeded;   // for the tests
+  /* The Agreement (one Terms of Use and Privacy Policy, agreement-core.js). Every way of signing up saves the version
+     accepted on the account (progress/{uid}.acceptedAgreementVersion). Anyone whose saved version is missing or
+     older is asked here, on whatever page they open, before they can use it: the gate shows the version and date,
+     what changed, and links to the Agreement and the Subprocessors page. "Accept and continue" saves the version and
+     time, then the page carries on; "Sign out" leaves. It can't be dismissed any other way. Brand new accounts are
+     left alone for a few minutes while their sign up page saves it. Games and Guide check the same record. */
+  window.PATermsNeeded = agreementNeeded;   // for the tests
   function termsCheck(user, data){
-    if (!termsNeeded(data, user, Date.now()) || document.getElementById('pa-terms') || /\/join(\.html)?$/.test(location.pathname)) return;
+    if (!agreementNeeded(data, user, Date.now()) || document.getElementById('pa-terms') || /\/join(\.html)?$/.test(location.pathname)) return;
     const css = document.createElement('style');
-    css.textContent = '#pa-terms{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(10,18,32,.55);}' +
-      '#pa-terms .pt-box{width:min(460px,100%);background:var(--surface,#fff);color:var(--ink,#16213E);border:1px solid var(--line,#E3E9F0);border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(10,18,32,.3);font:15px/1.55 var(--sans,system-ui,sans-serif);}' +
-      '#pa-terms h2{margin:0 0 8px;font:700 1.2rem var(--display,var(--sans,system-ui));color:var(--navy-deep,#12305e);}' +
-      '#pa-terms p{margin:0 0 12px;color:var(--ink-soft,#4B5768);}#pa-terms a{color:var(--cyan-ink,var(--navy,#1A4584));}' +
-      '#pa-terms .pt-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px;}' +
-      '#pa-terms button{min-height:42px;padding:0 18px;border-radius:21px;font:700 .95rem var(--sans,system-ui);cursor:pointer;}' +
+    css.textContent = 'html:has(#pa-terms){overflow:hidden}#pa-terms .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
+      '#pa-terms{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(10,18,32,.55);}' +
+      '#pa-terms .pt-box{display:flex;flex-direction:column;width:min(520px,100%);max-height:calc(100dvh - 32px);background:var(--surface,#fff);color:var(--ink,#16213E);border:1px solid var(--line,#E3E9F0);border-radius:16px;box-shadow:0 24px 60px rgba(10,18,32,.3);font:15px/1.55 var(--sans,system-ui,sans-serif);overflow:hidden;}' +
+      '#pa-terms .pt-head{padding:22px 24px 8px;}#pa-terms .pt-body{padding:0 24px;overflow:auto;flex:1 1 auto;}#pa-terms .pt-foot{padding:14px 24px 20px;border-top:1px solid var(--line,#E3E9F0);}' +
+      '#pa-terms h2{margin:0 0 4px;font:700 1.2rem var(--display,var(--sans,system-ui));color:var(--navy-deep,#12305e);}' +
+      '#pa-terms .pt-date{margin:0;font-size:.85rem;color:var(--ink-soft,#4B5768);}' +
+      '#pa-terms p{margin:0 0 12px;color:var(--ink-soft,#4B5768);}#pa-terms a{color:var(--cyan-ink,var(--navy,#1A4584));font-weight:600;}' +
+      '#pa-terms ul{margin:0 0 14px;padding-left:1.2em;color:var(--ink,#16213E);}#pa-terms li{margin:0 0 6px;}' +
+      '#pa-terms .pt-links{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;}' +
+      '#pa-terms .pt-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}' +
+      '#pa-terms button{min-height:44px;padding:0 18px;border-radius:22px;font:700 .95rem var(--sans,system-ui);cursor:pointer;}' +
       '#pa-terms .pt-yes{border:0;background:linear-gradient(135deg,#1c4587,#2a7fb8);color:#fff;}' +
       '#pa-terms .pt-no{border:1.5px solid var(--line,#E3E9F0);background:none;color:var(--ink-soft,#4B5768);}' +
-      '#pa-terms button:focus-visible{outline:3px solid var(--cyan,#35C2E8);outline-offset:2px;}#pa-terms .pt-err{color:#b42318;min-height:1.2em;margin:8px 0 0;}';
+      '#pa-terms button:focus-visible,#pa-terms a:focus-visible{outline:3px solid var(--cyan,#35C2E8);outline-offset:2px;}#pa-terms .pt-err{color:#b42318;min-height:1.2em;margin:8px 0 0;}';
     const box = document.createElement('div');
     box.id = 'pa-terms';
-    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'pa-terms-h');
-    const updated = !!(data && data.agreedToTermsAt);
-    box.innerHTML = '<div class="pt-box"><h2 id="pa-terms-h">' + (updated ? 'Our terms have changed' : 'One quick thing before you go on') + '</h2>' +
-      '<p>' + (updated ? TERMS_CHANGED + ' ' : '') + 'To keep using Product Advisory Learning, please confirm that you agree to our ' +
-      '<a href="' + TERMS_URL + '" target="_blank" rel="noopener">Terms of Use</a> and <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">Privacy Policy</a>. ' +
-      'Your account, courses and progress stay just as they are.</p>' +
-      '<div class="pt-row"><button type="button" class="pt-no">Sign out</button><button type="button" class="pt-yes">I agree</button></div>' +
-      '<p class="pt-err" role="alert"></p></div>';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'pa-terms-h'); box.setAttribute('aria-describedby', 'pa-terms-d');
+    const updated = !!(data && (data.acceptedAgreementVersion || data.agreedToTermsAt));
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    box.innerHTML = '<div class="pt-box"><div class="pt-head"><h2 id="pa-terms-h">' + (updated ? 'We have updated our Agreement' : 'Please review our Agreement') + '</h2>' +
+      '<p class="pt-date">' + esc(AGREEMENT_VERSION) + ', effective ' + esc(AGREEMENT_EFFECTIVE_DATE) + '</p></div>' +
+      '<div class="pt-body"><p id="pa-terms-d">' + (updated ? 'Here is what changed:' : 'Our Terms of Use and Privacy Policy are one Agreement. In short:') + '</p>' +
+      '<ul>' + AGREEMENT_CHANGES.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul>' +
+      '<ul class="pt-links"><li><a href="' + AGREEMENT_URL + '" target="_blank" rel="noopener">Read the full Agreement<span class="sr-only"> (opens in a new tab)</span></a></li>' +
+      '<li><a href="' + SUBPROCESSORS_URL + '" target="_blank" rel="noopener">See our Subprocessors<span class="sr-only"> (opens in a new tab)</span></a></li></ul>' +
+      '<p>Choose Accept and continue to keep using Product Advisory Learning. Your account, courses and progress stay just as they are.</p></div>' +
+      '<div class="pt-foot"><div class="pt-row"><button type="button" class="pt-no">Sign out</button><button type="button" class="pt-yes">Accept and continue</button></div>' +
+      '<p class="pt-err" role="alert"></p></div></div>';
     document.head.appendChild(css);
     document.body.appendChild(box);
     const yes = box.querySelector('.pt-yes'), no = box.querySelector('.pt-no'), err = box.querySelector('.pt-err');
@@ -492,14 +491,14 @@ if (window.self === window.top) {
     yes.addEventListener('click', async () => {
       yes.disabled = true; err.textContent = '';
       try {
-        await setDoc(doc(db, 'progress', user.uid), { agreedToTermsAt: new Date().toISOString() }, { merge: true });
+        await setDoc(doc(db, 'progress', user.uid), agreementFields(), { merge: true });
         close();
-        try { if (window.PAAnalytics) window.PAAnalytics.event('terms_accept', { reason: updated ? 'updated' : 'existing_account' }); } catch (e) { /* no analytics */ }
+        try { if (window.PAAnalytics) window.PAAnalytics.event('terms_accept', { reason: updated ? 'updated' : 'existing_account', version: AGREEMENT_VERSION }); } catch (e) { /* no analytics */ }
       } catch (e) { yes.disabled = false; err.textContent = 'That didn\'t save. Please check your connection and try again.'; }
     });
     no.addEventListener('click', () => { signOut(auth).finally(close); });   // each page shows its own signed out view
-    // keep the keyboard inside the dialog
     box.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); return; }   // it can only be answered
       if (e.key !== 'Tab') return;
       const f = [...box.querySelectorAll('a, button:not([disabled])')];
       if (!f.length) return;

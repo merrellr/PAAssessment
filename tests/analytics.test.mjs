@@ -128,7 +128,7 @@ console.log('--- the notice is wired into the pages ---');
   t('the Profile menus no longer carry it (one place: My Profile)', !/Cookie settings/.test(menu) && !/Cookie settings/.test(read('lms-dashboard.html').split('id="profileDropdown"')[1].split('</div>\n    </div>')[0]));
   const an = read('analytics.js');
   t('no Google script is added except inside start()', (an.match(/googletagmanager/g) || []).length === 1 && /function start\(env\)[\s\S]*googletagmanager/.test(an));
-  t('the notice links to the Privacy Policy used elsewhere on the site', an.indexOf('https://www.productadvisory.co/privacy-policy') > -1);
+  t('the notice links to the Privacy Policy used elsewhere on the site', an.indexOf('https://www.productadvisory.co/agreement#data') > -1);
 }
 
 // Events: only when analytics is running, only well-formed names

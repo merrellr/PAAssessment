@@ -132,6 +132,7 @@ $menu = [System.IO.File]::ReadAllText("$repo\account-menu.js") -replace $fb, './
 [System.IO.File]::WriteAllText("$site\account-menu.js", $menu)
 $twoStep = [System.IO.File]::ReadAllText("$repo\two-step.js") -replace $fb, './fake-firebase.js'
 [System.IO.File]::WriteAllText("$site\two-step.js", $twoStep)
+Copy-Item "$repo\agreement-core.js" $site
 
 function Build-Page($page, $out, $seedScript, $testScript) {
   $html = [System.IO.File]::ReadAllText("$repo\$page") -replace $fb, './fake-firebase.js'
@@ -303,7 +304,7 @@ try {
   foreach ($s in 'plain', 'noname', 'owner', 'admin', 'removedadmin', 'memberrole', 'signedout') {
     $results += Run-Page "profile menu: $s" "$base/menu-test.html?scn=$s" 30000
   }
-  foreach ($s in 'termsold', 'termsdecline', 'termsagreed', 'termsjustmade', 'termsnorecord') {
+  foreach ($s in 'termsold', 'termsdecline', 'termsagreed', 'termsjustmade', 'termsnorecord', 'termsv3') {
     $results += Run-Page "profile menu: $s" "$base/menu-test.html?scn=$s" 30000
   }
   foreach ($s in 'newaccount', 'oldaccount', 'welcomedone', 'welcomefail', 'welcomedown') {

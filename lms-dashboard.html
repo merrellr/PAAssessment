@@ -598,7 +598,7 @@
           <svg class="g-logo" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.57-5.17 3.57-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.11A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.28V6.61H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.39l4-3.11z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.44-3.44C17.94 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.27 6.61l4 3.11C6.22 6.86 8.87 4.75 12 4.75z"/></svg>
           <span id="googleLabel">Continue with Google</span>
         </button>
-        <div id="googleTermsNote" class="lg-fine">By continuing with Google, you agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</div>
+        <div id="googleTermsNote" class="lg-fine">By continuing with Google, you agree to the <a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/agreement#data" target="_blank" rel="noopener">Privacy Policy</a>.</div>
 
         <div class="divider-row"><span>or with your email</span></div>
 
@@ -637,7 +637,7 @@
 
         <label id="termsCheckRow" class="lg-terms" style="display:none;">
           <input type="checkbox" id="agreeTermsCheckbox">
-          <span>I agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+          <span>I agree to the <a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/agreement#data" target="_blank" rel="noopener">Privacy Policy</a>.</span>
         </label>
 
         <div class="field-error" id="authError" role="alert"></div>
@@ -986,8 +986,8 @@
 
   <div class="site-foot" style="margin-top:40px; padding:20px 0; border-top:1px solid var(--line); text-align:center; font-size:0.75rem; color:var(--gray);">
     © <span id="footerYear"></span> Product Advisory, LLC. All rights reserved. &nbsp;·&nbsp;
-    <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Privacy Policy</a> &nbsp;·&nbsp;
-    <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Terms of Use</a>
+    <a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Agreement</a> &nbsp;·&nbsp;
+    <a href="https://www.productadvisory.co/subprocessors" target="_blank" rel="noopener" style="color:var(--gray); text-decoration:underline;">Subprocessors</a>
   </div>
 
 </div>
@@ -1091,6 +1091,7 @@ import {
   updatePassword, reauthenticateWithCredential, EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc as fsSetDoc, increment, collection, query, where, getDocs, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { agreementFields } from './agreement-core.js';   // the Agreement version a sign up accepts
 // Every write on this page goes through here, so the owner's demo mode (?demo=1, demo.js) never saves anything.
 const setDoc = (...a) => window.__paDemo ? Promise.resolve() : fsSetDoc(...a);
 const DEMO_ASKED = new URLSearchParams(location.search).get('demo') === '1';
@@ -1241,7 +1242,7 @@ window.handleAuthSubmit = async function(){
       sendEmailVerification(cred.user).catch(() => {});
       await setDoc(doc(db, 'progress', cred.user.uid), {
         courses: {},
-        agreedToTermsAt: new Date().toISOString()
+        ...agreementFields()
       }, { merge: true });
       try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'email', from: 'dashboard' }); } catch (e) { /* no analytics */ }
     } else {
@@ -1256,7 +1257,7 @@ window.handleGoogleSignIn = async function(){
   try {
     const result = await withTwoStep(auth, () => signInWithPopup(auth, new GoogleAuthProvider()));
     if (getAdditionalUserInfo(result)?.isNewUser){
-      await setDoc(doc(db, 'progress', result.user.uid), { agreedToTermsAt: new Date().toISOString() }, { merge: true });
+      await setDoc(doc(db, 'progress', result.user.uid), { ...agreementFields() }, { merge: true });
       try { if (window.PAAnalytics) window.PAAnalytics.event('sign_up', { method: 'google', from: 'dashboard' }); } catch (e) { /* no analytics */ }
     }
   } catch (err){

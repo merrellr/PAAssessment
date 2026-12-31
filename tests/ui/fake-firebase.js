@@ -1,5 +1,6 @@
 // A tiny in-memory stand-in for the Firebase pieces the pages use, so their
 // real code can be exercised in a plain browser with no network.
+import { AGREEMENT_VERSION } from './agreement-core.js';   // accounts in the tests have accepted the current Agreement
 const store = { 'platformAdmins/owner1': { note: 'owner' } };
 let counter = 0;
 export class Timestamp {
@@ -62,7 +63,7 @@ window.__store = store;
 window.__writeLog = [];
 if (window.__seed) window.__seed(store, Timestamp);
 // Accounts in the tests have agreed to the terms (account-menu.js asks anyone who hasn't), unless a test says otherwise.
-if (!window.__termsUnset) Object.keys(store).forEach(k => { if (/^progress\/[^/]+$/.test(k) && store[k] && !store[k].agreedToTermsAt) store[k].agreedToTermsAt = '2026-12-30T12:00:00.000Z'; });
+if (!window.__termsUnset) Object.keys(store).forEach(k => { if (/^progress\/[^/]+$/.test(k) && store[k]) { if (!store[k].agreedToTermsAt) store[k].agreedToTermsAt = '2026-12-31T12:00:00.000Z'; if (!store[k].acceptedAgreementVersion) store[k].acceptedAgreementVersion = AGREEMENT_VERSION; } });
 
 const authCbs = [];   // like the real SDK, every listener hears about every sign-in and sign-out
 function fireAuth(u){ authCbs.slice().forEach(cb => cb(u)); }

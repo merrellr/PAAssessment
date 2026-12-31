@@ -61,7 +61,7 @@ window.confirm = () => true;
       t('only their own work, most recently edited first', ids() === 'd2,d1');
       t('an untitled one says which tool it is, and when it was edited', /Untitled scorecard/.test(cards()[0].textContent) && /Scorecard/.test(cards()[0].textContent) && /Edited yesterday/.test(cards()[0].textContent) && /Edited 5 days ago/.test(cards()[1].textContent), cards()[0].textContent);
       t('a card opens in the workspace, in Learning (never the public site)', cards()[1].querySelector('h3 a').getAttribute('href') === '/my-tools?open=d1' || /\?open=d1$/.test(cards()[1].querySelector('h3 a').getAttribute('href')));
-      t('nothing on the page sends them to productadvisory.co except the footer\'s policies', Array.prototype.every.call(document.querySelectorAll('#hub a[href*="productadvisory.co"]'), a => /terms-of-use|privacy-policy/.test(a.href)));
+      t('nothing on the page sends them to productadvisory.co except the footer\'s policies', Array.prototype.every.call(document.querySelectorAll('#hub a[href*="productadvisory.co"]'), a => /\/(agreement|subprocessors)(#|$)/.test(a.href)));
       const starts = document.querySelectorAll('#startGrid .start');
       t('six tools to start, new or from the example, here', starts.length === 6 && /\?new=scorecard$/.test(starts[0].querySelector('a.new').getAttribute('href')) && /\?new=scorecard&start=example$/.test(starts[0].querySelector('a.ex').getAttribute('href')));
       t('the Playbook Templates start new only (a new one opens on a choice of the ten)', !!starts[5].querySelector('a.new') && !starts[5].querySelector('a.ex'));
