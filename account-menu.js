@@ -452,7 +452,7 @@ if (window.self === window.top) {
      their sign up page saves it.
      When the terms change: set TERMS_UPDATED to that date (YYYY-MM-DD) and everyone who agreed before it is asked
      again, with TERMS_CHANGED as the reason. */
-  const TERMS_UPDATED = '';
+  const TERMS_UPDATED = '2026-12-30';   // Privacy Policy and Terms of Use effective 12/30/2026
   const TERMS_CHANGED = 'We have updated our Terms of Use and Privacy Policy.';
   const TERMS_URL = 'https://www.productadvisory.co/terms-of-use', PRIVACY_URL = 'https://www.productadvisory.co/privacy-policy';
   function termsNeeded(data, user, now){
