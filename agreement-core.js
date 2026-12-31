@@ -4,9 +4,10 @@
    progress/{uid}.acceptedAgreementVersion is not this version is asked to accept when they next open a page
    (account-menu.js), and every sign up saves it (agreementFields). Games and Guide use the same accounts and the
    same record, so accepting in one is accepted in all three. Visible text uses no hyphens or dashes. */
-export const AGREEMENT_VERSION = 'Version 4';
+export const AGREEMENT_VERSION = 'Version 5';
 export const AGREEMENT_EFFECTIVE_DATE = 'December 31, 2026';
 export const AGREEMENT_CHANGES = [
+  'When a paid workspace ends, its admins still have 30 days to export its data. We no longer promise to delete it automatically after that. An admin can ask us to delete it at any time.',
   'Our Terms of Use and Privacy Policy are now one Agreement that covers every Product Advisory website and app.',
   'New sections on intellectual property, limits of liability, and refunds, billing and cancellation.',
   'Enterprise customers can sign an Order Form with custom pricing and invoicing.',

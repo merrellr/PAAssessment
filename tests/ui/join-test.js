@@ -76,7 +76,7 @@ async function settle(){ for (let i = 0; i < 80 && $('stateLoading').style.displ
       t('accepting the terms is required', /Terms/.test(txt('authError')));
       $('agreeTerms').checked = true; $('authSubmit').click(); await settle();
       t('creating an account carries straight on to the invitation', shown() === 'stateProblem' || shown() === 'stateConsent', shown());
-      t('a new account gets its own progress record with the Agreement version and date', window.__store['progress/uCreated'] && !!window.__store['progress/uCreated'].agreedToTermsAt && window.__store['progress/uCreated'].acceptedAgreementVersion === 'Version 4');
+      t('a new account gets its own progress record with the Agreement version and date', window.__store['progress/uCreated'] && !!window.__store['progress/uCreated'].agreedToTermsAt && window.__store['progress/uCreated'].acceptedAgreementVersion === 'Version 5');
       t('they are not joined until they accept', !window.__store['memberships/uCreated']);
     } else if (scn === 'badtoken'){
       t('a malformed link says the invite isn\'t valid', shown() === 'stateProblem' && /isn't valid/.test(txt('problemTitle')), shown() + ' ' + txt('problemTitle'));

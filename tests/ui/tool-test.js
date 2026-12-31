@@ -74,7 +74,7 @@ function done(){
       setVal('authPasswordConfirm', 'longenough1'); $('authSubmit').click(); await sleep(60);
       t('the Terms must be accepted', /Terms/.test(txt('authError')));
       $('agreeTerms').checked = true; $('authSubmit').click(); await sleep(400);
-      t('a new account gets its own progress record with the Agreement version and date', !!store()['progress/uCreated'] && !!store()['progress/uCreated'].agreedToTermsAt && store()['progress/uCreated'].acceptedAgreementVersion === 'Version 4');
+      t('a new account gets its own progress record with the Agreement version and date', !!store()['progress/uCreated'] && !!store()['progress/uCreated'].agreedToTermsAt && store()['progress/uCreated'].acceptedAgreementVersion === 'Version 5');
       t('and is asked to verify their email before voting', vis('verifyBanner') && !vis('authCard'));
     }
 
