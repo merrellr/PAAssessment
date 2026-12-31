@@ -687,8 +687,7 @@
     f.style.cssText = "max-width:1040px;width:100%;margin:28px auto 0;padding:18px 16px 24px;border-top:1px solid var(--line,#E3E9F0);text-align:center;font-size:0.75rem;color:var(--ink-soft,#4B5768);";
     var link = "color:inherit;text-decoration:underline;";
     f.innerHTML = "\u00a9 " + new Date().getFullYear() + " Product Advisory, LLC. &nbsp;\u00b7&nbsp; " +
-      '<a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener" style="' + link + '">Agreement</a> &nbsp;\u00b7&nbsp; ' +
-      '<a href="https://www.productadvisory.co/subprocessors" target="_blank" rel="noopener" style="' + link + '">Subprocessors</a> &nbsp;\u00b7&nbsp; ' +
+      '<a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener" style="' + link + '">Terms of Use</a> &nbsp;\u00b7&nbsp; ' +
       '<a href="#" data-cookie-settings style="' + link + '">Cookie settings</a>';
     document.body.appendChild(f);
   }
