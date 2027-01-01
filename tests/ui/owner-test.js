@@ -237,7 +237,7 @@ function finish(){
     const listText = textOf($('orgTableWrap'));
     const c = cellsOf();
     t('list row shows company, seats, active user count, created, last modified, notes and a View button',
-      /Acme Health/.test(c[0]) && c[1] === '3' && c[2] === '3' && c[3] === 'None' && /2026/.test(c[4]) && /2026/.test(c[5]) && /Pilot customer/.test(c[6]) && /Active/.test(c[7]) && /View/.test(c[8]), c.join(' | '));
+      /Acme Health/.test(c[0]) && c[1] === '3' && c[2] === '3' && c[3] === 'None' && c[4].includes(String(new Date().getFullYear())) && c[5].includes(String(new Date().getFullYear())) && /Pilot customer/.test(c[6]) && /Active/.test(c[7]) && /View/.test(c[8]), c.join(' | '));
     t('the list no longer shows the priority areas', !/Customer & Market|Priority|Discovery/.test(listText));
     if (stopAt === 4) return finish();
 

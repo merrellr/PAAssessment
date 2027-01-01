@@ -156,6 +156,9 @@ async function readBlob(d){ return await d.blob.text(); }
       t('the owner can end a company admin\'s membership', window.__store['memberships/uAdmin'].status === 'removed' && !rowFor('teamWrap', 'Ann Admin') && /Ann Admin/.test($('formerWrap').textContent), window.__store['memberships/uAdmin'].status);
     } else if (scn === 'admin') {
       t('a company with people already in it has no setup steps', $('setupCard').hidden);
+      t('Builder Path: the level lock starts off and can be saved by the admin', !$('builderLock').checked && !$('builderSave').disabled && /own pace/.test($('builderMsg').textContent));
+      $('builderLock').checked = true; $('builderSave').click(); await sleep(200);
+      t('Builder Path: turning the lock on saves only lockLevels and the time', window.__store['orgBuilder/orgA'] && window.__store['orgBuilder/orgA'].lockLevels === true && Object.keys(window.__store['orgBuilder/orgA']).sort().join() === 'lockLevels,updatedAt' && /in order/.test($('builderMsg').textContent));
       t('Slack: not connected, with Add to Slack for the admin', /Not connected/.test(txt('slackBody')) && !!$('slackConnectBtn'));
       /* ---------------- a normal company admin ---------------- */
       t('the page opens for the admin', shown() === 'page', shown());
@@ -386,7 +389,7 @@ async function readBlob(d){ return await d.blob.text(); }
 
       /* admins can only touch invitations */
       const paths = window.__writeLog.map(w => w.path);
-      t('the admin wrote only invitation documents, activity-log entries and weekly snapshots (never the company, memberships or anyone\'s results)', paths.length > 0 && paths.every(p => /^invites\//.test(p) || /^orgs\/orgA\/audit\//.test(p) || /^orgs\/orgA\/snapshots\//.test(p)), paths.filter(p => !/^invites\//.test(p) && !/^orgs\/orgA\/audit\//.test(p) && !/^orgs\/orgA\/snapshots\//.test(p)).join());
+      t('the admin wrote only invitation documents, activity-log entries, weekly snapshots and the Builder Path setting (never the company, memberships or anyone\'s results)', paths.length > 0 && paths.every(p => p === 'orgBuilder/orgA' || /^invites\//.test(p) || /^orgs\/orgA\/audit\//.test(p) || /^orgs\/orgA\/snapshots\//.test(p)), paths.filter(p => p !== 'orgBuilder/orgA' && !/^invites\//.test(p) && !/^orgs\/orgA\/audit\//.test(p) && !/^orgs\/orgA\/snapshots\//.test(p)).join());
       const auditNow = () => Object.keys(window.__store).filter(k => k.indexOf('orgs/orgA/audit/') === 0).map(k => window.__store[k]);
       t('creating, renewing and revoking invitations were each recorded in the activity log, by the admin, with their email',
         auditNow().filter(e => e.action === 'invite.created' && e.actorUid === 'uAdmin' && e.actorEmail === 'ann@acme.com').length >= 3 && auditNow().some(e => e.action === 'invite.renewed') && auditNow().some(e => e.action === 'invite.revoked' && e.targetEmail === 'fresh2@acme.com'),

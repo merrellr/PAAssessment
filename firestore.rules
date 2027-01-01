@@ -320,6 +320,17 @@ service cloud.firestore {
     // dashboard uses it only to break ties between equally good recommendations.
     // It can only be written together with the company record: the rule below
     // refuses any copy that does not match the company's own list.
+    // The Builder Path setting (builder.html, company.html): when lockLevels is true, members work through the
+    // levels in order and add a sentence on how they applied each lesson. Members read it; admins set it.
+    match /orgBuilder/{orgId} {
+      allow get: if isPlatformOwner() || isActiveAdminOf(orgId) || isActiveMemberOf(orgId);
+      allow create, update: if (isPlatformOwner() || isActiveAdminOf(orgId))
+        && request.resource.data.keys().hasOnly(['lockLevels', 'updatedAt'])
+        && request.resource.data.lockLevels is bool
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /orgFocus/{orgId} {
       allow get: if isPlatformOwner() || isActiveAdminOf(orgId) || isActiveMemberOf(orgId);
 

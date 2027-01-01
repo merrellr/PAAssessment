@@ -18,7 +18,7 @@
   var NAMES = {
     coachHome: 'Up next', assignedHome: 'Assigned to you', homePlan: 'Your study plan', homeLoop: 'Ways in', homeSteps: 'Resume and next course',
     growthPanel: 'Your growth', skillAdvice: 'Skill advice', weeklyHabit: 'This week\u2019s habit', communityPrompt: 'Community prompt',
-    spacedReviewCard: 'Quick refresher', badgeTile: 'Badges', homeTools: 'My Toolkits', homeNotes: 'Notes', homeReadiness: 'Readiness', targetTile: 'Role targets'
+    spacedReviewCard: 'Quick refresher', badgeTile: 'Badges', homeTools: 'My Toolkits', builderHome: 'Builder Path', homeNotes: 'Notes', homeReadiness: 'Readiness', targetTile: 'Role targets'
   };
   var defaults = {}, saveRemote = null, timer = null, dlg = null, openGroup = null;
 

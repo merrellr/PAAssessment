@@ -456,6 +456,22 @@ await allow('after leaving, they still use their own progress as always', () => 
 await allow('a removed member can join a NEW company with a new invite',
   () => join(asUser('removedR', 'r@a.com'), 'removedR', 'r@a.com', 'tokB', { orgId: 'orgB', orgName: 'Beta' }, {}, true));
 
+console.log('\n--- Builder Path company setting (orgBuilder) ---');
+const lock = (on, over = {}) => Object.assign({ lockLevels: on, updatedAt: serverTimestamp() }, over);
+await allow('a company admin turns the level lock on', () => setDoc(doc(adminA, 'orgBuilder/orgA'), lock(true)));
+await allow('and off again', () => setDoc(doc(adminA, 'orgBuilder/orgA'), lock(false)));
+await allow('the owner sets it for any company', () => setDoc(doc(owner, 'orgBuilder/orgEdit'), lock(true)));
+await allow('a member of the company reads it', () => getDoc(doc(memberA, 'orgBuilder/orgA')));
+await deny('a member cannot change it', () => setDoc(doc(memberA, 'orgBuilder/orgA'), lock(false)));
+await deny('an admin of another company cannot change it', () => setDoc(doc(adminB, 'orgBuilder/orgA'), lock(false)));
+await deny('a removed admin cannot change it', () => setDoc(doc(exAdminA, 'orgBuilder/orgA'), lock(false)));
+await deny('a stranger cannot read it', () => getDoc(doc(stranger, 'orgBuilder/orgA')));
+await deny('it must be true or false', () => setDoc(doc(adminA, 'orgBuilder/orgA'), lock('yes')));
+await deny('extra fields are refused', () => setDoc(doc(adminA, 'orgBuilder/orgA'), lock(true, { note: 'hi' })));
+await deny('the time must be the server\'s', () => setDoc(doc(adminA, 'orgBuilder/orgA'), { lockLevels: true, updatedAt: Timestamp.fromDate(new Date(2020, 1, 1)) }));
+await deny('it cannot be deleted', () => deleteDoc(doc(adminA, 'orgBuilder/orgA')));
+await allow('a person saves their own Builder Path progress', () => setDoc(doc(memberA, 'progress/memberA'), { builder: { route: 'design', done: { dfail: { at: '2027-01-01T20:00:00Z', note: '' } } } }, { mergeFields: ['builder'] }));
+
 console.log('\n--- company focus list (orgFocus) ---');
 const saveFocus = (db, orgId, list, over = {}) => {
   const b = writeBatch(db);

@@ -596,6 +596,21 @@
       </div>
     </div>
 
+    <div class="card" id="builderCard">
+      <div class="section-head">
+        <div>
+          <h2>Builder Path</h2>
+          <div class="hint" style="margin:4px 0 0;">Short lessons in three levels for designers and engineers building with AI. <a href="/builder">Open the Builder Path</a></div>
+        </div>
+      </div>
+      <label style="display:flex; gap:10px; align-items:flex-start; margin:14px 0 6px; font-weight:700; cursor:pointer;"><input type="checkbox" id="builderLock" style="width:20px; height:20px; margin:2px 0 0; flex:none;"> Ask for the levels in order</label>
+      <div class="hint">When this is on, each level opens once every lesson in the level before it is done, and people add a sentence on how they applied each lesson. When it is off, everyone is trusted to go at their own pace.</div>
+      <div class="btn-row" style="margin-top:12px; align-items:center;">
+        <button class="btn btn-primary btn-small" id="builderSave" type="button">Save</button>
+        <span class="hint" id="builderMsg" role="status" style="margin:0;"></span>
+      </div>
+    </div>
+
     <div class="card" id="stylesCard">
       <div class="section-head">
         <div>
@@ -868,6 +883,15 @@ async function loadAll(){
     console.error('Could not read the work styles settings:', err);
     data.styles.error = true;
   }
+  // The Builder Path setting (orgBuilder): whether members work through the levels in order.
+  data.builder = { lock: false, error: false };
+  try {
+    const bp = await getDoc(doc(db, 'orgBuilder', id));
+    data.builder.lock = !!(bp.exists() && bp.data().lockLevels === true);
+  } catch (err){
+    console.error('Could not read the Builder Path setting:', err);
+    data.builder.error = true;
+  }
   // Slack (orgSlack): the connection, the channel and what is on. The token itself never leaves the server.
   data.slack = { s: null, error: false };
   try {
@@ -956,6 +980,7 @@ function renderAll(){
   renderReport();
   renderRollup();
   renderFocus();
+  renderBuilder();
   renderAssignments();
   renderGuides();
   renderShapeTeam();
@@ -1899,6 +1924,30 @@ async function removeStyleGrant(id){
     $('stMsg').textContent = 'Access removed.';
   } catch (err){ $('stMsg').textContent = "Couldn't remove it. Please try again."; }
 }
+function renderBuilder(){
+  const b = data.builder || { lock: false, error: false };
+  const canEdit = !isArchived();   // only admins and the platform owner reach this page
+  $('builderLock').checked = b.lock;
+  $('builderLock').disabled = !canEdit || b.error;
+  $('builderSave').disabled = !canEdit || b.error;
+  $('builderMsg').textContent = b.error ? 'The Builder Path setting could not load. The latest security rules may not be published yet.' : (b.lock ? 'On: levels in order.' : 'Off: everyone goes at their own pace.');
+}
+$('builderSave').addEventListener('click', async () => {
+  const want = $('builderLock').checked;
+  $('builderSave').disabled = true;
+  $('builderMsg').textContent = 'Saving…';
+  try {
+    await setDoc(doc(db, 'orgBuilder', org.id), { lockLevels: want, updatedAt: serverTimestamp() });
+    data.builder.lock = want;
+    renderBuilder();
+    $('builderMsg').textContent = want ? 'Saved. Levels now open in order.' : 'Saved. Everyone goes at their own pace.';
+  } catch (err){
+    console.error('Could not save the Builder Path setting:', err);
+    $('builderMsg').textContent = 'That did not save. Try again in a moment.';
+    $('builderSave').disabled = false;
+  }
+});
+
 function isAdminHere(){ return !!(data.memberships || []).find(m => auth.currentUser && m.id === auth.currentUser.uid && m.role === 'admin' && m.status === 'active'); }
 async function saveStyles(){
   const O = window.StylesOrgCore, btn = $('stSave');

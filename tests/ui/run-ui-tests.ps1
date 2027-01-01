@@ -67,6 +67,8 @@ Copy-Item "$repo\whats-new-core.js" $site
 Copy-Item "$repo\whats-new-data.js" $site
 Copy-Item "$repo\whats-new-ui.js" $site
 Copy-Item "$repo\guides-core.js" $site
+Copy-Item "$repo\builder-core.js" $site
+Copy-Item "$repo\builder-content.js" $site
 Copy-Item "$repo\compass.css" $site
 Copy-Item "$repo\learning-home-core.js" $site
 Copy-Item "$repo\coach-core.js" $site
@@ -146,6 +148,7 @@ function Build-Page($page, $out, $seedScript, $testScript) {
 Build-Page 'owner.html' 'owner-test.html' $null 'owner-test.js'
 Build-Page 'guide-studio.html' 'studio-test.html' 'studio-seed.js' 'studio-test.js'
 Build-Page 'guides.html' 'guides-test.html' 'guides-seed.js' 'guides-test.js'
+Build-Page 'builder.html' 'builder-test.html' 'builder-seed.js' 'builder-test.js'
 Build-Page 'join.html' 'join-test.html' 'join-seed.js' 'join-test.js'
 Build-Page 'lms-dashboard.html' 'dash-test.html' 'dash-seed.js' 'dash-test.js'
 Build-Page 'lms-dashboard.html' 'twostep-test.html' 'twostep-seed.js' 'twostep-test.js'
@@ -227,6 +230,7 @@ try {
   foreach ($s in 'member', 'empty', 'off', 'nocompany', 'removed', 'signedout') { $results += Run-Page "company guides: $s" "$base/guides-test.html?scn=$s" 25000 }
   $results += Run-Page "company guides: deeplink" "$base/guides-test.html?scn=deeplink&g=g2" 25000
   $results += Run-Page "company guides: hidden" "$base/guides-test.html?scn=hidden&g=g3" 25000
+  foreach ($s in 'new', 'locked', 'deeplink', 'signedout') { $results += Run-Page "builder path: $s" "$base/builder-test.html?scn=$s" 30000 }
   foreach ($s in 'ready', 'admin', 'nophone', 'rejoin', 'denied', 'flaky', 'sharefail', 'signedout', 'notfound', 'expired', 'revoked', 'used', 'elsewhere', 'herealready', 'joinedbefore') {
     $results += Run-Page "join page: $s" "$base/join-test.html?scn=$s&token=$tok" 20000
   }

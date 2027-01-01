@@ -790,6 +790,7 @@
         <aside class="home-side" aria-label="Your badges, toolkits and notes">
           <button type="button" class="card bd-tile home-badges" id="badgeTile" hidden aria-haspopup="dialog"></button>
           <div class="home-card" id="homeTools"></div>
+          <div class="home-card" id="builderHome" hidden></div>
           <div class="home-card home-notes" id="homeNotes"></div>
           <div class="home-card home-ready" id="homeReadiness" hidden></div>
           <a class="card rt-tile" id="targetTile" href="/profile#targets" hidden></a>
@@ -1736,6 +1737,7 @@ async function loadDashboard(user){
 
   document.getElementById('welcomeCard').style.display = progress.hasSeenWelcome ? 'none' : 'block';
   // the person's own order of Home cards and My Learning tabs (layout-ui.js); demo accounts arrange on this device only
+  renderHomeBuilder(progress);
   if (window.PALayout) PALayout.connect(progress.layout, window.__paDemo ? null : (l) => setDoc(progressRef, { layout: l || deleteField() }, { merge: true }));
 
   const assessmentUrl = buildAssessmentPrefillUrl(user, progress.profile || {});
@@ -3186,6 +3188,24 @@ async function renderHomeNotes(user){
   box.innerHTML = head('<a class="hc-all" href="/my-notes">View all (' + c.all + ') →</a>') + cats + '<ul class="hn-list">' + items + '</ul>';
 }
 
+// The Builder Path card on Home (builder.html, builder-core.js): where they are, or an invitation to start.
+function renderHomeBuilder(progress){
+  const box = document.getElementById('builderHome'), B = window.BuilderCore;
+  if (!box || !B) return;
+  const rec = B.clean(progress && progress.builder), rid = rec.route;
+  let body;
+  if (!rid){
+    body = '<p>Short lessons for designers and engineers building with AI, in three levels. One level per sitting.</p><div class="home-go"><a class="home-out" href="/builder">Start the Builder Path</a></div>';
+  } else {
+    const c = B.routeCount(rec, rid), lvl = B.currentLevel(rec, rid, false, 1);
+    const next = lvl ? B.nextStep(rec, rid, lvl) : null;
+    body = '<p>' + B.route(rid).name + ' route: ' + c.done + ' of ' + c.total + ' lessons applied.</p>' +
+      '<div class="home-go"><a class="home-out" href="' + (next ? '/builder?route=' + rid + '&step=' + next.id : '/builder?route=' + rid) + '">' + (next ? 'Continue: ' + next.title.replace(/[&<>"]/g, '') : 'Open the Builder Path') + '</a></div>';
+  }
+  box.innerHTML = '<span class="eyebrow">Design and engineering</span><h2>Builder Path</h2>' + body;
+  box.hidden = false;
+}
+
 async function renderHomeTools(user){
   const box = document.getElementById('homeTools'), T = window.SavedToolsCore, H = window.LearningHomeCore;
   const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -3224,6 +3244,8 @@ async function renderHomeTools(user){
 <script src="habit-ui.js?v=20261230"></script>
 <script type="module" src="account-menu.js?menu=off"></script>
 <script src="tour.js"></script>
+<script src="builder-content.js?v=20270101"></script>
+<script src="builder-core.js?v=20270101"></script>
 <script src="layout-ui.js?v=20261231"></script>
 </body>
 </html>
