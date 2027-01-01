@@ -8,7 +8,7 @@
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
-<meta name="description" content="Three levels of short lessons for designers and engineers building with AI. One level per sitting, and apply each lesson before the next.">
+<meta name="description" content="Three levels of short lessons for product managers, designers and engineers building with AI. One level per sitting, and apply each lesson before the next.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
@@ -35,9 +35,15 @@
   .seg button{ min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; font: 700 .875rem var(--sans); color: var(--ink-soft); cursor: pointer; }
   .seg button[aria-pressed="true"]{ background: var(--navy); color: var(--btn-ink); }
   .pick{ display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
-  .pick button{ text-align:left; font: inherit; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 18px 20px; cursor: pointer; color: inherit; }
-  .pick button:hover, .pick button:focus-visible{ border-color: var(--cyan); outline: none; }
-  .pick b{ display:block; font-size: 1.125rem; color: var(--navy-deep); margin-bottom: 4px; }
+  .pick label{ display:grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 16px 18px; cursor: pointer; }
+  .pick label:hover, .pick label:focus-within{ border-color: var(--cyan); }
+  .pick label:has(input:checked){ border-color: var(--navy); background: var(--tint); }
+  .pick input{ width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--navy); }
+  .pick input:focus-visible{ outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .pick b{ display:block; font-size: 1.125rem; color: var(--navy-deep); }
+  .pick .who, .pick .lead{ grid-column: 2; }
+  .pick .who{ font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cyan-ink); }
+  .pick .lead{ color: var(--ink-soft); line-height: 1.5; font-size: .9375rem; }
   .tonight{ border-left: 4px solid var(--cyan); }
   .tonight .meta{ font-size: .875rem; color: var(--gray); margin: 0 0 14px; }
   .note{ font-size: .875rem; background: var(--tint); border-radius: 10px; padding: 10px 12px; color: var(--ink); margin: 0 0 14px; }
@@ -92,18 +98,18 @@
       <h1 id="pathTitle" tabindex="-1">Become a product builder</h1>
       <p>Short lessons for building with AI, in three levels. Do one level per sitting, and apply each lesson to your own work before you move on.</p>
       <div class="row" id="routeSwitch" hidden>
-        <div class="seg" role="group" aria-label="Route">
-          <button type="button" data-route="design" aria-pressed="false">Design</button>
-          <button type="button" data-route="engineering" aria-pressed="false">Engineering</button>
-        </div>
+        <div class="seg" role="group" aria-label="Your routes" id="routeTabs"></div>
+        <button type="button" class="btn ghost" id="pickOpen" style="min-height:40px; padding:6px 16px; font-size:.875rem;">Change routes</button>
       </div>
       <p class="note" id="signedOutNote" hidden style="margin:14px 0 0;">You can read every lesson. <a href="/lms-dashboard">Sign in</a> to keep your progress.</p>
     </div>
 
     <div class="card" id="routePick" hidden>
-      <h2 tabindex="-1" id="routePickTitle">Which route is yours?</h2>
-      <p style="margin:0;">You can switch at any time, and your progress on each route is kept.</p>
-      <div class="pick" id="pickList"></div>
+      <h2 tabindex="-1" id="routePickTitle">Which are you? Pick any</h2>
+      <p style="margin:0;">Product builders blend all three, so choose as many as fit. A lesson that sits on more than one route only needs doing once, and you can change this at any time.</p>
+      <fieldset class="pick" id="pickList" style="border:0; padding:0; margin:14px 0 0;"><legend class="sr-only">Your routes</legend></fieldset>
+      <p class="status err" id="pickErr" role="status"></p>
+      <div class="row"><button class="btn" id="pickGo" type="button">Show my path</button><button class="btn ghost" id="pickCancel" type="button" hidden>Cancel</button></div>
     </div>
 
     <div id="routeView" hidden>
@@ -169,7 +175,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const show = (id) => ['stateLoading', 'pathView', 'stepView'].forEach(s => { $(s).hidden = s !== id; });
 
-let me = null, record = B.clean(null), lockOn = false, orgName = '', suggested = 1, routeId = '';
+let me = null, record = B.clean(null), lockOn = false, orgName = '', suggested = 1, routeId = '', picking = false;
 const params = () => new URLSearchParams(location.search);
 const levelName = (n) => 'Level ' + n + ': ' + B.LEVELS[n - 1].name;
 const stepUrl = (rid, id) => '/builder?route=' + rid + '&step=' + id;
@@ -184,8 +190,14 @@ function route(focusId){
   const p = params();
   const r = p.get('route');
   if (B.ROUTE_IDS.indexOf(r) > -1) routeId = r;
-  else if (p.get('step') && B.routeOf(p.get('step'))) routeId = B.routeOf(p.get('step'));
+  else if (p.get('step') && B.routeOf(p.get('step'), [record.route].concat(record.routes))) routeId = B.routeOf(p.get('step'), [record.route].concat(record.routes));   // the route on screen first
   else routeId = record.route || '';
+  // a route opened from a link joins their chosen routes
+  if (routeId && (record.route !== routeId || record.routes.indexOf(routeId) === -1)){
+    const added = record.routes.indexOf(routeId) === -1;
+    record = B.choose(record, null, routeId);
+    if (me && added) save().catch(() => {});
+  }
   const step = routeId && p.get('step') ? B.find(routeId, p.get('step')) : null;
   if (step && !B.locked(record, routeId, step.level, lockOn)) renderStep(step);
   else renderPath();
@@ -199,12 +211,15 @@ function renderPath(){
   show('pathView');
   document.title = 'Builder Path | Product Advisory Learning';
   $('signedOutNote').hidden = !!me;
-  $('routeSwitch').hidden = !routeId;
-  document.querySelectorAll('[data-route]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.route === routeId)));
-  if (!routeId){
+  $('routeSwitch').hidden = !routeId || picking;
+  $('routeTabs').innerHTML = record.routes.map(id => '<button type="button" data-route="' + id + '" aria-pressed="' + (id === routeId) + '">' + esc(B.route(id).name) + '</button>').join('');
+  if (!routeId || picking){
     $('routePick').hidden = false; $('routeView').hidden = true;
-    $('pickList').innerHTML = B.ROUTE_IDS.map(id => { const r = B.route(id);
-      return '<button type="button" data-pick="' + id + '"><b>' + esc(r.name) + '</b><span class="eyebrow" style="margin:0 0 6px;">' + esc(r.who) + '</span><span style="color:var(--ink-soft); line-height:1.5;">' + esc(r.lead) + '</span></button>'; }).join('');
+    $('pickList').innerHTML = '<legend class="sr-only">Your routes</legend>' + B.ROUTE_IDS.map(id => { const r = B.route(id), c = B.routeCount(record, id);
+      return '<label><input type="checkbox" name="route" value="' + id + '"' + (record.routes.indexOf(id) > -1 ? ' checked' : '') + '><b>' + esc(r.name) + '</b>' +
+        '<span class="who">' + esc(r.who) + (c.done ? ' · ' + c.done + ' of ' + c.total + ' applied' : '') + '</span><span class="lead">' + esc(r.lead) + '</span></label>'; }).join('');
+    $('pickErr').textContent = '';
+    $('pickCancel').hidden = !routeId;
     return;
   }
   $('routePick').hidden = true; $('routeView').hidden = false;
@@ -217,16 +232,19 @@ function renderPath(){
     $('tonightMeta').textContent = plural(c.total, 'lesson') + ' · about ' + B.minutes(routeId, cur) + ' minutes' + (c.done ? ' · ' + c.done + ' of ' + c.total + ' done' : '');
     $('tonightGo').textContent = c.done ? 'Continue: ' + next.title : 'Start: ' + next.title;
     $('tonightGo').href = stepUrl(routeId, next.id);
+    $('tonightGo').hidden = false;
     const sugg = !lockOn && me && suggested > 1 && cur === suggested && !B.levelCount(record, routeId, 1).done;
     $('tonightNote').hidden = !sugg;
     if (sugg) $('tonightNote').textContent = 'Your assessment suggests starting at Level ' + suggested + '. The earlier levels stay open if you want them.';
   } else {
     $('tonightTitle').textContent = 'You have finished the ' + r.name + ' route';
-    $('tonightMeta').textContent = 'Every lesson is applied. Try the other route, or go back to any lesson.';
+    $('tonightMeta').textContent = 'Every lesson on this route is applied. Go back to any lesson, or carry on with another route.';
     $('tonightNote').hidden = true;
-    const other = B.ROUTE_IDS.find(x => x !== routeId);
-    $('tonightGo').textContent = 'Try the ' + B.route(other).name + ' route';
-    $('tonightGo').href = '/builder?route=' + other;
+    // another route they chose with lessons left, else one they have not chosen yet
+    const left = (x) => x !== routeId && B.routeCount(record, x).done < B.routeCount(record, x).total;
+    const other = record.routes.find(left) || B.ROUTE_IDS.find(left);
+    $('tonightGo').hidden = !other;
+    if (other){ $('tonightGo').textContent = 'Continue with the ' + B.route(other).name + ' route'; $('tonightGo').href = '/builder?route=' + other; }
   }
   $('lockNote').hidden = !lockOn;
   if (lockOn) $('lockNote').textContent = (orgName || 'Your company') + ' asks for the levels in order, and a sentence on how you applied each lesson.';
@@ -245,20 +263,31 @@ function renderPath(){
 }
 
 document.addEventListener('click', (e) => {
-  const pick = e.target.closest('[data-pick], [data-route]');
-  if (pick){ const id = pick.dataset.pick || pick.dataset.route; chooseRoute(id); return; }
+  const tab = e.target.closest('[data-route]');
+  if (tab){ switchRoute(tab.dataset.route); return; }
   const a = e.target.closest('a.scard, #tonightGo, #aNext');
   if (a && a.getAttribute('href') && a.getAttribute('href').startsWith('/builder') && !e.metaKey && !e.ctrlKey){ e.preventDefault(); go(a.getAttribute('href')); }
   if (e.target.closest('a.scard[aria-disabled="true"]')) e.preventDefault();
 });
 $('backBtn').addEventListener('click', () => go('/builder?route=' + routeId));
 
-async function chooseRoute(id){
+function switchRoute(id){
   if (B.ROUTE_IDS.indexOf(id) === -1) return;
-  record = Object.assign(B.clean(record), { route: id });
-  go('/builder?route=' + id, 'pathTitle');
+  record = B.choose(record, null, id);
+  go('/builder?route=' + id, false);
+  const b = document.querySelector('[data-route="' + id + '"]'); if (b) b.focus();
   if (me) save().catch(() => {});
 }
+$('pickOpen').addEventListener('click', () => { picking = true; renderPath(); $('routePickTitle').focus(); });
+$('pickCancel').addEventListener('click', () => { picking = false; renderPath(); $('pickOpen').focus(); });
+$('pickGo').addEventListener('click', () => {
+  const chosen = [...document.querySelectorAll('#pickList input:checked')].map(i => i.value);
+  if (!chosen.length){ $('pickErr').textContent = 'Pick at least one route.'; document.querySelector('#pickList input').focus(); return; }
+  record = B.choose(record, chosen, chosen.indexOf(routeId) > -1 ? routeId : chosen[0]);
+  picking = false;
+  go('/builder?route=' + record.route, 'pathTitle');
+  if (me) save().catch(() => {});
+});
 
 /* ---------------------------------------------------------------- one lesson */
 function renderStep(s){

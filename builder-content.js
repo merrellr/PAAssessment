@@ -8,6 +8,12 @@
   'use strict';
 
   const routes = {
+    product: {
+      name: 'Product',
+      who: 'For product managers and product owners',
+      lead: 'Find what is worth building, write requirements agents can check, and measure what AI features really do for customers.',
+      levels: [['pfund', 'worth', 'pproto'], ['pspec', 'devals', 'pdata', 'plaunch'], ['repo', 'strategy', 'plead']]
+    },
     design: {
       name: 'Design',
       who: 'For product designers, UX and research',
@@ -23,6 +29,161 @@
   };
 
   const steps = {
+    /* ---------------------------------------------------------------- Product, Level 1 */
+    pfund: {
+      tag: 'Product', minutes: 15,
+      title: 'What AI changes about product work',
+      blurb: 'Building got cheap. Deciding what to build, and proving it works, did not.',
+      sections: [
+        { h: 'The bottleneck moved', p: [
+          'When agents can build a working feature in days, the slow part of product work is no longer delivery. It is knowing which problem matters, what good looks like, and whether the result helped anyone. Those were always the product manager\u2019s job. Now they set the pace for the whole team.'
+        ] },
+        { h: 'Three skills that matter more now', list: [
+          'Judgement: choosing the few things worth building from the many you now could.',
+          'Precision: writing what done means so clearly that a person or an agent can check it.',
+          'Evidence: testing ideas quickly and letting results, not opinions, decide.'
+        ] },
+        { h: 'AI features bring new product questions', p: [
+          'An AI feature is never simply right or wrong. You choose how often a mistake is acceptable, what a mistake costs, who reviews the output, and how much each answer costs to produce. Those are product decisions, and they belong in the requirements, not left to whoever writes the prompt.'
+        ] }
+      ],
+      watch: ['Measuring success by how much was shipped.', 'Leaving quality and cost decisions to the build team by default.', 'Adding AI because a competitor did.'],
+      apply: {
+        task: 'Audit one AI feature, yours or one you use.',
+        steps: ['Write how often a wrong answer is acceptable, and what one costs.', 'Name who reviews the output, if anyone.', 'Estimate what each answer costs to produce, and whether the value covers it.'],
+        tool: { label: 'AI PRD and Guardrail Builder', url: '/ai-prd-and-guardrail-builder' }
+      }
+    },
+    pproto: {
+      tag: 'Design', minutes: 15,
+      title: 'Prototype to learn, not to ship',
+      blurb: 'A product manager with an AI tool can test an idea before the first meeting about it.',
+      sections: [
+        { h: 'Show, then discuss', p: [
+          'A clickable prototype ends arguments that a document starts. With AI tools, a product manager can build a rough working version of an idea in an hour and put it in front of customers or colleagues the same day.'
+        ] },
+        { h: 'What to prototype', list: [
+          'The riskiest part of the idea, not the whole product.',
+          'The moment a customer would decide whether it is useful.',
+          'Two versions side by side, when the team cannot agree.'
+        ] },
+        { h: 'Know what it is for', p: [
+          'A prototype answers a question, such as "will people find this?" or "does this order make sense?". Write the question down first, and stop building once you can answer it. Hand the learning to design and engineering, not the prototype code.'
+        ] }
+      ],
+      watch: ['Treating a prototype as a commitment to build.', 'Skipping design, instead of giving designers a head start.', 'Prototypes with real customer data in them.'],
+      apply: {
+        task: 'Answer one open question with a prototype.',
+        steps: ['Write the one question your team is stuck on.', 'Build the smallest clickable version that could answer it.', 'Show it to three people and write down what you learned.'],
+        tool: { label: 'AI User Flow and Human Oversight Map', url: '/ai-user-flow-and-human-oversight-map' }
+      }
+    },
+
+    /* ---------------------------------------------------------------- Product, Level 2 */
+    pspec: {
+      tag: 'Product', minutes: 20,
+      title: 'Requirements as checks agents can run',
+      blurb: 'A requirement that can pass or fail is one nobody can misread.',
+      sections: [
+        { h: 'From documents to checks', p: [
+          'A long requirements document gets read once and then drifts from the product. A requirement written as a check, something that can pass or fail, stays true: an agent builds until it passes, a reviewer sees at a glance what is missing, and the check keeps guarding the feature after launch.'
+        ] },
+        { h: 'How to write one', list: [
+          'Start with the customer and the outcome in one sentence.',
+          'List what must be true when it is done, each as a yes or no statement.',
+          'Add examples: a few real inputs and what should happen with each.',
+          'Say what must never happen, as plainly as what must.'
+        ] },
+        { h: 'An example', p: [
+          'Instead of "the summary should be helpful", write: "Given a support thread, the summary names the customer\u2019s problem in the first sentence, lists every promised follow up, stays under 80 words, and never includes a card number." Each part can be checked, by a test or by a person.'
+        ] }
+      ],
+      watch: ['Checks that describe the solution instead of the outcome.', 'Vague words like helpful, fast or intuitive with no measure.', 'Forgetting the must never list.'],
+      apply: {
+        task: 'Rewrite one requirement as checks.',
+        steps: ['Pick a requirement your team is about to build.', 'Rewrite it as one outcome sentence, five yes or no checks and three examples.', 'Ask an engineer which checks they could automate.'],
+        tool: { label: 'AI PRD and Guardrail Builder', url: '/ai-prd-and-guardrail-builder' }
+      }
+    },
+    pdata: {
+      tag: 'Product', minutes: 15,
+      title: 'Answer your own data questions',
+      blurb: 'With AI on top of your analytics, you can find out before the meeting instead of after.',
+      sections: [
+        { h: 'Questions no longer wait in a queue', p: [
+          'AI tools can now write the query, run it against your analytics and draw the chart, from a question in plain words. A product manager can check a hunch in minutes instead of waiting a week for an analyst.'
+        ] },
+        { h: 'Ask better questions', list: [
+          'Name the metric, the group of customers and the time period.',
+          'Ask for the comparison, not just the number: against last month, or against another group.',
+          'Ask how it was calculated, and read the query.'
+        ] },
+        { h: 'Trust, but check', p: [
+          'An AI tool can answer the wrong question confidently. Check one number against a source you trust, look at the definitions it used, and bring in an analyst before a big decision rests on the result.'
+        ] }
+      ],
+      watch: ['Acting on a number without checking how it was counted.', 'Sharing customer level data where it should not go.', 'Fishing through data until something looks interesting.'],
+      apply: {
+        task: 'Answer one real product question from your data.',
+        steps: ['Write the question with its metric, group and period.', 'Get the answer with an AI tool on your analytics, and read how it was calculated.', 'Check one number against a trusted source before you share it.'],
+        tool: { label: 'Product Growth Metrics Cheat Sheet', url: '/product-growth-metrics-cheat-sheet' }
+      }
+    },
+    plaunch: {
+      tag: 'Product', minutes: 15,
+      title: 'Launch tiers: size the launch to its impact',
+      blurb: 'Agree early how big a launch is, so marketing, sales and support are ready.',
+      sections: [
+        { h: 'Why tiers help', list: [
+          'They put marketing and sales effort behind the launches that matter most.',
+          'They tell every team what to expect, which cuts last minute chaos.',
+          'They make launches predictable enough to plan a quarter around.'
+        ] },
+        { h: 'Four tiers', list: [
+          'Tier 1, major: a new product or major feature, with full support including marketing and press.',
+          'Tier 2, targeted: a feature update or integration, with focused promotion.',
+          'Tier 3, routine: small improvements and fixes, with a release note.',
+          'Tier 4, silent: internal changes with no outside message.'
+        ] },
+        { h: 'Choose the tier, then the playbook', p: [
+          'Score two things: business impact (revenue, retention or new customers) and customer impact (how much it changes their day). The higher both score, the higher the tier. Then give each tier a playbook: who is involved, what gets made, how much notice, and what budget.'
+        ] }
+      ],
+      watch: ['Every launch treated as tier 1, so none stand out.', 'Choosing the tier the week of launch.', 'A playbook that lives only in one person\u2019s head.'],
+      apply: {
+        task: 'Tier your next three launches.',
+        steps: ['Score each launch for business and customer impact.', 'Pick a tier for each, and write what that tier gets.', 'Agree the tiers with your product marketing or go to market partner.'],
+        tool: { label: 'Initiative ROI Scorecard', url: '/initiative-roi-scorecard' }
+      }
+    },
+
+    /* ---------------------------------------------------------------- Product, Level 3 */
+    plead: {
+      tag: 'Leadership', minutes: 20,
+      title: 'Run your product team with AI',
+      blurb: 'Let agents carry the routine work of running a team, so people spend time on judgement.',
+      sections: [
+        { h: 'Much of running a team is routine', p: [
+          'Status updates, meeting notes, release notes, competitor scans and first drafts of plans take a large share of a product leader\u2019s week. Agents can now draft most of them from the team\u2019s own documents and data.'
+        ] },
+        { h: 'Build loops, not one off prompts', list: [
+          'Pick a task that repeats every week.',
+          'Write down the inputs, the steps and what good output looks like.',
+          'Let an agent draft it on a schedule, and have a person review it.',
+          'Each week, fix the instructions where the draft fell short.'
+        ] },
+        { h: 'Keep people on what matters', p: [
+          'Use the time you win back for the work only people can do: talking to customers, making hard calls, and coaching the team. Measure the hours saved and the quality of the drafts, and stop any loop that costs more review than it saves.'
+        ] }
+      ],
+      watch: ['Automating a task nobody needed in the first place.', 'Sending agent drafts out without review.', 'Prompts that live in one person\u2019s chat history instead of a shared place.'],
+      apply: {
+        task: 'Turn one weekly task into a loop.',
+        steps: ['Pick one report or update you write every week.', 'Write its inputs, steps and what a good one looks like.', 'Have an agent draft next week\u2019s, review it, and note what to improve.'],
+        tool: { label: 'AI Driven Growth Loops Canvas', url: '/ai-driven-growth-loops-canvas' }
+      }
+    },
+
     /* ---------------------------------------------------------------- Design, Level 1 */
     dfail: {
       tag: 'Design', minutes: 15,
@@ -179,8 +340,8 @@
     },
     devals: {
       tag: 'Product', minutes: 15,
-      title: 'Evals for designers',
-      blurb: 'Write down what good looks like, so quality can be measured.',
+      title: 'Evals: write down what good looks like',
+      blurb: 'Turn taste into a test the team can run every day.',
       sections: [
         { h: 'Taste, written down', p: [
           'An eval is a test for an AI feature: a set of real inputs and a way to judge the answers. Designers are good at knowing what good looks like. Evals turn that judgement into something the team can run every day.'
@@ -191,7 +352,7 @@
           'A score you can compare from one version of the prompt to the next.'
         ] },
         { h: 'Where designers add the most', p: [
-          'Engineers can check whether an answer is valid. Designers can check whether it is clear, kind, on brand and useful. Both belong in the eval, or the team will only improve what the code can measure.'
+          'Engineers can check whether an answer is valid. Product managers and designers can check whether it is clear, kind, on brand and useful to the customer. Both belong in the eval, or the team will only improve what the code can measure.'
         ] }
       ],
       watch: ['Criteria so vague two people score them differently.', 'Only easy examples.', 'Running it once and never again.'],

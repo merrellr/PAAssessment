@@ -3195,14 +3195,14 @@ function renderHomeBuilder(progress){
   const rec = B.clean(progress && progress.builder), rid = rec.route;
   let body;
   if (!rid){
-    body = '<p>Short lessons for designers and engineers building with AI, in three levels. One level per sitting.</p><div class="home-go"><a class="home-out" href="/builder">Start the Builder Path</a></div>';
+    body = '<p>Short lessons for product managers, designers and engineers building with AI, in three levels. One level per sitting.</p><div class="home-go"><a class="home-out" href="/builder">Start the Builder Path</a></div>';
   } else {
     const c = B.routeCount(rec, rid), lvl = B.currentLevel(rec, rid, false, 1);
     const next = lvl ? B.nextStep(rec, rid, lvl) : null;
     body = '<p>' + B.route(rid).name + ' route: ' + c.done + ' of ' + c.total + ' lessons applied.</p>' +
       '<div class="home-go"><a class="home-out" href="' + (next ? '/builder?route=' + rid + '&step=' + next.id : '/builder?route=' + rid) + '">' + (next ? 'Continue: ' + next.title.replace(/[&<>"]/g, '') : 'Open the Builder Path') + '</a></div>';
   }
-  box.innerHTML = '<span class="eyebrow">Design and engineering</span><h2>Builder Path</h2>' + body;
+  box.innerHTML = '<span class="eyebrow">Product, design and engineering</span><h2>Builder Path</h2>' + body;
   box.hidden = false;
 }
 

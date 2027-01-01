@@ -1,8 +1,10 @@
-/* builder-core.js: the Builder Path (builder.html). Two routes, Design and Engineering, each three levels
+/* builder-core.js: the Builder Path (builder.html). Three routes, Product, Design and Engineering, each three levels
    of short lessons, and every lesson ends with a task to apply it. The lesson text lives in builder-content.js.
    Pure logic only (no Firebase, no page code), tested in tests/builder-core.test.mjs.
 
-   - Progress is kept on the person's own record: progress/{uid}.builder = { route, done: { stepId: { at, note } } }.
+   - Progress is kept on the person's own record: progress/{uid}.builder = { routes, route, done: { stepId: { at, note } } }:
+     routes are the ones they chose (any of the three), route the one they last looked at. A lesson on more than one
+     route is done once for all of them, because done is kept by lesson.
    - On their own, people are trusted: every level is open and they mark lessons applied themselves.
    - A company can turn on lockLevels (orgBuilder/{orgId}): then a level opens once every lesson in the level
      before it is done, and marking a lesson done asks for a sentence on how they applied it.
@@ -16,7 +18,7 @@
     { n: 2, name: 'Build for real', lead: 'Real builder work: prototypes, evals, agents and shipping safely.' },
     { n: 3, name: 'Lead the change', lead: 'The leadership lens: shared ways of working, strategy and teams.' }
   ];
-  const ROUTE_IDS = ['design', 'engineering'];
+  const ROUTE_IDS = ['product', 'design', 'engineering'];
   const TAGS = ['Design', 'Engineering', 'Product', 'Leadership'];
   const NOTE_MIN = 12;      // characters, when a company asks how it was applied
   const NOTE_MAX = 1000;
@@ -38,14 +40,21 @@
   function allSteps(routeId) { return LEVELS.reduce((a, l) => a.concat(steps(routeId, l.n)), []); }
   function minutes(routeId, level) { return steps(routeId, level).reduce((s, x) => s + (Number(x.minutes) || 0), 0); }
   function find(routeId, stepId) { return allSteps(routeId).find(s => s.id === stepId) || null; }
-  // Which route a lesson belongs to (the first one that has it), for links that name only the lesson.
-  function routeOf(stepId) { return ROUTE_IDS.find(r => !!find(r, stepId)) || ''; }
+  // Which route a lesson belongs to, for links that name only the lesson: the first of `prefer` that has it, else any.
+  function routeOf(stepId, prefer) {
+    const order = (prefer || []).filter(r => ROUTE_IDS.indexOf(r) > -1).concat(ROUTE_IDS);
+    return order.find(r => !!find(r, stepId)) || '';
+  }
 
   // A stored record as a safe one (anything odd is dropped).
   function clean(raw) {
-    const out = { route: '', done: {} };
+    const out = { routes: [], route: '', done: {} };
     if (!raw || typeof raw !== 'object') return out;
-    if (ROUTE_IDS.indexOf(raw.route) > -1) out.route = raw.route;
+    out.routes = ROUTE_IDS.filter(r => Array.isArray(raw.routes) && raw.routes.indexOf(r) > -1);
+    if (ROUTE_IDS.indexOf(raw.route) > -1){
+      out.route = raw.route;
+      if (out.routes.indexOf(raw.route) === -1) out.routes = ROUTE_IDS.filter(r => r === raw.route || out.routes.indexOf(r) > -1);   // older records had one route
+    } else if (out.routes.length) out.route = out.routes[0];
     const d = raw.done && typeof raw.done === 'object' ? raw.done : {};
     Object.keys(d).forEach(id => {
       if (!/^[a-z0-9]{1,24}$/.test(id) || !d[id] || typeof d[id] !== 'object') return;
@@ -101,10 +110,20 @@
     if (locked(rec, routeId, s.level, lockOn)) return { error: 'Finish the level before this one first. Your company asks for the levels in order.' };
     const text = String(note || '').trim().slice(0, NOTE_MAX);
     if (lockOn && text.length < NOTE_MIN) return { error: 'Your company asks for a sentence on how you applied this lesson.' };
-    const out = clean(rec);
-    out.route = ROUTE_IDS.indexOf(routeId) > -1 ? routeId : out.route;
+    const out = choose(rec, null, routeId);
     out.done[stepId] = { at: nowIso, note: text };
     return { record: out };
+  }
+
+  // A record with these routes chosen (null keeps the current ones) and `current` as the route on screen.
+  // The current route is always one of the chosen ones. With routes given, that choice wins; without, a route
+  // opened from a link is added to them.
+  function choose(rec, routes, current) {
+    const out = clean(rec);
+    if (routes) out.routes = ROUTE_IDS.filter(r => routes.indexOf(r) > -1);
+    if (!routes && ROUTE_IDS.indexOf(current) > -1 && out.routes.indexOf(current) === -1) out.routes = ROUTE_IDS.filter(r => r === current || out.routes.indexOf(r) > -1);
+    out.route = out.routes.indexOf(current) > -1 ? current : out.routes.indexOf(out.route) > -1 ? out.route : (out.routes[0] || '');
+    return out;
   }
 
   function undo(rec, stepId) { const out = clean(rec); delete out.done[stepId]; return out; }
@@ -115,5 +134,5 @@
   }
 
   root.BuilderCore = { LEVELS, ROUTE_IDS, TAGS, NOTE_MIN, NOTE_MAX, route, steps, allSteps, minutes, find, routeOf, clean,
-    isDone, levelCount, levelDone, locked, suggestedLevel, currentLevel, nextStep, after, markDone, undo, routeCount };
+    isDone, levelCount, levelDone, locked, suggestedLevel, currentLevel, nextStep, after, markDone, choose, undo, routeCount };
 })(typeof window !== 'undefined' ? window : globalThis);

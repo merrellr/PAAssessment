@@ -25,14 +25,26 @@ t('no hyphens or dashes in route names and leads', B.ROUTE_IDS.every(r => !DASH.
 t('the strategy lesson is shared by both routes', B.find('design', 'strategy') && B.find('engineering', 'strategy'));
 
 // clean
-t('clean drops unknown routes, bad ids and entries with no time', JSON.stringify(B.clean({ route: 'sales', done: { dfail: { at: NOW }, 'bad id': { at: NOW }, dprompt: { note: 'x' } } })) === JSON.stringify({ route: '', done: { dfail: { at: NOW, note: '' } } }));
-t('clean of nothing is an empty record', JSON.stringify(B.clean(null)) === '{"route":"","done":{}}');
+t('clean drops unknown routes, bad ids and entries with no time', JSON.stringify(B.clean({ route: 'sales', done: { dfail: { at: NOW }, 'bad id': { at: NOW }, dprompt: { note: 'x' } } })) === JSON.stringify({ routes: [], route: '', done: { dfail: { at: NOW, note: '' } } }));
+t('clean of nothing is an empty record', JSON.stringify(B.clean(null)) === '{"routes":[],"route":"","done":{}}');
+t('an older record with one route keeps it as its only choice', JSON.stringify(B.clean({ route: 'design', done: {} }).routes) === '["design"]');
+t('chosen routes keep the page order and drop unknown ones', JSON.stringify(B.clean({ routes: ['engineering', 'sales', 'product'] }).routes) === '["product","engineering"]' && B.clean({ routes: ['engineering', 'product'] }).route === 'product');
+
+// choosing several routes
+let ch = B.choose(null, ['design', 'product'], 'design');
+t('choosing Product and Design keeps both, with Design on screen', JSON.stringify(ch.routes) === '["product","design"]' && ch.route === 'design');
+t('switching to another chosen route keeps the choice', B.choose(ch, null, 'product').route === 'product' && B.choose(ch, null, 'product').routes.length === 2);
+t('opening a route from a link adds it to the choice', JSON.stringify(B.choose(ch, null, 'engineering').routes) === '["product","design","engineering"]');
+t('dropping the route on screen moves to another chosen one', B.choose(ch, ['product'], 'design').route === 'product' && B.choose(ch, ['product'], 'design').routes.join() === 'product');
+let shared = B.markDone(B.clean(null), 'product', 'strategy', '', NOW, false).record;
+t('a lesson on several routes is done once for all of them', B.isDone(shared, 'strategy') && B.levelCount(shared, 'design', 3).done === 1 && B.levelCount(shared, 'engineering', 3).done === 1 && B.levelCount(shared, 'product', 3).done === 1);
+t('a link to a shared lesson prefers a route they chose', B.routeOf('strategy', ['engineering']) === 'engineering' && B.routeOf('strategy') === 'product' && B.routeOf('epair', ['design']) === 'engineering');
 
 // trusted (no company lock): every level open, no note needed
 let rec = B.clean(null);
 t('on their own, every level is open', [1, 2, 3].every(n => !B.locked(rec, 'design', n, false)));
 let r1 = B.markDone(rec, 'design', 'strategy', '', NOW, false);
-t('on their own, a level 3 lesson can be marked done first, with no note', r1.record && r1.record.done.strategy.at === NOW && r1.record.route === 'design');
+t('on their own, a level 3 lesson can be marked done first, with no note', r1.record && r1.record.done.strategy.at === NOW && r1.record.route === 'design' && r1.record.routes.join() === 'design');
 t('a lesson from the other route is refused', !!B.markDone(rec, 'design', 'epair', '', NOW, false).error);
 
 // company lock

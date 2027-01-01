@@ -12,10 +12,12 @@ const card = (id) => document.querySelector('#levels .scard[data-step="' + id + 
   try {
     await sleep(800);
     if (scn === 'new'){
-      t('someone new is asked to pick a route first', !$('pathView').hidden && !$('routePick').hidden && $('routeView').hidden && document.querySelectorAll('#pickList [data-pick]').length === 2);
-      document.querySelector('[data-pick="design"]').click(); await sleep(300);
-      t('picking Design shows its three levels and saves the route', !$('routeView').hidden && document.querySelectorAll('#levels .level').length === 3 && rec() && rec().route === 'design');
-      t('the route switch shows Design as chosen', document.querySelector('[data-route="design"]').getAttribute('aria-pressed') === 'true');
+      t('someone new picks any of the three routes first', !$('pathView').hidden && !$('routePick').hidden && $('routeView').hidden && [...document.querySelectorAll('#pickList input[type=checkbox]')].map(i => i.value).join() === 'product,design,engineering' && $('pickCancel').hidden);
+      $('pickGo').click(); await sleep(100);
+      t('with nothing picked, it asks for at least one', /at least one/.test($('pickErr').textContent) && !$('routePick').hidden);
+      document.querySelector('#pickList input[value="design"]').click(); $('pickGo').click(); await sleep(300);
+      t('picking Design shows its three levels and saves the choice', !$('routeView').hidden && document.querySelectorAll('#levels .level').length === 3 && rec() && rec().route === 'design' && rec().routes.join() === 'design');
+      t('only the chosen route has a tab, with a way to change routes', [...document.querySelectorAll('#routeTabs [data-route]')].map(b => b.dataset.route).join() === 'design' && document.querySelector('[data-route="design"]').getAttribute('aria-pressed') === 'true' && !$('pickOpen').hidden);
       t('every card has a role tag, a title, a blurb and its minutes', cards().length === 10 && cards().every(c => c.querySelector('.tag').textContent && c.querySelector('b').textContent && /min/.test(c.textContent)));
       t('on their own, no level is locked', !document.querySelector('.lock') && cards().every(c => c.getAttribute('aria-disabled') !== 'true') && $('lockNote').hidden);
       t('tonight is Level 2, as the assessment suggests, and says so', /Level 2/.test($('tonightTitle').textContent) && !$('tonightNote').hidden && /Level 2/.test($('tonightNote').textContent) && /Prototype in an afternoon/.test($('tonightGo').textContent));
@@ -35,6 +37,14 @@ const card = (id) => document.querySelector('#levels .scard[data-step="' + id + 
       t('next opens the following lesson', $('sTitle').textContent === 'Prompts are a design material');
       $('backBtn').click(); await sleep(300);
       t('back on the path, the first card is marked Applied', /Applied/.test(card('dfail').textContent) && !/Applied/.test(card('dprompt').textContent));
+      card('devals').click(); await sleep(300); $('aMark').click(); await sleep(300); $('backBtn').click(); await sleep(300);
+      $('pickOpen').click(); await sleep(200);
+      t('Change routes shows the choice so far, with Cancel', document.querySelector('#pickList input[value="design"]').checked && !$('pickCancel').hidden && /1 of 10 applied|2 of 10 applied/.test($('pickList').textContent));
+      document.querySelector('#pickList input[value="product"]').click(); document.querySelector('#pickList input[value="engineering"]').click(); $('pickGo').click(); await sleep(300);
+      t('adding Product and Engineering keeps Design on screen, with a tab for each', rec().routes.join() === 'product,design,engineering' && rec().route === 'design' && [...document.querySelectorAll('#routeTabs [data-route]')].map(b => b.dataset.route).join() === 'product,design,engineering');
+      document.querySelector('[data-route="product"]').click(); await sleep(300);
+      t('the Product route shows its own lessons', !!card('pspec') && !!card('pfund') && rec().route === 'product');
+      t('a lesson done on Design counts on Product too', /Applied/.test(card('devals').textContent) && !/Applied/.test(card('pspec').textContent));
       document.querySelector('[data-route="engineering"]').click(); await sleep(300);
       t('switching to Engineering shows its lessons and keeps the design progress', !!card('epair') && rec().route === 'engineering' && !!rec().done.dfail);
       const keys = Object.keys(__store['progress/uB']).sort().join();
@@ -62,9 +72,12 @@ const card = (id) => document.querySelector('#levels .scard[data-step="' + id + 
     } else if (scn === 'deeplink'){
       history.pushState(null, '', '/builder?step=eevals'); dispatchEvent(new PopStateEvent('popstate')); await sleep(300);
       t('a link to a lesson opens it on its own route', !$('stepView').hidden && $('sTitle').textContent === 'Evals: testing software that is not deterministic' && /Engineering route/.test($('sLevel').textContent));
+      t('and that route joins their chosen ones', rec().routes.join() === 'design,engineering' && rec().route === 'engineering');
+      history.pushState(null, '', '/builder?step=strategy'); dispatchEvent(new PopStateEvent('popstate')); await sleep(300);
+      t('a shared lesson opens on the route they are on', /Engineering route/.test($('sLevel').textContent));
     } else if (scn === 'signedout'){
       t('signed out, the route picker shows with a note to sign in', !$('routePick').hidden && !$('signedOutNote').hidden);
-      document.querySelector('[data-pick="engineering"]').click(); await sleep(300);
+      document.querySelector('#pickList input[value="engineering"]').click(); $('pickGo').click(); await sleep(300);
       card('epair').click(); await sleep(300);
       t('they can read a lesson, and are asked to sign in to keep progress', !$('stepView').hidden && !$('aSignIn').hidden && $('aForm').hidden && $('aDone').hidden);
       t('nothing is written while signed out', !__store['progress/uB']);
