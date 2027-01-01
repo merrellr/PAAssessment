@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Advisory PM Toolkits &amp; Course Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-subtle: #e2e8f0;
+      --accent: #4338ca;
+    }
+    html.dark {
+      --bg-canvas: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-subtle: #334155;
+      --accent: #6366f1;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+    .card-surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+    .subtle-surface {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+    .scroll-thin::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+  <!-- App Shell -->
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+            PA
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Product Advisory Studio</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">productadvisory.co &amp; guide.productadvisory.co</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Jira style blur auto save indicator -->
+          <div id="saveStatusPill" role="status" aria-live="polite"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            <span id="saveDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="saveText">Saved</span>
+            <button id="retrySaveBtn" type="button" class="hidden ml-1 underline font-semibold text-amber-600 dark:text-amber-400">
+              Retry
+            </button>
+          </div>
+
+          <!-- Display & Purpose Controls Drawer Trigger -->
+          <button id="displayControlsBtn" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+            Display &amp; Purpose
+          </button>
+
+          <!-- Theme Toggle -->
+          <button id="themeToggleBtn" type="button" aria-label="Toggle color theme"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+            Dark Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav aria-label="Primary sections" class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto scroll-thin">
+        <button data-tab="selector" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Question First Selector
+        </button>
+        <button data-tab="toolkits" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          PM Toolkits (6)
+        </button>
+        <button data-tab="course" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Complete Course (PM 110 to 440)
+        </button>
+        <button data-tab="assessments" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Assessments &amp; Snapshots
+        </button>
+        <button data-tab="persistence" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Sync &amp; Storage
+        </button>
+      </nav>
+    </header>
+
+    <!-- Purpose Banner (Hidden / Title Only / Full) -->
+    <div id="purposeContainer" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4"></div>
+
+    <!-- Toast / Inline Feedback Banner -->
+    <div id="toastBanner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-2">
+      <div class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-indigo-600 text-white flex items-center justify-between gap-3">
+        <span id="toastMessage"></span>
+        <button id="toastDismiss" type="button" class="underline text-xs font-semibold">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+      <!-- TAB 1: QUESTION FIRST FRAMEWORK SELECTOR -->
+      <section id="tab-selector" class="tab-panel space-y-5"></section>
+
+      <!-- TAB 2: SIX INTERACTIVE PM TOOLKITS -->
+      <section id="tab-toolkits" class="tab-panel hidden space-y-5"></section>
+
+      <!-- TAB 3: COMPLETE COURSE TO PRODUCT MANAGEMENT -->
+      <section id="tab-course" class="tab-panel hidden space-y-5"></section>
+
+      <!-- TAB 4: DUAL ASSESSMENTS & FROZEN SNAPSHOTS -->
+      <section id="tab-assessments" class="tab-panel hidden space-y-5"></section>
+
+      <!-- TAB 5: PERSISTENCE & FIRESTORE SYNC -->
+      <section id="tab-persistence" class="tab-panel hidden space-y-5"></section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-4 px-3 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span>Product Advisory Original Curriculum &amp; Toolkits</span>
+        <span>Blur Auto Save Active · Zero External Links</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Display & Purpose Controls Modal/Drawer -->
+  <div id="displayModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg card-surface rounded-t-2xl sm:rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto scroll-thin">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold">Display, Purpose &amp; Grading Controls</h2>
+        <button id="closeDisplayModal" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">
+          Close
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Purpose Visibility Mode
+          </label>
+          <select id="purposeModeSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm">
+            <option value="full">Full (Title and Purpose summary)</option>
+            <option value="title">Title Only (Expandable and hover info)</option>
+            <option value="hidden">Hidden (Omitted from layout)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Insights Depth Tier
+          </label>
+          <select id="insightsDepthSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm">
+            <option value="minimalist">Minimalist</option>
+            <option value="executive">Executive</option>
+            <option value="moderate">Moderate</option>
+            <option value="exhaustive">Exhaustive</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Learner Mode
+          </label>
+          <select id="learnerModeSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm">
+            <option value="individual">Individual (Self or AI Rubric Grading)</option>
+            <option value="organization">Organization (Manual, Semi Automated, or Fully Automated)</option>
+          </select>
+        </div>
+
+        <div id="individualGradingWrap">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Individual Grading Method
+          </label>
+          <select id="individualGradingSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm">
+            <option value="self">Self Rubric Grading</option>
+            <option value="ai">AI Rubric Grading</option>
+          </select>
+        </div>
+
+        <div id="orgGradingWrap" class="hidden">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Organization Grading Policy
+          </label>
+          <select id="orgGradingSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm">
+            <option value="manual">Manual Reviewer Queue</option>
+            <option value="semi">Semi Automated (Prompts when review or feedback needed)</option>
+            <option value="auto">Fully Automated Rubric Grading</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Preview Modal -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl card-surface rounded-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="exportTitle" class="text-base font-bold">Export Preview</h3>
+        <div class="flex items-center gap-2">
+          <button id="copyExportBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">
+            Copy Output
+          </button>
+          <button id="closeExportModal" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">
+            Close
+          </button>
+        </div>
+      </div>
+      <textarea id="exportTextarea" rows="14" readonly
+        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-3 text-xs font-mono scroll-thin"></textarea>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // Constants & Original Curriculum Catalog (Zero external URLs, zero dashes)
+      // =========================================================================
+      const STORAGE_KEY = 'pa_studio_state_v1';
+
+      const PURPOSE_COPY = {
+        selector: {
+          title: 'Question First Framework Selector',
+          summary: 'Start with the decision question before choosing a toolkit. Record why you said no to competing options and export a clean rationale.'
+        },
+        toolkits: {
+          title: 'Interactive Product Management Toolkits',
+          summary: 'Calculate scores, apply structured rubrics, generate AI drafts and critiques, and export JSON, CSV, or Markdown snapshots.'
+        },
+        course: {
+          title: 'The Complete Course to Product Management',
+          summary: 'Original Product Advisory modules from PM 110 through PM 440 with completion tracking, scenario quizzes, and direct toolkit labs.'
+        },
+        assessments: {
+          title: 'Dual Assessments & Frozen Snapshots',
+          summary: 'Complete both a scenario quiz and a rubric graded artifact per module. Undo frozen submissions only while not in active review.'
+        },
+        persistence: {
+          title: 'Local Persistence & Firestore Sync Structure',
+          summary: 'Automatic localStorage fallback with optional Firestore document paths for workspaces, snapshots, and course progress.'
+        }
+      };
+
+      const FRAMEWORK_GUIDE = [
+        {
+          id: 'jtbd',
+          questionKey: 'job',
+          label: 'What job is the customer hiring us to do?',
+          framework: 'JTBD',
+          name: 'Jobs To Be Done',
+          toolkit: 'jtbd',
+          why: 'Clarifies customer progress, push and pull forces, and anxiety before designing features.',
+          sayNoDefault: 'Skipped prioritization matrices until the underlying customer job is verified.'
+        },
+        {
+          id: 'aarrr',
+          questionKey: 'dropoff',
+          label: 'Where are users getting stuck across the funnel?',
+          framework: 'AARRR',
+          name: 'Pirate Metrics Funnel',
+          toolkit: 'aarrr',
+          why: 'Isolates acquisition, activation, retention, referral, and revenue bottlenecks with numbers.',
+          sayNoDefault: 'Declined net new feature bets until activation and retention leaks are measured.'
+        },
+        {
+          id: 'kano',
+          questionKey: 'delight',
+          label: 'Which features are basic must haves vs delighters?',
+          framework: 'Kano',
+          name: 'Kano Satisfaction Model',
+          toolkit: 'kano',
+          why: 'Prevents over investing in delighters while core expectations remain broken.',
+          sayNoDefault: 'Rejected cosmetic polish items that failed basic expectation checks.'
+        },
+        {
+          id: 'rice',
+          questionKey: 'order',
+          label: 'What should we build first given reach, impact, confidence, and effort?',
+          framework: 'RICE',
+          name: 'RICE Scoring Model',
+          toolkit: 'rice',
+          why: 'Ranks candidate initiatives quantitatively using a transparent capacity formula.',
+          sayNoDefault: 'Deferred low confidence bets with high engineering effort.'
+        },
+        {
+          id: 'moscow',
+          questionKey: 'deadline',
+          label: 'What fits inside a fixed deadline or release window?',
+          framework: 'MoSCoW',
+          name: 'MoSCoW Scope Triage',
+          toolkit: 'moscow',
+          why: 'Protects launch dates by separating Must have commitments from Should, Could, and Wont items.',
+          sayNoDefault: 'Cut non essential enhancements from the release train to protect reliability.'
+        },
+        {
+          id: 'swot',
+          questionKey: 'gonogo',
+          label: 'Should we pursue this initiative at all?',
+          framework: 'SWOT',
+          name: 'Strategic Fit Matrix',
+          toolkit: 'swot',
+          why: 'Tests internal capability against external market shifts before committing capital.',
+          sayNoDefault: 'Paused expansion where internal weaknesses outweighed market tailwinds.'
+        }
+      ];
+
+      const COURSE_MODULES = [
+        { code: 'PM 110', track: 'Product Foundations', title: 'Product Thinking & Decision Hygiene', toolkit: 'jtbd', quizQ: 'Before writing a roadmap, what should a PM anchor on first?', options: ['Customer job and evidence', 'Competitor feature parity', 'Engineering sprint velocity'], answer: 0, rubricPrompt: 'State one customer job, one switching force, and one falsifiable assumption.' },
+        { code: 'PM 130', track: 'Career Foundations', title: 'Positioning Your Product Craft', toolkit: 'swot', quizQ: 'What makes a portfolio case study credible to hiring leaders?', options: ['Buzzword frameworks', 'Trade offs, constraints, and outcomes', 'Slide deck animations'], answer: 1, rubricPrompt: 'Document your strengths, gaps, market opportunities, and one rejected idea.' },
+        { code: 'PM 210', track: 'Customer Research', title: 'Discovery Interviews & Signal Synthesis', toolkit: 'jtbd', quizQ: 'Which behavior improves discovery interview quality?', options: ['Pitching prototypes early', 'Asking about past workflows and costs', 'Leading users toward yes'], answer: 1, rubricPrompt: 'Capture three observed workflow moments and map each to a job statement.' },
+        { code: 'PM 220', track: 'Product Strategy', title: 'Strategic Bets & Portfolio Choices', toolkit: 'swot', quizQ: 'Strategy is best defined by what you choose to:', options: ['Announce quarterly', 'Exclude and say no to', 'Track in weekly standups'], answer: 1, rubricPrompt: 'Submit a SWOT matrix with an explicit no go decision for one bet.' },
+        { code: 'PM 240', track: 'Growth Systems', title: 'Activation Loops & Retention Mechanics', toolkit: 'aarrr', quizQ: 'Where should growth teams look before scaling paid acquisition?', options: ['Referral incentives', 'Activation and retention cohorts', 'Brand sponsorships'], answer: 1, rubricPrompt: 'Score all five AARRR stages and identify the single largest drop off.' },
+        { code: 'PM 250', track: 'Experimentation', title: 'Hypothesis Design & Guardrail Metrics', toolkit: 'rice', quizQ: 'Why pair conversion metrics with guardrail metrics?', options: ['To inflate lift percentages', 'To catch hidden quality regressions', 'To skip sample size math'], answer: 1, rubricPrompt: 'Rank three experiment ideas with RICE and document confidence rationale.' },
+        { code: 'PM 260', track: 'AI Product Management', title: 'Designing AI Workflows & Context', toolkit: 'kano', quizQ: 'What is essential when shipping AI assisted features?', options: ['Deterministic fallbacks and evals', 'Hiding uncertainty from users', 'Unlimited token retries'], answer: 0, rubricPrompt: 'Classify AI reliability, latency, and citations using the Kano model.' },
+        { code: 'PM 270', track: 'Career Execution', title: 'Artifacts, Proofs & Take Home Craft', toolkit: 'moscow', quizQ: 'How should candidates scope a time boxed product exercise?', options: ['Build every edge case', 'Prioritize Must haves and state cuts', 'Ignore user constraints'], answer: 1, rubricPrompt: 'Create a MoSCoW scope plan with explicit Wont have trade offs.' },
+        { code: 'PM 325', track: 'Competitive Strategy', title: 'Moats, Switching Costs & Timing', toolkit: 'swot', quizQ: 'Which signal indicates durable product differentiation?', options: ['Temporary discounting', 'Workflow lock in and data loops', 'Ad spend volume'], answer: 1, rubricPrompt: 'Evaluate competitive threats and defensible strengths in a SWOT artifact.' },
+        { code: 'PM 330', track: 'Delivery Execution', title: 'PRDs, Scope Control & Ship Cadence', toolkit: 'moscow', quizQ: 'What prevents scope creep mid release?', options: ['Verbal agreements only', 'Explicit Must vs Could boundaries', 'Extending deadlines silently'], answer: 1, rubricPrompt: 'Deliver a release scope table with clear acceptance criteria.' },
+        { code: 'PM 345', track: 'Go To Market', title: 'Launch Sequencing & Segment Readiness', toolkit: 'aarrr', quizQ: 'A strong launch plan aligns sales, support, and:', options: ['Onboarding milestones', 'Vanity press counts', 'Unverified forecasts'], answer: 0, rubricPrompt: 'Map launch readiness across acquisition, activation, and referral stages.' },
+        { code: 'PM 350', track: 'Pricing & Monetization', title: 'Value Metrics, Packaging & Willingness to Pay', toolkit: 'kano', quizQ: 'Which pricing structure aligns best with sustained value?', options: ['Arbitrary tier gates', 'Value aligned usage tiers', 'Hidden renewal fees'], answer: 1, rubricPrompt: 'Assess packaging tiers against Kano delighters and hygiene needs.' },
+        { code: 'PM 360', track: 'AI Evaluation', title: 'Evals, Drift Monitoring & Human Review', toolkit: 'rice', quizQ: 'When should human in the loop review remain mandatory?', options: ['Never after launch', 'High risk or low confidence outputs', 'Only during demos'], answer: 1, rubricPrompt: 'Prioritize evaluation harnesses using RICE scoring.' },
+        { code: 'PM 370', track: 'Case Analysis', title: 'Marketplace Liquidity & Trust Loops', toolkit: 'aarrr', quizQ: 'What solves cold start friction in two sided networks?', options: ['Broad ad blasts', 'Targeted supply and demand density', 'Complex onboarding forms'], answer: 1, rubricPrompt: 'Diagnose supply and demand funnel friction using AARRR.' },
+        { code: 'PM 375', track: 'Case Analysis', title: 'Self Serve SaaS & Team Expansion', toolkit: 'rice', quizQ: 'What drives organic workspace expansion?', options: ['Forced seat minimums', 'Collaborative sharing moments', 'Annual lock in only'], answer: 1, rubricPrompt: 'Score three PLG activation initiatives using RICE.' },
+        { code: 'PM 380', track: 'Case Analysis', title: 'Fintech Risk, Compliance & Conversion', toolkit: 'moscow', quizQ: 'How should compliance requirements appear in roadmaps?', options: ['Optional backlog items', 'Non negotiable Must haves', 'Post launch patches'], answer: 1, rubricPrompt: 'Structure a regulated launch using MoSCoW prioritization.' },
+        { code: 'PM 390', track: 'Product Interviewing', title: 'Structured Problem Solving Under Pressure', toolkit: 'jtbd', quizQ: 'What strengthens a product sense answer?', options: ['Jumping straight to UI mocks', 'Framing users, jobs, and metrics', 'Listing every metric known'], answer: 1, rubricPrompt: 'Write a concise JTBD problem statement and success metric.' },
+        { code: 'PM 410', track: 'Team Leadership', title: 'Coaching PMs, Feedback & Accountability', toolkit: 'swot', quizQ: 'Effective coaching pairs high standards with:', options: ['Micromanaged tickets', 'Clear context and decision rights', 'Avoided conflict'], answer: 1, rubricPrompt: 'Audit team capabilities and risks using a leadership SWOT.' },
+        { code: 'PM 420', track: 'Org Design', title: 'Operating Models, Trio Alignment & Governance', toolkit: 'moscow', quizQ: 'Why clarify decision rights across product, design, and engineering?', options: ['To slow approvals', 'To eliminate duplicate escalations', 'To replace roadmaps'], answer: 1, rubricPrompt: 'Define governance scope across Must, Should, Could, and Wont.' },
+        { code: 'PM 440', track: 'Executive Advancement', title: 'Board Narratives, Capital Allocation & M&A', toolkit: 'swot', quizQ: 'Executive narratives prioritize:', options: ['Granular task lists', 'Capital efficiency and strategic bets', 'Raw ticket counts'], answer: 1, rubricPrompt: 'Synthesize an executive go or no go memo with SWOT evidence.' }
+      ];
+
+      function defaultState() {
+        return {
+          activeTab: 'selector',
+          theme: 'light',
+          purposeMode: 'full',
+          insightsDepth: 'moderate',
+          learnerMode: 'individual',
+          individualGrading: 'ai',
+          orgGrading: 'semi',
+          selector: {
+            questionKey: 'order',
+            contextNote: 'Q1 roadmap review for core analytics workspace',
+            sayNoNotes: {
+              jtbd: 'Skipped prioritization matrices until the underlying customer job is verified.',
+              aarrr: 'Declined net new feature bets until activation and retention leaks are measured.',
+              kano: 'Rejected cosmetic polish items that failed basic expectation checks.',
+              rice: 'Deferred low confidence bets with high engineering effort.',
+              moscow: 'Cut non essential enhancements from the release train to protect reliability.',
+              swot: 'Paused expansion where internal weaknesses outweighed market tailwinds.'
+            }
+          },
+          activeToolkit: 'rice',
+          toolkits: {
+            rice: {
+              title: 'Self Serve Onboarding Checklist',
+              reach: 1200,
+              impact: 2,
+              confidence: 80,
+              effort: 3,
+              rubricNote: 'High reach and strong confidence justify Q1 engineering allocation.'
+            },
+            moscow: {
+              must: 'Role based access, Audit logs, Core exports',
+              should: 'Scheduled digests, Saved views',
+              could: 'Custom sticker packs, Theme presets',
+              wont: 'Legacy XML importer'
+            },
+            kano: {
+              feature: 'Automated anomaly alerts',
+              functional: 4,
+              dysfunctional: -3,
+              segment: 'Enterprise Analysts',
+              notes: 'Reduces manual dashboard checks every morning.'
+            },
+            aarrr: {
+              acquisition: 10000,
+              activation: 3400,
+              retention: 1450,
+              referral: 420,
+              revenue: 610,
+              notes: 'Biggest lift opportunity sits between activation and 30 day retention.'
+            },
+            jtbd: {
+              situation: 'When preparing weekly executive updates',
+              motivation: 'I want verified KPI deltas in two minutes',
+              outcome: 'So I can walk into leadership reviews with confidence.',
+              forces: 'Push: manual spreadsheet joins. Anxiety: stale numbers.'
+            },
+            swot: {
+              strengths: 'Fast SQL dry runs, Clear governance controls',
+              weaknesses: 'Smaller partner ecosystem than legacy suites',
+              opportunities: 'Mid market teams consolidating BI tools',
+              threats: 'Bundled AI assistants in incumbent suites'
+            }
+          },
+          courseProgress: {},
+          quizAnswers: {},
+          submissions: [],
+          firestoreConfig: {
+            projectId: 'product-advisory-prod',
+            collectionPrefix: 'artifacts/product_advisory/users/demo_user',
+            syncEnabled: false,
+            lastSyncedAt: null
+          }
+        };
+      }
+
+      let state = loadState();
+      let saveTimer = null;
+      let simulateFailureOnce = false;
+
+      // =========================================================================
+      // Persistence & Jira Style Blur Auto Save (saving, saved, retry)
+      // =========================================================================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(defaultState(), parsed);
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      function setSaveStatus(status) {
+        const dot = document.getElementById('saveDot');
+        const text = document.getElementById('saveText');
+        const retryBtn = document.getElementById('retrySaveBtn');
+        retryBtn.classList.add('hidden');
+
+        if (status === 'saving') {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+          text.textContent = 'Saving';
+        } else if (status === 'retry') {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          text.textContent = 'Retry needed';
+          retryBtn.classList.remove('hidden');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          text.textContent = 'Saved';
+        }
+      }
+
+      function persistState(immediate = false) {
+        setSaveStatus('saving');
+        clearTimeout(saveTimer);
+        const run = () => {
+          try {
+            if (simulateFailureOnce) {
+              simulateFailureOnce = false;
+              throw new Error('Simulated storage write error');
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            setSaveStatus('saved');
+          } catch (err) {
+            setSaveStatus('retry');
+          }
+        };
+        if (immediate) run();
+        else saveTimer = setTimeout(run, 180);
+      }
+
+      function showToast(msg) {
+        const banner = document.getElementById('toastBanner');
+        document.getElementById('toastMessage').textContent = msg;
+        banner.classList.remove('hidden');
+      }
+
+      // =========================================================================
+      // Theme, Purpose & Modal Controls
+      // =========================================================================
+      function applyTheme() {
+        const root = document.documentElement;
+        const btn = document.getElementById('themeToggleBtn');
+        if (state.theme === 'dark') {
+          root.classList.add('dark');
+          btn.textContent = 'Light Mode';
+        } else {
+          root.classList.remove('dark');
+          btn.textContent = 'Dark Mode';
+        }
+      }
+
+      function renderPurposeBanner() {
+        const wrap = document.getElementById('purposeContainer');
+        const info = PURPOSE_COPY[state.activeTab] || PURPOSE_COPY.selector;
+
+        if (state.purposeMode === 'hidden') {
+          wrap.innerHTML = '';
+          return;
+        }
+
+        const depthBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 capitalize">Depth: ${state.insightsDepth}</span>`;
+
+        if (state.purposeMode === 'title') {
+          wrap.innerHTML = `
+            <div class="card-surface px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="font-semibold text-sm">${escapeHtml(info.title)}</span>
+                <span title="${escapeHtml(info.summary)}" class="inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-700 cursor-help">i</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${depthBadge}
+                <button id="expandPurposeBtn" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 underline">Expand</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('expandPurposeBtn').addEventListener('click', () => {
+            state.purposeMode = 'full';
+            document.getElementById('purposeModeSelect').value = 'full';
+            persistState();
+            renderPurposeBanner();
+          });
+          return;
+        }
+
+        wrap.innerHTML = `
+          <div class="card-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm font-bold">${escapeHtml(info.title)}</h2>
+                ${depthBadge}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${escapeHtml(info.summary)}</p>
+            </div>
+            <button id="collapsePurposeBtn" type="button" class="self-start sm:self-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 shrink-0">
+              Title Only
+            </button>
+          </div>
+        `;
+        document.getElementById('collapsePurposeBtn').addEventListener('click', () => {
+          state.purposeMode = 'title';
+          document.getElementById('purposeModeSelect').value = 'title';
+          persistState();
+          renderPurposeBanner();
+        });
+      }
+
+      // =========================================================================
+      // Tab 1: Question First Framework Selector
+      // =========================================================================
+      function renderSelectorTab() {
+        const panel = document.getElementById('tab-selector');
+        const current = FRAMEWORK_GUIDE.find(f => f.questionKey === state.selector.questionKey) || FRAMEWORK_GUIDE[3];
+
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 card-surface p-5 space-y-4">
+              <div>
+                <h2 class="text-lg font-bold">Match Your Question to the Right Framework</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                  Frameworks do not replace judgment. Pick the question you are answering right now.
+                </p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${FRAMEWORK_GUIDE.map(item => {
+                  const active = item.questionKey === current.questionKey;
+                  return `
+                    <button type="button" data-qkey="${item.questionKey}"
+                      class="q-select text-left p-4 rounded-xl border transition ${active
+                        ? 'border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/50 ring-2 ring-indigo-500/30'
+                        : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${item.framework}</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">${item.name}</span>
+                      </div>
+                      <p class="text-sm font-semibold">${escapeHtml(item.label)}</p>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="card-surface p-5 space-y-4 flex flex-col justify-between">
+              <div class="space-y-3">
+                <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">
+                  Recommended: ${current.framework}
+                </span>
+                <h3 class="text-base font-bold">${current.name}</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300">${escapeHtml(current.why)}</p>
+
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    Decision Context
+                  </label>
+                  <input id="selectorContextInput" type="text" value="${escapeHtml(state.selector.contextNote)}"
+                    class="blur-save w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    Say No Rationale Recorder
+                  </label>
+                  <textarea id="sayNoInput" rows="3"
+                    class="blur-save w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm">${escapeHtml(state.selector.sayNoNotes[current.id] || '')}</textarea>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button id="openRecommendedToolkitBtn" type="button"
+                  class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+                  Open ${current.framework} Toolkit
+                </button>
+                <button id="exportSelectorSummaryBtn" type="button"
+                  class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                  Export Summary
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        panel.querySelectorAll('.q-select').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selector.questionKey = btn.dataset.qkey;
+            persistState();
+            renderSelectorTab();
+          });
+        });
+
+        const ctxInput = document.getElementById('selectorContextInput');
+        ctxInput.addEventListener('blur', () => {
+          state.selector.contextNote = ctxInput.value;
+          persistState(true);
+        });
+
+        const sayNoInput = document.getElementById('sayNoInput');
+        sayNoInput.addEventListener('blur', () => {
+          state.selector.sayNoNotes[current.id] = sayNoInput.value;
+          persistState(true);
+        });
+
+        document.getElementById('openRecommendedToolkitBtn').addEventListener('click', () => {
+          state.activeToolkit = current.toolkit;
+          switchTab('toolkits');
+        });
+
+        document.getElementById('exportSelectorSummaryBtn').addEventListener('click', () => {
+          const md = [
+            '# Question First Decision Summary',
+            `Context: ${state.selector.contextNote}`,
+            `Selected Question: ${current.label}`,
+            `Recommended Framework: ${current.framework} (${current.name})`,
+            `Why It Fits: ${current.why}`,
+            `Say No Rationale: ${state.selector.sayNoNotes[current.id] || ''}`
+          ].join('\n\n');
+          openExportModal('Framework Decision Summary', md);
+        });
+      }
+
+      // =========================================================================
+      // Tab 2: Six Interactive PM Toolkits
+      // =========================================================================
+      function computeRiceScore(r) {
+        const effort = Math.max(0.1, Number(r.effort) || 1);
+        return Math.round(((Number(r.reach) || 0) * (Number(r.impact) || 0) * ((Number(r.confidence) || 0) / 100)) / effort);
+      }
+
+      function classifyKano(f, d) {
+        if (f >= 4 && d <= -3) return 'Must Be / Performance Core';
+        if (f >= 4 && d >= 0) return 'Attractive Delighter';
+        if (f <= 1 && d >= -1) return 'Indifferent';
+        return 'Balanced Trade Off';
+      }
+
+      function buildAiCritique(toolkitKey) {
+        const depth = state.insightsDepth;
+        const prefix = depth === 'minimalist'
+          ? 'Signal: '
+          : depth === 'executive'
+            ? 'Executive Brief: '
+            : depth === 'exhaustive'
+              ? 'Deep Audit: '
+              : 'Balanced Review: ';
+
+        const data = state.toolkits[toolkitKey];
+        if (toolkitKey === 'rice') {
+          const score = computeRiceScore(data);
+          return `${prefix}RICE score is ${score}. Verify Reach against cohort logs and check whether Confidence above 75% has supporting evidence.`;
+        }
+        if (toolkitKey === 'moscow') {
+          return `${prefix}Confirm Must have items remain under 60% of sprint capacity and document explicit sunset dates for Wont items.`;
+        }
+        if (toolkitKey === 'kano') {
+          const cls = classifyKano(data.functional, data.dysfunctional);
+          return `${prefix}Classified as ${cls}. Pair delighters with core reliability checks so regression risk stays low.`;
+        }
+        if (toolkitKey === 'aarrr') {
+          const actRate = data.acquisition ? ((data.activation / data.acquisition) * 100).toFixed(1) : '0.0';
+          return `${prefix}Activation rate is ${actRate}%. Focus experiment capacity on the steepest step drop before increasing spend.`;
+        }
+        if (toolkitKey === 'jtbd') {
+          return `${prefix}Ensure the job statement stays solution agnostic and explicitly names the cost of inaction.`;
+        }
+        return `${prefix}Stress test Strengths against market shifts and assign a single accountable owner to top Threats.`;
+      }
+
+      function renderToolkitsTab() {
+        const panel = document.getElementById('tab-toolkits');
+        const key = state.activeToolkit;
+        const t = state.toolkits[key];
+
+        const tabs = [
+          ['rice', 'RICE'],
+          ['moscow', 'MoSCoW'],
+          ['kano', 'Kano'],
+          ['aarrr', 'AARRR'],
+          ['jtbd', 'JTBD'],
+          ['swot', 'SWOT']
+        ];
+
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              ${tabs.map(([k, label]) => `
+                <button type="button" data-tk="${k}"
+                  class="tk-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${k === key
+                    ? 'bg-indigo-600 text-white'
+                    : 'card-surface hover:border-indigo-400'}">
+                  ${label}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="aiCritiqueBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">
+                AI Critique
+              </button>
+              <button id="exportJsonBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold card-surface">JSON</button>
+              <button id="exportCsvBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold card-surface">CSV</button>
+              <button id="exportMdBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold card-surface">Markdown</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div id="toolkitEditor" class="lg:col-span-2 card-surface p-5 space-y-4"></div>
+            <div class="card-surface p-5 space-y-4">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Scoring Rubric &amp; AI Critique</h3>
+              <div id="aiCritiqueBox" class="subtle-surface p-3.5 text-sm leading-relaxed">
+                ${escapeHtml(buildAiCritique(key))}
+              </div>
+              <div class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                <p class="font-semibold text-slate-900 dark:text-slate-100">Quality Rubric</p>
+                <p>1. Clear customer or operational anchor</p>
+                <p>2. Quantified assumptions or explicit trade offs</p>
+                <p>3. Actionable owner and review checkpoint</p>
+              </div>
+              <button id="saveSnapshotFromToolkitBtn" type="button"
+                class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white dark:bg-indigo-600">
+                Freeze Toolkit Snapshot
+              </button>
+            </div>
+          </div>
+        `;
+
+        const editor = document.getElementById('toolkitEditor');
+        if (key === 'rice') {
+          const score = computeRiceScore(t);
+          editor.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold">RICE Prioritization Calculator</h3>
+              <span class="px-3 py-1 rounded-full text-sm font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Score: ${score}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Initiative Title</label>
+                <input data-field="title" type="text" value="${escapeHtml(t.title)}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Reach (users per quarter)</label>
+                <input data-field="reach" type="number" value="${t.reach}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Impact (0.25 to 3)</label>
+                <input data-field="impact" type="number" step="0.25" value="${t.impact}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Confidence (%)</label>
+                <input data-field="confidence" type="number" min="0" max="100" value="${t.confidence}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Effort (person months)</label>
+                <input data-field="effort" type="number" step="0.5" min="0.5" value="${t.effort}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Rubric Notes</label>
+              <textarea data-field="rubricNote" rows="3" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">${escapeHtml(t.rubricNote)}</textarea>
+            </div>
+          `;
+        } else if (key === 'moscow') {
+          editor.innerHTML = `
+            <h3 class="text-base font-bold">MoSCoW Release Scope Triage</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${['must', 'should', 'could', 'wont'].map(lane => `
+                <div>
+                  <label class="block text-xs font-semibold uppercase mb-1">${lane} Have</label>
+                  <textarea data-field="${lane}" rows="4" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">${escapeHtml(t[lane])}</textarea>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else if (key === 'kano') {
+          const cls = classifyKano(t.functional, t.dysfunctional);
+          editor.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold">Kano Satisfaction Matrix</h3>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">${cls}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Capability</label>
+                <input data-field="feature" type="text" value="${escapeHtml(t.feature)}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Segment</label>
+                <input data-field="segment" type="text" value="${escapeHtml(t.segment)}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Functional Score (1 to 5)</label>
+                <input data-field="functional" type="number" min="1" max="5" value="${t.functional}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Dysfunctional Score (negative 5 to 5)</label>
+                <input data-field="dysfunctional" type="number" min="-5" max="5" value="${t.dysfunctional}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Evidence Notes</label>
+              <textarea data-field="notes" rows="3" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">${escapeHtml(t.notes)}</textarea>
+            </div>
+          `;
+        } else if (key === 'aarrr') {
+          editor.innerHTML = `
+            <h3 class="text-base font-bold">AARRR Funnel Diagnostic</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${['acquisition', 'activation', 'retention', 'referral', 'revenue'].map(stage => `
+                <div>
+                  <label class="block text-xs font-semibold capitalize mb-1">${stage}</label>
+                  <input data-field="${stage}" type="number" value="${t[stage]}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+                </div>
+              `).join('')}
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Drop Off Diagnosis</label>
+              <textarea data-field="notes" rows="3" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">${escapeHtml(t.notes)}</textarea>
+            </div>
+          `;
+        } else if (key === 'jtbd') {
+          editor.innerHTML = `
+            <h3 class="text-base font-bold">Jobs To Be Done Canvas</h3>
+            <div class="space-y-3">
+              ${['situation', 'motivation', 'outcome', 'forces'].map(f => `
+                <div>
+                  <label class="block text-xs font-semibold capitalize mb-1">${f}</label>
+                  <input data-field="${f}" type="text" value="${escapeHtml(t[f])}" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          editor.innerHTML = `
+            <h3 class="text-base font-bold">SWOT Strategic Matrix</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${['strengths', 'weaknesses', 'opportunities', 'threats'].map(q => `
+                <div>
+                  <label class="block text-xs font-semibold capitalize mb-1">${q}</label>
+                  <textarea data-field="${q}" rows="4" class="tk-input w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">${escapeHtml(t[q])}</textarea>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        panel.querySelectorAll('.tk-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeToolkit = btn.dataset.tk;
+            persistState();
+            renderToolkitsTab();
+          });
+        });
+
+        panel.querySelectorAll('.tk-input').forEach(inp => {
+          inp.addEventListener('blur', () => {
+            const field = inp.dataset.field;
+            const val = inp.type === 'number' ? Number(inp.value) : inp.value;
+            state.toolkits[key][field] = val;
+            persistState(true);
+            renderToolkitsTab();
+          });
+        });
+
+        document.getElementById('aiCritiqueBtn').addEventListener('click', () => {
+          document.getElementById('aiCritiqueBox').textContent = buildAiCritique(key);
+          showToast(`Generated ${state.insightsDepth} AI critique for ${key.toUpperCase()}`);
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          openExportModal(`${key.toUpperCase()} JSON Export`, JSON.stringify(state.toolkits[key], null, 2));
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const entries = Object.entries(state.toolkits[key]);
+          const csv = 'field,value\n' + entries.map(([k2, v2]) => `"${k2}","${String(v2).replace(/"/g, '""')}"`).join('\n');
+          openExportModal(`${key.toUpperCase()} CSV Export`, csv);
+        });
+
+        document.getElementById('exportMdBtn').addEventListener('click', () => {
+          const lines = [`# ${key.toUpperCase()} Toolkit Export`].concat(
+            Object.entries(state.toolkits[key]).map(([k2, v2]) => `${k2}: ${v2}`)
+          );
+          openExportModal(`${key.toUpperCase()} Markdown Export`, lines.join('\n\n'));
+        });
+
+        document.getElementById('saveSnapshotFromToolkitBtn').addEventListener('click', () => {
+          createFrozenSnapshot(key.toUpperCase(), `${key.toUpperCase()} Lab Snapshot`, JSON.stringify(state.toolkits[key], null, 2));
+          switchTab('assessments');
+        });
+      }
+
+      // =========================================================================
+      // Tab 3: Original Complete Course (PM 110 through PM 440)
+      // =========================================================================
+      function renderCourseTab() {
+        const panel = document.getElementById('tab-course');
+        const completedCount = COURSE_MODULES.filter(m => state.courseProgress[m.code]?.completed).length;
+        const pct = Math.round((completedCount / COURSE_MODULES.length) * 100);
+
+        panel.innerHTML = `
+          <div class="card-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold">The Complete Course to Product Management</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                ${completedCount} of ${COURSE_MODULES.length} modules completed (${pct}%) · Original Product Advisory syllabus
+              </p>
+            </div>
+            <div class="w-full sm:w-56 h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full bg-indigo-600 transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${COURSE_MODULES.map(mod => {
+              const prog = state.courseProgress[mod.code] || {};
+              const done = Boolean(prog.completed);
+              return `
+                <article class="card-surface p-4 flex flex-col justify-between gap-3">
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${mod.code}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${done
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">
+                        ${done ? 'Completed' : 'In Progress'}
+                      </span>
+                    </div>
+                    <h3 class="text-sm font-bold">${escapeHtml(mod.title)}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(mod.track)}</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 pt-1">${escapeHtml(mod.rubricPrompt)}</p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" data-lab="${mod.toolkit}"
+                      class="open-lab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                      Open ${mod.toolkit.toUpperCase()} Lab
+                    </button>
+                    <button type="button" data-assess="${mod.code}"
+                      class="open-assess-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-indigo-600">
+                      Dual Assessment
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        panel.querySelectorAll('.open-lab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeToolkit = btn.dataset.lab;
+            switchTab('toolkits');
+          });
+        });
+
+        panel.querySelectorAll('.open-assess-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedModuleCode = btn.dataset.assess;
+            switchTab('assessments');
+          });
+        });
+      }
+
+      // =========================================================================
+      // Tab 4: Dual Assessments & Frozen Snapshots with Undo
+      // =========================================================================
+      function getGradingLabel() {
+        if (state.learnerMode === 'individual') {
+          return state.individualGrading === 'ai' ? 'Individual AI Rubric' : 'Individual Self Rubric';
+        }
+        if (state.orgGrading === 'manual') return 'Organization Manual Review';
+        if (state.orgGrading === 'semi') return 'Organization Semi Automated Review';
+        return 'Organization Fully Automated Rubric';
+      }
+
+      function createFrozenSnapshot(moduleCode, title, artifactText) {
+        const isActiveReview = state.learnerMode === 'organization' && state.orgGrading === 'manual';
+        const status = isActiveReview
+          ? 'In Active Review'
+          : state.learnerMode === 'organization' && state.orgGrading === 'semi'
+            ? 'Pending Review Prompt'
+            : 'Graded Passed';
+
+        const snap = {
+          id: 'snap_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          moduleCode,
+          title,
+          artifactText,
+          gradingMode: getGradingLabel(),
+          status,
+          activeReview: isActiveReview,
+          score: isActiveReview ? null : 92,
+          createdAt: new Date().toLocaleString()
+        };
+
+        state.submissions.unshift(snap);
+        persistState(true);
+        showToast(`Frozen snapshot created (${status})`);
+      }
+
+      function renderAssessmentsTab() {
+        const panel = document.getElementById('tab-assessments');
+        const mod = COURSE_MODULES.find(m => m.code === state.selectedModuleCode) || COURSE_MODULES[0];
+        const savedAns = state.quizAnswers[mod.code];
+
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="card-surface p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-bold">Dual Module Assessment</h2>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                  ${escapeHtml(getGradingLabel())}
+                </span>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">Select Module</label>
+                <select id="assessModuleSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm">
+                  ${COURSE_MODULES.map(m => `<option value="${m.code}" ${m.code === mod.code ? 'selected' : ''}>${m.code} · ${escapeHtml(m.title)}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="subtle-surface p-4 space-y-2.5">
+                <p class="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400">Part 1: Scenario Quiz</p>
+                <p class="text-sm font-semibold">${escapeHtml(mod.quizQ)}</p>
+                <div class="space-y-1.5">
+                  ${mod.options.map((opt, idx) => `
+                    <label class="flex items-center gap-2 text-xs sm:text-sm cursor-pointer">
+                      <input type="radio" name="quizOpt" value="${idx}" ${savedAns === idx ? 'checked' : ''} />
+                      <span>${escapeHtml(opt)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="subtle-surface p-4 space-y-2.5">
+                <p class="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400">Part 2: Rubric Graded Artifact</p>
+                <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(mod.rubricPrompt)}</p>
+                <textarea id="artifactSubmissionInput" rows="4" placeholder="Enter your structured toolkit response..."
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm"></textarea>
+              </div>
+
+              <button id="submitDualAssessmentBtn" type="button"
+                class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700">
+                Submit &amp; Freeze Artifact Snapshot
+              </button>
+            </div>
+
+            <div class="card-surface p-5 space-y-4">
+              <h3 class="text-base font-bold">Frozen Submission Snapshots</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Undo is enabled only when a submission is not in active review.
+              </p>
+
+              <div id="snapshotsList" class="space-y-3 max-h-[520px] overflow-y-auto scroll-thin pr-1">
+                ${state.submissions.length === 0
+                  ? '<p class="text-sm text-slate-500 dark:text-slate-400">No frozen snapshots yet.</p>'
+                  : state.submissions.map(snap => `
+                    <div class="subtle-surface p-3.5 space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(snap.moduleCode)}</span>
+                          <span class="text-xs text-slate-500 ml-2">${escapeHtml(snap.createdAt)}</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${snap.activeReview
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                          : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'}">
+                          ${escapeHtml(snap.status)}
+                        </span>
+                      </div>
+                      <p class="text-xs font-semibold">${escapeHtml(snap.title)} · ${escapeHtml(snap.gradingMode)}</p>
+                      <pre class="text-xs whitespace-pre-wrap font-mono bg-white/70 dark:bg-slate-950/60 p-2 rounded-lg">${escapeHtml(snap.artifactText)}</pre>
+                      <div class="flex items-center justify-between gap-2 pt-1">
+                        <span class="text-xs text-slate-500">${snap.score !== null ? `Score: ${snap.score}/100` : 'Awaiting reviewer sign off'}</span>
+                        ${snap.activeReview
+                          ? '<span class="text-xs text-slate-400">Locked during active review</span>'
+                          : `<button type="button" data-undo="${snap.id}" class="undo-snap-btn px-3 py-1 rounded-lg text-xs font-semibold bg-rose-600 text-white">Undo Snapshot</button>`}
+                      </div>
+                    </div>
+                  `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('assessModuleSelect').addEventListener('change', (e) => {
+          state.selectedModuleCode = e.target.value;
+          renderAssessmentsTab();
+        });
+
+        document.getElementById('submitDualAssessmentBtn').addEventListener('click', () => {
+          const checked = panel.querySelector('input[name="quizOpt"]:checked');
+          const artifactText = document.getElementById('artifactSubmissionInput').value.trim();
+          if (!checked) {
+            showToast('Select a scenario quiz answer before submitting.');
+            return;
+          }
+          if (!artifactText) {
+            showToast('Add a rubric artifact draft before freezing.');
+            return;
+          }
+          const ansIdx = Number(checked.value);
+          state.quizAnswers[mod.code] = ansIdx;
+          const quizCorrect = ansIdx === mod.answer;
+          state.courseProgress[mod.code] = { completed: quizCorrect || state.learnerMode === 'organization' };
+          createFrozenSnapshot(mod.code, mod.title, artifactText);
+          renderAssessmentsTab();
+          renderCourseTab();
+        });
+
+        panel.querySelectorAll('.undo-snap-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = state.submissions.find(s => s.id === btn.dataset.undo);
+            if (target && target.activeReview) {
+              showToast('Cannot undo while in active review.');
+              return;
+            }
+            state.submissions = state.submissions.filter(s => s.id !== btn.dataset.undo);
+            persistState(true);
+            showToast('Snapshot withdrawn back to draft.');
+            renderAssessmentsTab();
+          });
+        });
+      }
+
+      // =========================================================================
+      // Tab 5: Persistence & Firestore Sync Structure
+      // =========================================================================
+      function renderPersistenceTab() {
+        const panel = document.getElementById('tab-persistence');
+        const cfg = state.firestoreConfig;
+
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="card-surface p-5 space-y-4">
+              <h2 class="text-base font-bold">Optional Firestore Sync Configuration</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Local storage remains active automatically as fallback. Configure your Firestore project metadata below.
+              </p>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Project ID</label>
+                <input id="fsProjectInput" type="text" value="${escapeHtml(cfg.projectId)}"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Collection Base Path</label>
+                <input id="fsPathInput" type="text" value="${escapeHtml(cfg.collectionPrefix)}"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="testSyncBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white">
+                  Record Sync Checkpoint
+                </button>
+                <button id="simulateRetryBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 text-white">
+                  Simulate Save Retry State
+                </button>
+              </div>
+            </div>
+
+            <div class="card-surface p-5 space-y-3">
+              <h3 class="text-base font-bold">Document Schema Preview</h3>
+              <pre class="subtle-surface p-4 text-xs font-mono overflow-x-auto scroll-thin">${escapeHtml(JSON.stringify({
+                path: `${cfg.collectionPrefix}/workspaces`,
+                theme: state.theme,
+                purposeMode: state.purposeMode,
+                insightsDepth: state.insightsDepth,
+                learnerMode: state.learnerMode,
+                completedModules: Object.keys(state.courseProgress).length,
+                frozenSnapshots: state.submissions.length,
+                lastSyncedAt: cfg.lastSyncedAt || 'local_only'
+              }, null, 2))}</pre>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('fsProjectInput').addEventListener('blur', (e) => {
+          state.firestoreConfig.projectId = e.target.value;
+          persistState(true);
+        });
+        document.getElementById('fsPathInput').addEventListener('blur', (e) => {
+          state.firestoreConfig.collectionPrefix = e.target.value;
+          persistState(true);
+        });
+        document.getElementById('testSyncBtn').addEventListener('click', () => {
+          state.firestoreConfig.syncEnabled = true;
+          state.firestoreConfig.lastSyncedAt = new Date().toISOString();
+          persistState(true);
+          renderPersistenceTab();
+          showToast('Recorded Firestore sync checkpoint.');
+        });
+        document.getElementById('simulateRetryBtn').addEventListener('click', () => {
+          simulateFailureOnce = true;
+          persistState(true);
+        });
+      }
+
+      // =========================================================================
+      // Navigation, Modals & Helpers
+      // =========================================================================
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        persistState();
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = `nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${active
+            ? 'bg-indigo-600 text-white'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+        });
+
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+        });
+
+        renderPurposeBanner();
+        if (tabName === 'selector') renderSelectorTab();
+        if (tabName === 'toolkits') renderToolkitsTab();
+        if (tabName === 'course') renderCourseTab();
+        if (tabName === 'assessments') renderAssessmentsTab();
+        if (tabName === 'persistence') renderPersistenceTab();
+      }
+
+      function openExportModal(title, content) {
+        document.getElementById('exportTitle').textContent = title;
+        document.getElementById('exportTextarea').value = content;
+        document.getElementById('exportModal').classList.remove('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Bind global controls
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        persistState(true);
+      });
+
+      document.getElementById('retrySaveBtn').addEventListener('click', () => {
+        persistState(true);
+      });
+
+      document.getElementById('toastDismiss').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
+
+      const displayModal = document.getElementById('displayModal');
+      document.getElementById('displayControlsBtn').addEventListener('click', () => {
+        document.getElementById('purposeModeSelect').value = state.purposeMode;
+        document.getElementById('insightsDepthSelect').value = state.insightsDepth;
+        document.getElementById('learnerModeSelect').value = state.learnerMode;
+        document.getElementById('individualGradingSelect').value = state.individualGrading;
+        document.getElementById('orgGradingSelect').value = state.orgGrading;
+        document.getElementById('individualGradingWrap').classList.toggle('hidden', state.learnerMode !== 'individual');
+        document.getElementById('orgGradingWrap').classList.toggle('hidden', state.learnerMode !== 'organization');
+        displayModal.classList.remove('hidden');
+      });
+
+      document.getElementById('closeDisplayModal').addEventListener('click', () => displayModal.classList.add('hidden'));
+      document.getElementById('closeExportModal').addEventListener('click', () => document.getElementById('exportModal').classList.add('hidden'));
+
+      document.getElementById('copyExportBtn').addEventListener('click', () => {
+        const ta = document.getElementById('exportTextarea');
+        ta.select();
+        document.execCommand('copy');
+        showToast('Copied export output to clipboard.');
+      });
+
+      document.getElementById('purposeModeSelect').addEventListener('change', (e) => {
+        state.purposeMode = e.target.value;
+        persistState(true);
+        renderPurposeBanner();
+      });
+
+      document.getElementById('insightsDepthSelect').addEventListener('change', (e) => {
+        state.insightsDepth = e.target.value;
+        persistState(true);
+        renderPurposeBanner();
+        if (state.activeTab === 'toolkits') renderToolkitsTab();
+      });
+
+      document.getElementById('learnerModeSelect').addEventListener('change', (e) => {
+        state.learnerMode = e.target.value;
+        document.getElementById('individualGradingWrap').classList.toggle('hidden', state.learnerMode !== 'individual');
+        document.getElementById('orgGradingWrap').classList.toggle('hidden', state.learnerMode !== 'organization');
+        persistState(true);
+        if (state.activeTab === 'assessments') renderAssessmentsTab();
+      });
+
+      document.getElementById('individualGradingSelect').addEventListener('change', (e) => {
+        state.individualGrading = e.target.value;
+        persistState(true);
+        if (state.activeTab === 'assessments') renderAssessmentsTab();
+      });
+
+      document.getElementById('orgGradingSelect').addEventListener('change', (e) => {
+        state.orgGrading = e.target.value;
+        persistState(true);
+        if (state.activeTab === 'assessments') renderAssessmentsTab();
+      });
+
+      // Initial boot
+      applyTheme();
+      switchTab(state.activeTab || 'selector');
+      setSaveStatus('saved');
+    })();
+  </script>
+</body>
+</html>
