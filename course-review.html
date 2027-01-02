@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Review course submissions | Product Advisory Learning</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<meta name="description" content="Company admins review and grade Complete Course assessments: the scenario quiz and the frozen toolkit artifact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<script src="analytics.js"></script>
+<style>
+  *{ box-sizing: border-box; }
+  body{ margin:0; background: var(--bg); font-family: var(--sans); color: var(--ink); }
+  .wrap{ max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+  [hidden]{ display:none !important; }
+  .card{ background: var(--surface); border-radius: 18px; border: 1px solid var(--line); padding: 24px 26px; margin-bottom: 18px; }
+  .eyebrow{ display:block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan-ink); margin-bottom: 6px; }
+  h1{ font-family: var(--display); font-size: clamp(1.4rem, 3vw, 1.85rem); margin: 0 0 6px; color: var(--navy-deep); line-height: 1.2; outline: none; }
+  h2{ font-family: var(--display); font-size: 1.125rem; margin: 0 0 4px; color: var(--navy-deep); outline: none; }
+  h3{ font-size: 1rem; margin: 20px 0 6px; color: var(--navy-deep); }
+  p, li{ line-height: 1.6; color: var(--ink-soft); font-size: .9375rem; }
+  p{ margin: 0 0 12px; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap: 6px; font: inherit; font-weight: 700; font-size: .9375rem; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 2px solid var(--navy); background: var(--navy); color: var(--btn-ink); cursor: pointer; text-decoration: none; }
+  .btn.ghost{ background: transparent; color: var(--navy); }
+  .btn:disabled{ opacity: .45; cursor: default; }
+  .btn:focus-visible, .mcard:focus-visible, .back:focus-visible, .qopt:has(input:focus-visible){ outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .row{ display:flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .note{ font-size: .875rem; background: var(--tint); border-radius: 10px; padding: 10px 12px; color: var(--ink); margin: 0 0 14px; }
+  .upnext{ border-left: 4px solid var(--cyan); }
+  .meta{ font-size: .875rem; color: var(--gray); margin: 0 0 14px; }
+  .bar{ height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 8px 0 6px; max-width: 420px; }
+  .bar span{ display:block; height: 100%; background: var(--cyan); }
+  .level{ margin: 28px 0 0; }
+  .level-head{ display:flex; gap: 10px 16px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+  .level-head .meta{ margin: 0; font-size: .8125rem; }
+  .mlist{ display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .mcard, .mcard *{ text-decoration: none !important; }
+  .mcard{ display:flex; flex-direction: column; gap: 6px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; color: inherit; }
+  .mcard:hover{ border-color: var(--cyan); }
+  .mcard .code{ font-size: .75rem; font-weight: 800; letter-spacing: .08em; color: var(--cyan-ink); }
+  .mcard b{ font-size: 1.0625rem; color: var(--navy-deep); line-height: 1.3; }
+  .mcard .blurb{ font-size: .875rem; color: var(--ink-soft); line-height: 1.5; }
+  .mcard .foot{ margin-top: auto; padding-top: 8px; display:flex; gap: 6px; flex-wrap: wrap; }
+  .chip{ font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--bg); color: var(--ink-soft); }
+  .chip.done{ background: var(--ok-bg); color: var(--ok); }
+  .back{ font-size: .875rem; color: var(--navy); background: none; border: 0; padding: 6px 0; margin-bottom: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+  .lesson{ max-width: 780px; }
+  .lesson ul, .lesson ol{ margin: 0 0 12px; padding-left: 1.3em; }
+  .lesson li{ margin: 0 0 6px; }
+  .scenario{ background: var(--bg); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+  .scenario h3{ margin-top: 0; }
+  .lab{ border: 2px solid var(--cyan); border-radius: 16px; padding: 18px 20px; margin-top: 18px; }
+  .lab h3, .quiz h3{ margin-top: 0; }
+  .quiz{ border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-top: 18px; }
+  .qitem{ border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+  .qitem legend{ font-weight: 700; color: var(--ink); margin-bottom: 8px; line-height: 1.5; padding: 0; }
+  .qopt{ display:flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; margin: 0 0 8px; cursor: pointer; }
+  .qopt input{ margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--navy); }
+  .qopt:has(input:checked){ border-color: var(--navy); background: var(--tint); }
+  .qopt.right{ border-color: var(--ok); background: var(--ok-bg); }
+  .qopt.wrong{ border-color: var(--warn); }
+  .qwhy{ font-size: .875rem; margin: 4px 0 0; }
+  .qwhy.ok{ color: var(--ok); } .qwhy.no{ color: var(--warn); }
+  .assess{ border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; }
+  .as-part{ border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px 6px; margin: 0 0 16px; min-width: 0; }
+  .as-part legend{ font-weight: 800; color: var(--navy-deep); padding: 0 6px; display:flex; gap: 8px; align-items: center; }
+  .num{ display:inline-grid; place-items:center; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: var(--btn-ink); font-size: .8125rem; }
+  .as-lbl{ display:block; font-weight: 700; font-size: .875rem; margin: 10px 0 6px; color: var(--ink); }
+  select, #asPaste{ width: 100%; font: inherit; font-size: .9375rem; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  #asPaste{ min-height: 80px; resize: vertical; }
+  .as-preview{ margin: 12px 0; }
+  .as-preview .meta{ margin: 0 0 8px; }
+  .as-rows{ display:grid; gap: 8px; margin: 0 0 12px; }
+  .as-row{ display:grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .as-row b{ color: var(--ink); font-size: .9375rem; }
+  .as-row small{ grid-column: 1 / -1; color: var(--ink-soft); font-size: .8125rem; line-height: 1.5; }
+  .as-row select{ width: auto; min-height: 40px; }
+  .as-score{ font-weight: 800; color: var(--navy-deep); }
+  .as-state{ font-family: var(--display); font-size: 1.25rem; font-weight: 700; margin: 0 0 8px; color: var(--navy-deep); }
+  .as-state.passed{ color: var(--ok); } .as-state.failed{ color: var(--warn); }
+  .as-facts{ display:grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 0 0 14px; font-size: .9375rem; }
+  .as-facts dt{ font-weight: 700; color: var(--ink); } .as-facts dd{ margin: 0; color: var(--ink-soft); }
+  .as-prompts{ margin: 0 0 12px; padding-left: 1.2em; }
+  .status{ font-size: .875rem; margin: 10px 0 0; min-height: 1.2em; }
+  .status.err{ color: var(--warn); }
+  .applied{ font-size: .9375rem; color: var(--ok); font-weight: 700; margin: 0 0 10px; }
+  .pager{ display:flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  @media (max-width: 520px){ .card{ padding: 20px 18px; } .row .btn{ width: 100%; } }
+  .tabs{ display:flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+  .tab{ font: inherit; font-weight: 700; font-size: .875rem; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .tab[aria-pressed="true"]{ border-color: var(--navy); background: var(--tint); color: var(--navy-deep); }
+  .tab:focus-visible, textarea:focus-visible, select:focus-visible{ outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .slist{ display:grid; gap: 10px; }
+  .sitem, .sitem *{ text-decoration: none !important; }
+  .sitem{ display:grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; color: inherit; }
+  .sitem:hover{ border-color: var(--cyan); } .sitem:focus-visible{ outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .sitem b{ color: var(--navy-deep); font-size: 1rem; overflow-wrap: anywhere; }
+  .sitem .meta{ margin: 0; grid-column: 1; }
+  .sitem .chip{ grid-row: 1 / span 2; grid-column: 2; }
+  textarea{ width: 100%; font: inherit; font-size: .9375rem; min-height: 110px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); resize: vertical; }
+  .as-prompts li{ margin: 0 0 6px; }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+<script src="course-content.js?v=20270102"></script>
+<script src="course-core.js?v=20270102"></script>
+<script src="assess-core.js?v=20270102"></script>
+<script src="saved-tools-core.js?v=20270102"></script>
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<main class="wrap" id="main">
+  <div class="card" id="stateLoading"><p style="margin:0;">Loading submissions…</p></div>
+  <div class="card" id="stateNo" hidden>
+    <h1 tabindex="-1">Review course submissions</h1>
+    <p id="noText" style="margin:0;"></p>
+  </div>
+
+  <div id="listView" hidden>
+    <div class="card">
+      <span class="eyebrow">Complete Course · <span id="orgName"></span></span>
+      <h1 id="listTitle" tabindex="-1">Review course submissions</h1>
+      <p id="modeLine"></p>
+      <div class="tabs" role="group" aria-label="Show">
+        <button class="tab" type="button" data-tab="waiting" aria-pressed="true">Waiting</button>
+        <button class="tab" type="button" data-tab="graded" aria-pressed="false">Graded</button>
+      </div>
+      <div class="slist" id="slist"></div>
+      <p class="meta" id="sEmpty" hidden style="margin:0;"></p>
+    </div>
+  </div>
+
+  <div id="oneView" hidden>
+    <button class="back" id="backBtn" type="button">← All submissions</button>
+    <article class="card lesson">
+      <span class="eyebrow" id="oMeta"></span>
+      <h1 id="oTitle" tabindex="-1"></h1>
+      <dl class="as-facts" id="oFacts"></dl>
+      <div class="row" style="margin:0 0 16px;"><a class="btn ghost" id="oFrozen" href="#" target="_blank" rel="noopener">Open the frozen copy</a></div>
+      <h2>Rubric</h2>
+      <p class="meta" id="oAuto"></p>
+      <div id="oSuggest" hidden>
+        <h3>Compass suggests</h3>
+        <p id="oSuggestText"></p>
+      </div>
+      <h3 id="oPromptsH">Prompts for your review</h3>
+      <ul class="as-prompts" id="oPrompts" aria-labelledby="oPromptsH"></ul>
+      <form id="gForm" novalidate>
+        <div class="as-rows" id="gRows"></div>
+        <label class="as-lbl" for="gFeedback">Feedback for the learner</label>
+        <textarea id="gFeedback" maxlength="2000" placeholder="What they did well, and the one change that would lift the score."></textarea>
+        <p class="meta" id="gTotal" aria-live="polite" style="margin:10px 0;"></p>
+        <div class="row"><button class="btn" id="gSave" type="submit">Save the grade</button></div>
+        <p class="status" id="gStatus" role="status"></p>
+      </form>
+      <div id="oDone" hidden>
+        <div class="as-state" id="oState"></div>
+        <div class="as-rows" id="oRows"></div>
+        <p id="oFeedback"></p>
+      </div>
+      <p class="note" id="oOwn" hidden>This is your own submission, so another admin grades it.</p>
+    </article>
+  </div>
+</main>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAcECtS5c6WeOhKlwRK-LYFE47npbuq_eU",
+  authDomain: "auth.productadvisory.co",
+  projectId: "product-advisory-lms",
+  storageBucket: "product-advisory-lms.firebasestorage.app",
+  messagingSenderId: "1081134406437",
+  appId: "1:1081134406437:web:72e28604d093219e7698cc"
+};
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, updateDoc, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const C = window.CourseCore, A = window.AssessCore, T = window.SavedToolsCore;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const show = (id) => ['stateLoading', 'stateNo', 'listView', 'oneView'].forEach(s => { $(s).hidden = s !== id; });
+const params = () => new URLSearchParams(location.search);
+let me = null, orgId = '', subs = [], names = {}, tab = 'waiting', K = null;
+
+function loadKits(){
+  if (window.PMKitsCore) return Promise.resolve(window.PMKitsCore);
+  return new Promise((resolve) => {
+    const sc = document.createElement('script');
+    sc.src = (window.PA_TOOL_CORE_BASE || T.CORE_BASE) + 'pm-kits-core.js';
+    sc.onload = () => resolve(window.PMKitsCore || null);
+    sc.onerror = () => resolve(null);
+    document.head.appendChild(sc);
+  });
+}
+const whoIs = (uid) => names[uid] || 'A member';
+const dateOf = (t) => { const d = t && t.toDate ? t.toDate() : null; return d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''; };
+const labelsFor = (kit) => K && K.KITS[kit] ? K.KITS[kit].rubric.map(r => r.label) : ['Criterion 1', 'Criterion 2', 'Criterion 3', 'Criterion 4'];
+
+function go(url){ history.pushState(null, '', url); route(); }
+addEventListener('popstate', () => route());
+function route(){
+  const id = params().get('s'), s = id && subs.find(x => x.id === id);
+  if (s) renderOne(s); else renderList();
+  scrollTo(0, 0);
+}
+
+function renderList(){
+  show('listView');
+  document.title = 'Review course submissions | Product Advisory Learning';
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
+  const rows = subs.filter(s => tab === 'waiting' ? s.status !== 'graded' : s.status === 'graded')
+    .sort((a, b) => (b.submittedAt && b.submittedAt.toMillis ? b.submittedAt.toMillis() : 0) - (a.submittedAt && a.submittedAt.toMillis ? a.submittedAt.toMillis() : 0));
+  $('slist').innerHTML = rows.map(s => { const m = C.find(s.moduleId);
+    return '<a class="sitem" href="/course-review?s=' + encodeURIComponent(s.id) + '" data-s="' + esc(s.id) + '"><b>' + esc(whoIs(s.uid)) + ' · ' + esc(m ? m.code + ' ' + m.title : s.moduleId) + '</b>' +
+      '<span class="chip">' + esc(A.stateText(s)) + '</span><span class="meta">' + esc(A.MODE_NAME[s.mode] || '') + (dateOf(s.submittedAt) ? ' · submitted ' + esc(dateOf(s.submittedAt)) : '') + '</span></a>'; }).join('');
+  $('sEmpty').hidden = rows.length > 0;
+  $('sEmpty').textContent = tab === 'waiting' ? 'Nothing is waiting for a reviewer.' : 'Nothing has been graded yet.';
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a.sitem');
+  if (a && !e.metaKey && !e.ctrlKey){ e.preventDefault(); go(a.getAttribute('href')); return; }
+  const t = e.target.closest('.tab');
+  if (t){ tab = t.dataset.tab; renderList(); }
+});
+$('backBtn').addEventListener('click', () => go('/course-review'));
+
+async function renderOne(s){
+  show('oneView');
+  const m = C.find(s.moduleId);
+  document.title = 'Review: ' + (m ? m.code : s.moduleId) + ' | Product Advisory Learning';
+  $('oMeta').textContent = (m ? m.code : s.moduleId) + ' · ' + A.MODE_NAME[s.mode];
+  $('oTitle').textContent = whoIs(s.uid) + ': ' + (m ? m.title : s.moduleId);
+  $('oFacts').innerHTML = '<dt>Status</dt><dd>' + esc(A.stateText(s)) + '</dd><dt>Quiz</dt><dd>' + s.quiz.score + ' of ' + s.quiz.total + (s.quiz.score >= A.QUIZ_PASS ? ', passed' : ', not passed (needs ' + A.QUIZ_PASS + ')') + '</dd>' +
+    '<dt>Artifact</dt><dd>' + esc(s.artifact.title || 'Untitled') + (s.artifact.summary ? ' · ' + esc(s.artifact.summary) : '') + '</dd>' +
+    (dateOf(s.submittedAt) ? '<dt>Submitted</dt><dd>' + esc(dateOf(s.submittedAt)) + '</dd>' : '');
+  $('oFrozen').href = T.openUrl(s.kit, s.artifact.data);
+  $('oFrozen').setAttribute('aria-label', 'Open the frozen copy in ' + C.kitName(s.kit) + ' (opens in a new tab)');
+  if (!K) K = await loadKits();
+  const labels = labelsFor(s.kit), state = K ? K.decode(s.kit, s.artifact.data) : null;
+  const rub = state ? K.rubric(state) : null, checks = state ? K.checks(state).map(c => c.text) : [];
+  $('oAuto').textContent = 'The toolkit scores the frozen copy ' + s.auto.total + ' of 8. It passes at ' + A.RUBRIC_PASS + ' of 8, with the quiz at ' + A.QUIZ_PASS + ' of 3.';
+  $('oSuggest').hidden = !s.suggest;
+  if (s.suggest) $('oSuggestText').textContent = s.suggest.scores.map((n, i) => labels[i] + ': ' + n + ' of 2').join('. ') + '.' + (s.suggest.feedback ? ' ' + s.suggest.feedback : '');
+  const start = s.suggest ? s.suggest.scores : s.auto.scores;
+  $('oPrompts').innerHTML = A.reviewPrompts(labels, start, checks).map(p => '<li>' + esc(p) + '</li>').join('');
+  const own = s.uid === me.uid, graded = s.status === 'graded';
+  $('oOwn').hidden = !own || graded;
+  $('gForm').hidden = own || graded;
+  $('oPromptsH').hidden = $('oPrompts').hidden = graded;
+  $('oDone').hidden = !graded;
+  if (graded){
+    $('oState').className = 'as-state ' + A.state(s);
+    $('oState').textContent = A.stateText(s);
+    $('oRows').innerHTML = s.grade.scores.map((n, i) => '<div class="as-row"><b>' + esc(labels[i]) + '</b><span class="as-score">' + n + ' of 2</span></div>').join('') +
+      '<div class="as-row"><b>Rubric total</b><span class="as-score">' + s.grade.total + ' of 8, ' + esc(s.grade.level) + '</span></div>';
+    $('oFeedback').textContent = s.grade.feedback ? 'Feedback: ' + s.grade.feedback : 'No feedback written.';
+    return;
+  }
+  if (own) return;
+  $('gRows').innerHTML = labels.map((l, i) => '<div class="as-row"><label for="g' + i + '"><b>' + esc(l) + '</b></label><select id="g' + i + '" data-g="' + i + '">' +
+    [0, 1, 2].map(n => '<option value="' + n + '"' + (n === start[i] ? ' selected' : '') + '>' + n + ' of 2</option>').join('') + '</select>' +
+    (rub && rub.rows[i] && rub.rows[i].score < 2 ? '<small>' + esc(rub.rows[i].tip) + '</small>' : '') + '</div>').join('');
+  $('gFeedback').value = s.suggest && s.suggest.feedback ? s.suggest.feedback : '';
+  $('gStatus').textContent = '';
+  $('gSave').disabled = false;
+  paintTotal(s);
+  // opening it puts it in review, so the learner can no longer undo it
+  if (s.status === 'submitted'){
+    try {
+      await updateDoc(doc(db, 'courseSubmissions', s.id), { status: 'in_review', reviewerUid: me.uid, updatedAt: serverTimestamp() });
+      s.status = 'in_review'; s.reviewerUid = me.uid;
+      $('oFacts').querySelector('dd').textContent = A.stateText(s);
+    } catch (e) { $('gStatus').textContent = 'It could not be opened for review. The learner may have just taken it back. Reload to see.'; $('gSave').disabled = true; }
+  } else if (s.reviewerUid && s.reviewerUid !== me.uid){
+    $('gStatus').textContent = 'Another admin is reviewing this one.';
+    $('gSave').disabled = true;
+  }
+}
+function scores(){ return [...document.querySelectorAll('[data-g]')].map(x => +x.value); }
+function paintTotal(s){
+  const g = A.reviewerGrade(s, scores(), '');
+  $('gTotal').textContent = g ? 'Total ' + g.total + ' of 8, ' + g.level + '. ' + (g.passed ? 'This passes.' : 'This does not pass yet. ' + (s.quiz.score < A.QUIZ_PASS ? 'The quiz did not pass.' : 'It needs 4 of 8.')) : '';
+}
+$('gForm').addEventListener('change', () => { const s = subs.find(x => x.id === params().get('s')); if (s) paintTotal(s); });
+$('gForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const s = subs.find(x => x.id === params().get('s')); if (!s) return;
+  const g = A.reviewerGrade(s, scores(), $('gFeedback').value.trim());
+  if (!g) return;
+  $('gSave').disabled = true;
+  $('gStatus').textContent = 'Saving…';
+  try {
+    await updateDoc(doc(db, 'courseSubmissions', s.id), { status: 'graded', reviewed: true, grade: g, updatedAt: serverTimestamp() });
+    Object.assign(s, { status: 'graded', reviewed: true, grade: g });
+    await renderOne(s);
+    $('oState').tabIndex = -1; $('oState').focus();
+  } catch (err) {
+    $('gSave').disabled = false;
+    $('gStatus').textContent = 'That did not save. Check your connection and try again.';
+  }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  me = user || null;
+  if (!me){ show('stateNo'); $('noText').innerHTML = 'Sign in as a company admin to review course submissions. <a href="/lms-dashboard">Sign in</a>'; return; }
+  try {
+    const mb = await getDoc(doc(db, 'memberships', me.uid));
+    const d = mb.exists() ? mb.data() : null;
+    if (!d || d.role !== 'admin' || d.status !== 'active'){ show('stateNo'); $('noText').textContent = 'Only company admins review course submissions. On your own, you grade your work yourself or with AI, on each module.'; return; }
+    orgId = d.orgId;
+    $('orgName').textContent = d.orgName || 'Your company';
+    const [oc, ss, ms] = await Promise.all([
+      getDoc(doc(db, 'orgCourse', orgId)).catch(() => null),
+      getDocs(query(collection(db, 'courseSubmissions'), where('orgId', '==', orgId))),
+      getDocs(query(collection(db, 'memberships'), where('orgId', '==', orgId))).catch(() => null)
+    ]);
+    const mode = oc && oc.exists() ? oc.data().grading : '';
+    $('modeLine').textContent = mode ? 'Your company grades the course: ' + A.ORG_MODE[mode].name + '. ' + A.ORG_MODE[mode].lead + ' Change it on the company page.'
+      : 'Your company has no course grading set, so members grade on their own. Choose Manual or Semi automated on the company page to review here.';
+    subs = ss.docs.map(x => Object.assign({ id: x.id }, x.data()));
+    if (ms) ms.docs.forEach(x => { const v = x.data(); names[x.id] = v.displayName || v.email || ''; });
+  } catch (e) {
+    show('stateNo'); $('noText').textContent = 'Submissions could not load. The latest security rules may not be published yet.'; return;
+  }
+  route();
+});
+</script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>

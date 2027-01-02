@@ -791,6 +791,7 @@
           <button type="button" class="card bd-tile home-badges" id="badgeTile" hidden aria-haspopup="dialog"></button>
           <div class="home-card" id="homeTools"></div>
           <div class="home-card" id="builderHome" hidden></div>
+          <div class="home-card" id="courseHome" hidden></div>
           <div class="home-card home-notes" id="homeNotes"></div>
           <div class="home-card home-ready" id="homeReadiness" hidden></div>
           <a class="card rt-tile" id="targetTile" href="/profile#targets" hidden></a>
@@ -1738,6 +1739,7 @@ async function loadDashboard(user){
   document.getElementById('welcomeCard').style.display = progress.hasSeenWelcome ? 'none' : 'block';
   // the person's own order of Home cards and My Learning tabs (layout-ui.js); demo accounts arrange on this device only
   renderHomeBuilder(progress);
+  renderHomeCourse(progress);
   if (window.PALayout) PALayout.connect(progress.layout, window.__paDemo ? null : (l) => setDoc(progressRef, { layout: l || deleteField() }, { merge: true }));
 
   const assessmentUrl = buildAssessmentPrefillUrl(user, progress.profile || {});
@@ -3206,6 +3208,19 @@ function renderHomeBuilder(progress){
   box.hidden = false;
 }
 
+// The Complete Course card on Home (course.html, course-core.js): progress and the next module, or an invitation.
+function renderHomeCourse(progress){
+  const box = document.getElementById('courseHome'), C = window.CourseCore;
+  if (!box || !C) return;
+  const rec = C.clean(progress && progress.course), c = C.count(rec), next = C.next(rec);
+  const clean = (t) => String(t).replace(/[&<>"]/g, '');
+  const body = c.done
+    ? '<p>' + c.done + ' of ' + c.total + ' modules done.</p><div class="home-go"><a class="home-out" href="' + (next ? C.moduleUrl(next.id) : '/course') + '">' + (next ? 'Continue: ' + clean(next.code + ' ' + next.title) : 'Open the course') + '</a></div>'
+    : '<p>Sixteen short modules from PM 110 to PM 440, each with a scenario and a lab in a PM toolkit.</p><div class="home-go"><a class="home-out" href="/course">Start the course</a></div>';
+  box.innerHTML = '<span class="eyebrow">Product management</span><h2>Complete Course</h2>' + body;
+  box.hidden = false;
+}
+
 async function renderHomeTools(user){
   const box = document.getElementById('homeTools'), T = window.SavedToolsCore, H = window.LearningHomeCore;
   const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -3246,6 +3261,8 @@ async function renderHomeTools(user){
 <script src="tour.js"></script>
 <script src="builder-content.js?v=20270101"></script>
 <script src="builder-core.js?v=20270101"></script>
+<script src="course-content.js?v=20270102"></script>
+<script src="course-core.js?v=20270102"></script>
 <script src="layout-ui.js?v=20261231"></script>
 </body>
 </html>

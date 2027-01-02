@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Complete Course to Product Management | Product Advisory Learning</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<meta name="description" content="An original course in product management, PM 110 to PM 440: sixteen short modules, each with a worked scenario and a hands on lab in a PM toolkit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="pa-prefs.js"></script>
+<script src="analytics.js"></script>
+<style>
+  *{ box-sizing: border-box; }
+  body{ margin:0; background: var(--bg); font-family: var(--sans); color: var(--ink); }
+  .wrap{ max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+  [hidden]{ display:none !important; }
+  .card{ background: var(--surface); border-radius: 18px; border: 1px solid var(--line); padding: 24px 26px; margin-bottom: 18px; }
+  .eyebrow{ display:block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan-ink); margin-bottom: 6px; }
+  h1{ font-family: var(--display); font-size: clamp(1.4rem, 3vw, 1.85rem); margin: 0 0 6px; color: var(--navy-deep); line-height: 1.2; outline: none; }
+  h2{ font-family: var(--display); font-size: 1.125rem; margin: 0 0 4px; color: var(--navy-deep); outline: none; }
+  h3{ font-size: 1rem; margin: 20px 0 6px; color: var(--navy-deep); }
+  p, li{ line-height: 1.6; color: var(--ink-soft); font-size: .9375rem; }
+  p{ margin: 0 0 12px; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap: 6px; font: inherit; font-weight: 700; font-size: .9375rem; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 2px solid var(--navy); background: var(--navy); color: var(--btn-ink); cursor: pointer; text-decoration: none; }
+  .btn.ghost{ background: transparent; color: var(--navy); }
+  .btn:disabled{ opacity: .45; cursor: default; }
+  .btn:focus-visible, .mcard:focus-visible, .back:focus-visible, .qopt:has(input:focus-visible){ outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .row{ display:flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .note{ font-size: .875rem; background: var(--tint); border-radius: 10px; padding: 10px 12px; color: var(--ink); margin: 0 0 14px; }
+  .upnext{ border-left: 4px solid var(--cyan); }
+  .meta{ font-size: .875rem; color: var(--gray); margin: 0 0 14px; }
+  .bar{ height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 8px 0 6px; max-width: 420px; }
+  .bar span{ display:block; height: 100%; background: var(--cyan); }
+  .level{ margin: 28px 0 0; }
+  .level-head{ display:flex; gap: 10px 16px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+  .level-head .meta{ margin: 0; font-size: .8125rem; }
+  .mlist{ display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .mcard, .mcard *{ text-decoration: none !important; }
+  .mcard{ display:flex; flex-direction: column; gap: 6px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; color: inherit; }
+  .mcard:hover{ border-color: var(--cyan); }
+  .mcard .code{ font-size: .75rem; font-weight: 800; letter-spacing: .08em; color: var(--cyan-ink); }
+  .mcard b{ font-size: 1.0625rem; color: var(--navy-deep); line-height: 1.3; }
+  .mcard .blurb{ font-size: .875rem; color: var(--ink-soft); line-height: 1.5; }
+  .mcard .foot{ margin-top: auto; padding-top: 8px; display:flex; gap: 6px; flex-wrap: wrap; }
+  .chip{ font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--bg); color: var(--ink-soft); }
+  .chip.done{ background: var(--ok-bg); color: var(--ok); }
+  .back{ font-size: .875rem; color: var(--navy); background: none; border: 0; padding: 6px 0; margin-bottom: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+  .lesson{ max-width: 780px; }
+  .lesson ul, .lesson ol{ margin: 0 0 12px; padding-left: 1.3em; }
+  .lesson li{ margin: 0 0 6px; }
+  .scenario{ background: var(--bg); border-radius: 14px; padding: 16px 18px; margin: 20px 0; }
+  .scenario h3{ margin-top: 0; }
+  .lab{ border: 2px solid var(--cyan); border-radius: 16px; padding: 18px 20px; margin-top: 18px; }
+  .lab h3, .quiz h3{ margin-top: 0; }
+  .quiz{ border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-top: 18px; }
+  .qitem{ border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+  .qitem legend{ font-weight: 700; color: var(--ink); margin-bottom: 8px; line-height: 1.5; padding: 0; }
+  .qopt{ display:flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; margin: 0 0 8px; cursor: pointer; }
+  .qopt input{ margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--navy); }
+  .qopt:has(input:checked){ border-color: var(--navy); background: var(--tint); }
+  .qopt.right{ border-color: var(--ok); background: var(--ok-bg); }
+  .qopt.wrong{ border-color: var(--warn); }
+  .qwhy{ font-size: .875rem; margin: 4px 0 0; }
+  .qwhy.ok{ color: var(--ok); } .qwhy.no{ color: var(--warn); }
+  .assess{ border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; }
+  .as-part{ border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px 6px; margin: 0 0 16px; min-width: 0; }
+  .as-part legend{ font-weight: 800; color: var(--navy-deep); padding: 0 6px; display:flex; gap: 8px; align-items: center; }
+  .num{ display:inline-grid; place-items:center; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: var(--btn-ink); font-size: .8125rem; }
+  .as-lbl{ display:block; font-weight: 700; font-size: .875rem; margin: 10px 0 6px; color: var(--ink); }
+  select, #asPaste{ width: 100%; font: inherit; font-size: .9375rem; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  #asPaste{ min-height: 80px; resize: vertical; }
+  .as-preview{ margin: 12px 0; }
+  .as-preview .meta{ margin: 0 0 8px; }
+  .as-rows{ display:grid; gap: 8px; margin: 0 0 12px; }
+  .as-row{ display:grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .as-row b{ color: var(--ink); font-size: .9375rem; }
+  .as-row small{ grid-column: 1 / -1; color: var(--ink-soft); font-size: .8125rem; line-height: 1.5; }
+  .as-row select{ width: auto; min-height: 40px; }
+  .as-score{ font-weight: 800; color: var(--navy-deep); }
+  .as-state{ font-family: var(--display); font-size: 1.25rem; font-weight: 700; margin: 0 0 8px; color: var(--navy-deep); }
+  .as-state.passed{ color: var(--ok); } .as-state.failed{ color: var(--warn); }
+  .as-facts{ display:grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 0 0 14px; font-size: .9375rem; }
+  .as-facts dt{ font-weight: 700; color: var(--ink); } .as-facts dd{ margin: 0; color: var(--ink-soft); }
+  .as-prompts{ margin: 0 0 12px; padding-left: 1.2em; }
+  .as-quiz{ margin: 0 0 14px; } .as-quiz summary{ cursor: pointer; font-weight: 700; color: var(--navy); min-height: 44px; display:flex; align-items:center; }
+  .as-quiz ol{ padding-left: 1.3em; margin: 6px 0 0; } .as-quiz li{ margin: 0 0 10px; }
+  .as-quiz summary:focus-visible{ outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .status{ font-size: .875rem; margin: 10px 0 0; min-height: 1.2em; }
+  .status.err{ color: var(--warn); }
+  .applied{ font-size: .9375rem; color: var(--ok); font-weight: 700; margin: 0 0 10px; }
+  .pager{ display:flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  @media (max-width: 520px){ .card{ padding: 20px 18px; } .row .btn{ width: 100%; } }
+</style>
+<link rel="stylesheet" href="pa-theme.css">
+<script src="course-content.js?v=20270102"></script>
+<script src="course-core.js?v=20270102"></script>
+<script src="assess-core.js?v=20270102"></script>
+<script src="saved-tools-core.js?v=20270102"></script>
+</head>
+<body>
+<script src="pa-shell.js"></script>
+<main class="wrap" id="main">
+  <div class="card" id="stateLoading"><p style="margin:0;">Loading the course…</p></div>
+
+  <div id="courseView" hidden>
+    <div class="card">
+      <span class="eyebrow">Course · PM 110 to PM 440</span>
+      <h1 id="courseTitle" tabindex="-1">Complete Course to Product Management</h1>
+      <p>Sixteen short modules in four levels, from what a product manager is for to leading product teams. Each module has a short lesson, a worked scenario and a lab in one of the PM toolkits. Go in order, or start where you need.</p>
+      <div class="bar" aria-hidden="true"><span id="courseBar" style="width:0%"></span></div>
+      <p class="meta" id="courseCount" style="margin:0;"></p>
+      <p class="note" id="signedOutNote" hidden style="margin:14px 0 0;">You can read every module and do the labs. Where you are is kept in this browser. <a href="/lms-dashboard">Sign in</a> to take the assessments, which is how a module is done, and to keep your progress on any device.</p>
+    </div>
+    <div class="card upnext" id="upNext">
+      <span class="eyebrow">Up next</span>
+      <h2 id="upTitle"></h2>
+      <p class="meta" id="upMeta"></p>
+      <div class="row"><a class="btn" id="upGo" href="#"></a></div>
+    </div>
+    <div id="levels"></div>
+  </div>
+
+  <div id="moduleView" hidden>
+    <button class="back" id="backBtn" type="button">← Complete Course</button>
+    <article class="card lesson">
+      <span class="eyebrow" id="mMeta"></span>
+      <h1 id="mTitle" tabindex="-1"></h1>
+      <p id="mBlurb" style="font-size:1rem;"></p>
+      <div id="mBody"></div>
+      <section class="scenario" aria-labelledby="scH"><h3 id="scH"></h3><div id="scBody"></div></section>
+      <section class="lab" aria-labelledby="labH">
+        <h3 id="labH">Lab</h3>
+        <p id="labTask" style="color:var(--ink); font-weight:700;"></p>
+        <ol id="labSteps"></ol>
+        <p class="meta" id="labNote" style="margin:0 0 12px;"></p>
+        <div class="row"><a class="btn" id="labGo" href="#" target="_blank" rel="noopener"></a></div>
+      </section>
+      <section class="assess" aria-labelledby="asH" id="assess">
+        <h2 id="asH">Assessment</h2>
+        <p class="meta" style="margin:0 0 14px;">Two parts, and both pass to finish the module: the scenario quiz (2 of 3 right) and your lab artifact, graded against the toolkit rubric (4 of 8).</p>
+        <p class="note" id="asSignIn" hidden>Sign in to submit the assessment. You can read the module and do the lab without an account. <a href="/lms-dashboard">Sign in</a></p>
+
+        <div id="asResult" hidden>
+          <div class="as-state" id="asState"></div>
+          <dl class="as-facts" id="asFacts"></dl>
+          <div class="as-rows" id="asRows"></div>
+          <details class="as-quiz" id="asQuizBox"><summary>The quiz, with explanations</summary><ol id="asQuiz"></ol></details>
+          <p id="asFeedback" hidden></p>
+          <p class="note" id="asWhy" hidden></p>
+          <div class="row"><a class="btn ghost" id="asFrozen" href="#" target="_blank" rel="noopener">Open the frozen copy</a><button class="btn ghost" id="asUndo" type="button">Undo submission</button></div>
+          <p class="meta" id="asUndoNote" style="margin:10px 0 0;"></p>
+        </div>
+
+        <form id="asForm" hidden novalidate>
+          <fieldset class="as-part"><legend><span class="num">1</span> The scenario quiz</legend>
+            <p class="meta">Three questions on the scenario. Your answers are checked when you submit.</p>
+            <div id="qzBody"></div>
+          </fieldset>
+          <fieldset class="as-part"><legend><span class="num">2</span> Your lab artifact</legend>
+            <p class="meta" id="asArtLead"></p>
+            <label class="as-lbl" for="asPick">Which work to submit</label>
+            <select id="asPick"></select>
+            <div id="asPasteBox" hidden>
+              <label class="as-lbl" for="asPaste">Paste a share link from the toolkit</label>
+              <textarea id="asPaste" rows="3" placeholder="In the toolkit, choose Share a link, copy it, and paste it here."></textarea>
+            </div>
+            <div class="as-preview" id="asPreview" aria-live="polite"></div>
+          </fieldset>
+          <fieldset class="as-part" id="asGradePart"><legend><span class="num">3</span> How it is graded</legend>
+            <div id="asSolo">
+              <label class="qopt"><input type="radio" name="asMode" value="self" checked><span><b>Grade it yourself</b><br><small>Score each criterion against the rubric. The toolkit's own score is filled in as a guide.</small></span></label>
+              <label class="qopt"><input type="radio" name="asMode" value="ai"><span><b>AI grading</b><br><small>Compass scores it against the rubric and writes feedback. It uses one of your Compass questions for today.</small></span></label>
+              <div id="asSelf"></div>
+            </div>
+            <p class="note" id="asOrg" hidden></p>
+          </fieldset>
+          <p class="meta">When you submit, an exact copy of your artifact is frozen with the submission. You can keep working on your own copy; the grade stays with the frozen one.</p>
+          <div class="row"><button class="btn" id="asSubmit" type="submit">Submit the assessment</button></div>
+          <p class="status" id="asStatus" role="status"></p>
+        </form>
+      </section>
+      <nav class="pager" aria-label="Modules"><a class="btn ghost" id="pPrev" href="#"></a><a class="btn ghost" id="pNext" href="#"></a></nav>
+    </article>
+  </div>
+</main>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyAcECtS5c6WeOhKlwRK-LYFE47npbuq_eU",
+  authDomain: "auth.productadvisory.co",
+  projectId: "product-advisory-lms",
+  storageBucket: "product-advisory-lms.firebasestorage.app",
+  messagingSenderId: "1081134406437",
+  appId: "1:1081134406437:web:72e28604d093219e7698cc"
+};
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, getDocs, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const C = window.CourseCore, A = window.AssessCore;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const show = (id) => ['stateLoading', 'courseView', 'moduleView'].forEach(s => { $(s).hidden = s !== id; });
+const LOCAL = 'pa_course';
+const TOOL_BASE = window.PA_TOOL_PAGE_BASE || undefined;
+let me = null, record = C.clean(null), ready = false, subs = {}, orgId = '', orgMode = '', saved = [], K = null;
+const params = () => new URLSearchParams(location.search);
+
+/* ---------------------------------------------------------------- keeping progress: the account, or this browser */
+function readLocal(){ try { const raw = localStorage.getItem(LOCAL); return raw ? C.clean(JSON.parse(raw)) : C.clean(null); } catch (e) { return C.clean(null); } }
+function writeLocal(r){ try { localStorage.setItem(LOCAL, JSON.stringify(C.clean(r))); return localStorage.getItem(LOCAL) === JSON.stringify(C.clean(r)); } catch (e) { return false; } }
+// The whole course field is replaced, so a module marked as not done really goes away.
+async function save(){
+  if (me) return setDoc(doc(db, 'progress', me.uid), { course: C.clean(record) }, { mergeFields: ['course'] });
+  if (!writeLocal(record)) throw new Error('storage');
+}
+
+function go(url, focusId){ history.pushState(null, '', url); route(focusId); }
+addEventListener('popstate', () => route());
+function route(focusId){
+  const m = C.find(params().get('m'));
+  if (m) renderModule(m); else renderCourse();
+  const f = $(focusId || (m ? 'mTitle' : 'courseTitle'));
+  if (f && focusId !== false) { try { f.focus({ preventScroll: false }); } catch (e) {} }
+  scrollTo(0, 0);
+}
+
+/* ---------------------------------------------------------------- the course */
+function card(m){
+  const done = C.isDone(record, m.id);
+  return '<a class="mcard" href="' + C.moduleUrl(m.id) + '" data-m="' + m.id + '"><span class="code">' + esc(m.code) + '</span><b>' + esc(m.title) + '</b>' +
+    '<span class="blurb">' + esc(m.blurb) + '</span><span class="foot"><span class="chip">' + m.minutes + ' min</span><span class="chip">Lab: ' + esc(C.kitName(m.kit)) + '</span>' +
+    (done ? '<span class="chip done">Done</span>' : subChip(subs[m.id])) + '</span></a>';
+}
+function subChip(sub){
+  const st = A.state(sub);
+  return st === 'none' || st === 'passed' ? '' : '<span class="chip">' + esc(A.stateText(sub)) + '</span>';
+}
+function renderCourse(){
+  show('courseView');
+  document.title = 'Complete Course to Product Management | Product Advisory Learning';
+  const c = C.count(record);
+  $('courseBar').style.width = Math.round(c.done / Math.max(1, c.total) * 100) + '%';
+  $('courseCount').textContent = c.done + ' of ' + c.total + ' modules done · about ' + Math.round(C.minutes() / 60 * 10) / 10 + ' hours in all';
+  $('signedOutNote').hidden = !!me;
+  const n = C.next(record);
+  if (n){
+    $('upTitle').textContent = n.code + ': ' + n.title;
+    $('upMeta').textContent = n.minutes + ' minutes · lab in ' + C.kitName(n.kit);
+    $('upGo').textContent = c.done ? 'Continue with ' + n.code : 'Start with ' + n.code;
+    $('upGo').href = C.moduleUrl(n.id); $('upGo').hidden = false;
+  } else {
+    $('upTitle').textContent = 'You have finished the course';
+    $('upMeta').textContent = 'Every module is done. Go back to any module, or use the toolkits on your own work.';
+    $('upGo').hidden = true;
+  }
+  $('levels').innerHTML = C.levels().map(L => {
+    const lc = C.count(record, L.n);
+    return '<section class="level" aria-labelledby="lv' + L.n + '"><div class="level-head"><h2 id="lv' + L.n + '">' + esc(L.code + ': ' + L.name) + '</h2>' +
+      '<span class="meta">' + plural(lc.total, 'module') + ' · ' + C.minutes(L.n) + ' min · ' + lc.done + ' of ' + lc.total + ' done</span></div>' +
+      '<p style="margin:0 0 12px;">' + esc(L.lead) + '</p><div class="mlist">' + C.inLevel(L.n).map(card).join('') + '</div></section>';
+  }).join('');
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a.mcard, #upGo, #pPrev, #pNext');
+  if (a && a.getAttribute('href') && a.getAttribute('href').startsWith('/course') && !e.metaKey && !e.ctrlKey){ e.preventDefault(); go(a.getAttribute('href')); }
+});
+$('backBtn').addEventListener('click', () => go('/course'));
+
+/* ---------------------------------------------------------------- one module */
+function renderModule(m){
+  show('moduleView');
+  document.title = m.code + ': ' + m.title + ' | Complete Course';
+  const L = C.levels().find(x => x.n === m.level);
+  $('mMeta').textContent = m.code + ' · ' + L.name + ' · ' + m.minutes + ' min';
+  $('mTitle').textContent = m.title;
+  $('mBlurb').textContent = m.blurb;
+  $('mBody').innerHTML = m.sections.map(x => '<h3>' + esc(x.h) + '</h3>' + (x.p || []).map(p => '<p>' + esc(p) + '</p>').join('') +
+    (x.list ? '<ul>' + x.list.map(li => '<li>' + esc(li) + '</li>').join('') + '</ul>' : '')).join('');
+  $('scH').textContent = 'Scenario: ' + m.scenario.title;
+  $('scBody').innerHTML = m.scenario.p.map(p => '<p>' + esc(p) + '</p>').join('');
+  $('labH').textContent = 'Lab: ' + C.kitName(m.kit);
+  $('labTask').textContent = m.lab.task;
+  $('labSteps').innerHTML = m.lab.steps.map(s => '<li>' + esc(s) + '</li>').join('');
+  $('labNote').textContent = 'Opens ' + C.kitName(m.kit) + ' in a new tab, named ' + m.lab.title + '. It saves in your browser as you go, and Save to my account keeps it in My Toolkits.';
+  $('labGo').textContent = 'Open the lab in ' + C.kitName(m.kit);
+  $('labGo').href = C.labUrl(m, TOOL_BASE);
+  $('labGo').setAttribute('aria-label', 'Open the lab in ' + C.kitName(m.kit) + ' (opens in a new tab)');
+  const prev = C.before(m.id), nx = C.after(m.id);
+  $('pPrev').hidden = !prev; if (prev){ $('pPrev').href = C.moduleUrl(prev.id); $('pPrev').textContent = '← ' + prev.code; $('pPrev').setAttribute('aria-label', 'Previous: ' + prev.code + ', ' + prev.title); }
+  $('pNext').hidden = !nx; if (nx){ $('pNext').href = C.moduleUrl(nx.id); $('pNext').textContent = nx.code + ' →'; $('pNext').setAttribute('aria-label', 'Next: ' + nx.code + ', ' + nx.title); }
+  paintAssess(m);
+  // opening a module makes it the one to come back to
+  if (ready && record.last !== m.id){ record = C.open(record, m.id); save().catch(() => {}); }
+}
+/* ---------------------------------------------------------------- the assessment (assess-core.js) */
+const DRAFT = (id) => 'pa_course_draft_' + id;
+function readDraft(m){ try { return A.cleanDraft(JSON.parse(localStorage.getItem(DRAFT(m.id)) || 'null'), m); } catch (e) { return A.cleanDraft(null, m); } }
+function writeDraft(m, d){ try { localStorage.setItem(DRAFT(m.id), JSON.stringify(d)); } catch (e) { /* storage off */ } }
+let draft = null, cur = null, pasted = '';
+
+// The toolkit engine (www's pm-kits-core.js) scores the artifact; loaded once, when a module is opened signed in.
+let kitsLoading = null;
+function loadKits(){
+  if (window.PMKitsCore) return Promise.resolve(window.PMKitsCore);
+  if (kitsLoading) return kitsLoading;
+  kitsLoading = new Promise((resolve) => {
+    const sc = document.createElement('script');
+    sc.src = (window.PA_TOOL_CORE_BASE || window.SavedToolsCore.CORE_BASE) + 'pm-kits-core.js';
+    sc.onload = () => resolve(window.PMKitsCore || null);
+    sc.onerror = () => { kitsLoading = null; resolve(null); };
+    document.head.appendChild(sc);
+  });
+  return kitsLoading;
+}
+// The work chosen for part 2: { data, title, state, rubric } or null
+function chosen(m){
+  if (!K || !draft) return null;
+  let data = '', title = '';
+  if (draft.pick === 'paste') data = A.dataFromPaste(pasted);
+  else { const r = saved.find(x => x.id === draft.pick); if (r){ data = r.data; title = r.title; } }
+  if (!data) return null;
+  const s = K.decode(m.kit, data);
+  if (!s) return { bad: true };
+  return { data, title: title || s.title || m.lab.title, state: s, rubric: K.rubric(s), summary: K.summary(s) || '' };
+}
+
+function paintAssess(m){
+  cur = m;
+  const sub = subs[m.id];
+  $('asSignIn').hidden = !!me;
+  $('asResult').hidden = !sub;
+  $('asForm').hidden = !me || !!sub;
+  if (sub) return paintResult(m, sub);
+  if (!me) return;
+  draft = readDraft(m);
+  $('qzBody').innerHTML = m.quiz.map((q, i) => '<fieldset class="qitem"><legend>' + (i + 1) + '. ' + esc(q.q) + '</legend>' +
+    q.opts.map((o, j) => '<label class="qopt"><input type="radio" name="q' + i + '" value="' + j + '"' + (draft.answers[i] === j ? ' checked' : '') + '><span>' + esc(o) + '</span></label>').join('') + '</fieldset>').join('');
+  $('asArtLead').textContent = 'Submit the ' + C.kitName(m.kit) + ' you made in the lab. Save it to your account from the toolkit first (Save to my account), or paste its share link.';
+  const mine = saved.filter(x => x.tool === m.kit);
+  $('asPick').innerHTML = '<option value="">Choose your work</option>' + mine.map(x => '<option value="' + esc(x.id) + '">' + esc(x.title || 'Untitled') + '</option>').join('') +
+    '<option value="paste">Paste a share link instead</option>';
+  if (draft.pick && (draft.pick === 'paste' || mine.some(x => x.id === draft.pick))) $('asPick').value = draft.pick; else draft.pick = '';
+  $('asPasteBox').hidden = draft.pick !== 'paste';
+  $('asPaste').value = pasted;
+  $('asSolo').hidden = !!orgMode;
+  $('asOrg').hidden = !orgMode;
+  if (orgMode) $('asOrg').textContent = 'Your company grades the course: ' + A.ORG_MODE[orgMode].name + '. ' + A.ORG_MODE[orgMode].lead;
+  document.querySelectorAll('input[name=asMode]').forEach(r => { r.checked = r.value === draft.mode; });
+  $('asStatus').textContent = '';
+  $('asSubmit').disabled = false;
+  paintPreview();
+  if (!K) loadKits().then(k => { K = k; if (cur === m && !subs[m.id]) paintPreview(); });
+}
+function paintPreview(){
+  const m = cur, c = chosen(m), box = $('asPreview');
+  const selfMode = !orgMode && draft.mode === 'self';
+  if (!K && draft.pick){ box.innerHTML = '<p class="meta">Loading the toolkit rubric…</p>'; $('asSelf').innerHTML = ''; return; }
+  if (!c){ box.innerHTML = draft.pick === 'paste' && pasted.trim() ? '<p class="note">That does not look like a share link. In the toolkit, choose Share a link and paste the whole link.</p>' : ''; $('asSelf').innerHTML = ''; return; }
+  if (c.bad){ box.innerHTML = '<p class="note">That work is not a ' + esc(C.kitName(m.kit)) + '. This lab needs one made in ' + esc(C.kitName(m.kit)) + '.</p>'; $('asSelf').innerHTML = ''; return; }
+  const auto = A.autoScores(c.rubric);
+  box.innerHTML = '<p class="meta"><b>' + esc(c.title) + '</b>' + (c.summary ? ' · ' + esc(c.summary) : '') + '</p>' +
+    '<p class="meta">The toolkit scores it ' + c.rubric.total + ' of 8 (' + esc(c.rubric.level) + '). ' + (c.rubric.total >= A.RUBRIC_PASS ? 'That is enough to pass.' : 'It needs 4 of 8 to pass. Improve it in the toolkit, save it again, and come back.') + '</p>' +
+    '<div class="as-rows">' + c.rubric.rows.map((r, i) => '<div class="as-row"><b>' + esc(r.label) + '</b><span class="as-score">' + auto[i] + ' of 2</span>' + (auto[i] < 2 ? '<small>' + esc(r.tip) + '</small>' : '') + '</div>').join('') + '</div>';
+  $('asSelf').innerHTML = selfMode ? '<p class="as-lbl" id="asSelfH">Your scores</p><div class="as-rows" role="group" aria-labelledby="asSelfH">' + c.rubric.rows.map((r, i) => {
+    const v = draft.self ? draft.self[i] : auto[i];
+    return '<div class="as-row"><label for="asS' + i + '"><b>' + esc(r.label) + '</b></label><select id="asS' + i + '" data-self="' + i + '">' +
+      [0, 1, 2].map(n => '<option value="' + n + '"' + (n === v ? ' selected' : '') + '>' + n + ' of 2</option>').join('') + '</select></div>';
+  }).join('') + '</div>' : '';
+}
+function readForm(){
+  const m = cur;
+  draft.answers = m.quiz.map((q, i) => { const r = document.querySelector('input[name=q' + i + ']:checked'); return r ? +r.value : null; });
+  const md = document.querySelector('input[name=asMode]:checked'); if (md) draft.mode = md.value;
+  const sel = [...document.querySelectorAll('[data-self]')];
+  draft.self = sel.length === 4 ? sel.map(s => +s.value) : draft.self;
+  writeDraft(m, draft);
+}
+$('asForm').addEventListener('change', (e) => {
+  if (!cur) return;
+  if (e.target.id === 'asPick'){ draft.pick = e.target.value; $('asPasteBox').hidden = draft.pick !== 'paste'; draft.self = null; }
+  readForm();
+  if (e.target.id === 'asPick' || e.target.name === 'asMode') paintPreview();
+});
+$('asPaste').addEventListener('input', () => { pasted = $('asPaste').value; draft.self = null; paintPreview(); });
+
+// Compass grades the artifact against the rubric: { scores, feedback } or null (no answer, limit reached, unreadable)
+async function askCompass(m, c){
+  const acct = window.PAAccount;
+  if (!acct || !acct.backend) return { res: null };
+  const idToken = await acct.idToken();
+  const page = { k: 'tool', t: c.title, x: K.toMarkdown(c.state).slice(0, 2000) };
+  const params = { action: 'compass', idToken, q: A.aiQuestion(C.kitName(m.kit), c.rubric.rows.map(r => r.label)), h: '[]', page: JSON.stringify(page), ctx: '[]' };
+  const res = await acct.backend(params, 45000);
+  if (!res || !res.ok || !res.text) return { res };
+  const p = A.parseAi(res.text, A.autoScores(c.rubric));
+  return { res, ai: p.scored ? { scores: p.scores, feedback: p.feedback } : null };
+}
+$('asForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const m = cur; if (!m || !me) return;
+  readForm();
+  const st = $('asStatus'), c = chosen(m);
+  if (draft.answers.some(a => a === null)){ st.textContent = 'Answer all three quiz questions first.'; return; }
+  if (!c || c.bad){ st.textContent = 'Choose the ' + C.kitName(m.kit) + ' you made in the lab.'; $('asPick').focus(); return; }
+  const mode = orgMode || draft.mode;
+  $('asSubmit').disabled = true;
+  let ai = null, aiNote = '';
+  if (mode === 'ai' || mode === 'semi' || mode === 'auto'){
+    st.textContent = 'Compass is grading your artifact…';
+    try { const r = await askCompass(m, c); ai = r.ai; if (!ai) aiNote = r.res && r.res.error === 'daily_limit' ? 'You have used your Compass questions for today, so the toolkit\'s own score was used.' : 'Compass did not answer, so the toolkit\'s own score was used.'; }
+    catch (err) { aiNote = 'Compass did not answer, so the toolkit\'s own score was used.'; }
+  }
+  const sub = A.build({ uid: me.uid, orgId: orgMode ? orgId : '', module: m, answers: draft.answers, artifact: { data: c.data, title: c.title, summary: c.summary },
+    auto: A.autoScores(c.rubric), mode, self: draft.self, ai });
+  st.textContent = 'Submitting…';
+  try {
+    await setDoc(doc(db, 'courseSubmissions', A.subId(me.uid, m.id)), Object.assign({}, sub, { submittedAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+    subs[m.id] = Object.assign({}, sub, { submittedAt: new Date() });
+    try { localStorage.removeItem(DRAFT(m.id)); } catch (err) {}
+    if (A.state(sub) === 'passed' && !C.isDone(record, m.id)){ record = C.markDone(record, m.id); save().catch(() => {}); }
+    paintAssess(m);
+    $('asUndoNote').textContent = aiNote || $('asUndoNote').textContent;
+    $('asState').focus();
+  } catch (err) {
+    $('asSubmit').disabled = false;
+    st.textContent = 'It did not submit. Check your connection and try again.';
+  }
+});
+
+function paintResult(m, sub){
+  const s = A.state(sub), g = sub.grade;
+  $('asState').className = 'as-state ' + s;
+  $('asState').textContent = A.stateText(sub);
+  $('asState').tabIndex = -1;
+  const when = sub.submittedAt && sub.submittedAt.toDate ? sub.submittedAt.toDate() : sub.submittedAt instanceof Date ? sub.submittedAt : null;
+  $('asFacts').innerHTML = '<dt>Quiz</dt><dd>' + sub.quiz.score + ' of ' + sub.quiz.total + (sub.quiz.score >= A.QUIZ_PASS ? ', passed' : ', needs ' + A.QUIZ_PASS) + '</dd>' +
+    '<dt>Artifact</dt><dd>' + esc(sub.artifact.title || 'Untitled') + '</dd>' +
+    '<dt>Graded</dt><dd>' + esc(A.MODE_NAME[sub.mode] || '') + (g && g.by === 'engine' ? ' (the toolkit score)' : '') + '</dd>' +
+    (when ? '<dt>Submitted</dt><dd>' + esc(when.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })) + '</dd>' : '');
+  const labels = K ? K.KITS[m.kit].rubric.map(r => r.label) : ['Criterion 1', 'Criterion 2', 'Criterion 3', 'Criterion 4'];
+  $('asRows').innerHTML = g ? g.scores.map((n, i) => '<div class="as-row"><b>' + esc(labels[i]) + '</b><span class="as-score">' + n + ' of 2</span></div>').join('') +
+    '<div class="as-row"><b>Rubric total</b><span class="as-score">' + g.total + ' of 8, ' + esc(g.level) + '</span></div>' : '';
+  $('asQuiz').innerHTML = m.quiz.map((q, i) => { const pick = sub.quiz.answers[i], ok = pick === q.a;
+    return '<li><b>' + esc(q.q) + '</b><br><span class="qwhy ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'Right. ' : 'Not quite. The answer is: ' + esc(q.opts[q.a]) + '. ') + esc(q.why) + '</span></li>'; }).join('');
+  $('asFeedback').hidden = !(g && g.feedback);
+  if (g && g.feedback) $('asFeedback').textContent = 'Feedback: ' + g.feedback;
+  $('asWhy').hidden = s !== 'failed';
+  $('asWhy').textContent = A.why(sub);
+  $('asFrozen').href = window.SavedToolsCore.openUrl(m.kit, sub.artifact.data);
+  $('asFrozen').setAttribute('aria-label', 'Open the frozen copy in ' + C.kitName(m.kit) + ' (opens in a new tab)');
+  const undo = A.canUndo(sub), again = A.canResubmit(sub);
+  $('asUndo').hidden = !undo && !again;
+  $('asUndo').textContent = undo ? 'Undo submission' : 'Submit again';
+  $('asUndoNote').textContent = s === 'in_review' ? 'A reviewer is grading it now, so it can no longer be undone.'
+    : undo ? (s === 'waiting' ? 'You can undo it until a reviewer opens it.' : 'Undo takes it back, so you can change your work and submit again.')
+    : again ? 'Submit again with improved work. The new submission replaces this one.' : 'A reviewer graded it, so it is final.';
+  if (!K) loadKits().then(k => { K = k; if (cur === m && subs[m.id] === sub) paintResult(m, sub); });
+}
+$('asUndo').addEventListener('click', async () => {
+  const m = cur, sub = m && subs[m.id];
+  if (!sub || !(A.canUndo(sub) || A.canResubmit(sub))) return;
+  $('asUndo').disabled = true;
+  try {
+    await deleteDoc(doc(db, 'courseSubmissions', A.subId(me.uid, m.id)));
+    delete subs[m.id];
+    if (C.isDone(record, m.id)){ record = C.undo(record, m.id); save().catch(() => {}); }
+    paintAssess(m);
+    $('asStatus').textContent = 'Taken back. Your answers are still here.';
+    $('qzBody').querySelector('input') && $('qzBody').querySelector('input').focus();
+  } catch (err) {
+    // a reviewer opened it in the meantime
+    $('asUndoNote').textContent = 'It could not be taken back. A reviewer may have just opened it. Reload to see.';
+  } finally { $('asUndo').disabled = false; }
+});
+
+// What the account holds for the assessment: submissions, the company's grading mode, saved toolkit work
+async function loadAssess(){
+  subs = {}; saved = []; orgId = ''; orgMode = '';
+  if (!me) return;
+  const [s, t, mb] = await Promise.all([
+    getDocs(query(collection(db, 'courseSubmissions'), where('uid', '==', me.uid))).catch(() => null),
+    getDocs(query(collection(db, 'savedTools'), where('uid', '==', me.uid))).catch(() => null),
+    getDoc(doc(db, 'memberships', me.uid)).catch(() => null)
+  ]);
+  if (s) s.docs.forEach(d => { const x = d.data(); if (x && x.moduleId) subs[x.moduleId] = x; });
+  if (t) t.docs.forEach(d => { const x = d.data(); if (x && A.KITS.indexOf(x.tool) > -1 && x.data) saved.push({ id: d.id, tool: x.tool, title: x.title || '', data: x.data, at: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0 }); });
+  saved.sort((a, b) => b.at - a.at);
+  if (mb && mb.exists() && mb.data().status === 'active' && mb.data().orgId){
+    const oc = await getDoc(doc(db, 'orgCourse', mb.data().orgId)).catch(() => null);
+    if (oc && oc.exists() && A.ORG.indexOf(oc.data().grading) > -1){ orgId = mb.data().orgId; orgMode = oc.data().grading; }
+  }
+  // a module passed is a module done (a reviewer may have passed it since the last visit)
+  let changed = false;
+  Object.keys(subs).forEach(id => { if (A.state(subs[id]) === 'passed' && C.find(id) && !C.isDone(record, id)){ record = C.markDone(record, id); changed = true; } });
+  if (changed) await save().catch(() => {});
+}
+/* What Compass (the assistant in the header) sees here: the open module, when the learner asks. */
+window.PACompassPage = function(){
+  const m = C.find(params().get('m'));
+  if (!m || $('moduleView').hidden) return null;
+  return { k: 'lesson', t: 'Complete Course: ' + m.code + ' ' + m.title, x: m.code + ' ' + m.title + '\n' + document.querySelector('.lesson').innerText };
+};
+
+onAuthStateChanged(auth, async (user) => {
+  me = user || null;
+  ready = false;
+  const local = readLocal();
+  record = local;
+  if (me){
+    try {
+      const snap = await getDoc(doc(db, 'progress', me.uid));
+      const d = snap.exists() ? snap.data() : {};
+      const merged = C.merge(d.course, local);
+      record = merged;
+      // what was done in this browser before signing in moves into the account
+      if (!C.same(merged, d.course)) await save();
+      try { localStorage.removeItem(LOCAL); } catch (e) { /* storage off */ }
+    } catch (e) { record = local; }
+    await loadAssess();
+  } else { subs = {}; saved = []; orgId = ''; orgMode = ''; }
+  ready = true;
+  route(false);
+});
+</script>
+<script src="saved-core.js?v=20261230"></script>
+<script src="saved-ui.js?v=20261230"></script>
+<script type="module" src="account-menu.js"></script>
+</body>
+</html>

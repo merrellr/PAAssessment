@@ -508,7 +508,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       const tabs = [...document.querySelectorAll('.cc-tabs [data-ltab]')].map(b => b.dataset.ltab);
       t('a layout saved on the account is applied: tabs', tabs.join() === 'library,coach,plan,readiness,gaps,courses', tabs.join());
       const side = [...document.querySelector('.home-side').children].map(el => el.id);
-      t('and Home cards; a card the save leaves out stays after the card it follows by default', side.join() === 'badgeTile,homeNotes,homeReadiness,targetTile,homeTools,builderHome', side.join());
+      t('and Home cards; a card the save leaves out stays after the card it follows by default', side.join() === 'badgeTile,homeNotes,homeReadiness,targetTile,homeTools,builderHome,courseHome', side.join());
       t('an unknown name in the save is ignored', !document.getElementById('bogus') && document.querySelector('.home-main > #homeSteps'));
     }
   } catch (e) { out.push('FAIL crashed: ' + (e && e.stack ? e.stack.split('\n').slice(0, 2).join(' / ') : e)); }

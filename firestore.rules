@@ -10,7 +10,8 @@
 // was published on 2026-12-27. The Chess section (chessTags, chessGames) was published on 2026-12-29; parents and groups (chessLinks, chessKids,
 // chessMine, chessGroups, chessJoin) were published on 2026-12-31.
 // The Builder Path company setting (orgBuilder) was published on 2027-01-01.
-// NOT YET PUBLISHED: savedTools now also takes the six PM toolkits (rice, moscow, kano, aarrr, jtbd, swot).
+// NOT YET PUBLISHED: savedTools now also takes the six PM toolkits (rice, moscow, kano, aarrr, jtbd, swot),
+// and the course assessments: courseSubmissions and orgCourse (the company grading setting).
 // Update this line whenever a new section is added and when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
@@ -331,6 +332,18 @@ service cloud.firestore {
         && request.resource.data.lockLevels is bool
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
+    }
+
+    // The course grading setting (course.html, company.html): how members' module assessments are graded.
+    // manual: a reviewer grades; semi: Compass suggests and a reviewer confirms; auto: the Compass score stands.
+    match /orgCourse/{orgId} {
+      allow get: if isPlatformOwner() || isActiveAdminOf(orgId) || isActiveMemberOf(orgId);
+      allow create, update: if (isPlatformOwner() || isActiveAdminOf(orgId))
+        && request.resource.data.keys().hasOnly(['grading', 'updatedAt'])
+        && request.resource.data.grading in ['manual', 'semi', 'auto']
+        && request.resource.data.updatedAt == request.time;
+      // no setting: members grade on their own
+      allow delete: if isPlatformOwner() || isActiveAdminOf(orgId);
     }
 
     match /orgFocus/{orgId} {
@@ -953,6 +966,82 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time;
         allow delete: if isSignedIn() && (uid == request.auth.uid || teamSession(sid).owner == request.auth.uid);
       }
+    }
+
+    // ------------------------------------------------------- courseSubmissions
+    // A module assessment (course.html): the quiz answers and a frozen copy of the toolkit artifact, with its grade.
+    // The id is {uid}_{moduleId}. The learner cannot change a submission, only take it back (delete) while no
+    // reviewer has opened or graded it. On their own they grade it themselves or with AI at once. In a company with
+    // a grading setting (orgCourse), the company's mode applies, and its admins review: open it (in_review), then grade.
+    function validScores(s) {
+      return s is list && s.size() == 4
+        && s[0] in [0, 1, 2] && s[1] in [0, 1, 2] && s[2] in [0, 1, 2] && s[3] in [0, 1, 2];
+    }
+    function validGrade(g, by) {
+      return g is map && g.keys().hasOnly(['scores', 'total', 'level', 'passed', 'by', 'feedback'])
+        && validScores(g.scores) && g.total == g.scores[0] + g.scores[1] + g.scores[2] + g.scores[3]
+        && g.level in ['Strong', 'Solid', 'Draft'] && g.passed is bool
+        && g.by in by && g.feedback is string && g.feedback.size() <= 2000;
+    }
+    function courseMode() {
+      // the company's grading mode, or '' when they are on their own (no active membership, or no setting)
+      return exists(/databases/$(database)/documents/memberships/$(request.auth.uid))
+          && myMembership().status == 'active'
+          && exists(/databases/$(database)/documents/orgCourse/$(myMembership().orgId))
+        ? get(/databases/$(database)/documents/orgCourse/$(myMembership().orgId)).data.grading : '';
+    }
+    function validSubmission(d, id) {
+      return d.keys().hasOnly(['uid', 'orgId', 'moduleId', 'kit', 'mode', 'status', 'quiz', 'artifact', 'auto', 'suggest', 'grade',
+          'reviewed', 'reviewerUid', 'submittedAt', 'updatedAt'])
+        && d.uid == request.auth.uid && id == d.uid + '_' + d.moduleId
+        && d.moduleId is string && d.moduleId.matches('^pm[1-4][0-9]{2}$')
+        && d.kit in ['rice', 'moscow', 'kano', 'aarrr', 'jtbd', 'swot']
+        && d.quiz is map && d.quiz.keys().hasOnly(['answers', 'score', 'total'])
+        && d.quiz.answers is list && d.quiz.answers.size() <= 5
+        && d.quiz.score is int && d.quiz.total is int && d.quiz.score >= 0 && d.quiz.score <= d.quiz.total && d.quiz.total <= 5
+        && d.artifact is map && d.artifact.keys().hasOnly(['data', 'title', 'summary'])
+        && d.artifact.data is string && d.artifact.data.size() > 0 && d.artifact.data.size() <= 20000 && d.artifact.data.matches('^[A-Za-z0-9_-]+$')
+        && d.artifact.title is string && d.artifact.title.size() <= 100
+        && d.artifact.summary is string && d.artifact.summary.size() <= 200
+        && d.auto is map && d.auto.keys().hasOnly(['scores', 'total']) && validScores(d.auto.scores)
+        && d.reviewed == false && d.reviewerUid == ''
+        && d.submittedAt == request.time && d.updatedAt == request.time
+        && (
+          // on their own: graded at once, by themselves, AI or the toolkit engine
+          (courseMode() == '' && d.orgId == '' && d.mode in ['self', 'ai'] && d.status == 'graded'
+            && validGrade(d.grade, ['self', 'ai', 'engine']) && d.suggest == null)
+          // a company, fully automated: graded at once
+          || (courseMode() == 'auto' && d.orgId == myMembership().orgId && d.mode == 'auto' && d.status == 'graded'
+            && validGrade(d.grade, ['ai', 'engine']) && d.suggest == null)
+          // a company, manual or semi automated: waits for a reviewer
+          || (courseMode() in ['manual', 'semi'] && d.orgId == myMembership().orgId && d.mode == courseMode()
+            && d.status == 'submitted' && d.grade == null
+            && (d.mode == 'manual' ? d.suggest == null
+                : (d.suggest is map && d.suggest.keys().hasOnly(['scores', 'feedback']) && validScores(d.suggest.scores)
+                   && d.suggest.feedback is string && d.suggest.feedback.size() <= 2000)))
+        );
+    }
+    match /courseSubmissions/{subId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid
+        || (resource.data.orgId != '' && isActiveAdminOf(resource.data.orgId)));
+      allow create: if isSignedIn() && validSubmission(request.resource.data, subId);
+      // a reviewer: open it (submitted to in_review), then grade it (in_review to graded). Nothing else changes.
+      allow update: if isSignedIn() && resource.data.orgId != '' && isActiveAdminOf(resource.data.orgId)
+        && resource.data.uid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'grade', 'reviewed', 'reviewerUid', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (
+          (resource.data.status == 'submitted' && request.resource.data.status == 'in_review'
+            && request.resource.data.reviewerUid == request.auth.uid && request.resource.data.grade == null && request.resource.data.reviewed == false)
+          || (resource.data.status == 'in_review' && resource.data.reviewerUid == request.auth.uid && request.resource.data.status == 'graded'
+            && request.resource.data.reviewed == true && request.resource.data.reviewerUid == request.auth.uid
+            && validGrade(request.resource.data.grade, ['reviewer']))
+        );
+      // undo: only the learner, and only while no reviewer has opened or graded it.
+      // After a grade that did not pass, even a reviewer's, they can take it back to submit again.
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid
+        && resource.data.status != 'in_review'
+        && (resource.data.reviewed == false || (resource.data.status == 'graded' && resource.data.grade.passed == false));
     }
 
     match /savedTools/{docId} {

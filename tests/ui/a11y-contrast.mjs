@@ -36,7 +36,7 @@ const PAGES = [
   ['Lesson', 'a11y-les.html?scn=member&course=discovery-novice&lesson=2'], ['Lesson figures', 'a11y-les.html?scn=figs&course=prioritization-novice&lesson=2'],
   ['Practice', 'a11y-practice.html?scn=area&area=prioritization&n=3'], ['Competency check', 'a11y-check.html?scn=fresh'],
   ['Coach', 'a11y-coach.html?scn=free'], ['Skill check', 'a11y-index.html'], ['Work styles', 'a11y-styles.html?scn=done'],
-  ['My Toolkits', 'a11y-mytools.html'], ['Team workspace', 'a11y-ws.html'], ['Guides', 'a11y-guides.html'], ['Builder Path', 'a11y-builder.html?scn=locked'], ['Builder lesson', 'a11y-builder.html?scn=new&route=design&step=dtrust'], ['Join', 'a11y-join.html'],
+  ['My Toolkits', 'a11y-mytools.html'], ['Team workspace', 'a11y-ws.html'], ['Guides', 'a11y-guides.html'], ['Builder Path', 'a11y-builder.html?scn=locked'], ['Builder lesson', 'a11y-builder.html?scn=new&route=design&step=dtrust'], ['Course', 'a11y-course.html?scn=new'], ['Course module', 'a11y-course.html?scn=deeplink&m=pm320'], ['Course graded', 'a11y-course.html?scn=reviewed&m=pm320'], ['Course review', 'a11y-review.html?scn=admin'], ['Course review one', 'a11y-review.html?scn=admin&s=uC_pm320'], ['Join', 'a11y-join.html'],
   ['Profile', 'a11y-del.html'], ['Team session', 'a11y-team.html'], ['Company', 'a11y-company.html'], ['Super Admin', 'a11y-owner.html'],
   ['Reports', 'a11y-reports.html'], ['Tool roadmap', 'a11y-owner-tools.html'], ['Compass Pro access', 'a11y-owner-coach.html'],
   ['Pilot tracker', 'a11y-pilot.html'], ['Request info', 'a11y-request-info.html'], ['Feedback', 'a11y-feedback.html'],

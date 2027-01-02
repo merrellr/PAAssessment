@@ -1701,6 +1701,88 @@ console.log('\n--- Off the Clock game ideas (gameIdeas, gameIdeaVotes, gameIdeaR
   await deny('saved: or read', () => getDoc(ref(anonS, 'cara', 'guide_discovery_novice')));
 }
 
+/* ------------------------------------------------------------- course assessments */
+console.log('\n--- course assessments (courseSubmissions, orgCourse) ---');
+const setGrading = (g) => env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  if (g) await setDoc(doc(db, 'orgCourse/orgA'), { grading: g, updatedAt: Timestamp.now() });
+  else await deleteDoc(doc(db, 'orgCourse/orgA'));
+});
+const stripRules = (path, patch) => env.withSecurityRulesDisabled(async (ctx) => { await updateDoc(doc(ctx.firestore(), path), patch); });
+const sub = (uid, over = {}) => Object.assign({
+  uid, orgId: '', moduleId: 'pm320', kit: 'moscow', mode: 'self', status: 'graded',
+  quiz: { answers: [1, 1, 1], score: 3, total: 3 },
+  artifact: { data: 'eyJ2IjoxLCJraXQiOiJtb3Njb3cifQ', title: 'PM 320 lab: enrollment by August', summary: 'Fake summary' },
+  auto: { scores: [2, 2, 1, 2], total: 7 },
+  suggest: null,
+  grade: { scores: [2, 2, 1, 2], total: 7, level: 'Strong', passed: true, by: 'self', feedback: '' },
+  reviewed: false, reviewerUid: '', submittedAt: serverTimestamp(), updatedAt: serverTimestamp()
+}, over);
+// on their own
+await allow('on their own: a self graded submission is saved, graded at once', () => setDoc(doc(stranger, 'courseSubmissions/stranger_pm320'), sub('stranger')));
+await allow('the learner reads their own submission', () => getDoc(doc(stranger, 'courseSubmissions/stranger_pm320')));
+await deny('nobody else reads it', () => getDoc(doc(memberA, 'courseSubmissions/stranger_pm320')));
+await deny('the learner cannot change the frozen copy', () => updateDoc(doc(stranger, 'courseSubmissions/stranger_pm320'), { 'artifact.title': 'Changed' }));
+await deny('or the grade', () => updateDoc(doc(stranger, 'courseSubmissions/stranger_pm320'), { 'grade.total': 8 }));
+await allow('undo: the learner takes it back while nobody reviewed it', () => deleteDoc(doc(stranger, 'courseSubmissions/stranger_pm320')));
+await allow('an AI graded submission is saved too', () => setDoc(doc(stranger, 'courseSubmissions/stranger_pm320'), sub('stranger', { mode: 'ai', grade: { scores: [2, 1, 1, 2], total: 6, level: 'Solid', passed: true, by: 'ai', feedback: 'Fake feedback.' } })));
+await deny('the id must be their uid and the module', () => setDoc(doc(stranger, 'courseSubmissions/stranger_pm330'), sub('stranger')));
+await deny('not under somebody else\'s name', () => setDoc(doc(stranger, 'courseSubmissions/memberA_pm320'), sub('memberA')));
+await deny('a grade whose total does not add up is refused', () => setDoc(doc(stranger, 'courseSubmissions/stranger_pm110'), sub('stranger', { moduleId: 'pm110', kit: 'jtbd', grade: { scores: [2, 2, 2, 2], total: 7, level: 'Strong', passed: true, by: 'self', feedback: '' } })));
+await deny('a score above 2 is refused', () => setDoc(doc(stranger, 'courseSubmissions/stranger_pm110'), sub('stranger', { moduleId: 'pm110', kit: 'jtbd', auto: { scores: [3, 2, 1, 2], total: 8 } })));
+await deny('on their own, a reviewer mode is refused', () => setDoc(doc(stranger, 'courseSubmissions/stranger_pm110'), sub('stranger', { moduleId: 'pm110', kit: 'jtbd', mode: 'manual', status: 'submitted', grade: null })));
+await deny('an artifact that is not a share link encoding is refused', () => setDoc(doc(stranger, 'courseSubmissions/stranger_pm110'), sub('stranger', { moduleId: 'pm110', kit: 'jtbd', artifact: { data: '<script>', title: '', summary: '' } })));
+await deny('and not too large', () => setDoc(doc(stranger, 'courseSubmissions/stranger_pm110'), sub('stranger', { moduleId: 'pm110', kit: 'jtbd', artifact: { data: 'a'.repeat(20001), title: '', summary: '' } })));
+await deny('a submission cannot claim to be reviewed', () => setDoc(doc(stranger, 'courseSubmissions/stranger_pm110'), sub('stranger', { moduleId: 'pm110', kit: 'jtbd', reviewed: true })));
+await deny('extra fields are refused', () => setDoc(doc(stranger, 'courseSubmissions/stranger_pm110'), sub('stranger', { moduleId: 'pm110', kit: 'jtbd', shared: true })));
+await deny('signed out, nothing is saved', () => setDoc(doc(anon, 'courseSubmissions/stranger_pm120'), sub('stranger', { moduleId: 'pm120', kit: 'jtbd' })));
+// the company setting
+await allow('a company admin sets the grading mode', () => setDoc(doc(adminA, 'orgCourse/orgA'), { grading: 'manual', updatedAt: serverTimestamp() }));
+await deny('a member cannot', () => setDoc(doc(memberA, 'orgCourse/orgA'), { grading: 'auto', updatedAt: serverTimestamp() }));
+await deny('another company\'s admin cannot', () => setDoc(doc(adminB, 'orgCourse/orgA'), { grading: 'auto', updatedAt: serverTimestamp() }));
+await deny('only the three modes', () => setDoc(doc(adminA, 'orgCourse/orgA'), { grading: 'self', updatedAt: serverTimestamp() }));
+await allow('members read the setting', () => getDoc(doc(memberA, 'orgCourse/orgA')));
+await deny('a member cannot remove it', () => deleteDoc(doc(memberA, 'orgCourse/orgA')));
+await allow('an admin removes it (members grade on their own again)', () => deleteDoc(doc(adminA, 'orgCourse/orgA')));
+await allow('and sets it back', () => setDoc(doc(adminA, 'orgCourse/orgA'), { grading: 'manual', updatedAt: serverTimestamp() }));
+// manual
+await deny('in a company with a setting, grading yourself is refused', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm320'), sub('memberA')));
+await deny('and so is claiming to be on your own', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm320'), sub('memberA', { mode: 'ai', grade: { scores: [2, 2, 1, 2], total: 7, level: 'Strong', passed: true, by: 'ai', feedback: '' } })));
+await allow('manual: a member submits, waiting for a reviewer', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm320'), sub('memberA', { orgId: 'orgA', mode: 'manual', status: 'submitted', grade: null })));
+await deny('manual: it cannot arrive already graded', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm330'), sub('memberA', { moduleId: 'pm330', orgId: 'orgA', mode: 'manual' })));
+await allow('the company admin reads it', () => getDoc(doc(adminA, 'courseSubmissions/memberA_pm320')));
+await allow('and lists the company\'s submissions', () => getDocs(query(collection(adminA, 'courseSubmissions'), where('orgId', '==', 'orgA'))));
+await deny('another company\'s admin cannot read it', () => getDoc(doc(adminB, 'courseSubmissions/memberA_pm320')));
+await deny('a reviewer cannot grade it without opening it first', () => updateDoc(doc(adminA, 'courseSubmissions/memberA_pm320'), { status: 'graded', reviewed: true, reviewerUid: 'adminA', updatedAt: serverTimestamp(), grade: { scores: [2, 2, 2, 2], total: 8, level: 'Strong', passed: true, by: 'reviewer', feedback: 'Fake' } }));
+await allow('undo works while no reviewer has opened it', () => deleteDoc(doc(memberA, 'courseSubmissions/memberA_pm320')));
+await allow('submitted again', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm320'), sub('memberA', { orgId: 'orgA', mode: 'manual', status: 'submitted', grade: null })));
+await allow('the reviewer opens it: in review', () => updateDoc(doc(adminA, 'courseSubmissions/memberA_pm320'), { status: 'in_review', reviewerUid: 'adminA', updatedAt: serverTimestamp() }));
+await deny('in review, the learner cannot undo', () => deleteDoc(doc(memberA, 'courseSubmissions/memberA_pm320')));
+await deny('the reviewer cannot change the frozen copy', () => updateDoc(doc(adminA, 'courseSubmissions/memberA_pm320'), { 'artifact.title': 'Changed', updatedAt: serverTimestamp() }));
+await deny('a grade not marked as the reviewer\'s is refused', () => updateDoc(doc(adminA, 'courseSubmissions/memberA_pm320'), { status: 'graded', reviewed: true, updatedAt: serverTimestamp(), grade: { scores: [2, 2, 2, 2], total: 8, level: 'Strong', passed: true, by: 'self', feedback: '' } }));
+await allow('the reviewer grades it, with feedback', () => updateDoc(doc(adminA, 'courseSubmissions/memberA_pm320'), { status: 'graded', reviewed: true, updatedAt: serverTimestamp(), grade: { scores: [2, 1, 1, 2], total: 6, level: 'Solid', passed: true, by: 'reviewer', feedback: 'Fake feedback from a reviewer.' } }));
+await deny('once a reviewer graded it, the learner cannot undo', () => deleteDoc(doc(memberA, 'courseSubmissions/memberA_pm320')));
+await deny('and the grade cannot be changed again', () => updateDoc(doc(adminA, 'courseSubmissions/memberA_pm320'), { status: 'graded', updatedAt: serverTimestamp(), grade: { scores: [0, 0, 0, 0], total: 0, level: 'Draft', passed: false, by: 'reviewer', feedback: '' } }));
+// semi
+await setGrading('manual');
+await allow('manual: another submission', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm310'), sub('memberA', { moduleId: 'pm310', kit: 'rice', orgId: 'orgA', mode: 'manual', status: 'submitted', grade: null })));
+await allow('opened', () => updateDoc(doc(adminA, 'courseSubmissions/memberA_pm310'), { status: 'in_review', reviewerUid: 'adminA', updatedAt: serverTimestamp() }));
+await allow('graded as not passed', () => updateDoc(doc(adminA, 'courseSubmissions/memberA_pm310'), { status: 'graded', reviewed: true, updatedAt: serverTimestamp(), grade: { scores: [1, 0, 1, 1], total: 3, level: 'Draft', passed: false, by: 'reviewer', feedback: 'Fake: add evidence.' } }));
+await deny('a member cannot grade their own, even as an admin elsewhere', () => updateDoc(doc(memberA, 'courseSubmissions/memberA_pm310'), { status: 'in_review', reviewerUid: 'memberA', updatedAt: serverTimestamp() }));
+await allow('not passed: the learner takes it back to submit again', () => deleteDoc(doc(memberA, 'courseSubmissions/memberA_pm310')));
+await setGrading('semi');
+await deny('semi: a submission with no suggestion is refused', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm330'), sub('memberA', { moduleId: 'pm330', orgId: 'orgA', mode: 'semi', status: 'submitted', grade: null })));
+await allow('semi: it carries the AI suggestion and waits for a reviewer', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm330'), sub('memberA', { moduleId: 'pm330', orgId: 'orgA', mode: 'semi', status: 'submitted', grade: null, suggest: { scores: [2, 1, 2, 2], feedback: 'Fake suggestion.' } })));
+await deny('semi: the wrong mode is refused', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm340'), sub('memberA', { moduleId: 'pm340', kit: 'aarrr', orgId: 'orgA', mode: 'manual', status: 'submitted', grade: null })));
+// auto
+await setGrading('auto');
+await allow('fully automated: graded at once', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm340'), sub('memberA', { moduleId: 'pm340', kit: 'aarrr', orgId: 'orgA', mode: 'auto', grade: { scores: [2, 2, 1, 1], total: 6, level: 'Solid', passed: true, by: 'ai', feedback: '' } })));
+await deny('fully automated: a self grade is refused', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm410'), sub('memberA', { moduleId: 'pm410', kit: 'swot', orgId: 'orgA', mode: 'auto' })));
+await allow('fully automated: undo works, since no reviewer is involved', () => deleteDoc(doc(memberA, 'courseSubmissions/memberA_pm340')));
+await setGrading(null);
+await allow('with no company setting, a member is on their own', () => setDoc(doc(memberA, 'courseSubmissions/memberA_pm410'), sub('memberA', { moduleId: 'pm410', kit: 'swot' })));
+await deny('and no admin can read it', () => getDoc(doc(adminA, 'courseSubmissions/memberA_pm410')));
+
 console.log('\n==============================');
 console.log(passes + ' passed, ' + failures + ' failed');
 await env.cleanup();

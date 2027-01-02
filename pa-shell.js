@@ -375,6 +375,7 @@
     { g: "Go to", t: "Saved", i: "★", u: "/saved" },
     { g: "Go to", t: "Topics: browse by area and role", i: "▦", u: "/topics" },
     { g: "Go to", t: "Builder Path: product, design and engineering with AI", i: "◆", u: "/builder" },
+    { g: "Go to", t: "Complete Course to Product Management: PM 110 to PM 440", i: "◆", u: "/course" },
     { g: "Go to", t: "Templates and AI Plugin Packs", i: "✦", u: "/templates" },
     { g: "Go to", t: "The training framework", i: "◆", u: "/framework" },
     { g: "Go to", t: "How Compass works: why this is different", i: "✦", u: "/why" },
