@@ -23,7 +23,20 @@
       blurb: 'Check whether your team, data, tools and guardrails are ready for AI, and get your next three moves.', noun: 'AI readiness check' },
     // one saved copy is one template; no example to try (a new one starts with a choice of the ten)
     templates: { name: 'Playbook Templates', short: 'Playbook template', url: WWW + 'playbook-templates', prefix: 't', core: 'playbook-templates-core.js', global: 'PlaybookTemplatesCore',
-      blurb: 'Fill in the ten templates from The Product Manager\'s Playbook: problem statement, strategy, brief, roadmap, business case and more.', noun: 'playbook template', example: false }
+      blurb: 'Fill in the ten templates from The Product Manager\'s Playbook: problem statement, strategy, brief, roadmap, business case and more.', noun: 'playbook template', example: false },
+    // the six PM framework toolkits: one shared core on www (pm-kits-core.js), one small global each
+    rice: { name: 'RICE Scoring', short: 'RICE', url: WWW + 'rice-scoring', prefix: 'k', core: 'pm-kits-core.js', global: 'PMKitRice',
+      blurb: 'Rank initiatives by reach, impact, confidence and effort, so the order is a number you can defend.', noun: 'RICE sheet' },
+    moscow: { name: 'MoSCoW Scope Triage', short: 'MoSCoW', url: WWW + 'moscow-prioritization', prefix: 'k', core: 'pm-kits-core.js', global: 'PMKitMoscow',
+      blurb: 'Sort a release into must, should, could and won\'t, and check the musts fit the time you really have.', noun: 'scope triage' },
+    kano: { name: 'Kano Model', short: 'Kano', url: WWW + 'kano-model', prefix: 'k', core: 'pm-kits-core.js', global: 'PMKitKano',
+      blurb: 'Classify features from paired customer answers into must haves, performance features and delighters.', noun: 'Kano study' },
+    aarrr: { name: 'AARRR Funnel', short: 'AARRR', url: WWW + 'aarrr-funnel', prefix: 'k', core: 'pm-kits-core.js', global: 'PMKitAarrr',
+      blurb: 'Find the biggest drop across acquisition, activation, retention, referral and revenue, and plan one experiment.', noun: 'funnel diagnostic' },
+    jtbd: { name: 'Jobs to Be Done', short: 'JTBD', url: WWW + 'jobs-to-be-done', prefix: 'k', core: 'pm-kits-core.js', global: 'PMKitJtbd',
+      blurb: 'Write the job in the customer\'s words, map the forces for and against switching, and rank outcomes.', noun: 'job canvas' },
+    swot: { name: 'SWOT Analysis', short: 'SWOT', url: WWW + 'swot-analysis', prefix: 'k', core: 'pm-kits-core.js', global: 'PMKitSwot',
+      blurb: 'List strengths, weaknesses, opportunities and threats with evidence, and pair them into owned strategies.', noun: 'SWOT' }
   };
   const CORE_BASE = WWW + 'assets/js/';
 

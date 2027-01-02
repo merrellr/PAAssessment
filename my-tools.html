@@ -19,9 +19,10 @@
     --warn: #C0622A; --ok: #2E8B57;
     /* one colour per tool: the icon, the card's edge and its tile */
     --t-scorecard: #1A4584; --t-ai: #7051c9; --t-bbp: #0f7468; --t-impact: #a3570c; --t-ready: #2e7d32; --t-templates: #a3306f;
+    --t-rice: #1f5fa8; --t-moscow: #b3421c; --t-kano: #0f7a5a; --t-aarrr: #6b4bb8; --t-jtbd: #8a5a00; --t-swot: #0b6f8f;
   }
-  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; --t-templates: #f08cc4; } }
-  :root[data-theme="dark"]{ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; --t-templates: #f08cc4; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; --t-templates: #f08cc4; --t-rice: #7fb0f5; --t-moscow: #f59a78; --t-kano: #5fd3a8; --t-aarrr: #b69cf5; --t-jtbd: #f2c063; --t-swot: #6dd0ef; } }
+  :root[data-theme="dark"]{ --t-scorecard: #6f9ff0; --t-ai: #a98bf2; --t-bbp: #4fc7b8; --t-impact: #f0a35a; --t-ready: #7fcf83; --t-templates: #f08cc4; --t-rice: #7fb0f5; --t-moscow: #f59a78; --t-kano: #5fd3a8; --t-aarrr: #b69cf5; --t-jtbd: #f2c063; --t-swot: #6dd0ef; }
   *{ box-sizing: border-box; }
   body{ margin:0; background: var(--bg); font-family:var(--sans); color: var(--ink); }
   .wrap{ max-width: 1180px; margin: 0 auto; padding: 24px 16px 56px; }
@@ -59,6 +60,7 @@
   /* the tool's mark: an icon on a tile in the tool's colour */
   [data-tool="scorecard"]{ --tc: var(--t-scorecard); } [data-tool="ai"]{ --tc: var(--t-ai); }
   [data-tool="bbp"]{ --tc: var(--t-bbp); } [data-tool="impact"]{ --tc: var(--t-impact); } [data-tool="ready"]{ --tc: var(--t-ready); } [data-tool="templates"]{ --tc: var(--t-templates); }
+  [data-tool="rice"]{ --tc: var(--t-rice); } [data-tool="moscow"]{ --tc: var(--t-moscow); } [data-tool="kano"]{ --tc: var(--t-kano); } [data-tool="aarrr"]{ --tc: var(--t-aarrr); } [data-tool="jtbd"]{ --tc: var(--t-jtbd); } [data-tool="swot"]{ --tc: var(--t-swot); }
   .mark{ flex: none; display:grid; place-items:center; width: 40px; height: 40px; border-radius: 11px; color: var(--tc); background: color-mix(in srgb, var(--tc) 13%, transparent); }
   .mark.sm{ width: 28px; height: 28px; border-radius: 8px; }
   .mark svg{ width: 22px; height: 22px; }
@@ -400,7 +402,13 @@ const ICONS = {
   bbp: '<circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-4 4.6-9.8 7.4"/>',
   impact: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
   ready: '<path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4.5 18.5h3M11 7h9M11 13h9M11 19h6"/>',
-  templates: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'
+  templates: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  rice: '<path d="M4 6h16M4 12h11M4 18h6"/><path d="M19 15v6M16 18h6"/>',
+  moscow: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M14 14l6 6M20 14l-6 6"/>',
+  kano: '<path d="M3 21h18M3 21V3"/><path d="M6 18c4 0 8-4 12-12M6 8c4 6 8 8 12 8"/>',
+  aarrr: '<path d="M3 4h18l-6 8v6l-6 3v-9z"/>',
+  jtbd: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M15 8h6M18 5v6"/>',
+  swot: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/>'
 };
 const mark = (tool, cls) => el('span', { class: 'mark' + (cls ? ' ' + cls : ''), 'data-tool': tool, 'aria-hidden': 'true',
   html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[tool] || '') + '</svg>' });

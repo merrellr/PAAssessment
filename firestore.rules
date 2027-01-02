@@ -10,6 +10,7 @@
 // was published on 2026-12-27. The Chess section (chessTags, chessGames) was published on 2026-12-29; parents and groups (chessLinks, chessKids,
 // chessMine, chessGroups, chessJoin) were published on 2026-12-31.
 // The Builder Path company setting (orgBuilder) was published on 2027-01-01.
+// NOT YET PUBLISHED: savedTools now also takes the six PM toolkits (rice, moscow, kano, aarrr, jtbd, swot).
 // Update this line whenever a new section is added and when it is published.
 //
 // Editing this file does NOT change the live rules. Paste the whole file into
@@ -872,7 +873,7 @@ service cloud.firestore {
     function validSavedTool(d) {
       return d.keys().hasOnly(['uid', 'tool', 'title', 'summary', 'data', 'createdAt', 'updatedAt'])
         && d.uid == request.auth.uid
-        && d.tool in ['scorecard', 'ai', 'bbp', 'impact', 'ready', 'templates']
+        && d.tool in ['scorecard', 'ai', 'bbp', 'impact', 'ready', 'templates', 'rice', 'moscow', 'kano', 'aarrr', 'jtbd', 'swot']
         && d.title is string && d.title.size() <= 100
         && d.summary is string && d.summary.size() <= 200
         && d.data is string && d.data.size() >= 1 && d.data.size() <= 20000 && d.data.matches('^[A-Za-z0-9_-]+$')
