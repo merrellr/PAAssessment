@@ -36,7 +36,10 @@
     jtbd: { name: 'Jobs to Be Done', short: 'JTBD', url: WWW + 'jobs-to-be-done', prefix: 'k', core: 'pm-kits-core.js', global: 'PMKitJtbd',
       blurb: 'Write the job in the customer\'s words, map the forces for and against switching, and rank outcomes.', noun: 'job canvas' },
     swot: { name: 'SWOT Analysis', short: 'SWOT', url: WWW + 'swot-analysis', prefix: 'k', core: 'pm-kits-core.js', global: 'PMKitSwot',
-      blurb: 'List strengths, weaknesses, opportunities and threats with evidence, and pair them into owned strategies.', noun: 'SWOT' }
+      blurb: 'List strengths, weaknesses, opportunities and threats with evidence, and pair them into owned strategies.', noun: 'SWOT' },
+    // the Question First framework selector: which toolkit fits the question, and what you are saying no to
+    selector: { name: 'Question First framework selector', short: 'Which framework', url: WWW + 'which-framework', prefix: 's', core: 'pm-selector-core.js', global: 'PMSelectorCore',
+      blurb: 'Start from the question you are answering, get the toolkit that fits, and write down what you are saying no to.', noun: 'framework choice', example: false }
   };
   const CORE_BASE = WWW + 'assets/js/';
 
